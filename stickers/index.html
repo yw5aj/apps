@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>贴贴表情</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#F7F7F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1B1B" media="(prefers-color-scheme: dark)">
+<style>
+/* Layout: a sticker drawer. Search and a row of tabs stay pinned on top; below, stickers sit
+   bare on the same grey as a WeChat chat, three across, with no cards around them.
+   System fonts only: the page has to open offline and behind the firewall. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#EDEDED, #111111);
+  --bar: light-dark(#F7F7F7, #1B1B1B);
+  --field: light-dark(#FFFFFF, #262626);
+  --ink: light-dark(#1C1C1A, #ECECEA);
+  --muted: light-dark(#6F6F6B, #9A9A95);
+  --line: light-dark(#DADAD7, #2E2E2E);
+  --leaf: light-dark(#1B7F53, #5CCB97);
+  --mint: light-dark(#D3EEDD, #1D3A2B);
+  --on-leaf: light-dark(#FFFFFF, #0D2218);
+  --warn: light-dark(#A4452C, #F0A08C);
+  --font: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 16px/1.5 var(--font); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.top { position: sticky; top: 0; z-index: 5; background: var(--bar); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.searchrow { display: flex; gap: 8px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left, 0px)) 6px max(12px, env(safe-area-inset-right, 0px)); }
+#q { flex: 1; height: 44px; border: 1px solid var(--line); border-radius: 22px; background: var(--field); color: var(--ink); font: inherit; padding: 0 16px; outline-offset: 2px; }
+#q:focus-visible { outline: 2px solid var(--leaf); }
+#me { height: 44px; min-width: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--line); background: var(--field); font-size: 14px; cursor: pointer; }
+#me:focus-visible, .tab:focus-visible, .cell:focus-visible, .btn:focus-visible, .mini:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 2px max(8px, env(safe-area-inset-left, 0px)) 8px max(8px, env(safe-area-inset-right, 0px)); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; height: 36px; padding: 0 13px; border: 0; border-radius: 18px; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--mint); color: var(--leaf); font-weight: 600; }
+.tab .dot { display: inline-block; min-width: 18px; height: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: var(--leaf); color: var(--on-leaf); font-size: 12px; line-height: 18px; font-weight: 600; vertical-align: 1px; }
+.searching .tabs { opacity: .45; }
+
+.note { margin: 0; padding: 7px max(14px, env(safe-area-inset-left, 0px)); font-size: 13px; color: var(--muted); background: var(--bar); border-bottom: 1px solid var(--line); }
+.note.warn { color: var(--warn); }
+.note b { color: var(--ink); font-weight: 600; }
+
+main { padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px)); max-width: 640px; margin: 0 auto; }
+h2 { margin: 16px 6px 4px; font-size: 14px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+h2 span { font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 4px; }
+.cell { appearance: none; border: 0; background: transparent; padding: 4px 2px 6px; border-radius: 12px; cursor: pointer; text-align: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cell:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.cell img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.cell .nm { display: block; margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell.fav .nm::before { content: "★ "; color: var(--leaf); }
+.cell.pending img { opacity: .55; }
+
+.strip { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
+.strip::-webkit-scrollbar { display: none; }
+.strip .cell { flex: none; width: 84px; }
+
+.empty { margin: 40px 16px; text-align: center; color: var(--muted); }
+.empty p { margin: 0 0 14px; }
+.btn { appearance: none; height: 48px; padding: 0 22px; border-radius: 24px; border: 1px solid var(--line); background: var(--field); cursor: pointer; font-size: 16px; }
+.btn.go { background: var(--leaf); color: var(--on-leaf); border-color: transparent; font-weight: 600; }
+.mini { appearance: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--field); cursor: pointer; font-size: 14px; }
+
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--bar); max-width: 640px; width: 100%; margin: auto auto 0; border-radius: 20px 20px 0 0; }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.sheet { padding: 18px max(18px, env(safe-area-inset-left, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.sheet .stage { background: var(--ground); border-radius: 16px; display: grid; place-items: center; padding: 10px; }
+.sheet .stage img { width: min(70vw, 280px); height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
+.sheet h3 { margin: 0; font-size: 20px; line-height: 1.3; }
+.sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+.sheet .row { display: flex; gap: 10px; }
+.sheet .row .btn { flex: 1; }
+.sheet .row .btn.go { flex: 2; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.who .btn { height: 64px; font-size: 18px; }
+.who .btn[aria-pressed="true"] { background: var(--mint); border-color: var(--leaf); color: var(--leaf); font-weight: 600; }
+
+#toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 24px; background: var(--ink); color: var(--ground); font-size: 15px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+#toast button { appearance: none; border: 0; background: transparent; color: var(--mint); font-weight: 600; font-size: 15px; padding: 4px 2px; cursor: pointer; }
+:root { --mint-on-ink: light-dark(#8FE0B6, #1B7F53); }
+#toast button { color: var(--mint-on-ink); }
+@media (min-width: 560px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="搜画面或那句话：摸头、奶茶、想你" aria-label="搜表情" autocomplete="off" enterkeyhint="search">
+    <button id="me" type="button" aria-label="设置">我</button>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+</header>
+<p class="note warn" id="wx" hidden>微信里打不开分享。点右上角「⋯」，选「在浏览器打开」，用 Chrome 打开这一页。</p>
+<p class="note" id="hint" hidden>点一下就发，长按看大图和收藏。</p>
+<p class="note" id="sync" hidden></p>
+<main id="main"><div class="empty"><p>正在取表情…</p></div></main>
+
+<dialog id="sheet">
+  <div class="sheet">
+    <div class="stage"><img id="shImg" alt=""></div>
+    <div><h3 id="shName"></h3><p id="shDesc"></p></div>
+    <div class="row">
+      <button class="btn" id="shFav" type="button">收藏</button>
+      <button class="btn go" id="shSend" type="button">发到微信</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="setup">
+  <div class="sheet">
+    <div><h3>这是谁的手机？</h3><p>选了之后，适合你发的表情排在前面。之后点右上角的「我」可以改。</p></div>
+    <div class="who">
+      <button class="btn" type="button" data-me="h">凌子</button>
+      <button class="btn" type="button" data-me="m">Shawn</button>
+    </div>
+    <p id="setInfo"></p>
+    <div class="row">
+      <button class="btn" id="setInstall" type="button" hidden>装到主屏幕</button>
+      <button class="btn" id="setClose" type="button">好了</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastAct" type="button" hidden></button></div>
+
+<script>
+'use strict';
+const MEDIA = 'tietie-media-v1';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let data = store.get('tt.data', null);
+let me = store.get('tt.me', '');
+let fav = new Set(store.get('tt.fav', []));
+let recent = store.get('tt.recent', []);
+let seen = new Set(store.get('tt.seen', []));
+let tab = 'all', query = '';
+let byId = new Map();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cached = new Set();
+
+/* ---------- toast ---------- */
+let toastTimer = 0;
+function toast(msg, act, fn, ms) {
+  $('toastMsg').textContent = msg;
+  const b = $('toastAct');
+  b.hidden = !act; b.textContent = act || ''; b.onclick = fn ? () => { fn(); hideToast(); } : null;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || 3200);
+}
+function hideToast() { $('toast').hidden = true; }
+
+/* ---------- search ---------- */
+const norm = s => s.toLowerCase().replace(/[\s·，。！？!?～~…（）()「」、,.'"-]/g, '');
+function score(it, q) {
+  if (/^[a-z0-9]+$/.test(q)) {
+    let best = 0;
+    let i = 0; for (const t of it._py) { const nb = i++ < 2 ? 2 : 0; if (t === q) best = Math.max(best, 4 + nb); else if (t.startsWith(q)) best = Math.max(best, 3 + nb); else if (q.length > 2 && t.length > 6 && t.includes(q)) best = Math.max(best, 1); }
+    return best;
+  }
+  if (it._n === q) return 6;
+  if (it._n.includes(q)) return 5;
+  for (const t of it._k) if (t === q) return 4;
+  for (const t of it._k) if (t.includes(q)) return 3;
+  if (it._d.includes(q)) return 2;
+  for (const t of it._k) if (t.length > 1 && q.includes(t)) return 1;
+  return 0;
+}
+const mine = it => !me || it.w === 'b' || it.w === me;
+
+/* ---------- data ---------- */
+function index() {
+  byId = new Map();
+  for (const it of data.items) {
+    it._n = norm(it.n); it._d = norm(it.d || ''); it._k = (it.k || '').split(' ').map(norm).filter(Boolean); it._py = (it.py || '').split(' ').filter(Boolean);
+    byId.set(it.id, it);
+  }
+}
+async function refresh() {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch('stickers.json', { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw new Error(r.status);
+    const fresh = await r.json();
+    clearTimeout(t);
+    if (!data || fresh.v !== data.v) {
+      const old = data ? new Set(data.items.map(x => x.id)) : null;
+      data = fresh; store.set('tt.data', fresh); index();
+      if (!old) { seen = new Set(fresh.items.map(x => x.id)); store.set('tt.seen', [...seen]); }
+      const added = old ? fresh.items.filter(x => !old.has(x.id)).length : 0;
+      render();
+      if (added) toast('新到 ' + added + ' 张', '去看', () => setTab('new'), 6000);
+    }
+  } catch (e) {
+    clearTimeout(t);
+    if (!data) $('main').replaceChildren(emptyBox('没连上，表情清单还没取到。', '国内要开着 VPN 才能第一次打开。连上后点下面再试。', '再试一次', () => { $('main').replaceChildren(emptyBox('正在取表情…')); refresh(); }));
+  }
+  if (data) syncMedia();
+}
+
+/* ---------- render ---------- */
+function emptyBox(a, b, btn, fn) {
+  const d = document.createElement('div'); d.className = 'empty';
+  const p = document.createElement('p'); p.textContent = a; d.append(p);
+  if (b) { const p2 = document.createElement('p'); p2.textContent = b; d.append(p2); }
+  if (btn) { const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = btn; x.onclick = fn; d.append(x); }
+  return d;
+}
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  for (const e of es) {
+    const img = e.target.firstElementChild, it = byId.get(e.target.dataset.id);
+    if (!it) continue;
+    if (e.isIntersecting && !reduceMotion && !e.target.classList.contains('still')) { if (img.dataset.on !== '1') { img.dataset.on = '1'; img.src = it.g; } }
+    else if (img.dataset.on === '1') { img.dataset.on = ''; img.src = it.p; }
+  }
+}, { rootMargin: '40px 0px' }) : null;
+
+function cell(it, still) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'cell' + (fav.has(it.id) ? ' fav' : '') + (still ? ' still' : ''); b.dataset.id = it.id;
+  b.setAttribute('aria-label', '发送：' + it.n + (it.d ? '，' + it.d : ''));
+  const img = document.createElement('img');
+  img.src = it.p; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false; img.width = 240; img.height = 240;
+  img.onerror = () => { if (img.dataset.on === '1') { img.dataset.on = ''; img.src = it.p; } };
+  const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.n;
+  b.append(img, nm);
+  if (io && !still) io.observe(b);
+  return b;
+}
+function section(title, items, countText) {
+  const f = document.createDocumentFragment();
+  if (title) { const h = document.createElement('h2'); h.textContent = title; const s = document.createElement('span'); s.textContent = countText || (items.length + ' 张'); h.append(s); f.append(h); }
+  const g = document.createElement('div'); g.className = 'grid'; for (const it of items) g.append(cell(it)); f.append(g);
+  return f;
+}
+function tabsBar() {
+  const unseen = data.items.filter(x => !seen.has(x.id)).length;
+  const defs = [['all', '全部'], ['new', '新到', unseen], ['fav', '收藏'], ...data.cats.map(c => [c.id, c.name])];
+  const bar = $('tabs'); bar.replaceChildren();
+  for (const [id, name, n] of defs) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.role = 'tab'; b.dataset.tab = id; b.textContent = name;
+    b.setAttribute('aria-selected', String(id === tab && !query));
+    if (n) { const d = document.createElement('span'); d.className = 'dot'; d.textContent = n; b.append(d); }
+    b.onclick = () => { if (query) { $('q').value = ''; query = ''; } setTab(id); };
+    bar.append(b);
+  }
+}
+function setTab(id) {
+  tab = id;
+  if (id === 'new') { for (const it of data.items) seen.add(it.id); store.set('tt.seen', [...seen]); }
+  render(); scrollTo(0, 0);
+}
+function render() {
+  if (!data) return;
+  if (io) io.disconnect();
+  document.body.classList.toggle('searching', !!query);
+  tabsBar();
+  const main = $('main'), f = document.createDocumentFragment();
+  const preferMine = arr => arr.slice().sort((a, b) => (mine(b) ? 1 : 0) - (mine(a) ? 1 : 0));
+  if (query) {
+    const hits = data.items.map(it => [score(it, query), it]).filter(x => x[0] > 0).sort((a, b) => (b[0] - a[0]) || ((mine(b[1]) ? 1 : 0) - (mine(a[1]) ? 1 : 0))).map(x => x[1]);
+    if (hits.length) f.append(section('搜到的', hits));
+    else {
+      const raw = $('q').value.trim();
+      const box = emptyBox('没搜到「' + raw + '」。', '换个说法试试：画面里的东西（西瓜、被子、猫），或者图上那句话。');
+      if (me === 'h' && navigator.share) {
+        const x = document.createElement('button'); x.className = 'btn'; x.type = 'button'; x.textContent = '告诉老公搜不到这个';
+        x.onclick = () => navigator.share({ text: '贴贴表情里搜不到：' + raw }).catch(() => {});
+        box.append(x);
+      }
+      f.append(box);
+    }
+  } else if (tab === 'all') {
+    const rec = recent.map(id => byId.get(id)).filter(Boolean);
+    if (rec.length) {
+      const h = document.createElement('h2'); h.textContent = '最近发过'; f.append(h);
+      const s = document.createElement('div'); s.className = 'strip'; for (const it of rec) s.append(cell(it, true)); f.append(s);
+    }
+    for (const st of data.sets) { const items = data.items.filter(x => x.set === st.id); if (items.length) f.append(section(st.name, items)); }
+  } else if (tab === 'new') {
+    const dates = [...new Set(data.items.map(x => x.a))].sort().reverse();
+    const top = dates[0];
+    f.append(section('最近做好的', data.items.filter(x => x.a === top)));
+  } else if (tab === 'fav') {
+    const items = data.items.filter(x => fav.has(x.id));
+    if (items.length) f.append(section('收藏的', items));
+    else f.append(emptyBox('还没有收藏。', '长按任意一张，点「收藏」，它就会出现在这里。'));
+  } else {
+    const c = data.cats.find(x => x.id === tab);
+    f.append(section(c ? c.name : '', preferMine(data.items.filter(x => x.c.includes(tab)))));
+  }
+  main.replaceChildren(f);
+}
+
+/* ---------- send ---------- */
+async function blobFor(it) {
+  if ('caches' in window) { try { const hit = await caches.match(it.g); if (hit) return await hit.blob(); } catch (e) {} }
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+  try { const r = await fetch(it.g, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); const b = await r.blob(); putMedia(it.g, b); return b; }
+  finally { clearTimeout(t); }
+}
+async function send(it) {
+  if (!navigator.canShare) { toast('这个浏览器发不了动图。用 Chrome 打开这一页。', null, null, 5000); return; }
+  let blob;
+  try { if (!cached.has(it.g)) toast('正在取这张…', null, null, 20000); blob = await blobFor(it); }
+  catch (e) { toast('这张还没存到手机，现在也连不上。联网后再试。', null, null, 5000); return; }
+  const file = new File([blob], it.n.replace(/[\\/:*?"<>|]/g, '') + '.gif', { type: 'image/gif' });
+  if (!navigator.canShare({ files: [file] })) { toast('这个浏览器发不了动图。用 Chrome 打开这一页。', null, null, 5000); return; }
+  try {
+    await navigator.share({ files: [file] });
+    recent = [it.id, ...recent.filter(x => x !== it.id)].slice(0, 12); store.set('tt.recent', recent);
+    if (store.get('tt.hint', 0) !== 1) { store.set('tt.hint', 1); $('hint').hidden = true; }
+    if (fav.has(it.id)) toast('已交给微信：' + it.n); else toast('已交给微信：' + it.n, '收藏', () => toggleFav(it));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (tab === 'all' && !query) render();
+  } catch (e) {
+    if (e && e.name === 'AbortError') hideToast();
+    else if (e && e.name === 'NotAllowedError') toast('取好了，再点一下就能发。');
+    else toast('没发出去：' + (e && e.message ? e.message : e), null, null, 5000);
+  }
+}
+function toggleFav(it) {
+  if (fav.has(it.id)) fav.delete(it.id); else fav.add(it.id);
+  store.set('tt.fav', [...fav]);
+  for (const el of document.querySelectorAll('.cell[data-id="' + CSS.escape(it.id) + '"]')) el.classList.toggle('fav', fav.has(it.id));
+  if (tab === 'fav' && !query) render();
+}
+
+/* ---------- press handling: tap sends, long press opens the sheet ---------- */
+let press = null, suppressClick = false;
+$('main').addEventListener('pointerdown', e => {
+  const c = e.target.closest('.cell'); if (!c) return;
+  suppressClick = false;
+  press = { id: c.dataset.id, x: e.clientX, y: e.clientY, t: setTimeout(() => { suppressClick = true; press = null; openSheet(byId.get(c.dataset.id)); if (navigator.vibrate) navigator.vibrate(12); }, 480) };
+});
+const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
+$('main').addEventListener('pointermove', e => { if (press && (Math.abs(e.clientX - press.x) > 10 || Math.abs(e.clientY - press.y) > 10)) cancelPress(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => $('main').addEventListener(n, cancelPress));
+addEventListener('scroll', cancelPress, { passive: true });
+$('main').addEventListener('contextmenu', e => { if (e.target.closest('.cell')) e.preventDefault(); });
+$('main').addEventListener('click', e => {
+  const c = e.target.closest('.cell'); if (!c) return;
+  if (suppressClick) { suppressClick = false; return; }
+  const it = byId.get(c.dataset.id); if (it) send(it);
+});
+
+/* ---------- sheet ---------- */
+let sheetItem = null;
+function openSheet(it) {
+  if (!it) return;
+  sheetItem = it;
+  $('shImg').src = it.p; $('shImg').src = it.g; $('shImg').onerror = () => { $('shImg').onerror = null; $('shImg').src = it.p; };
+  $('shName').textContent = it.n;
+  const st = data.sets.find(s => s.id === it.set);
+  $('shDesc').textContent = [it.d, st && st.name].filter(Boolean).join('，');
+  $('shFav').textContent = fav.has(it.id) ? '取消收藏' : '收藏';
+  $('sheet').showModal();
+}
+$('shFav').onclick = () => { toggleFav(sheetItem); $('shFav').textContent = fav.has(sheetItem.id) ? '取消收藏' : '收藏'; };
+$('shSend').onclick = () => { const it = sheetItem; $('sheet').close(); send(it); };
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && (d.id !== 'setup' || me)) d.close(); });
+
+/* ---------- setup ---------- */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('setInstall').hidden = false; });
+function openSetup() {
+  for (const b of document.querySelectorAll('[data-me]')) b.setAttribute('aria-pressed', String(b.dataset.me === me));
+  $('setClose').hidden = !me;
+  $('setInfo').textContent = data ? ('一共 ' + data.items.length + ' 张，已存到手机 ' + [...cached].filter(u => u.startsWith('g/')).length + ' 张。') : '';
+  $('setup').showModal();
+}
+for (const b of document.querySelectorAll('[data-me]')) b.onclick = () => { me = b.dataset.me; store.set('tt.me', me); $('me').textContent = me === 'h' ? '凌子' : 'Shawn'; $('setup').close(); render(); };
+$('setClose').onclick = () => $('setup').close();
+$('setup').addEventListener('cancel', e => { if (!me) e.preventDefault(); });
+$('setInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('setInstall').hidden = true; };
+$('me').onclick = openSetup;
+
+/* ---------- search box ---------- */
+$('q').addEventListener('input', () => { const q = norm($('q').value); if (q === query) return; query = q; render(); scrollTo(0, 0); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('q').blur(); });
+
+/* ---------- keep stickers on the phone ---------- */
+async function putMedia(url, blob) { try { const c = await caches.open(MEDIA); await c.put(url, new Response(blob, { headers: { 'Content-Type': blob.type || 'image/gif' } })); cached.add(url); } catch (e) {} }
+let syncing = false;
+async function syncMedia() {
+  if (syncing || !('caches' in window)) return; syncing = true;
+  const note = $('sync');
+  try {
+    const cache = await caches.open(MEDIA);
+    const base = new URL('.', location.href).href;
+    const have = new Set((await cache.keys()).map(r => r.url.startsWith(base) ? r.url.slice(base.length) : r.url));
+    for (const u of have) cached.add(u);
+    const order = [...recent.map(id => byId.get(id)).filter(Boolean), ...data.items.filter(x => fav.has(x.id)), ...data.items];
+    const want = []; const seenUrl = new Set();
+    for (const it of data.items) if (!seenUrl.has(it.p)) { seenUrl.add(it.p); want.push(it.p); }
+    for (const it of order) if (!seenUrl.has(it.g)) { seenUrl.add(it.g); want.push(it.g); }
+    const todo = want.filter(u => !have.has(u));
+    const total = data.items.length; let failed = 0, i = 0;
+    const gotGifs = () => data.items.filter(x => cached.has(x.g)).length;
+    const show = () => { const n = gotGifs(); if (n < total) { note.hidden = false; note.textContent = '正在把表情存到手机，离线也能用：' + n + ' / ' + total; } else note.hidden = true; };
+    show();
+    const worker = async () => {
+      while (i < todo.length && failed < 4) {
+        const u = todo[i++];
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+        try { const r = await fetch(u, { signal: ctl.signal }); if (!r.ok) throw new Error(r.status); await cache.put(u, r.clone()); await r.blob(); cached.add(u); show(); }
+        catch (e) { failed++; }
+        finally { clearTimeout(t); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (gotGifs() < total) { note.hidden = false; note.textContent = '还有 ' + (total - gotGifs()) + ' 张没存到手机。联网后再打开会接着存。'; }
+    else { note.hidden = true; for (const u of have) if (!seenUrl.has(u) && (u.startsWith('g/') || u.startsWith('p/'))) cache.delete(u).catch(() => {}); }
+  } catch (e) {}
+  syncing = false;
+}
+
+/* ---------- start ---------- */
+if (/MicroMessenger/i.test(navigator.userAgent)) $('wx').hidden = false;
+if (store.get('tt.hint', 0) !== 1) $('hint').hidden = false;
+if (me) $('me').textContent = me === 'h' ? '凌子' : 'Shawn';
+if (data) { index(); render(); }
+refresh();
+if (!me) openSetup();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
 [
-  { "path": "dance-video", "name": "EDS视频转换", "desc": "把舞社的视频转成手机能放的 MP4", "emoji": "💃", "icon": "dance-video/icon.svg",
-    "apk": "https://github.com/yw5aj/apps/releases/download/dance-video-apk/dance-video.apk" }
+  {"path": "dance-video", "name": "EDS视频转换", "desc": "把舞社的视频转成手机能放的 MP4", "emoji": "💃", "icon": "dance-video/icon.svg", "apk": "https://github.com/yw5aj/apps/releases/download/dance-video-apk/dance-video.apk"},
+  {"path": "stickers", "name": "贴贴表情", "desc": "一家人的贴贴表情，点一下发到微信", "emoji": "🫶", "icon": "stickers/icon-192.png"}
 ]
