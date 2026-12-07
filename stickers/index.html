@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="tt-build" content="20261206e">
+<meta name="tt-build" content="20261206f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>贴贴表情</title>
@@ -119,14 +119,14 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
   <div class="tabs" id="tabs" role="tablist"></div>
 </header>
 <p class="note warn" id="wx" hidden>微信里打不开分享。点右上角「⋯」，选「在浏览器打开」，用 Chrome 打开这一页。</p>
-<p class="note" id="hint" hidden>点一下就发，长按看大图、收藏、多选。</p>
+<p class="note" id="hint" hidden>点一下就发，长按看大图、收藏、下载。</p>
 <p class="note" id="sync" hidden></p>
 <main id="main"><div class="empty"><p>正在取表情…</p></div></main>
 
 <div id="selBar" hidden>
   <span id="selInfo" role="status"></span>
   <button class="btn" id="selCancel" type="button">取消</button>
-  <button class="btn go" id="selGo" type="button">发到微信</button>
+  <button class="btn go" id="selGo" type="button">下载</button>
 </div>
 
 <dialog id="sheet">
@@ -138,7 +138,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
       <button class="btn go" id="shSend" type="button">发到微信</button>
     </div>
     <div class="row">
-      <button class="btn" id="shMulti" type="button">多选，几张一起发</button>
+      <button class="btn" id="shDown" type="button">下载</button>
+      <button class="btn" id="shMulti" type="button">多选下载</button>
     </div>
   </div>
 </dialog>
@@ -409,9 +410,9 @@ function markSel() {
     if (selMode && n >= 0) el.dataset.n = n + 1; else delete el.dataset.n;
   }
   $('selBar').hidden = !selMode; document.body.classList.toggle('selecting', selMode);
-  $('selInfo').textContent = sel.length ? ('已选 ' + sel.length + ' 张，按点的顺序发') : '点表情来选，最多 ' + SEL_MAX + ' 张';
+  $('selInfo').textContent = sel.length ? ('已选 ' + sel.length + ' 张') : '点表情来选，最多 ' + SEL_MAX + ' 张';
   $('selGo').disabled = !sel.length;
-  $('selGo').textContent = sel.length > 1 ? ('发这 ' + sel.length + ' 张') : '发到微信';
+  $('selGo').textContent = sel.length > 1 ? ('下载这 ' + sel.length + ' 张') : '下载';
 }
 function startSel(it) { selMode = true; sel = it ? [it.id] : []; markSel(); }
 function endSel() { selMode = false; sel = []; markSel(); }
@@ -423,31 +424,37 @@ function toggleSel(it) {
   else sel.push(it.id);
   markSel();
 }
-async function sendMany() {
+const fileName = it => it.n.replace(/[\\/:*?"<>|]/g, '');
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; a.style.display = 'none'; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+async function download(items) {
+  items = items.filter(Boolean); if (!items.length) return false;
+  let blobs;
+  try {
+    if (items.some(it => !cached.has(it.g))) toast(items.length > 1 ? '正在取这几张…' : '正在取这张…', null, null, 20000);
+    blobs = await Promise.all(items.map(blobFor));
+  } catch (e) { toast('还没存到手机，现在也连不上。联网后再试。', null, null, 5000); return false; }
+  const seen = new Map();
+  for (let i = 0; i < items.length; i++) {
+    let name = fileName(items[i]); const k = (seen.get(name) || 0) + 1; seen.set(name, k); if (k > 1) name += k;
+    saveBlob(blobs[i], name + '.gif');
+    if (i < items.length - 1) await new Promise(r => setTimeout(r, 450));
+  }
+  toast(items.length > 1 ? ('已下载 ' + items.length + ' 张，在手机的「下载」里') : ('已下载：' + items[0].n + '，在手机的「下载」里'), null, null, 4000);
+  return true;
+}
+async function downloadMany() {
   const items = sel.map(id => byId.get(id)).filter(Boolean);
   if (!items.length) return;
-  if (items.length === 1) { endSel(); send(items[0]); return; }
-  if (!navigator.canShare) { toast('这个浏览器发不了动图。用 Chrome 打开这一页。', null, null, 5000); return; }
-  let files;
-  try {
-    if (items.some(it => !cached.has(it.g))) toast('正在取这几张…', null, null, 20000);
-    files = await Promise.all(items.map(async (it, i) => new File([await blobFor(it)], (i + 1) + '_' + it.n.replace(/[\\/:*?"<>|]/g, '') + '.gif', { type: 'image/gif' })));
-  } catch (e) { toast('有的还没存到手机，现在也连不上。联网后再试。', null, null, 5000); return; }
-  if (!navigator.canShare({ files })) { toast('这个浏览器不让一次发几张。一张一张发吧。', null, null, 5000); return; }
-  try {
-    await navigator.share({ files });
-    const ids = items.map(it => it.id);
-    recent = [...ids.slice().reverse(), ...recent.filter(x => !ids.includes(x))].slice(0, 12); store.set('tt.recent', recent);
-    endSel();
-    toast('已交给微信：' + items.length + ' 张');
-    if (tab === 'all' && !query) render();
-  } catch (e) {
-    if (e && e.name === 'AbortError') toast('没发出去', null, null, 2500);
-    else toast('一起发没成功。一张一张发吧。', null, null, 5000);
-  }
+  $('selGo').disabled = true;
+  const ok = await download(items);
+  if (ok) endSel(); else markSel();
 }
 $('selCancel').onclick = endSel;
-$('selGo').onclick = sendMany;
+$('selGo').onclick = downloadMany;
 { const render0 = render; render = function () { render0.apply(this, arguments); markSel(); }; }
 
 /* ---------- sheet ---------- */
@@ -465,6 +472,7 @@ function openSheet(it) {
 $('shFav').onclick = () => { toggleFav(sheetItem); $('shFav').textContent = fav.has(sheetItem.id) ? '取消收藏' : '收藏'; };
 $('shSend').onclick = () => { const it = sheetItem; $('sheet').close(); send(it); };
 $('shMulti').onclick = () => { const it = sheetItem; $('sheet').close(); startSel(it); };
+$('shDown').onclick = () => { const it = sheetItem; $('sheet').close(); download([it]); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- setup ---------- */
