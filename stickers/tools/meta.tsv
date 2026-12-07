@@ -18,12 +18,12 @@ s8_k1_6	b	K	懂了吗 不明觉厉 黑板 公式 数学 学霸 讲课 问号
 s8_k4_1	h	RW	就这 咚 按摩 摁 一指 地里 没力气
 s8_k4_2	h	HJ	活了 活过来了 按摩 血条 满血 舒服
 s8_k3_2	m	EH	我不饿 咕 都给你 蛋糕 让给你 肚子叫 碗
-s8_k6_2	b	R	她定 你定 猫 Luna 喵 做决定 听她的
+s8_k6_2	b	R	她定 你定 猫 喵 做决定 听她的
 s8_k2_3	m	H	以防万一 有我在 伞 三把伞 保护 太阳
 s8_k4_3	h	RK	那当然 得意 飘 大拇指 被夸
 s8_k2_2	m	KE	眼光真好 西瓜 挑西瓜 切开
 s8_k1_1	m	K	别动 太美了 画框 裱起来 好看 美
-s8_k3_3	b	TD	好热 好暖和 被子 挤 荡荡 一家 被筒
+s8_k3_3	b	TD	好热 好暖和 被子 挤 娃 一家 被筒
 s8_k5_4	m	D	出去玩吗 泳圈 草帽 行李箱 旅行 出门
 s8_t1_3	b	DB	再来一次 过山车 晕 游乐园 纸袋
 s8_k2_1	m	K	跳得真好 花 献花 埋 跳舞
@@ -42,7 +42,7 @@ sw_g2_2	h	W	迷倒你 放电 门 摔 爱心 抛媚眼
 sw_g3_2	h	H	别想了 啪 乌云 书 拍 安慰 别多想
 sw_g3_6	h	WR	嗯哼 咚 纸团 垃圾桶 投篮 得意
 sw_g4_1	h	H	有我呢 伞 便签 任务 拔出来 保护 帮你
-sw_g4_2	h	HD	去睡吧 哄娃 荡荡 睡觉 床 抱娃
+sw_g4_2	h	HD	去睡吧 哄娃 娃 睡觉 床 抱娃
 sw_g4_3	h	H	按一按 按摩 手酸 花 闪电 趴着
 sw_g4_4	h	T	抱抱 一二三 扑 倒数
 sw_g4_5	h	K	真棒 裱起来 画框 相框 挂墙上
@@ -58,7 +58,7 @@ sw_g6_4	h	DJ	一起玩 画画 眼镜 耳环 桌子
 sw_g6_5	h	DJ	大扫除 拖把 话筒 唱歌 打扫 喷壶 头巾
 sw_g1_7	h	SJ	陪我玩 跳舞 拉 音乐 电脑
 sw_a2_3	m	SB	委屈 眼泪 偷瞄 没人哄 哄我
-sw_b1_4	m	D	嘘 娃睡着了 荡荡 抱娃 小声
+sw_b1_4	m	D	嘘 娃睡着了 娃 抱娃 小声
 sw_b2_1	m	BD	困了 睡着 靠 鼻涕泡 打瞌睡
 sw_b2_2	h	RS	不听不听 捂耳朵 偷听 问号
 sw_e1_1	b	J	举高高 哈哈 嘿咻 举起来
@@ -67,7 +67,7 @@ sw_c1_2	b	B	没脸见人 钻被子 唰 被子 害羞 丢人 躲
 sw_a3_4	m	DR	来了来了 吱 刹车 跑 马上到
 sw_d4_2	m	BD	起不来 闹钟 铃 被窝 赖床 早上
 sw_d3_1	m	D	阿嚏 喷嚏 感冒 眼镜飞
-sw_c3_2	m	BD	在忙 忙 电脑 猫 踩键盘 荡荡 骑头上 乱码
+sw_c3_2	m	BD	在忙 忙 电脑 猫 踩键盘 娃 骑头上 乱码
 sw_d2_1	m	E	偷吃 盯 蛋糕 被抓包 吓
 sw_a2_1	b	ER	吃瓜 咔嚓 西瓜 八卦 看热闹 瞟
 sw_a3_3	b	T	好冷 暖 贴贴 冷 爱心 唔
@@ -101,7 +101,7 @@ comfort_pat_more	b	HS	摸摸头 摸头 还要 安慰 头发炸
 comfort_swat_cloud	h	H	乌云 下雨 拍飞 安慰 不开心
 hungry_him_bun_toss	m	E	饿了 啊 包子 抛 张嘴 喂
 hungry_her_mixian	h	E	饿 饿了 米线 小锅米线 火 吃饭
-fine_him_no_problem	m	HR	没问题的 不用担心 大拇指 电脑着火 荡荡 骑头上
+fine_him_no_problem	m	HR	没问题的 不用担心 大拇指 电脑着火 娃 骑头上
 fine_her_tape	h	H	不用担心 胶布 眉头 皱眉 别皱眉 胶带
 q_duo_tilt	b	R	问号 歪头 疑问 什么 不懂
 cry_him_hiccup	m	B	哇啊啊啊 大哭 哭 眼泪 打嗝 嚎啕
@@ -117,12 +117,12 @@ broke_ghost	m	B	崩溃 灵魂出窍 魂飞了
 broke_melt	m	B	崩溃 化了 融化 一滩 瘫
 phones_tietie	b	TX	手机贴贴 手机 充电 屏保 两个手机
 hard_hug	m	BT	抱抱自己 自己抱 可怜
-hard_load	m	B	我太难了 压垮 荡荡 猫 电脑 好累
+hard_load	m	B	我太难了 压垮 娃 猫 电脑 好累
 hard_candle	m	B	我太难了 燃尽 蜡烛 火 烧完
 hard_battery	m	B	我太难了 没电 电池
-sos_flag	m	BS	老婆救我 白旗 投降 荡荡 电脑 哭
-sos_flood	m	BS	老婆救我 淹 水 游泳圈 荡荡 鸭子 电脑
-sos_flare	m	BS	老婆救我 SOS 信号枪 求救 荡荡
+sos_flag	m	BS	老婆救我 白旗 投降 娃 电脑 哭
+sos_flood	m	BS	老婆救我 淹 水 游泳圈 娃 鸭子 电脑
+sos_flare	m	BS	老婆救我 SOS 信号枪 求救 娃
 nope_list	m	SR	不要嘛 不要 清单 扔 拒绝
 blind_glasses	m	RB	瞎了 眼镜跑了 手机 没眼看
 morning_fail	b	D	早安 早 起床 太阳 床 被子 赖床
@@ -159,8 +159,8 @@ miss_case	m	XS	带我一起走嘛 行李箱 抱箱子 拖走 哭 别走
 miss_bag	m	XS	把我也带走嘛 包 钻包 装进包
 stay_koala	m	XST	不想走嘛 不想走 树袋熊 挂身上 抱住
 stay_melt	m	XS	不想走 大福 融化 粘地上 麻薯
-wait_row	m	X	乖乖等你回来 全家 荡荡 猫 排排坐 等
-wait_screen	m	XT	隔着屏幕贴贴 屏幕 视频 荡荡 猫 平板
+wait_row	m	X	乖乖等你回来 全家 娃 猫 排排坐 等
+wait_screen	m	XT	隔着屏幕贴贴 屏幕 视频 娃 猫 平板
 glad	m	JX	看到你就高兴 太阳 高兴 爱心
 happy	h	H	做人呢最重要的就是开心啦 开心啦 捏嘴角 开导 乌云 笑一个
 hug	m	H	抱抱生病的老婆 生病 感冒 毯子 冰袋 发烧
@@ -199,7 +199,7 @@ t12	h	SX	老公 喊 叫老公
 right	m	KR	老婆又对了 对 打勾 你说得对
 thanks	b	KR	谢谢 扒边框 冒头 感谢
 cheer	m	KD	老婆拉屎加油 拉屎 马桶 啦啦队 加油 便便
-t16	b	T	全家贴贴 全家 荡荡 猫
+t16	b	T	全家贴贴 全家 娃 猫
 t15	b	TD	晚安贴贴 晚安 月亮 睡觉
 cute_him_heart_specs	m	SW	可爱嘛 爱心眼镜 捧脸 卖萌
 poke_him_her_finger	m	S	戳戳 戳脸 手指 花
@@ -230,7 +230,7 @@ s03	h	W	波浪 软 音乐 跳舞
 s05	h	W	我好美 撩头发 星星 自恋
 s07	h	WR	略略略 吐舌头 鬼脸
 s08	h	W	扭一扭 扭 晃
-t17	b	D	猫猫 荡荡 追猫 猫
-t18	b	T	抱抱 荡荡 要抱抱 娃
+t17	b	D	猫猫 娃 追猫 猫
+t18	b	T	抱抱 娃 要抱抱
 t19	h	TR	贴到猫了 猫 盾牌 挡
-t20	b	R	嗯收到 收到 猫 Luna 好的 知道了
+t20	b	R	嗯收到 收到 猫 好的 知道了
