@@ -25,7 +25,6 @@ for b in batches:
     if sid not in seen: seen.add(sid); sets.append({'id':sid,'name':SETS[sid][0]})
     for f,title in b['items']:
         i=f[:-4]; r=proc[i]; w,c,k=meta[i]
-        title=title.replace('Luna 收到','猫收到').replace('（Luna）','（猫）').replace('Luna','猫').replace('荡荡','娃')
         parts=[x.strip() for x in title.split('·')]
         if parts[0]=='她安慰我' and len(parts)>1: parts=parts[1:]+['她安慰我']
         name=parts[0]; desc=' · '.join(parts[1:])
