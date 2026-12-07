@@ -85,6 +85,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .sheet .row { display: flex; gap: 10px; }
 .sheet .row .btn { flex: 1; }
 .sheet .row .btn.go { flex: 2; }
+#bkBox { display: flex; flex-direction: column; gap: 10px; }
+#bkText { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--field); color: var(--ink); font: inherit; font-size: 16px; padding: 10px 12px; resize: vertical; overflow-wrap: anywhere; }
+#bkText:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+#bkMsg { color: var(--ink); }
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .who .btn { height: 64px; font-size: 18px; }
 .who .btn[aria-pressed="true"] { background: var(--mint); border-color: var(--leaf); color: var(--leaf); font-weight: 600; }
@@ -124,6 +128,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
   <div class="sheet">
     <div><h3>设置</h3><p id="setInfo"></p></div>
     <p id="setTip">想放到主屏幕：点 Chrome 右上角「⋮」，选「添加到主屏幕」。</p>
+    <div class="row">
+      <button class="btn" id="bkOut" type="button">备份收藏</button>
+      <button class="btn" id="bkIn" type="button">恢复收藏</button>
+    </div>
+    <div id="bkBox" hidden>
+      <textarea id="bkText" rows="3" aria-label="备份的那段文字" placeholder="把备份的那段文字粘在这里"></textarea>
+      <div class="row"><button class="btn go" id="bkGo" type="button">恢复</button></div>
+    </div>
+    <p id="bkMsg" role="status" hidden></p>
     <div class="row">
       <button class="btn" id="setInstall" type="button" hidden>装到主屏幕</button>
       <button class="btn" id="setClose" type="button">好了</button>
@@ -388,11 +401,61 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 function openSetup() {
   $('setTip').hidden = matchMedia('(display-mode: standalone)').matches || !$('setInstall').hidden;
   $('setInfo').textContent = data ? ('一共 ' + data.items.length + ' 张，已存到手机 ' + [...cached].filter(u => u.startsWith('g/')).length + ' 张。') : '';
+  $('bkBox').hidden = true; $('bkMsg').hidden = true; $('bkText').value = '';
   $('setup').showModal();
 }
 $('setClose').onclick = () => $('setup').close();
 $('setInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('setInstall').hidden = true; };
 $('me').onclick = openSetup;
+
+/* ---------- backup: favourites travel as one short piece of text ---------- */
+const bkSay = t => { $('bkMsg').textContent = t; $('bkMsg').hidden = false; };
+const okId = x => typeof x === 'string' && /^[\w.-]{1,40}$/.test(x);
+function backupText() {
+  const body = btoa(JSON.stringify({ f: [...fav], r: recent })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return '贴贴表情收藏备份（' + fav.size + ' 张）\n换手机后：打开贴贴表情，点「设置」→「恢复收藏」，把这一整段粘进去。\nTT1:' + body;
+}
+$('bkOut').onclick = async () => {
+  $('bkBox').hidden = true;
+  if (!fav.size && !recent.length) { bkSay('还没有收藏，没什么可备份的。'); return; }
+  const text = backupText();
+  if (navigator.share) {
+    try { await navigator.share({ text }); bkSay('已交出去。发给自己或文件传输助手，换手机时找得到就行。'); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); bkSay('已复制。找个地方粘贴存好，比如发给文件传输助手。'); }
+  catch (e) { $('bkText').value = text; $('bkBox').hidden = false; $('bkGo').hidden = true; bkSay('长按上面这段文字，全选复制，找个地方存好。'); }
+};
+$('bkIn').onclick = () => { $('bkText').value = ''; $('bkGo').hidden = false; $('bkBox').hidden = false; $('bkMsg').hidden = true; $('bkText').focus(); };
+$('bkGo').onclick = () => {
+  const m = /TT1:([A-Za-z0-9_-]+)/.exec($('bkText').value);
+  let obj = null;
+  if (m) { try { obj = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) {} }
+  if (!obj || !Array.isArray(obj.f)) { bkSay('没认出来。要把备份的那一整段都粘进来，包括「TT1:」开头的那一串。'); return; }
+  const before = fav.size;
+  for (const id of obj.f.filter(okId).slice(0, 5000)) fav.add(id);
+  store.set('tt.fav', [...fav]);
+  if (Array.isArray(obj.r)) { recent = [...new Set([...recent, ...obj.r.filter(okId)])].slice(0, 12); store.set('tt.recent', recent); }
+  render();
+  $('bkBox').hidden = true;
+  bkSay('恢复好了：加回 ' + (fav.size - before) + ' 张，现在一共收藏 ' + fav.size + ' 张。');
+};
+
+/* ---------- back key: step back inside the app first, leave only on a second press ---------- */
+let guarded = false, exitTimer = 0;
+const guard = () => { try { history.pushState({ tt: 1 }, ''); guarded = true; } catch (e) {} };
+const firstTouch = () => { if (!guarded) guard(); removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); };
+addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
+addEventListener('popstate', () => {
+  if (!guarded) return;
+  const open = document.querySelector('dialog[open]');
+  if (open) { open.close(); guard(); return; }
+  if (query || $('q').value) { $('q').value = ''; query = ''; $('q').blur(); render(); scrollTo(0, 0); guard(); return; }
+  if (tab !== 'all') { setTab('all'); guard(); return; }
+  guarded = false;
+  toast('再按一次返回就退出', null, null, 2000);
+  clearTimeout(exitTimer); exitTimer = setTimeout(guard, 2000);
+});
 
 /* ---------- search box ---------- */
 $('q').addEventListener('input', () => { const q = norm($('q').value); if (q === query) return; query = q; render(); scrollTo(0, 0); });
