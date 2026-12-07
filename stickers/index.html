@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="tt-build" content="20261206d">
+<meta name="tt-build" content="20261206e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>贴贴表情</title>
@@ -65,6 +65,15 @@ h2 span { font-weight: 400; }
 .cell .nm { color: var(--ink); }
 .cell.fav .nm::before { content: "★ "; color: var(--leaf); }
 .cell.pending img { opacity: .55; }
+.cell { position: relative; }
+.cell.sel { background: color-mix(in srgb, var(--leaf) 16%, transparent); }
+.cell.sel::after { content: attr(data-n); position: absolute; top: 4px; right: 4px; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 11px; background: var(--leaf); color: var(--on-leaf); font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
+#selBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--ground); border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+#selBar[hidden] { display: none; }
+#selBar #selInfo { flex: 1; font-size: 14px; }
+#selBar .btn { flex: none; }
+body.selecting { padding-bottom: 72px; }
+body.selecting #toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
 .strip { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
 .strip::-webkit-scrollbar { display: none; }
@@ -110,9 +119,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
   <div class="tabs" id="tabs" role="tablist"></div>
 </header>
 <p class="note warn" id="wx" hidden>微信里打不开分享。点右上角「⋯」，选「在浏览器打开」，用 Chrome 打开这一页。</p>
-<p class="note" id="hint" hidden>点一下就发，长按看大图和收藏。</p>
+<p class="note" id="hint" hidden>点一下就发，长按看大图、收藏、多选。</p>
 <p class="note" id="sync" hidden></p>
 <main id="main"><div class="empty"><p>正在取表情…</p></div></main>
+
+<div id="selBar" hidden>
+  <span id="selInfo" role="status"></span>
+  <button class="btn" id="selCancel" type="button">取消</button>
+  <button class="btn go" id="selGo" type="button">发到微信</button>
+</div>
 
 <dialog id="sheet">
   <div class="sheet">
@@ -121,6 +136,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
     <div class="row">
       <button class="btn" id="shFav" type="button">收藏</button>
       <button class="btn go" id="shSend" type="button">发到微信</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="shMulti" type="button">多选，几张一起发</button>
     </div>
   </div>
 </dialog>
@@ -367,7 +385,7 @@ let press = null, suppressClick = false;
 $('main').addEventListener('pointerdown', e => {
   const c = e.target.closest('.cell'); if (!c) return;
   suppressClick = false;
-  press = { id: c.dataset.id, x: e.clientX, y: e.clientY, t: setTimeout(() => { suppressClick = true; press = null; openSheet(byId.get(c.dataset.id)); if (navigator.vibrate) navigator.vibrate(12); }, 480) };
+  press = { id: c.dataset.id, x: e.clientX, y: e.clientY, t: setTimeout(() => { suppressClick = true; press = null; if (selMode) { toggleSel(byId.get(c.dataset.id)); return; } openSheet(byId.get(c.dataset.id)); if (navigator.vibrate) navigator.vibrate(12); }, 480) };
 });
 const cancelPress = () => { if (press) { clearTimeout(press.t); press = null; } };
 $('main').addEventListener('pointermove', e => { if (press && (Math.abs(e.clientX - press.x) > 10 || Math.abs(e.clientY - press.y) > 10)) cancelPress(); });
@@ -377,8 +395,60 @@ $('main').addEventListener('contextmenu', e => { if (e.target.closest('.cell')) 
 $('main').addEventListener('click', e => {
   const c = e.target.closest('.cell'); if (!c) return;
   if (suppressClick) { suppressClick = false; return; }
-  const it = byId.get(c.dataset.id); if (it) send(it);
+  const it = byId.get(c.dataset.id); if (!it) return;
+  if (selMode) toggleSel(it); else send(it);
 });
+
+/* ---------- several at once ---------- */
+const SEL_MAX = 9;
+let selMode = false, sel = [];
+function markSel() {
+  for (const el of document.querySelectorAll('.cell')) {
+    const n = sel.indexOf(el.dataset.id);
+    el.classList.toggle('sel', selMode && n >= 0);
+    if (selMode && n >= 0) el.dataset.n = n + 1; else delete el.dataset.n;
+  }
+  $('selBar').hidden = !selMode; document.body.classList.toggle('selecting', selMode);
+  $('selInfo').textContent = sel.length ? ('已选 ' + sel.length + ' 张，按点的顺序发') : '点表情来选，最多 ' + SEL_MAX + ' 张';
+  $('selGo').disabled = !sel.length;
+  $('selGo').textContent = sel.length > 1 ? ('发这 ' + sel.length + ' 张') : '发到微信';
+}
+function startSel(it) { selMode = true; sel = it ? [it.id] : []; markSel(); }
+function endSel() { selMode = false; sel = []; markSel(); }
+function toggleSel(it) {
+  if (!it) return;
+  const n = sel.indexOf(it.id);
+  if (n >= 0) sel.splice(n, 1);
+  else if (sel.length >= SEL_MAX) { toast('一次最多 ' + SEL_MAX + ' 张', null, null, 2500); return; }
+  else sel.push(it.id);
+  markSel();
+}
+async function sendMany() {
+  const items = sel.map(id => byId.get(id)).filter(Boolean);
+  if (!items.length) return;
+  if (items.length === 1) { endSel(); send(items[0]); return; }
+  if (!navigator.canShare) { toast('这个浏览器发不了动图。用 Chrome 打开这一页。', null, null, 5000); return; }
+  let files;
+  try {
+    if (items.some(it => !cached.has(it.g))) toast('正在取这几张…', null, null, 20000);
+    files = await Promise.all(items.map(async (it, i) => new File([await blobFor(it)], (i + 1) + '_' + it.n.replace(/[\\/:*?"<>|]/g, '') + '.gif', { type: 'image/gif' })));
+  } catch (e) { toast('有的还没存到手机，现在也连不上。联网后再试。', null, null, 5000); return; }
+  if (!navigator.canShare({ files })) { toast('这个浏览器不让一次发几张。一张一张发吧。', null, null, 5000); return; }
+  try {
+    await navigator.share({ files });
+    const ids = items.map(it => it.id);
+    recent = [...ids.slice().reverse(), ...recent.filter(x => !ids.includes(x))].slice(0, 12); store.set('tt.recent', recent);
+    endSel();
+    toast('已交给微信：' + items.length + ' 张');
+    if (tab === 'all' && !query) render();
+  } catch (e) {
+    if (e && e.name === 'AbortError') toast('没发出去', null, null, 2500);
+    else toast('一起发没成功。一张一张发吧。', null, null, 5000);
+  }
+}
+$('selCancel').onclick = endSel;
+$('selGo').onclick = sendMany;
+{ const render0 = render; render = function () { render0.apply(this, arguments); markSel(); }; }
 
 /* ---------- sheet ---------- */
 let sheetItem = null;
@@ -394,6 +464,7 @@ function openSheet(it) {
 }
 $('shFav').onclick = () => { toggleFav(sheetItem); $('shFav').textContent = fav.has(sheetItem.id) ? '取消收藏' : '收藏'; };
 $('shSend').onclick = () => { const it = sheetItem; $('sheet').close(); send(it); };
+$('shMulti').onclick = () => { const it = sheetItem; $('sheet').close(); startSel(it); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 /* ---------- setup ---------- */
@@ -451,6 +522,7 @@ addEventListener('popstate', () => {
   if (!guarded) return;
   const open = document.querySelector('dialog[open]');
   if (open) { open.close(); guard(); return; }
+  if (selMode) { endSel(); guard(); return; }
   if (query || $('q').value) { $('q').value = ''; query = ''; $('q').blur(); render(); scrollTo(0, 0); guard(); return; }
   if (tab !== 'all') { setTab('all'); guard(); return; }
   guarded = false;
