@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贴贴发微信（试验）</title>
+<meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#221d18" media="(prefers-color-scheme: dark)">
+<style>
+/* Layout: one phone-width column, a 2x2 grid of stickers, whole card is the button. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6efe3, #221d18);
+  --paper: light-dark(#fffdf8, #2e2721);
+  --ink: light-dark(#3a332c, #f1e9dc);
+  --muted: light-dark(#7d705f, #b3a792);
+  --line: light-dark(#e3d7c3, #43392f);
+  --stage: light-dark(#ededed, #191919);
+  --ok: light-dark(#2f7d4f, #7fd3a0);
+  --bad: light-dark(#b23b2e, #f09a8f);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+main { max-width: 520px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+.lede { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+#status { margin: 16px 0 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 15px; }
+#status.ok { border-color: var(--ok); }
+#status.bad { border-color: var(--bad); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+button.card { appearance: none; font: inherit; color: inherit; text-align: center; cursor: pointer; background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 8px 8px 10px; }
+button.card:active { transform: scale(.97); }
+button.card:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+button.card[disabled] { opacity: .5; }
+.card img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--stage); border-radius: 10px; }
+.card span { display: block; margin-top: 6px; font-size: 16px; font-weight: 600; }
+h2 { margin: 28px 0 0; font-size: 17px; }
+ol { margin: 8px 0 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>贴贴发微信（试验）</h1>
+  <p class="lede">点一张表情，在弹出的分享里选微信，发给老婆。</p>
+  <p id="status" role="status">正在准备表情…</p>
+  <div class="grid" id="grid"></div>
+  <h2>发出去之后看三件事</h2>
+  <ol>
+    <li>是动的，还是静态图？</li>
+    <li>是像表情那样没有气泡，还是当成一张图片？</li>
+    <li>从点表情到发出去，一共点了几下？</li>
+  </ol>
+</main>
+<script>
+const STICKERS = [
+  { file: 'zouqi.gif', name: '走起' },
+  { file: 'zaishuoyibian.gif', name: '再说一遍' },
+  { file: 'fangdian.gif', name: '放电' },
+  { file: 'taoyanla.gif', name: '讨厌啦' },
+];
+const statusEl = document.getElementById('status');
+const grid = document.getElementById('grid');
+function say(text, cls) { statusEl.textContent = text; statusEl.className = cls || ''; }
+
+// Files are fetched up front so share() runs directly inside the tap.
+const files = new Map();
+async function preload(s) {
+  const res = await fetch(s.file);
+  if (!res.ok) throw new Error(s.file + ' ' + res.status);
+  const blob = await res.blob();
+  files.set(s.file, new File([blob], s.name + '.gif', { type: 'image/gif' }));
+}
+
+async function send(s) {
+  const f = files.get(s.file);
+  if (!f) { say('「' + s.name + '」还没准备好，等一两秒再点。', 'bad'); return; }
+  if (!navigator.canShare || !navigator.canShare({ files: [f] })) {
+    say('这个浏览器不能分享动图文件。请用 Chrome 打开这个页面再试。', 'bad');
+    return;
+  }
+  try {
+    await navigator.share({ files: [f] });
+    say('已交给分享面板：「' + s.name + '」。去微信里看看发出去是什么样。', 'ok');
+  } catch (e) {
+    if (e && e.name === 'AbortError') say('取消了，没发出去。');
+    else say('分享失败：' + (e && e.message ? e.message : e), 'bad');
+  }
+}
+
+for (const s of STICKERS) {
+  const b = document.createElement('button');
+  b.className = 'card';
+  b.type = 'button';
+  const img = document.createElement('img');
+  img.src = s.file; img.alt = s.name;
+  const label = document.createElement('span');
+  label.textContent = s.name;
+  b.append(img, label);
+  b.addEventListener('click', () => send(s));
+  grid.append(b);
+}
+
+Promise.all(STICKERS.map(preload)).then(
+  () => say(navigator.canShare ? '准备好了，点一张试试。' : '这个浏览器不支持分享文件。请用 Chrome 打开。', navigator.canShare ? 'ok' : 'bad'),
+  (e) => say('表情没加载出来：' + e.message + '。刷新一下再试。', 'bad')
+);
+</script>
+</body>
+</html>
