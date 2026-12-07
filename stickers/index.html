@@ -2,6 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
+<meta name="tt-build" content="20261206c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>贴贴表情</title>
@@ -503,6 +504,17 @@ if (/MicroMessenger/i.test(navigator.userAgent)) $('wx').hidden = false;
 if (data) { index(); render(); }
 refresh();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* A newer copy of this page is fetched in the background; say so instead of waiting for the next open. Bump tt-build whenever this file changes. */
+async function checkShell() {
+  try {
+    const mine = document.querySelector('meta[name="tt-build"]').content;
+    const hit = await (await caches.open('tietie-shell-v1')).match('./');
+    if (!hit) return;
+    const m = /name="tt-build" content="([^"]+)"/.exec(await hit.text());
+    if (m && m[1] !== mine) toast('有新版了', '刷新', () => location.reload(), 15000);
+  } catch (e) {}
+}
+if ('caches' in window) { setTimeout(checkShell, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkShell, 3000); }); }
 </script>
 </body>
 </html>
