@@ -59,6 +59,9 @@ h2 span { font-weight: 400; }
 .cell:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .cell img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .cell .nm { display: block; margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell .ds { display: block; min-height: 1.3em; font-size: 11px; line-height: 1.3; color: var(--muted); opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .cell .ds { display: none; }
+.cell .nm { color: var(--ink); }
 .cell.fav .nm::before { content: "★ "; color: var(--leaf); }
 .cell.pending img { opacity: .55; }
 
@@ -170,6 +173,7 @@ function score(it, q) {
   if (it._n === q) return 6;
   if (it._n.includes(q)) return 5;
   for (const t of it._k) if (t === q) return 4;
+  if (q.length === 1) return 0;
   for (const t of it._k) if (t.includes(q)) return 3;
   if (it._d.includes(q)) return 2;
   for (const t of it._k) if (t.length > 1 && q.includes(t)) return 1;
@@ -232,7 +236,8 @@ function cell(it, still) {
   img.src = it.p; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false; img.width = 240; img.height = 240;
   img.onerror = () => { if (img.dataset.on === '1') { img.dataset.on = ''; img.src = it.p; } };
   const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.n;
-  b.append(img, nm);
+  const ds = document.createElement('span'); ds.className = 'ds'; ds.textContent = still ? '' : (it.d || '');
+  b.append(img, nm, ds);
   if (io && !still) io.observe(b);
   return b;
 }
@@ -268,7 +273,15 @@ function render() {
   const preferMine = arr => arr.slice().sort((a, b) => (mine(b) ? 1 : 0) - (mine(a) ? 1 : 0));
   if (query) {
     const hits = data.items.map(it => [score(it, query), it]).filter(x => x[0] > 0).sort((a, b) => (b[0] - a[0]) || ((mine(b[1]) ? 1 : 0) - (mine(a[1]) ? 1 : 0))).map(x => x[1]);
+    let near = [];
+    if (!hits.length && !/^[a-z0-9]+$/.test(query)) {
+      const chars = [...new Set(query)].filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      const need = Math.max(1, Math.ceil(chars.length / 2));
+      near = data.items.map(it => { const hay = it._n + it._k.join('') + it._d; let n = 0; for (const ch of chars) if (hay.includes(ch)) n++; return [n, it]; })
+        .filter(x => x[0] >= need).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
+    }
     if (hits.length) f.append(section('搜到的', hits));
+    else if (near.length) f.append(section('没有完全对上的，最接近的是这些', near, ' '));
     else {
       const raw = $('q').value.trim();
       const box = emptyBox('没搜到「' + raw + '」。', '换个说法试试：画面里的东西（西瓜、被子、猫），或者图上那句话。');
@@ -423,7 +436,7 @@ async function syncMedia() {
 
 /* ---------- start ---------- */
 if (/MicroMessenger/i.test(navigator.userAgent)) $('wx').hidden = false;
-if (store.get('tt.hint', 0) !== 1) $('hint').hidden = false;
+{ const opens = store.get('tt.opens', 0) + 1; store.set('tt.opens', opens); if (store.get('tt.hint', 0) !== 1 && opens <= 3) $('hint').hidden = false; }
 if (data) { index(); render(); }
 refresh();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
