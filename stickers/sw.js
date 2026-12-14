@@ -22,6 +22,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const rel = url.pathname.slice(scope.pathname.length);
 
+  // The page checking itself for a newer version (./?u=...) must reach the network.
+  if (url.searchParams.has('u')) return;
+
   // The sticker list always comes from the network; the page keeps its own copy.
   if (rel === 'stickers.json') return;
 

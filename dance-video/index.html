@@ -2,6 +2,8 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
+<meta name="app-version" content="1.6">
+<meta name="app-date" content="2026-12-13">
 <script src="coi-serviceworker.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EDS视频转换</title>
@@ -114,6 +116,7 @@ video { width: 100%; max-height: 62vh; border-radius: 14px; background: #000; }
 .error { color: var(--bad); font-size: 15px; overflow-wrap: anywhere; }
 .row { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ver { color: var(--muted); font-size: 12px; }
+.ver a { color: inherit; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -203,9 +206,33 @@ video { width: 100%; max-height: 62vh; border-radius: 14px; background: #000; }
     </div>
   </section>
 
-  <p class="ver">版本 13</p>
+  <p class="ver"><span id="ver-text"></span>　<a href="https://github.com/yw5aj/apps/blob/main/dance-video/CHANGELOG.md" target="_blank">更新记录</a></p>
 </main>
 <script src="vendor/ffmpeg/ffmpeg.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
+<script>
+// 版本号和自动更新。改代码时升 app-version（和上面 app.js?v=），并在 CHANGELOG.md 加一行。
+(() => {
+  const meta = (n) => document.querySelector('meta[name="' + n + '"]').content;
+  const VER = meta('app-version');
+  document.getElementById('ver-text').textContent = '版本 v' + VER + ' · ' + meta('app-date');
+  // 切回这个页面时看一眼有没有新版。只在首页、还没选视频时自动刷新，转换中或刚转好时不打断。
+  async function check() {
+    try {
+      if (document.getElementById('step-pick').hidden) return;
+      const html = await (await fetch('./?u=' + Date.now(), { cache: 'no-store' })).text();
+      const m = /name="app-version" content="([^"]+)"/.exec(html);
+      if (!m || m[1] === VER) return;
+      let tried = null; try { tried = localStorage.getItem('dv-upd-tried'); } catch (e) {}
+      if (tried === m[1]) return; // 刷新过一次还是旧的，别反复刷
+      if (document.getElementById('step-pick').hidden) return;
+      try { localStorage.setItem('dv-upd-tried', m[1]); } catch (e) {}
+      location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  document.getElementById('again').addEventListener('click', () => setTimeout(check, 300));
+})();
+</script>
 </body>
 </html>

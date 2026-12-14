@@ -20,9 +20,15 @@
 
 ## Android 版（APK）
 
-有的 app 还有 APK，比如 `dance-video/android/`。每个 APK app：
+现在没有 app 带 APK（EDS视频转换的安卓版 2026-12 删掉了，要找回去看 git 历史）。以后要加的话，每个 APK app：
 
 - 代码放在它自己的目录里，比如 `<目录名>/android/`。
 - 有自己的打包流程 `.github/workflows/<目录名>-android.yml`，只在它的目录有改动时运行，在模拟器里测过才发布。
 - 发布到一个固定的 Release（标签 `<目录名>-apk`），下载地址永远是 `https://github.com/yw5aj/apps/releases/download/<目录名>-apk/<目录名>.apk`。
 - 在 `apps.json` 那一条里加 `"apk": "<下载地址>"`，首页会多一个“下载安卓版”链接。只有 APK、没有网页版的话再加 `"web": false`。
+
+## 版本号和更新记录
+
+每个 app 在自己的 `index.html` 顶部写 `<meta name="app-version">` 和 `<meta name="app-date">`，页面上能看到；
+改动记在自己目录的 `CHANGELOG.md`。**每次改 app 代码都要升一版并加一行。**
+页面切回前台时会自己检查新版（比较 `app-version`），不忙的时候自动刷新。

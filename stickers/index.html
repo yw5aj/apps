@@ -2,7 +2,8 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="tt-build" content="20261206f">
+<meta name="app-version" content="1.4">
+<meta name="app-date" content="2026-12-13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>贴贴表情</title>
@@ -157,6 +158,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
       <div class="row"><button class="btn go" id="bkGo" type="button">恢复</button></div>
     </div>
     <p id="bkMsg" role="status" hidden></p>
+    <p id="setVer"></p>
     <div class="row">
       <button class="btn" id="setInstall" type="button" hidden>装到主屏幕</button>
       <button class="btn" id="setClose" type="button">好了</button>
@@ -482,6 +484,8 @@ function openSetup() {
   $('setTip').hidden = matchMedia('(display-mode: standalone)').matches || !$('setInstall').hidden;
   $('setInfo').textContent = data ? ('一共 ' + data.items.length + ' 张，已存到手机 ' + [...cached].filter(u => u.startsWith('g/')).length + ' 张。') : '';
   $('bkBox').hidden = true; $('bkMsg').hidden = true; $('bkText').value = '';
+  $('setVer').replaceChildren('版本 v' + APP_VER + ' · ' + APP_DATE + '　', Object.assign(document.createElement('a'),
+    { href: 'https://github.com/yw5aj/apps/blob/main/stickers/CHANGELOG.md', target: '_blank', textContent: '更新记录' }));
   $('setup').showModal();
 }
 $('setClose').onclick = () => $('setup').close();
@@ -584,17 +588,27 @@ if (/MicroMessenger/i.test(navigator.userAgent)) $('wx').hidden = false;
 if (data) { index(); render(); }
 refresh();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-/* A newer copy of this page is fetched in the background; say so instead of waiting for the next open. Bump tt-build whenever this file changes. */
+/* 自动更新：切回来时 (1) 重新取表情清单，新表情马上出现；(2) 看页面本身有没有新版。
+   有新版就先把新页面存进离线缓存（不然刷新拿到的还是缓存里的旧页面），再刷新；
+   正打开着对话框或在多选时不打断，只提示。改页面代码时升 app-version，并在 CHANGELOG.md 加一行。 */
+const APP_VER = document.querySelector('meta[name="app-version"]').content;
+const APP_DATE = document.querySelector('meta[name="app-date"]').content;
 async function checkShell() {
   try {
-    const mine = document.querySelector('meta[name="tt-build"]').content;
-    const hit = await (await caches.open('tietie-shell-v1')).match('./');
-    if (!hit) return;
-    const m = /name="tt-build" content="([^"]+)"/.exec(await hit.text());
-    if (m && m[1] !== mine) toast('有新版了', '刷新', () => location.reload(), 15000);
+    const res = await fetch('./?u=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const html = await res.clone().text();
+    const m = /name="app-version" content="([^"]+)"/.exec(html);
+    if (!m || m[1] === APP_VER) return;
+    if ('caches' in window) await (await caches.open('tietie-shell-v1')).put('./', new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+    if (store.get('tt.updTried', '') === m[1]) return; // 刷新过一次还是旧的，别反复刷
+    if (document.querySelector('dialog[open]') || selMode) { toast('有新版了', '刷新', () => location.reload(), 15000); return; }
+    store.set('tt.updTried', m[1]);
+    location.reload();
   } catch (e) {}
 }
-if ('caches' in window) { setTimeout(checkShell, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkShell, 3000); }); }
+setTimeout(checkShell, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); setTimeout(checkShell, 1000); } });
 </script>
 </body>
 </html>
