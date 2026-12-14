@@ -323,7 +323,7 @@ function showDone(queue, done, failed) {
 
 // Keep the tab alive in the background: Android keeps a page running while it plays audio.
 // A 20 Hz tone at very low volume is inaudible on phone speakers.
-let keepAudio = null;
+let keepAudio = null, keepOn = false;
 function keepAliveStart() {
   try {
     if (!keepAudio) {
@@ -335,14 +335,25 @@ function keepAliveStart() {
       for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 20 * i / rate) * 600), true);
       keepAudio = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
       keepAudio.loop = true;
+      // Android 17 can stop background audio; when she comes back to the page mid-conversion, start it again
+      document.addEventListener('visibilitychange', () => {
+        if (keepOn && !document.hidden && keepAudio.paused) keepAliveStart();
+      });
     }
+    keepOn = true;
     const p = keepAudio.play(); if (p && p.catch) p.catch(() => {});
+    // Tell the system this page is actively playing, so the browser keeps its background playback service running
+    if (navigator.mediaSession) { try { navigator.mediaSession.playbackState = 'playing'; } catch (e) { /* older browser */ } }
     if (navigator.mediaSession && window.MediaMetadata) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: '正在转换视频', artist: 'EDS视频转换' });
     }
   } catch (e) { /* conversion still works in the foreground */ }
 }
-function keepAliveStop() { try { if (keepAudio) keepAudio.pause(); } catch (e) { /* nothing to stop */ } }
+function keepAliveStop() {
+  keepOn = false;
+  try { if (keepAudio) keepAudio.pause(); } catch (e) { /* nothing to stop */ }
+  if (navigator.mediaSession) { try { navigator.mediaSession.playbackState = 'none'; } catch (e) { /* older browser */ } }
+}
 
 async function save(it, auto) {
   const filename = outName(it);
