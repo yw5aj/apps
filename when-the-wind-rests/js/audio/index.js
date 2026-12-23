@@ -56,7 +56,7 @@ class GameAudio {
   unlock() {
     if (!hasCtx()) return Promise.resolve(false);
     if (!this.ctx) {
-      this.ctx = new (hasCtx())({ latencyHint: 'interactive' }); this.mx = new Mixer(this.ctx); this._vol(true); this.mx.setMuffle(this.muffle, 0.03);
+      this.ctx = new (hasCtx())({ latencyHint: matchMedia('(pointer:coarse)').matches ? 0.08 : 'balanced' }); this.mx = new Mixer(this.ctx); this._vol(true); this.mx.setMuffle(this.muffle, 0.03);
       this._timer = setInterval(() => this._tick(), 90);
       // 切到后台就停，回来接着放；省电也不会乱
       document.addEventListener('visibilitychange', () => { if (this._paused) return; document.hidden ? this.ctx.suspend() : this.ctx.resume(); });
@@ -71,7 +71,7 @@ class GameAudio {
   _bg() { const ids = Object.keys(SFX), first = ['ui_ok', 'ui_back', 'ui_move', 'text', 'page', 'stamp', 'step_stone']; for (const id of [...first, ...ids.filter((x) => !first.includes(x))]) for (let v = 0; v < SFX[id].vars; v++) bank.request(this._sfxNeed(id, v)); for (const s of ['room', 'wood', 'hall', 'alley', 'valley', 'dead', 'water']) bank.request(irNeed(s, this.ctx.sampleRate));
     for (const s of Object.keys(SONGS)) bank.request({ key: 'c:' + s, sr: 8000, make: () => { getSong(s); return new Float32Array(1); } }); // 顺便把曲谱都编译好
     bank.request({ key: 'end:memo', sr: 8000, make: () => { clearSfxMemo(); return new Float32Array(1); } }); }
-  _sfxNeed(id, v) { return { key: `s:${id}:${v}`, sr: 44100, make: () => renderSfx(id, v) }; }
+  _sfxNeed(id, v) { return { key: `s:${id}:${v}`, sr: 44100, make: () => renderSfx(id, v), job: ['sfx', id, v] }; }
   _vol(now) { if (!this.mx) return; const t = this.ctx.currentTime, V = this._V; for (const [b, k] of [['music', 'music'], ['sfx', 'sfx'], ['amb', 'amb']]) { const x = (V[k] / 0.8) ** 1.6 * V.master; now ? (this.mx[b].gain.value = x) : this.mx[b].gain.setTargetAtTime(x, t, 0.05); } }
   _tick() { if (!this.ctx || this.ctx.state !== 'running') return; const t = this.ctx.currentTime; if (this.cur) this.cur.pump(t + LOOK); for (const a of this.amb.values()) a.tick(t); }
 

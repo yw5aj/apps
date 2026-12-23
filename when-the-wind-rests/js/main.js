@@ -4,7 +4,7 @@ import { grab } from './net.js'
 import { createUI } from './ui/index.js'
 import { onGlobalKey } from './ui/input.js'
 import { setArt } from './ui/artkit.js'
-import { S, resetState, load, save, latestSlot, peek, onState, setFlag, collect, join } from './state.js'
+import { S, resetState, load, save, latestSlot, peek, onState, setFlag, collect, join, storage } from './state.js'
 import { createStory, registerCommand, registerCall, charId, EXPR } from './story/engine.js'
 import { LETTERS, mergeLetters } from './story/letters.js'
 import { createStage } from './game/stage.js'
@@ -189,7 +189,7 @@ async function boot() {
     ['调音', 2, async () => { const a = await soft('./audio/index.js'); const x = a?.audio || a?.default || (a?.music ? a : null); if (x) game.audio = x; const al = await soft('./ui/sounds.js'); if (al) Object.assign(game.ui.sfxAlias, al.default) }],
     ['铺洱海', 4, async () => {
       const cv = $('#gl')
-      if (!opts.stub) try { const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }); game.eng = await m.createEngine({ canvas: cv, quality: Q.get('q') || S.settings.quality, preserve: opts.shot }); game.eng._q = Q.get('q') || S.settings.quality; charMod = await soft('./chars/index.js'); createChar = charMod?.createChar } catch (e) { console.warn('[boot] 引擎起不来，用替身', e) }
+      if (!opts.stub) try { const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }); game.eng = await m.createEngine({ canvas: cv, quality: Q.get('q') || S.settings.quality, preserve: opts.shot, qMem: { get: () => storage.get('autoq'), set: v => storage.set('autoq', v) } }); game.eng._q = Q.get('q') || S.settings.quality; charMod = await soft('./chars/index.js'); createChar = charMod?.createChar } catch (e) { console.warn('[boot] 引擎起不来，用替身', e) }
       if (!game.eng) game.eng = createStubEngine({ canvas: cv.getContext('2d') ? cv : (() => { const c = cv.cloneNode(); cv.replaceWith(c); return c })() })
     }],
     ['理剧本', 1, async () => {

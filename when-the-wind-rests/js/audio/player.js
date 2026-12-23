@@ -7,15 +7,15 @@ const now = () => performance.now();
 
 /** 音色 buffer 仓库。渲染是 generator，分片跑，不卡画面；真来不及时才同步渲染。 */
 export class Bank {
-  constructor() { this.map = new Map(); this.queue = []; this.running = false; this.fast = 0; this.bytes = 0; this.cap = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches ? 48e6 : 80e6; /* 手机少留点旧曲的音色 */ this.stat = { ms: 0, n: 0, sync: 0 }; }
+  constructor() { this.map = new Map(); this.queue = []; this.running = false; this.ws = 0; this.w = null; this.fly = null; this.seq = 0; this.fast = 0; this.bytes = 0; this.cap = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches ? 48e6 : 80e6; /* 手机少留点旧曲的音色 */ this.stat = { ms: 0, n: 0, sync: 0 }; }
   /** 事件 → 它需要的 buffer 描述 */
   static need(e, tracks) {
-    if (e.notes) { const id = tracks[e.tid].inst; return { key: 'p:' + e.key, sr: INST[id].sr, make: () => INST[id].render(e.notes) }; }
-    if (e.drum) { const I = INST[e.drum], v = e.rr % I.vars; return { key: `d:${e.drum}:${v}`, sr: I.sr, make: () => I.render(v) }; }
+    if (e.notes) { const id = tracks[e.tid].inst; return { key: 'p:' + e.key, sr: INST[id].sr, make: () => INST[id].render(e.notes), job: ['inst', id, e.notes] }; }
+    if (e.drum) { const I = INST[e.drum], v = e.rr % I.vars; return { key: `d:${e.drum}:${v}`, sr: I.sr, make: () => I.render(v), job: ['inst', e.drum, v] }; }
     const T = tracks[e.tid], I = INST[T.inst];
     if (!I) throw new Error('没有乐器 ' + T.inst);
     const root = Math.round(e.midi / I.step) * I.step, layer = I.layers > 1 && e.vel > 0.68 ? 1 : 0;
-    return { key: `n:${T.inst}:${root}:${layer}`, sr: I.sr, root, make: () => I.render(root, layer) };
+    return { key: `n:${T.inst}:${root}:${layer}`, sr: I.sr, root, make: () => I.render(root, layer), job: ['inst', T.inst, root, layer] };
   }
   static *asGen(r) { return r && typeof r.next === 'function' ? yield* r : r; }
   get(key) { const e = this.map.get(key); if (e && e.data) { e.used = now(); return e.data; } return null; }
@@ -30,16 +30,23 @@ export class Bank {
   drop(keep) { this.queue = this.queue.filter((e) => { if (e.pri !== 2 || keep.has(e.key)) return true; this.map.delete(e.key); e.resolve(); return false; }); }
   store(e, r) { const ch = Array.isArray(r) ? r : [r]; e.data = { ch, sr: e.sr, root: e.root, bufs: new Map() }; e.gen = null; for (const c of ch) this.bytes += c.byteLength; e.resolve(); this.stat.n++; }
   sync(n) { const e = this.request(n); if (!e.data) { const t = now(); const i = this.queue.indexOf(e); if (i >= 0) this.queue.splice(i, 1); this.store(e, runSync(e.gen || Bank.asGen(e.make()))); this.stat.sync++; this.stat.ms += now() - t; } e.used = now(); return e.data; }
-  kick() { if (this.running) return; this.running = true; setTimeout(() => this.tick(), 0); }
+  kick() { if (!this.ws) { this.ws = 1; startWorker().then((w) => { this.w = w; this.ws = 2; if (w) { w.onmessage = ({ data }) => this.back(data); w.onerror = () => { this.w = null; this.fly = null; this.kick(); }; } this.kick(); }); }
+    if (this.ws === 2) this.send(); if (this.running) return; this.running = true; setTimeout(() => this.tick(), 0); }
+  best(ok) { let b = null; for (const e of this.queue) if (ok(e) && (!b || e.pri < b.pri)) b = e; return b; }
+  take(e) { const i = this.queue.indexOf(e); if (i >= 0) this.queue.splice(i, 1); }
+  /** 交给后台线程：一次只送一件，下一件永远挑最急的 */
+  send() { if (!this.w || this.fly) return; const e = this.best((e) => e.job); if (!e) return; this.take(e); this.fly = e; this.w.postMessage({ n: ++this.seq, job: e.job }); }
+  back({ n, ch, err }) {
+    const e = this.fly; if (n !== this.seq || !e) return; this.fly = null;
+    if (!e.data) { if (ch) { if (this.map.get(e.key) === e) this.store(e, ch); else e.resolve(); } else { console.warn('[audio] 后台合成', e.key, err); e.job = null; this.queue.push(e); this.kick(); } }
+    this.send();
+  }
+  /** 主线程分片：没有后台线程时全靠它；有的话只剩编曲谱这类零活 */
   tick() {
-    const t0 = now(), budget = this.fast > 0 ? 24 : 6;
-    while (this.queue.length && now() - t0 < budget) {
-      let i = 0; for (let k = 1; k < this.queue.length; k++) if (this.queue[k].pri < this.queue[i].pri) i = k;
-      const e = this.queue[i]; e.gen ||= Bank.asGen(e.make());
-      const r = e.gen.next(); if (r.done) { this.queue.splice(this.queue.indexOf(e), 1); this.store(e, r.value); }
-    }
+    const t0 = now(), mine = (e) => !e.job || (this.ws === 2 && !this.w) || (this.ws === 1 && this.fast > 0), budget = this.fast > 0 && !this.w ? 24 : this.w ? 3 : 6;
+    let e; while ((e = this.best(mine)) && now() - t0 < budget) { e.gen ||= Bank.asGen(e.make()); const r = e.gen.next(); if (r.done) { this.take(e); this.store(e, r.value); } }
     this.stat.ms += now() - t0;
-    if (this.queue.length) setTimeout(() => this.tick(), this.fast > 0 ? 0 : 10); else this.running = false;
+    if (this.best(mine)) setTimeout(() => this.tick(), this.fast > 0 && !this.w ? 0 : 16); else this.running = false;
   }
   trim(keep) {
     if (this.bytes < this.cap) return;
@@ -48,8 +55,18 @@ export class Bank {
   /** Float32Array → AudioBuffer（按 context 缓存） */
   buffer(ctx, d) { let b = d.bufs.get(ctx); if (!b) { b = ctx.createBuffer(d.ch.length, d.ch[0].length, d.sr); d.ch.forEach((c, i) => b.copyToChannel(c, i)); d.bufs.set(ctx, b); if (ctx.constructor.name !== 'OfflineAudioContext') d.ch = d.ch.map((c, i) => b.getChannelData(i)); } return b; }
 }
+/** 先按网址起；沙盒 iframe 不让的话，用一小段 blob 引导它去 import；都不行就回主线程 */
+function startWorker() {
+  if (typeof Worker === 'undefined' || typeof document === 'undefined') return Promise.resolve(null);
+  const url = new URL('./worker.js', import.meta.url).href;
+  const start = (src, blob) => new Promise((res) => {
+    let w; const no = () => { clearTimeout(t); try { w?.terminate(); } catch {} if (blob) URL.revokeObjectURL(src); res(null); }, t = setTimeout(no, 6000);
+    try { w = new Worker(src, { type: 'module' }); w.onerror = no; w.onmessage = () => { clearTimeout(t); w.onerror = w.onmessage = null; res(w); }; } catch { no(); }
+  });
+  return start(url).then((w) => { if (w) return w; try { return start(URL.createObjectURL(new Blob([`import ${JSON.stringify(url)}`], { type: 'text/javascript' })), true); } catch { return null; } });
+}
 export const bank = new Bank();
-const irNeed = (space, sr) => ({ key: `ir:${space}:${sr}`, sr, make: () => impulse(sr, SPACES[space]) });
+const irNeed = (space, sr) => ({ key: `ir:${space}:${sr}`, sr, make: () => impulse(sr, SPACES[space]), job: ['ir', space, sr] });
 
 /** 混音台：在线和离线共用同一张图 */
 export class Mixer {

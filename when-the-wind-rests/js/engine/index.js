@@ -12,7 +12,7 @@ import { Fx, FX_KINDS } from './fx.js'
 import { Emitter } from './emitter.js'
 import * as env from './env.js'
 import { Lod, MASK } from './lod.js'
-import { Pacer, AutoQuality, isPhone } from './pace.js'
+import { Pacer, AutoQuality, LADDER, isPhone } from './pace.js'
 import { rebakeGround } from './groundtex.js'
 
 export { TOD, FX_KINDS, placeholderChar, Actor }
@@ -59,7 +59,7 @@ class Engine extends Emitter {
     env.bindEngine(this)
     this._mods = {}
     this.useChars = o.chars !== false; this.useKit = o.kit !== false
-    this.setQuality(o.quality || 'auto')
+    this.qMem = o.qMem; this.setQuality(o.quality || 'auto')
     this.lights.set('noon')
     // 地址栏伸缩：等它停下来再重建缓冲，免得一路卡
     this._ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { const c = o.canvas, small = c.clientWidth === this.w && Math.abs(c.clientHeight - this.h) < this.h * 0.18; this._resizeAt = performance.now() + (small && this.h ? 160 : 0) }) : null; this._ro?.observe(o.canvas)
@@ -75,7 +75,10 @@ class Engine extends Emitter {
   setQuality(q) {
     this.auto = q === 'auto'; const name = this.auto ? guess() : (QUALITY[q] ? q : 'medium')
     this.autoQ = this.auto ? new AutoQuality(name) : null
-    this.scaleStep = 1; this._applyQ(name)
+    this.scaleStep = 1
+    const k = this.auto ? LADDER.findIndex(l => l.join() === this.qMem?.get()) : -1                 // 上次在这台设备上自动降到哪一档，这次直接从那档开始，不用每回先卡几秒
+    if (k > this.autoQ?.i) { this.autoQ.i = k; this.scaleStep = LADDER[k][1]; return this._applyQ(LADDER[k][0]) }
+    this._applyQ(name)
   }
   /** 帧率上限：60（默认）/ 30（省电） */
   setFps(cap) { this.pacer = new Pacer(cap || 60); this.autoQ?.hold() }
@@ -97,7 +100,7 @@ class Engine extends Emitter {
     this._refl?.dispose(); this._refl = null; this._fresh = 2
   }
   _shift([q, k]) { // 自动换挡：先改分辨率再画这一帧，同一次 rAF 里完成，不会闪
-    this.scaleStep = k; if (q !== this.quality) this._applyQ(q, true); else this.resize(true); this.emit('autoquality', { q, k })
+    this.scaleStep = k; if (q !== this.quality) this._applyQ(q, true); else this.resize(true); this.qMem?.set([q, k].join()); this.emit('autoquality', { q, k })
   }
 
   // ---------- 循环 ----------
@@ -222,7 +225,14 @@ class Engine extends Emitter {
   async warm() {
     if (this.lost || this.noWarm) return; const r = this.renderer
     try { r.setRenderTarget(this.post.rts.main); const p = r.compileAsync(this.scene, this.camera); r.setRenderTarget(null); await Promise.race([p, new Promise(f => setTimeout(f, 6000))]) } catch (e) { console.warn('[engine] 预编译', e) }
+    if (this.map) this._dryRun()
     if (this.map && this.running) { this.step(1 / 60); await new Promise(f => requestAnimationFrame(f)) } this._last = 0; this.autoQ?.hold(60)
+  }
+  /** 黑场里把整张图不剔除地画一遍：镜头外的东西也把着色器、网格、影子版本备齐，走过去时不用现编（手机上每编一个能卡一两百毫秒） */
+  _dryRun() {
+    const L = [], H = []; this.scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; L.push(o) } }); this.mapRoot?.traverse(o => { if (!o.visible && !o.userData.proxyOf) { o.visible = true; H.push(o) } })   // 先藏着、演到才露面的也算
+    const occ = this._occ || [], swap = on => { for (const o of occ) if (o.a >= 1) for (const q of o.mats || []) q.m.material = on ? q.cl : q.org }   // 挡住主角时会换成半透明的那套材质，也先编好
+    try { this._fresh = Math.max(1, this._fresh); this.render(); if (occ.length) { occ.forEach(o => this._occMats(o)); swap(true); this._fresh = 1; this.render() } } catch (e) { console.warn('[engine] 预画', e) } finally { swap(false); for (const o of L) o.frustumCulled = true; for (const o of H) o.visible = false; this._fresh = 3 }
   }
   unloadMap() {
     this._tok = null; this._built = false; if (!this.map && !this.mapRoot) return
@@ -364,13 +374,14 @@ class Engine extends Emitter {
   // ---------- 遮挡淡出 ----------
   /** 登记可能挡住主角的物件（主角南边的屋顶、树冠）：挡住时变半透明 */
   addOccluder(obj) { obj.updateMatrixWorld(true); (this._occ ??= []).push({ obj, box: new THREE.Box3().setFromObject(obj), a: 1 }) }
+  _occMats(o) { if (o.mats) return; o.mats = []; o.obj.traverse(m => { if (m.isMesh) { const org = m.material, cl = [].concat(org).map(q => { const n = q.clone(); n.onBeforeCompile = q.onBeforeCompile; n.customProgramCacheKey = q.customProgramCacheKey; n.transparent = true; n.userData.o = q.opacity; return n }); o.mats.push({ m, org, cl: Array.isArray(org) ? cl : cl[0] }) } }) }
   _occluders(dt) {
     if (!this._occ?.length) return; const c = this.camera.position, p = this.player.pos, ray = this._ray ??= new THREE.Ray(), h = this._hv ??= new THREE.Vector3()
     ray.origin.set(p.x, p.y + 0.9, p.z); ray.direction.copy(c).sub(ray.origin).normalize()
     for (const o of this._occ) {
       const want = (o.box.min.z + o.box.max.z) / 2 > p.z && ray.intersectBox(o.box, h) ? 0.22 : 1; if (o.a === want) continue
       o.a = Math.abs(o.a - want) < 0.02 ? want : damp(o.a, want, 9, dt)
-      if (!o.mats) { o.mats = []; o.obj.traverse(m => { if (m.isMesh) { const org = m.material, cl = [].concat(org).map(q => { const n = q.clone(); n.onBeforeCompile = q.onBeforeCompile; n.customProgramCacheKey = q.customProgramCacheKey; n.transparent = true; n.userData.o = q.opacity; return n }); o.mats.push({ m, org, cl: Array.isArray(org) ? cl : cl[0] }) } }) }
+      this._occMats(o)
       for (const q of o.mats) { q.m.material = o.a >= 1 ? q.org : q.cl; for (const n of [].concat(q.cl)) n.opacity = n.userData.o * o.a }
     }
   }

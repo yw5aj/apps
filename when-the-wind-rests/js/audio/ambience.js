@@ -137,8 +137,8 @@ export class AmbLayer {
   }
   async start(fade) {
     const { ctx, bank } = this.h, need = this.def.loops.map(([b]) => b); if (this.def.wind) need.push('wind');
-    await Promise.all(need.map((b) => bank.request({ key: 'a:' + b, sr: BEDS[b].sr, make: BEDS[b].make }, 1).done)); if (this.dead) return;
-    const play = (b) => { const s = ctx.createBufferSource(); s.buffer = bank.buffer(ctx, bank.sync({ key: 'a:' + b, sr: BEDS[b].sr, make: BEDS[b].make })); s.loop = true; s.start(ctx.currentTime, Math.random() * s.buffer.duration); this.src.push(s); return s; };
+    await Promise.all(need.map((b) => bank.request({ key: 'a:' + b, sr: BEDS[b].sr, make: BEDS[b].make, job: ['bed', b] }, 1).done)); if (this.dead) return;
+    const play = (b) => { const s = ctx.createBufferSource(); s.buffer = bank.buffer(ctx, bank.sync({ key: 'a:' + b, sr: BEDS[b].sr, make: BEDS[b].make, job: ['bed', b] })); s.loop = true; s.start(ctx.currentTime, Math.random() * s.buffer.duration); this.src.push(s); return s; };
     for (const [b, dbv] of this.def.loops) { const g = ctx.createGain(); g.gain.value = Math.pow(10, (dbv + 14) / 20); play(b).connect(g).connect(this.g); }
     if (this.def.wind) { // 低吼 + 哨音
       const s = play('wind'); this.w = [[260, 0.7, 1], [820, 2.6, 0.5]].map(([f, q, a]) => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(this.g); return { b, g, f, a }; }); this.nextW = 0;
