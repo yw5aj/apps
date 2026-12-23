@@ -23,7 +23,7 @@ export function jiamaPage(main, ctx) {
   const wall = h('div.wall')
   for (const id of ids) {
     const n = S.jiama.owned[id] || 0, eq = equippedBy(id)
-    wall.append(h('button.nav' + (n ? '' : '.no'), { onclick: () => n ? detail(id) : ui.toast('这块版还没刻出来') }, jiamaEl(id, 96, 144), h('div', n ? J[id].name : '？'), n ? h('span.ct', n) : null, eq.length ? h('span.eq', nameOf(eq[0]).slice(-2) + '带着') : null))
+    wall.append(h('button.nav' + (n ? '' : '.no'), { onclick: () => n ? detail(id) : ui.toast('这块版还没刻出来') }, jiamaEl(id, 96, 144, true), h('div', n ? J[id].name : '？'), n ? h('span.ct', n) : null, eq.length ? h('span.eq', nameOf(eq[0]).slice(-2) + '带着') : null))
   }
   main.append(wall)
   function detail(id) {
@@ -73,10 +73,10 @@ export function peoplePage(main, ctx) {
     const cell = (k, v, ex, w) => h('div' + (w ? '.w2' : ''), h('small', k), h('b', v), ex)
     const bar = v => h('div.barx', h('i', { style: { width: clamp(v) * 100 + '%' } }))
     box.replaceChildren(h('div.ppl', { style: { '--c': inkOf(id) } },
-      h('div.pic', portraitEl(id, 'normal', land ? Math.max(330, Math.min(440, innerHeight * .6)) : 330), h('div.stampname.ink', { style: { '--c': inkOf(id) } }, nameOf(id))),
+      h('div.pic', portraitEl(id, 'normal', land ? Math.max(330, Math.min(440, innerHeight * .6)) : 330, true), h('div.stampname.ink', { style: { '--c': inkOf(id) } }, nameOf(id))),
       h('div', h('div.form', cell('等级', m.lv), cell('攻', Math.round(st.atk)), cell('防', st.def), cell('速', st.spd), cell('心力', `${hp} / ${st.hp}`, bar(hp / st.hp), 1), cell('心得', `${m.exp} / ${need}`, bar(m.exp / need), 1)),
         h('div.h3', '带着的甲马'),
-        h('div.slots', [0, 1, 2].map(i => h('button.nav' + (E[i] ? '.has' : ''), { onclick: () => pick(id, i) }, h('div.sl', E[i] ? jiamaEl(E[i], 80, 120) : '＋'), E[i] ? ui.data.jiama[E[i]]?.name || E[i] : '空着'))),
+        h('div.slots', [0, 1, 2].map(i => h('button.nav' + (E[i] ? '.has' : ''), { onclick: () => pick(id, i) }, h('div.sl', E[i] ? jiamaEl(E[i], 80, 120, true) : '＋'), E[i] ? ui.data.jiama[E[i]]?.name || E[i] : '空着'))),
         h('div.h3', '会的招'),
         h('div.sk', ui.skillsOf(m).map(k => h('div', h('span.co', [k.bang ? `绷+${k.bang}` : '', k.xian ? `闲${k.xian}` : ''].filter(Boolean).join('　')), k.el ? h('span.el', { style: { background: ui.data.el[k.el]?.color } }, ui.data.el[k.el]?.name) : h('span.el', { style: { background: '#8c806c' } }, '无'), h('b', k.name), h('p', k.desc)))))))
   }
@@ -88,6 +88,6 @@ export function peoplePage(main, ctx) {
     const own = Object.keys(S.jiama.owned).filter(i => S.jiama.owned[i] > 0), cur = S.jiama.equipped[who]?.[slot]
     if (!own.length) return ui.toast('还没有甲马')
     const set = id => { equipTo(who, slot, id); ui.snd('stamp'); close(); ctx.refresh() }
-    const close = ctx.pop([h('h3', '带哪一张？'), h('div.wall', { style: { marginTop: '14px' } }, own.map(id => h('button.nav', { onclick: () => set(id) }, jiamaEl(id, 84, 126), h('div', ui.data.jiama[id]?.name || id), h('small', { style: { fontSize: '13px', lineHeight: 1.35, display: 'block' } }, ui.data.jiama[id]?.pdesc || ''), equippedBy(id).length ? h('span.eq', nameOf(equippedBy(id)[0]).slice(-2)) : null))), cur ? h('div.acts', h('button.btn.nav', { onclick: () => set(null) }, '取下来')) : null])
+    const close = ctx.pop([h('h3', '带哪一张？'), h('div.wall', { style: { marginTop: '14px' } }, own.map(id => h('button.nav', { onclick: () => set(id) }, jiamaEl(id, 84, 126, true), h('div', ui.data.jiama[id]?.name || id), h('small', { style: { fontSize: '13px', lineHeight: 1.35, display: 'block' } }, ui.data.jiama[id]?.pdesc || ''), equippedBy(id).length ? h('span.eq', nameOf(equippedBy(id)[0]).slice(-2)) : null))), cur ? h('div.acts', h('button.btn.nav', { onclick: () => set(null) }, '取下来')) : null])
   }
 }

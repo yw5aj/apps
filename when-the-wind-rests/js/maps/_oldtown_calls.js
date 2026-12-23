@@ -4,6 +4,7 @@ import { tween, sfx, cam, fadeAyun } from './_ch3.js'
 import { jiamaArt } from '../art/index.js'
 import { live } from './_town_parts.js'
 import { createChar } from '../chars/index.js'
+import { handCalls } from './_hand.js'
 const lin = t => t, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }
 
 // ───────── 烧甲马 ─────────
@@ -90,4 +91,11 @@ function drumOn(game) {
   c.position.set(0, -.12, .24); c.rotation.x = .5; drum = c; game.eng.player.char?.attach?.('chest', c); game.eng.player.play('strum', { loop: true })?.catch?.(() => {}); setTimeout(() => game.eng.player.unhold(), 900)
 }
 function drumOff(game) { drum?.parent?.remove(drum); drum = null; game.eng.player.unhold() }
-export const calls = { market_sold: () => { live.sold?.() }, akun_demo: akunDemo, drum_on: drumOn, drum_off: drumOff, burn_jiama: burn, sound_returns: soundReturns, tiny_people: tinyPeople, tiny_people_end: tinyEnd, ayun_fade2: g => fadeAyun(g, .45) }
+/** 有人从阿云身上走了过去；走出几步，回头愣了一下 */
+async function passThrough(game) {
+  const y = game.stage.find('ayun'); if (!y || game.opts.fast) return
+  const a = game.eng.addNpc({ id: 'passer', char: 'tourist2', opts: { palette: 1 }, x: y.x + .9, z: y.z + 2.6, face: 'n', talk: false, solid: false }); y.on = false
+  ;(async () => { await a.moveTo(y.x, y.z, { direct: true, speed: 1.7 }); await a.moveTo(y.x - .75, y.z - 1.15, { direct: true, speed: 1.7 }); a.lookAt(y); await tween(.4, null); game.stage.emote('passer', '?'); await tween(2.6, null); await a.moveTo(y.x - 6, y.z - .6, { direct: true, speed: 2 }); a.remove() })()
+  await tween(.9, null)
+}
+export const calls = { ...handCalls, pass_through: passThrough, market_sold: () => { live.sold?.() }, akun_demo: akunDemo, drum_on: drumOn, drum_off: drumOff, burn_jiama: burn, sound_returns: soundReturns, tiny_people: tinyPeople, tiny_people_end: tinyEnd, ayun_fade2: g => fadeAyun(g, .45) }

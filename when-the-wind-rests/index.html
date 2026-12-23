@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b2632">
-<meta name="app-version" content="1.5">
-<meta name="app-date" content="2026-12-22">
+<meta name="app-version" content="1.6">
+<meta name="app-date" content="2026-12-23">
 <title>等风停 · When the Wind Rests</title>
 <meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
 <meta property="og:title" content="等风停">
@@ -72,6 +72,7 @@
 <link rel="modulepreload" href="./js/ui/hud.js">
 <link rel="modulepreload" href="./js/ui/menu.js">
 <link rel="modulepreload" href="./js/ui/title.js">
+<link rel="modulepreload" href="./js/game/finds.js">
 <link rel="modulepreload" href="./js/engine/globals.js">
 <link rel="modulepreload" href="./js/engine/lighting.js">
 <link rel="modulepreload" href="./js/engine/post.js">
@@ -89,6 +90,7 @@
 <link rel="modulepreload" href="./js/chars/rig.js">
 <link rel="modulepreload" href="./js/chars/clips.js">
 <link rel="modulepreload" href="./js/chars/material.js">
+<link rel="modulepreload" href="./js/chars/face.js">
 <link rel="modulepreload" href="./js/chars/load.js">
 <link rel="modulepreload" href="./js/chars/beasts.js">
 <link rel="modulepreload" href="./js/kit/core.js">
@@ -116,7 +118,7 @@
 <link rel="modulepreload" href="./js/ui/pages/bag.js">
 <link rel="modulepreload" href="./js/ui/pages/map.js">
 <link rel="modulepreload" href="./js/ui/pages/system.js">
-<link rel="modulepreload" href="./js/chars/face.js">
+<link rel="modulepreload" href="./js/data/finds.js">
 <link rel="modulepreload" href="./js/chars/hooks.js">
 <link rel="modulepreload" href="./js/chars/palettes.js">
 <link rel="modulepreload" href="./js/kit/dye.js">
@@ -154,7 +156,7 @@
 <link rel="modulepreload" href="./js/art/hands.js">
 <link rel="modulepreload" href="./js/art/portraits/parts.js">
 <link rel="modulepreload" href="./js/audio/songs/motifs.js">
-<script type="application/json" id="rest">["js/maps/_ch3.js","js/maps/_ch3_moments.js","js/maps/_coast.js","js/maps/_cs_day.js","js/maps/_cs_papercut.js","js/maps/_cs_snow.js","js/maps/_cs_vista.js","js/maps/_ep.js","js/maps/_fog_folk.js","js/maps/_fog_logic.js","js/maps/_folk.js","js/maps/_lake.js","js/maps/_maze.js","js/maps/_maze_logic.js","js/maps/_oldtown_calls.js","js/maps/_oldtown_life.js","js/maps/_seafloor.js","js/maps/_shop_parts.js","js/maps/_stall.js","js/maps/_stealth.js","js/maps/_sz.js","js/maps/_town_parts.js","js/maps/_week.js","js/maps/_west.js","js/maps/cangshan.js","js/maps/dye/cabinet.js","js/maps/dye/cloth.js","js/maps/dye/touch.js","js/maps/dye/workshop.js","js/maps/erhai_road.js","js/maps/hotel.js","js/maps/maze_dye.js","js/maps/maze_fog.js","js/maps/maze_wind.js","js/maps/office.js","js/maps/oldtown.js","js/maps/pier.js","js/maps/plane.js","js/maps/ride/game.js","js/maps/ride/photo.js","js/maps/ride/props.js","js/maps/ride/strip.js","js/maps/seabed.js","js/maps/shop.js","js/maps/shuanglang.js","js/maps/zhoucheng.js","js/battle/acts.js","js/battle/ai.js","js/battle/core.js","js/battle/foe.js","js/battle/fx.js","js/battle/grow.js","js/battle/index.js","js/battle/props.js","js/battle/ui.js","js/battle/view.js","js/chars/data/akun.js","js/chars/data/anai.js","js/chars/data/ayun.js","js/chars/data/cat.js","js/chars/data/child1.js","js/chars/data/child2.js","js/chars/data/cormorant.js","js/chars/data/dapeng.js","js/chars/data/duansanye.js","js/chars/data/luozong.js","js/chars/data/luyiming.js","js/chars/data/monk.js","js/chars/data/shiluozi.js","js/chars/data/sufen.js","js/chars/data/tourist1.js","js/chars/data/tourist2.js","js/chars/data/tourist3.js","js/chars/data/tourist4.js","js/chars/data/villager1.js","js/chars/data/villager2.js","js/chars/data/villager3.js","js/chars/data/villager4.js","js/chars/data/xiaolin.js","js/chars/data/xiaoman.js","js/chars/data/zhouyi.js","js/data/balance.js","js/data/enemies.js","js/data/troops.js","js/ui/mini/akun.js","js/ui/mini/futureletter.js","js/ui/mini/print.js","js/ui/mini/shoudao.js","js/ui/mini/wipe.js"]</script>
+<script type="application/json" id="rest">["js/maps/_ch3.js","js/maps/_ch3_moments.js","js/maps/_coast.js","js/maps/_cs_day.js","js/maps/_cs_papercut.js","js/maps/_cs_snow.js","js/maps/_cs_vista.js","js/maps/_ep.js","js/maps/_fog_folk.js","js/maps/_fog_logic.js","js/maps/_folk.js","js/maps/_hand.js","js/maps/_lake.js","js/maps/_maze.js","js/maps/_maze_logic.js","js/maps/_oldtown_calls.js","js/maps/_oldtown_life.js","js/maps/_seafloor.js","js/maps/_shop_parts.js","js/maps/_stall.js","js/maps/_stealth.js","js/maps/_sz.js","js/maps/_town_parts.js","js/maps/_week.js","js/maps/_west.js","js/maps/cangshan.js","js/maps/dye/cabinet.js","js/maps/dye/cloth.js","js/maps/dye/touch.js","js/maps/dye/workshop.js","js/maps/erhai_road.js","js/maps/hotel.js","js/maps/maze_dye.js","js/maps/maze_fog.js","js/maps/maze_wind.js","js/maps/office.js","js/maps/oldtown.js","js/maps/pier.js","js/maps/plane.js","js/maps/ride/game.js","js/maps/ride/photo.js","js/maps/ride/props.js","js/maps/ride/strip.js","js/maps/seabed.js","js/maps/shop.js","js/maps/shuanglang.js","js/maps/zhoucheng.js","js/battle/acts.js","js/battle/ai.js","js/battle/core.js","js/battle/foe.js","js/battle/fx.js","js/battle/grow.js","js/battle/index.js","js/battle/props.js","js/battle/ui.js","js/battle/view.js","js/audio/conv.js","js/chars/data/akun.js","js/chars/data/anai.js","js/chars/data/ayun.js","js/chars/data/cat.js","js/chars/data/child1.js","js/chars/data/child2.js","js/chars/data/cormorant.js","js/chars/data/dapeng.js","js/chars/data/duansanye.js","js/chars/data/luozong.js","js/chars/data/luyiming.js","js/chars/data/monk.js","js/chars/data/shiluozi.js","js/chars/data/sufen.js","js/chars/data/tourist1.js","js/chars/data/tourist2.js","js/chars/data/tourist3.js","js/chars/data/tourist4.js","js/chars/data/villager1.js","js/chars/data/villager2.js","js/chars/data/villager3.js","js/chars/data/villager4.js","js/chars/data/xiaolin.js","js/chars/data/xiaoman.js","js/chars/data/zhouyi.js","js/data/balance.js","js/data/enemies.js","js/data/troops.js","js/ui/mini/akun.js","js/ui/mini/futureletter.js","js/ui/mini/print.js","js/ui/mini/shoudao.js","js/ui/mini/wipe.js"]</script>
 <!--/preload-->
 </head>
 <body>

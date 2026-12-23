@@ -7,6 +7,7 @@ import * as T from './_town_parts.js'
 import { tuneTod, tween, sfx, skits, pickup, pickRules, G } from './_ch3.js'
 import { cullFar } from './_oldtown_life.js'
 import { EP, setupEp } from './_ep.js'
+import { handCalls } from './_hand.js'
 
 const f = () => S.flags, has = id => S.party.some(p => p.id === id)
 const RX = -5.4, RZ = -1.2                                          // 铺子中心
@@ -45,9 +46,9 @@ const def = {
     feast: { x: 2.05, z: .15, face: 1.35 }, future: { x: -5.6, z: 2.8, face: 'n' }, yard: { x: .4, z: -1.2, face: 'e' },
   },
   points: {
-    door: { x: -6.25, z: 2.75, face: 2.5 }, door_in: { x: -5.55, z: 1.92, face: 's' }, counter: { x: -4.7, z: -1.05, face: 'n' }, counter_l: { x: -5.5, z: -1.1, face: .5 }, counter2: { x: -3.5, z: -1, face: 'n' }, counter_in: { x: -4.7, z: -2.85, face: 's' }, backdoor: { x: -1.3, z: -1.3, face: 'w' }, stairs: { x: -9.1, z: -.7, face: 's' },
-    letter: { x: -4.5, z: -1.6, y: .9 }, table: { x: 3.15, z: .05, face: 1.2 }, table2: { x: 5.25, z: .1, face: -1.2 }, table3: { x: 4.2, z: -1, face: 's' },
-    wash: { x: 2.05, z: 1.75, face: -1.3 }, wash_cam: { x: 3.3, z: 1 }, pr_xm: { x: 7.9, z: 1.7, face: -2.6 }, pr_an: { x: 6.1, z: .55, face: 'e' }, door_cam: { x: -5.4, z: 2.7 }, fix0: { x: 1.2, z: .2, face: 'e' }, fix1: { x: 3.3, z: 1.6, face: 1.2 }, fix2: { x: 5.5, z: 1.5, face: -1.3 }, fix_cam: { x: 4.4, z: 1.7 }, tea_cam: { x: 4.2, z: .7 }, feast_door: { x: -.2, z: -1.2, face: 'e' }, feast_luo: { x: 7.7, z: 1.5, face: -2 }, feast_cam: { x: 4.4, z: 1 },
+    door: { x: -6.25, z: 2.75, face: 2.5 }, door_in: { x: -5.55, z: 1.92, face: 's' }, counter: { x: -4.7, z: -1.05, face: 'n' }, counter_w: { x: -5.5, z: -1.08, face: 2.75 }, fix_in: { x: -3.45, z: -2.82, face: 's' }, shelf_in: { x: -2.75, z: -3.0, face: 2.5 }, counter_l: { x: -5.5, z: -1.1, face: .5 }, counter2: { x: -3.5, z: -1, face: 'n' }, counter_in: { x: -4.7, z: -2.85, face: 's' }, backdoor: { x: -1.3, z: -1.3, face: 'w' }, stairs: { x: -9.1, z: -.7, face: 's' },
+    letter: { x: -4.25, z: -1.6, y: .9 }, table: { x: 3.15, z: .05, face: 1.2 }, table2: { x: 5.25, z: .1, face: -1.2 }, tea_back: { x: 3.55, z: -1.55, face: .5 }, table3: { x: 4.2, z: -1, face: 's' },
+    wash: { x: 2.05, z: 1.75, face: -1.3 }, wash_cam: { x: 3.3, z: 1 }, pr_xm: { x: 7.9, z: 1.7, face: -2.6 }, pr_zy: { x: 6.55, z: 1.85, face: 1.6 }, pr_cam: { x: 7.1, z: 1.3 }, pr_an: { x: 6.1, z: .55, face: 'e' }, door_cam: { x: -5.4, z: 2.7 }, fix3: { x: 4.85, z: 1.38, face: -.75 }, fix4: { x: 3.95, z: 1.38, face: .75 }, fix0: { x: 1.2, z: .2, face: 'e' }, fix1: { x: 3.3, z: 1.6, face: 1.2 }, fix2: { x: 5.5, z: 1.5, face: -1.3 }, fix_cam: { x: 4.4, z: 1.7 }, tea_cam: { x: 4.2, z: .7 }, feast_door: { x: -.2, z: -1.2, face: 'e' }, feast_luo: { x: 7.7, z: 1.5, face: -2 }, feast_cam: { x: 4.4, z: 1 },
   },
   async build(ctx) {
     const { kit, env, scene, eng } = ctx, P = kit.place, m = mood(spawn), F = f(), night = has3(m), list = [], put = (o, x, z, r = 0, y = 0, s = 1) => { list.push(P(o, x, z, r, y, s)); return o }
@@ -66,10 +67,10 @@ const def = {
     list.push(P(T.wallPaper({ lines: ['退件'], w: .42, h: .2, y: 0, big: 26 }), -7.85, -3.76, 0, .98))
     ctx.add(U.clock(), -6.45, -3.98); put(kit.letterWall({ w: 3.6, h: 2.25 }), -4.1, -3.98); put(kit.shelf({ w: 1.15, h: 2.12, fill: 'mixed', rows: 5 }), -1.62, -3.98)
     put(kit.counter({ w: 3.3 }), -4.7, -1.98); put(U.stairs(), -9.36, -1.35); put(kit.rug({ w: 2.6, d: 1.5 }), -5.2, .25); put(kit.parcels({ n: 7, w: 1.5 }), -2.1, .95, -.1); put(kit.catHouse({ name: '周二' }), -8.9, 1.2, .5)
-    const pr = U.priceSign(); ctx.add(pr, -5.6, -1.62, 0, .62, { y: .16, collide: false }); ctx.add(U.receiptBoard(), -1.75, -2.55, -.5); put(kit.suitcase({}), -7.1, 1.1, .3)
+    const pr = U.priceSign(); ctx.add(pr, -5.6, -1.62, 0, .62, { y: .16, collide: false }); ctx.add(U.receiptBoard(), -1.75, -2.55, -.5); if (F.c1_nanmen && !F.c1_shop) { const t0 = kit.cherry({ s: .62, seed: 8 }); ctx.add(t0, -8.95, 3.25); put(U.fallen({ n: 26, r: 1.2 }), -8.4, 3.3, 0, .02); cur.bagOut = ctx.add(kit.suitcase({}), -8.35, 3.05, .35) } else put(kit.suitcase({}), -7.1, 1.1, .3)   // 第一次来：箱子靠着门口那棵冬樱花
     list.push(P(jm(kit, 5.6, .2), -3.9, -3.78, 0, 2.93))
     put(kit.lantern({ color: '#f3dfae', p: [0, 0, 0], long: true }), -4.7, -1.9, 0, 3.05); put(kit.windChime({ y: 2.55, kind: 'bamboo' }), -1.3, -1.7); put(kit.pot({ kind: 'orchid' }), -6.95, -2.6)
-    if (!feast) { put(kit.strawStool({ s: 1.2 }), -2.75, -.55); if (S.ch <= 1 && !F.c1_print) put(T.stool3(), -3.5, .1, .6) }
+    if (!feast) { put(kit.strawStool({ s: 1.2 }), -2.75, -.55); if (F.c1_nanmen && !F.c1_shop) { const s3 = cur.stool = T.stool3(); ctx.add(s3, -3.95, -2.0, .35, 1, { y: .955, collide: false }) } else if (S.ch <= 1 && !F.c1_print) put(T.stool3(), -3.5, .1, .6) }
     // 最高处的小木匣：第四章拿下来了，后来空了
     const box = cur.box = U.box(); ctx.add(box, -1.62, -3.95, .1, 1, { y: 2.13 }); if (m === 'feast' || F.c5_letter) box.userData.lid.rotation.x = -1.1
 
@@ -83,7 +84,10 @@ const def = {
     if (!F.c5_leave || true) put(kit.bicycle({ style: 'post' }), .15, 1.6, 1.25)
     if (!feast) {
       put(U.mahjong({}), 6.7, -3.6, .12); for (const [x, z] of [[6.7, -2.65], [5.75, -3.7], [7.65, -3.5], [6.7, -4.5]]) put(kit.strawStool({ seed: x * 9 | 0 }), x, z)
-      if (m !== 'fix') { put(U.teaLow({ soup: m === 'day' && F.c1_shop && !F.c1_print || spawn === 'default' && !F.c1_shop }), 4.2, .1); for (const [x, z] of [[3.15, .05], [5.25, .1], [4.2, -1]]) put(kit.strawStool({ s: 1.28 }), x, z) }
+      cur.soup = null
+      if (m !== 'fix') {
+        if (m === 'day' && F.c1_shop && !F.c1_eat || spawn === 'default' && !F.c1_shop) { cur.soup = U.teaLow({ soup: true }); cur.bare = U.teaLow({ bare: true }); ctx.add(cur.soup, 4.2, .1); ctx.add(cur.bare, 4.2, .1, 0, 1, { collide: false }); cur.bare.visible = false } else if (spawn === 'after_rain') { put(U.teaLow({ pot: false }), 4.2, .1); ctx.teaPot = U.teaPot({}); ctx.add(ctx.teaPot, 4.2, .1, 0, 1, { collide: false }) } else put(U.teaLow({}), 4.2, .1);
+        for (const [x, z] of [[3.15, .05], [5.25, .1], [4.2, -1]]) put(kit.strawStool({ s: 1.28 }), x, z) }
       else for (const [x, z] of [[1.2, 1.9], [1.5, 2.3]]) put(kit.strawStool({ s: 1.28 }), x, z)
       if (m !== 'fix') put(kit.table({ props: 'jiama', w: 1.6 }), 7.4, .75, -.25); put(kit.bench({ len: 1.5 }), 2.4, -3.1)
       for (let i = 0; i < Math.min(4, done); i++) put(kit.strawStool({ s: 1.1, seed: 20 + i }), 8.9 - i * .5, 2.3 + (i % 2) * .35)   // 每送到一封，院里多一张凳子
@@ -140,9 +144,21 @@ const def = {
     bench: { xiaoyuan: [{ scene: 'benches_all', if: 'benches>=12 && !seen:benches_all' }, 'bench_xiaoyuan'] },
   },
   calls: {
-    ...EP,
+    ...EP, ...handCalls,
+    /** 修车那晚吃完：小满站起来看手心（她在这儿的待机是坐地上），周逸也起来，走到她跟前 */
+    fix_up: async g => {
+      const x = g.stage.find('xiaoman'), p = g.eng.player; if (!x) return
+      if (x.setIdle) x.setIdle('idle'); for (const a of [x, p]) { a.play('idle', { loop: true }); a.unhold() }
+      if (g.opts.fast) return; await Promise.race([p.moveTo(x.x - .75, x.z + .12, { direct: true, speed: 1.8 }), tween(2.2, null)]); p.stop(); p.lookAt(x); x.lookAt(p)
+    },
+    /** 小满放下扳手，站直 */
+    xm_stop: g => { const a = g.stage.find('xiaoman'); a?.setIdle('idle'); a?.unhold() },
+    /** 她一敲，凳子腿断了：一歪 */
+    stool_break: async g => { const s = cur.stool; if (!s) return; g.stage.anim('xiaoman', 'attack'); await tween(.42, null); sfx('wrench'); g.eng.fx.burst('spark', { x: -3.8, y: 1.25, z: -1.95 }, { n: 5, scale: .5 }); const y = s.position.y; tween(.3, k => { s.rotation.z = -.42 * k; s.position.y = y - .01 * k }) },
+    /** 三只碗洗了，桌上就没有了 */
+    bowls_off: () => { if (cur.soup) { cur.soup.visible = false; cur.bare.visible = true } },
     cat_yield: g => catYield(g), cat_lap: g => { const c = cur.cat, p = g.eng.player; c.yOff = .52; c.teleport(p.x + .16, p.z + .12, 1.2); c.play('sleep', { loop: true }) },
-    box_down: () => { cur.box.position.set(-4.5, .985, -1.95); cur.box.scale.setScalar(1.15) }, box_open: g => { tween(1.6, k => { cur.box.userData.lid.rotation.x = -1.75 * k; }); g.eng.fx.burst('star', { x: -4.5, y: 1.2, z: -1.8 }, { n: 5, scale: .7 }) },
+    box_down: () => { cur.box.position.set(-4.1, .985, -1.92); cur.box.scale.setScalar(1.15) }, box_open: g => { tween(1.6, k => { cur.box.userData.lid.rotation.x = -1.75 * k; }); g.eng.fx.burst('star', { x: -4.1, y: 1.2, z: -1.8 }, { n: 5, scale: .7 }) },
     oilmap_down: g => { if (cur.oil) { cur.oil.visible = true; sfx('page'); return tween(.5, k => cur.oil.scale.set(.2 + .8 * k, 1, k)) } void g }, roof_on: roofOn, roof_off: roofOff,
   },
 }
@@ -158,7 +174,7 @@ function people(ctx, m, { feast }) {
   const a = npc('anai', 'anai', '董阿奶', ...(m === 'day' && F.c1_shop && !F.c1_print ? [6.1, .55, 'e'] : [-4.7, -2.85, 's']), { talkR: 2 }); if (first) { a.visible = false; a.obj.visible = false; a.it.on = false }
   // 小满：没入队、或者在后院修车的时候，本人在这儿
   if (!has('xiaoman') && (S.ch <= 1 || F.c4_map || F.c5_done)) {
-    const [x, z, fc, idle] = first ? [-2.75, -.15, 's', 'work'] : m === 'fix' ? [5.5, 1.5, -1.3, 'sitGround'] : [7.9, 1.7, -2.6, 'idle']; const x1 = npc('xiaoman', 'xiaoman', '小满', x, z, fc, { idle })
+    const [x, z, fc, idle] = first ? [-3.45, -2.82, 's', 'work'] : m === 'fix' ? [5.5, 1.5, -1.3, 'sitGround'] : [7.9, 1.7, -2.6, 'idle']; const x1 = npc('xiaoman', 'xiaoman', '小满', x, z, fc, { idle })
     // 入队以后：不演戏了就从"站着的人"变成"跟着的人"
     let k = 0; ctx.onUpdate(() => { const g = G(); if (k || g.story.running || g.mode !== 'explore' || !has('xiaoman')) return; k = 1; const p = { x: x1.x, z: x1.z, a: x1.angle }; x1.remove(); g.onParty(); const q = eng.followers.list.find(q => q.id === 'xiaoman'); q?.teleport(p.x, p.z, p.a) })
   }
@@ -201,7 +217,7 @@ function feastSet(ctx, { put, st }) {
   const F = f(), { kit, eng } = ctx, X = 4.4, Z = .15; put(U.feastTable({}), X, Z); st(X, Z, .85, { n: 8 }); st(X + 1.36, Z + .1, .85, { n: 6 })
   const seat = (id, char, x, z, face, o = {}) => { put(kit.strawStool({ s: 1.28, seed: x * 7 + z * 3 | 0 }), x, z); return ctx.npc({ id, char, x, z, face, idle: 'sit', talk: false, solid: false, ...o }) }
   put(kit.strawStool({ s: 1.28 }), 2.05, .15)                      // 周逸：桌子西头
-  const who = [seat('xiaoman', 'xiaoman', 2.95, -1.05, -.1, { expr: 'laugh' }), seat('luyiming', 'luyiming', 2.75, 1.45, 2.5), seat('anai', 'anai', 4.75, -1.12, 0), seat('duansanye', 'duansanye', 5.75, -1.08, -.15), seat('akun', 'akun', 6.75, .55, -1.5), seat('dapeng', 'dapeng', 6.65, -.55, -1.1, { expr: 'laugh' })]
+  const who = [seat('xiaoman', 'xiaoman', 2.95, -1.05, -.1, { expr: 'laugh' }), seat('luyiming', 'luyiming', 3.4, 1.45, 2.8), seat('anai', 'anai', 4.75, -1.12, 0), seat('duansanye', 'duansanye', 5.75, -1.08, -.15), seat('akun', 'akun', 6.75, .55, -1.5), seat('dapeng', 'dapeng', 6.65, -.55, -1.1, { expr: 'laugh' })]
   who.push(ctx.npc({ id: 'sufen', char: 'sufen', x: 3.9, z: -1.3, face: .1, talk: false, idle: 'give' })); put(kit.strawStool({ s: 1.28 }), 4.45, 1.45)   // 空着的位子
   if (F.market_opt) seat('niangniang', 'villager2', 5.5, 1.45, 3, { opts: { palette: 2 } })
   put(kit.chair({}), 5.75, -2, Math.PI); ctx.npc({ id: 'cormorant', char: 'cormorant', x: 5.75, z: -1.86, y: .86, face: 0, talk: false, solid: false }); put(kit.strawStool({ s: .8 }), 7.7, 1.5)

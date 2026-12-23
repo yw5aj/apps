@@ -30,7 +30,7 @@ const def = {
   tod: (S, sp) => { cur = sp; return sp === 'leave' ? 'dawn' : S.ch >= 3 ? 'golden' : 'noon' },
   music: (S, sp) => sp === 'ride' || first() ? 'ride' : 'erhai',
   get spawns() { const at = { x: X0 - 2.1, z: Z0 + 1.7, face: 'e' }, stop = { x: -1.4, z: 1.2, face: 'n' }; return { default: first() ? at : stop, ride: at, leave: { x: X1 - 20, z: 2, face: 'e' }, stop, east: { x: 20, z: 1.4, face: 'w' } } },
-  get points() { return first() ? { trike: { x: X0 + .5, z: Z0 + 1.75, face: 'w' } } : { trike: { x: X1 + 2.6, z: .7, face: 'w' } } },
+  get points() { return first() ? { stop_mid: { x: .6, z: -2.6 }, trike: { x: X0 + .5, z: Z0 + 1.75, face: 'w' } } : { stop_mid: { x: .6, z: -2.6 }, trike: { x: X1 + 2.6, z: .7, face: 'w' } } },
   trikeRoot: () => trike?.root,
 
   build(ctx) {
@@ -77,7 +77,7 @@ ride_ready: g => { g.eng.player.teleport(X0 - 2.1, Z0 + 1.7, 'e'); trike.x = X0;
     stop_ready: async g => {
       const { eng, stage } = g; trikeHome(); const a = stage.find('ayun'), x = stage.find('xiaoman'); eng.player.teleport(-1.3, -2.6, 's')
       if (a) { a.free = true; a.teleport(.4, -3.2, 's') } if (x) { x.free = true; x.teleport(2, -2.5, 's') }
-      eng.cam.follow(eng.player.obj, true); eng.cam.focus({ x: 1.1, z: -2.6 }, { dist: 15.5, time: .01 }); await g.ui.fade('in', .7)
+      eng.cam.follow(eng.player.obj, true); eng.cam.focus({ x: -2.9, z: -2.4 }, { dist: 15.5, time: .01 })   /* 先让人看见停着的车 */; await g.ui.fade('in', .7)
     },
     photo: async (g, k) => { if (k !== 'fixed') photo.flash(g); await photo.show(g, k === 'fixed') },
     photo_off: () => photo.hide(),

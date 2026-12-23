@@ -19,3 +19,5 @@ export const setFill = k => { shared.uFill.value = k; };
 /** 某角色可用的动作名 */
 export const clipsOf = id => Object.keys(BEAST_CLIPS[id] || CLIPS);
 export { CLIPS, CAT_COLORS, CAT_COLOR_IDS, wind };
+
+export { restoreFaces } from './face.js';

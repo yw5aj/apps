@@ -4,6 +4,7 @@ import * as T from './_town_parts.js'
 import { live } from './_town_parts.js'
 import { barker, skits, stroller, pickup, pickRules, pinwheels, G } from './_ch3.js'
 import { stallRule } from './_stall.js'
+import { lump, G as P3 } from './_lake.js'
 
 const f = () => S.flags, has = id => S.party.some(p => p.id === id)
 // 贴地小物：名字 [x, z]
@@ -39,6 +40,10 @@ export function populate(ctx, { m, night, put, Y }) {
   put(T.erkuaiStall(), ...SPOT.dajie, .3);   /* 在慢递铺出来去找阿坤的路上：ch1_walk 要用 */
    if (m !== 'leave') { ctx.npc({ id: 'npc_dajie', char: 'villager2', name: '烤饵块的大姐', x: -3.2, z: -.8, face: .5, talkR: 1.5 }); ctx.interact({ id: 'stall_dajie', x: -1.8, z: .65, r: 1.05, h: 1.2, label: '买点', name: '饵块' }) }
   put(kit.standSign({ text: '来都来了', sub: '进来坐坐|　' }), 11, -1.25, .12); ctx.interact({ id: 'stall_zahuo', x: 13.2, z: -.75, r: 1.1, h: 1.3, label: '买点', name: '来都来了杂货' })
+  if (F.c3_done) { // 店门口的衣架：秋裤（红的、深红的）、草帽、拖鞋
+    const L = (x, c) => [[P3.box(.2, .1, .035), c, { p: [x, 1.18, 0] }], [P3.box(.085, .62, .03), c, { p: [x - .055, .84, 0], r: [0, 0, -.03] }], [P3.box(.085, .62, .03), c, { p: [x + .055, .84, 0], r: [0, 0, .03] }]]
+    ctx.add(lump([[P3.cyl(.018, .018, 1.3, 6), '#7a5232', { p: [-.55, .65, 0] }], [P3.cyl(.018, .018, 1.3, 6), '#7a5232', { p: [.55, .65, 0] }], [P3.cyl(.016, .016, 1.2, 6), '#8a6240', { p: [0, 1.29, 0], r: [0, 0, 1.571] }], ...L(-.36, '#d8382f'), ...L(-.1, '#8e1f24'), [P3.cyl(.17, .17, .014, 18), '#e3c885', { p: [.24, 1.08, .03], r: [1.45, 0, 0] }], [P3.cyl(.075, .09, .08, 14), '#d9bb74', { p: [.24, 1.09, .06], r: [1.45, 0, 0] }], [P3.box(.07, .02, .19), '#3f7fae', { p: [.22, .72, .02], r: [1.4, 0, 0] }], [P3.box(.07, .02, .19), '#3f7fae', { p: [.31, .72, .02], r: [1.4, 0, 0] }]]), 13.15, -1.12, .05, 1, { collide: false })
+  }
   if (F.c3_done && !F.qiuku) look('ch3_qiuku', 12, -.9, .9, { name: '秋裤' })
   ctx.npc({ id: 'cat_erkuai', char: 'cat', opts: { color: 'white' }, x: 13.15, z: .95, face: 'e', idle: 'sleep', r: .16 })
 
@@ -84,7 +89,7 @@ export function populate(ctx, { m, night, put, Y }) {
   if (m === 'noon' || m === 'dusk' || m === 'after') {
     walker('tourist1', [[24, 4], [14, 3.4], [2, 3.6], [10, 4.2]]); walker('tourist2', [[-13, 3], [-3, 3.4], [6, 2.9], [-6, 3.8]], { speed: 1.35 }); walker('tourist3', [[20, 5], [27, 5.4], [31, 1]]); walker('villager1', [[-20, 3.8], [-28, 2.5], [-14, 3.9]], { opts: { palette: 0 } })
     walker('child1', [[9, 4.2], [18.6, 3.2], [22, 5.6]], { speed: 2, pause: 1 }); walker('villager3', [[-23, -13.4], [-14, -13.2], [-3, -13.6]])
-    extra('tourist2', 5.4, 1.4, 'n', { idle: 'listen' }); extra('tourist4', 2.2, 1.2, 'n', { idle: 'phone' })
+    extra('tourist2', 5.4, 1.4, 'n', { idle: 'listen' }); extra('tourist4', .9, 1.5, 'n', { idle: 'phone' })
   } else if (busy) {
     walker('villager1', [[-25, 1], [-29.5, .8], [-32, -2.6], [-29, -3.2]], { speed: 1 }); walker('villager2', [[-32, 3], [-26, 2.6], [-23.4, -6]]); walker('villager4', [[-28.6, 3.4], [-24.4, 3], [-19, 3.4]]); walker('tourist2', [[-18, 2.8], [-26, 3.6], [-31, 1.2]])
     extra('villager3', -28.4, -.7, 'n', { idle: 'point' }); extra('villager1', -31.3, .4, 'n', { idle: 'think' }); extra('villager2', -32.2, -3.1, 'n', { idle: 'pickup' }); walker('tourist1', [[10, 3.4], [24, 3], [18, 5]])

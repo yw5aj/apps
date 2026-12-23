@@ -5,6 +5,7 @@ import * as art from '../art/index.js'
 import { h } from '../ui/dom.js'
 import { THREE, lerp, clamp, ss, addTod, stagecraft, hold, shader, mesh, lump, G, glowDot, textTex, FONT, rngOf, fitDist } from './_lake.js'
 import { Stealth, Moonbeams } from './_stealth.js'
+import { hand } from './_hand.js'
 import { fadeAyun } from './shuanglang.js'
 
 addTod('hotel', {
@@ -219,6 +220,11 @@ const diffuser = ctx => { const g = lump([[G.lathe([[0, 0], [.2, 0], [.22, .1], 
 const fishTank = () => { const g = lump([[G.box(1.3, .7, .5), '#e6e3da', { p: [0, .35, 0] }], [G.box(1.3, .04, .5), '#fbfaf5', { p: [0, 1.34, 0] }]]), w = mesh(new THREE.BoxGeometry(1.24, .6, .44).translate(0, 1.02, 0), new THREE.MeshStandardMaterial({ color: '#7fc4dc', transparent: true, opacity: .4, roughness: .05, emissive: '#2a6a8a', emissiveIntensity: .7, depthWrite: false })), F = [0, 1, 2].map(i => { const f = lump([[G.ball(.06, 8), '#f0803a', { s: [1.5, .9, .6] }], [G.box(.06, .08, .01), '#f8b06a', { p: [-.11, 0, 0], r: [0, 0, .78] }]]); g.add(f); f.userData.i = i; return f }); g.add(w); g.userData.colliders = [{ type: 'box', x: 0, z: 0, w: 1.3, d: .5 }]; g.userData.update = (dt, t) => F.forEach((f, i) => { const s = Math.sin(t * .5 + i * 2); f.position.set(s * .42, 1 + .14 * Math.sin(t * .7 + i), .05 * i - .05); f.rotation.y = Math.cos(t * .5 + i * 2) > 0 ? 0 : Math.PI }); return g }
 const slippers = () => lump([-.09, .09].flatMap(x => [[G.box(.13, .03, .3), '#f6f4ee', { p: [x, .02, 0], r: [0, x, 0] }], [G.ball(.075, 10), '#ffffff', { p: [x, .05, .06], s: [1, .7, 1.1] }]]))
 const armchair = kit => { const c = new kit.Clay(3); c.hit('circle', 0, 0, .42); c.box(.78, .3, .7, { p: [0, .16, 0], c: '#ece7da', l: 'fabric', bev: .09 }); c.box(.78, .62, .16, { p: [0, .4, -.32], c: '#e6e0d1', l: 'fabric', bev: .07 }); for (const s of [-1, 1]) c.box(.13, .3, .68, { p: [s * .39, .34, 0], c: '#e2dccb', l: 'fabric', bev: .06 }); for (const x of [-.3, .3]) for (const z of [-.26, .26]) c.cyl(.025, .03, .17, 6, { p: [x, 0, z], c: '#8a6a48', l: 'wood' }); return c.build('armchair') }
+/** 住店客人：草帽摘了，换成一条包头的白毛巾（浴袍是把花裙子、披肩洗成素白） */
+function towel(c) {
+  const g = c.mesh?.geometry, M = g?.attributes.aMat; if (!M || c._towel) return; c._towel = 1; const hat = c.head.mats.map(m => m.name === 'straw' || m.name === 'cloth'), I = g.index.array, out = []; for (let k = 0; k < I.length; k += 3) if (!hat[Math.round(M.getX(I[k]))]) out.push(I[k], I[k + 1], I[k + 2])
+  g.setIndex(out); c.setLod = () => {}; c.attach('head', lump([[G.ball(.215, 18), '#f4f1ea', { p: [0, -.02, -.03], s: [1.02, .8, 1.04] }], [G.torus(.19, .04, 20), '#ffffff', { p: [0, -.035, -.02], r: [1.42, 0, 0] }], [G.ball(.1, 12), '#ece8df', { p: [0, .12, -.1], s: [1.1, .8, 1.2] }]]))
+}
 const teaTable = () => { const g = lump([[G.cyl(.48, .48, .045, 26), '#d9cfb8', { p: [0, .5, 0] }], [G.cyl(.07, .24, .48, 12), '#cfc4aa', { p: [0, .24, 0] }], [G.ball(.1, 12), '#7a5a48', { p: [-.05, .6, -.14], s: [1.1, .85, 1.1] }], [G.cyl(.015, .02, .12, 6), '#7a5a48', { p: [.09, .62, -.14], r: [0, 0, -1] }], ...[[-.24, .08], [.02, .2], [.27, .06]].flatMap(([x, z]) => [[G.cyl(.055, .038, .06, 12), '#f6f3ea', { p: [x, .555, z] }], [G.cyl(.048, .048, .006, 12), '#b0762c', { p: [x, .58, z] }]])]); g.userData.colliders = [{ type: 'circle', x: 0, z: 0, r: .45 }]; return g }
 
 // ═════════ 演出 ═════════
@@ -235,7 +241,7 @@ Object.assign(def.calls, {
   // —— 102：想打喷嚏的客人 ——
   async guest_in(g) { // 门缝里伸出一只手，把人拽进去
     const T = stagecraft(g), e = T.eng, p = e.player, d = at('f1', -1.5, -8.15); if (!T.fast) { await Promise.race([p.moveTo(d.x, d.z + .25, { direct: true, speed: 2 }), T.wait(1.6)]); p.stop(); p.face(Math.PI * .8); T.cam({ x: d.x, z: d.z }, { dist: fitDist(e, 2.4, 5), pitch: 27, time: .9 }); await T.wait(.9); T.sfx('cloth'); p.char.face('surprised'); T.tween(.28, k => { p.x = lerp(d.x, d.x + .32, k); p.z = lerp(d.z + .25, d.z - .55, k); p.sync?.(0) }); await T.wait(.24) } T.sfx('door_shut', { vol: .5 }); await g.ui.fade('out', .15)
-    const q = Z.room, put = (id, x, z, f) => { const a = hold(g, id); if (a) { a.stop(); a.teleport(q.x + x, q.z + z, f); a._keep = true } }; put('zhouyi', -.45, .35, .95); put('xiaoman', -1.2, .75, 1.1); put('ayun', -1.9, .25, .9); e.npcs.get('guest')?.remove(); const k = def.guest = e.addNpc({ id: 'guest', char: 'tourist1', opts: { recolor: { dress: { sat: .05, val: 1.45 }, shawl: { sat: .05, val: 2.3 } } }, name: '客人', x: q.x + .75, z: q.z + .2, face: -.75, talk: false, solid: false }); k._keep = true; k.char.face('tired')
+    const q = Z.room, put = (id, x, z, f) => { const a = hold(g, id); if (a) { a.stop(); a.teleport(q.x + x, q.z + z, f); a._keep = true } }; put('zhouyi', -.45, .35, .95); put('xiaoman', -1.2, .75, 1.1); put('ayun', -1.9, .25, .9); e.npcs.get('guest')?.remove(); const k = def.guest = e.addNpc({ id: 'guest', char: 'tourist1', opts: { recolor: { dress: { pat: 0, sat: .05, val: 1.7 }, shawl: { pat: 0, sat: .05, val: 5 } } }, name: '客人', x: q.x + .75, z: q.z + .2, face: -.75, talk: false, solid: false }); k._keep = true; k.char.face('tired'); k.char.ready.then(() => towel(k.char))
     def.zone = null; def._tick(0, 0); p.char.face('normal'); T.cut({ x: q.x - .2, z: q.z + .35 }, { dist: fitDist(e, 3.6, 6), pitch: 27 }); if (!T.fast) await T.wait(.4); await g.ui.fade('in', .4)
   },
   guest_face(g) { const T = stagecraft(g), k = def.guest; T.cam({ x: k.x - .2, z: k.z }, { dist: fitDist(T.eng, 2, 4.2), pitch: 21, time: 1.4 }); k.char.face('cry'); return T.wait(.6) },
@@ -257,7 +263,7 @@ Object.assign(def.calls, {
   },
   async stew_write(g, n) { // 牌子递过来递过去，谁写的字谁拿着看
     const T = stagecraft(g), m = def.host, by = { 1: 'xiaoman', 4: 'zhouyi', 7: 'xiaoman' }[n], a = by && T.find(by), L = { 1: ['你累不累？'], 2: ['不可以问工作人员私人问题'], 3: ['累。'], 4: ['你以前做什么的？'], 5: ['说书。'], 6: ['在茶馆', '一天三场', '讲望夫云', '惊堂木一拍！', '后排老头站起来骂！'], 7: ['那你怎么来这儿了？'], 8: ['茶馆关了', '嗓子闲着　这里给钱'], 9: ['你们往左走　右边那位　比较严格'] }[n]; if (!m) return
-    if (!T.fast) { for (const id of ['zhouyi', 'xiaoman']) T.find(id)?.char.face('normal'); (a || m).play('give', { speed: 1.3 }); T.sfx('write', { vol: .6 }); await T.wait(+n === 6 ? .3 : .6) }
+    if (!T.fast) { for (const id of ['zhouyi', 'xiaoman']) T.find(id)?.char.face('normal'); hand(g, a ? by : 'host', 'none', 1.8, 'keep'); (a || m).play('give', { speed: 1.3 }); T.sfx('write', { vol: .6 }); await T.wait(+n === 6 ? .3 : .6) }
     for (const [i, t] of L.entries()) { sign(m, t, true); if (T.fast) continue; if (i) T.sfx('page', { vol: .45 }); m.char.face(+n === 6 ? 'happy' : +n === 3 ? 'tired' : 'normal'); if (+n === 6) { m.play(i === 3 ? 'cheer' : 'nod', { speed: 1.4 }); if (i === 3) { T.sfx('wood', { vol: .9 }); T.find('xiaoman')?.char.face('happy') } } await T.wait(i < L.length - 1 ? .75 : .3) }
   },
   async stew_ayun(g) { // 他看不见她，可是他抬起头来
@@ -280,7 +286,7 @@ Object.assign(def.calls, {
   lobby_place(g) { // 黑场里站好：小满在左，周逸在中，阿云在后头探着脑袋
     const T = stagecraft(g), put = (id, x, z, f) => { const a = hold(g, id), p = at('f1', x, z); if (a) { a.teleport(p.x, p.z, f); a._keep = true } }; def._tick(0, 0); put('zhouyi', -4.1, 6.3, .5); put('xiaoman', -5.0, 6.45, 1.1); put('ayun', -3.3, 5.1, .2); const c = at('f1', -3.6, 6); T.cut({ ...c }, { dist: fitDist(T.eng, 7, 11), pitch: 33 }); T.cam(c, { dist: fitDist(T.eng, 3.6, 6.4), pitch: 27, time: 5 })
   },
-  lobby_shh(g) { const T = stagecraft(g), x = T.find('xiaoman'), p = T.eng.player; if (!x || T.fast) return; p.char.talking?.(true); return T.wait(.45).then(() => { p.char.talking?.(false); const q = at('f1', -4.62, 6.35); x.moveTo(q.x, q.z, { direct: true, speed: 2.4 }).then(() => { x.lookAt(p); x.play('give', { speed: 1.2 }) }); T.sfx('cloth', { vol: .5 }); p.char.face('surprised'); return T.wait(1) }) },
+  lobby_shh(g) { const T = stagecraft(g), x = T.find('xiaoman'), p = T.eng.player; if (!x || T.fast) return; p.char.talking?.(true); return T.wait(.45).then(() => { p.char.talking?.(false); const q = at('f1', -4.62, 6.35); x.moveTo(q.x, q.z, { direct: true, speed: 2.4 }).then(() => { x.lookAt(p); hand(g, 'xiaoman', 'none', 2, 'keep'); x.play('give', { speed: 1.2 }) }); T.sfx('cloth', { vol: .5 }); p.char.face('surprised'); return T.wait(1) }) },
   async lobby_monk(g) { // 从走廊那头滑过来，脚底没有声音
     const T = stagecraft(g), m = def.host = extra('host', 'f1', 5.8, 6.2, -1.57); if (T.fast) return; m.setIdle('idle'); const q = at('f1', -2.55, 6.15); T.cam(at('f1', -3.3, 6), { dist: fitDist(T.eng, 3.8, 6.6), pitch: 27, time: 1.8 }); let t = 0; await T.tween(2.6, k => { t = k; m.teleport(lerp(Z.f1.x + 5.8, q.x, k), q.z, -1.57) }); m.face(-.75); T.eng.player.face(1.2); T.eng.player.char.face('normal'); await T.wait(.3)
   },
@@ -297,7 +303,7 @@ Object.assign(def.calls, {
   async mirror_teeth(g) { const T = stagecraft(g), x = T.find('xiaoman'), p = T.eng.player; if (T.fast || !x) return; x.char.face('happy'); await T.wait(.8); x.lookAt(p); p.lookAt(x) },
   async mirror_gap(g) { // 镜子里：左边小满，右边周逸，中间空着
     const T = stagecraft(g); for (const id of ['xiaoman', 'zhouyi']) T.find(id)?.face(Math.PI); if (T.fast) return; const c = document.createElement('canvas'); c.width = 760; c.height = 560; const k = c.getContext('2d'), bg = k.createLinearGradient(0, 0, 300, 560); bg.addColorStop(0, '#8fb0d8'); bg.addColorStop(1, '#23395f'); k.fillStyle = bg; k.fillRect(0, 0, 760, 560)
-    for (const [id, x] of [['xiaoman', 5], ['zhouyi', 475]]) { const src = art.portrait(id, 'normal'), w = 280, h2 = w * src.height / src.width; k.save(); k.translate(x + w, 0); k.scale(-1, 1); k.globalAlpha = .92; k.drawImage(src, 0, 560 - Math.min(h2, 470), w, h2); k.restore() } k.fillStyle = 'rgba(60,100,170,.22)'; k.fillRect(0, 0, 760, 560); k.strokeStyle = 'rgba(255,255,255,.28)'; k.lineWidth = 26; k.beginPath(); k.moveTo(300, 0); k.lineTo(170, 560); k.stroke(); k.lineWidth = 9; k.beginPath(); k.moveTo(350, 0); k.lineTo(220, 560); k.stroke()
+    for (const [id, x] of [['xiaoman', 5], ['zhouyi', 475]]) { const src = art.portrait(id, 'normal', id === 'zhouyi' ? { variant: S.flags.outfit || 'postbag' } : undefined), w = 280, h2 = w * src.height / src.width; k.save(); k.translate(x + w, 0); k.scale(-1, 1); k.globalAlpha = .92; k.drawImage(src, 0, 560 - Math.min(h2, 470), w, h2); k.restore() } k.fillStyle = 'rgba(60,100,170,.22)'; k.fillRect(0, 0, 760, 560); k.strokeStyle = 'rgba(255,255,255,.28)'; k.lineWidth = 26; k.beginPath(); k.moveTo(300, 0); k.lineTo(170, 560); k.stroke(); k.lineWidth = 9; k.beginPath(); k.moveTo(350, 0); k.lineTo(220, 560); k.stroke()
     const el = def.card = h('div', { style: { position: 'absolute', left: '50%', top: '34%', transform: 'translate(-50%,-50%)', width: 'min(66vh, 88vw)', aspectRatio: '760/560', zIndex: 20, pointerEvents: 'none', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 0 0 7px #ece7da, 0 0 0 9px #b9ad90, 0 18px 50px rgba(0,0,0,.5)', opacity: 0, transition: 'opacity 1.2s' } }); c.style.cssText = 'width:100%;height:100%;display:block'; el.append(c); g.ui.root.append(el); void el.offsetWidth; el.style.opacity = 1; await T.wait(1.3)
   },
   async mirror_none(g) { const T = stagecraft(g), y = hold(g, 'ayun'), q = Z.f3; if (def.card) { const d = def.card; def.card = null; d.style.opacity = 0; setTimeout(() => d.remove(), 1300) } if (!y || T.fast) return; await Promise.race([y.moveTo(q.x - 3.2, q.z + 5.7, { direct: true, speed: 1 }), T.wait(1.6)]); y.stop(); y.face(Math.PI); T.cam({ x: q.x - 3.2, y: .4, z: q.z + 5.6 }, { dist: fitDist(T.eng, 3, 5.4), pitch: 21, time: 2.4 }) },
@@ -313,7 +319,8 @@ Object.assign(def.calls, {
   },
   async mirror_mole(g) { const c = def.card?.querySelector('canvas'); if (c) { c.style.transform = 'scale(2.1)'; c.style.transition = 'transform 2.6s cubic-bezier(.4,0,.2,1)' } await stagecraft(g).wait(1.8) },
   async mirror_dark(g) { // 云过来，月光移开了。镜子里又空了一块
-    const T = stagecraft(g), y = T.find('ayun'); const c = def.card?.querySelector('canvas'); if (c) { c.style.transition = 'opacity 1.8s, filter 1.8s'; c.style.opacity = 0; c.style.filter = 'blur(12px)' } def.mirS.on = false; y?.char?.setOpacity?.(.36, 1.8); y?.char?.setGlow?.(null); await T.wait(1.8); if (def.card) { def.card.style.opacity = 0; const d = def.card; def.card = null; setTimeout(() => d.remove(), 1700) } T.eng.cam.release(1.6)
+    const T = stagecraft(g), y = T.find('ayun'); const c = def.card?.querySelector('canvas'); if (c) { c.style.transition = 'opacity 1.8s, filter 1.8s'; c.style.opacity = 0; c.style.filter = 'blur(12px)' } def.mirS.on = false; y?.char?.setOpacity?.(.36, 1.8); y?.char?.setGlow?.(null); await T.wait(1.8); if (def.card) { def.card.style.opacity = 0; const d = def.card; def.card = null; setTimeout(() => d.remove(), 1700) }
+    if (T.fast) return; const q = Z.f3, p = T.eng.player, x = hold(g, 'xiaoman'); p.face(1.2); x?.moveTo(q.x + 3.6, q.z + 7.15, { direct: true, speed: 2.6 }).then(() => x.lookAt(p)); y?.moveTo(q.x + 3.3, q.z + 5.7, { direct: true, speed: 1.6 }).then(() => y.lookAt(p)); T.cam({ x: q.x + 2.9, y: .4, z: q.z + 6.6 }, { dist: fitDist(T.eng, 3.6, 6), pitch: 25, time: 2 })
   },
   ayun_circle(g) { // 绕着他走半圈，看他头顶
     const T = stagecraft(g), y = hold(g, 'ayun'), l = def.luo; if (!y || !l || T.fast) return; const P = [[1, .7], [1.05, -.4], [.2, -1.05], [-.8, -.7]].map(([a, b]) => [l.x + a, l.z + b]); (async () => { for (const [x, z] of P) { await y.moveTo(x, z, { direct: true, speed: 1.5 }); y.lookAt(l); y.char?.look?.({ x: l.x, y: 1.75, z: l.z }) } })(); return T.wait(2.6)
@@ -324,7 +331,7 @@ Object.assign(def.calls, {
   /** 顶楼对峙的机位。固定朝向，只推拉平移 */
   luo_shot(g, k) {
     const T = stagecraft(g), e = T.eng, q = Z.top, l = def.luo, y = T.find('ayun'), [x, z, w, min, pitch, time, h2] = { all: [-.7, .1, 5.4, 8.5, 27, 3], tea: [-.4, -1.2, 3, 5.4, 25, 2.2], him: [-.4, -1.7, 2.1, 4.1, 19, 1.8, .5], slow: [-.4, -1.75, 1.7, 3.6, 17, 24, .55], two: [-2.1, 1.7, 2.9, 5, 21, 1.4, .3], me: [-1.45, 1.8, 2, 4.2, 19, 1.8, .4], lake: [-.4, -2.6, 6.4, 10, 20, 9, .9], hands: [.55, .35, 2.1, 4, 20, 2.4, .5], beads: [-.4, -.9, 3.6, 5.8, 38, 1.6], seat: [-.5, .4, 2.8, 4.8, 25, 1.8, .3], mach: [4.9, -2.3, 3, 5.2, 21, 1.6, .7], her: [.62, .1, 2.3, 4.3, 14, 2, 1], palm: [-2.2, 1.9, 2.4, 4.4, 20, 1.4, .5], both: [-.8, 1, 5.6, 8.6, 21, 2, .9] }[k]
-    if (T.fast) return; if (k === 'him' || k === 'slow') l?.char.look?.(null); if ((k === 'hands' || k === 'her') && y) return void T.cam({ x: y.x, y: k === 'her' ? .75 + (y.yOff || 0) : .5, z: y.z }, { dist: fitDist(e, w, min), pitch, time }); T.cam({ x: q.x + x, y: h2 || 0, z: q.z + z }, { dist: fitDist(e, w, min), pitch, time })
+    if (T.fast) return; if (k === 'him' || k === 'slow') l?.char.look?.(null); if (k === 'hands') return void T.cam({ x: q.x + .72, y: .5, z: q.z + .1 }, { dist: fitDist(e, w, min), pitch, time }); if (k === 'her' && y) return void T.cam({ x: y.x, y: .75 + (y.yOff || 0), z: y.z }, { dist: fitDist(e, w, min), pitch, time }); T.cam({ x: q.x + x, y: h2 || 0, z: q.z + z }, { dist: fitDist(e, w, min), pitch, time })
   },
   luo_act(g, k) {
     const T = stagecraft(g), l = def.luo, p = T.eng.player, x = T.find('xiaoman'), y = T.find('ayun'), q = Z.top; if (!l || T.fast) return
@@ -333,20 +340,20 @@ Object.assign(def.calls, {
     if (k === 'sad') { l.char.face('sad'); l.char.look?.({ x: l.x + .3, y: .4, z: l.z + 2 }); return T.wait(.5) }
     if (k === 'tired') { l.char.face('tired'); return }
     if (k === 'look') { l.char.face('normal'); l.char.look?.({ x: p.x, y: .9, z: p.z }); return }
-    if (k === 'push') { l.play('give', { seat: .45 }); l.char.face('smile'); T.sfx('step_stone', { vol: .25, rate: 1.5 }); return T.wait(.8) }
+    if (k === 'push') { hand(g, 'luozong', 'cup', 1.7, 'keep'); l.play('give', { seat: .45 }); l.char.face('smile'); T.sfx('step_stone', { vol: .25, rate: 1.5 }); return T.wait(.8) }
     if (k === 'whisper') { x?.lookAt(p); p.lookAt(x); x?.char.face('sad'); return T.wait(.3) }
     if (k === 'down') { p.face(3.0); p.char.face('sad'); x?.face(2.6); return }
     if (k === 'see') { p.lookAt(y); x?.lookAt(y); p.char.face('sad'); return T.wait(.6) }
     if (k === 'hers') { l.char.face('sad'); l.char.look?.({ x: y.x, y: .8, z: y.z }); return T.wait(.6) }
     if (k === 'shout') { l.char.face('angry'); l.char.look?.({ x: y.x, y: .9, z: y.z }); l.play('idle', { loop: true }); def.st.level = 88; T.sfx('stone_crack', { vol: .35 }); return T.wait(.15) }
     if (k === 'press1' || k === 'press2') { const a = k === 'press1' ? x : hold(g, 'zhouyi'), P = [[2.2, 2.4], [4.15, -1.6]]; if (!a) return; a._keep = true; (async () => { for (const [u, v] of P) await Promise.race([a.moveTo(q.x + u, q.z + v, { speed: 2.7 }), T.wait(2.4)]); a.stop(); a.teleport(q.x + 4.15, q.z - 1.7, 2.4); a.lookAt(def.mach.position) })(); return T.wait(2.2) }
-    if (k === 'pressed') { for (const a of [x, p]) if (a && Math.abs(a.x - q.x - 4.15) < .4) a.play('give', {}); return T.wait(.7) }
+    if (k === 'pressed') { for (const a of [x, p]) if (a && Math.abs(a.x - q.x - 4.15) < .4) { hand(g, a === p ? 'zhouyi' : 'xiaoman', 'none', 2.1, 'keep'); a.play('give', {}) } return T.wait(.7) }
     if (k === 'home') { for (const [a, u, v] of [[x, -2.75, 1.75], [p, -1.45, 2]]) if (a && Math.abs(a.x - q.x - 4.15) < .6) Promise.race([a.moveTo(q.x + 2.2, q.z + 2.4, { speed: 3 }).then(() => a.moveTo(q.x + u, q.z + v, { speed: 3 })), T.wait(3.6)]).then(() => { a.stop(); a.teleport(q.x + u, q.z + v, 2.7) }); return }
     if (k === 'palm') { for (const a of [x, p]) a?.lookAt(y); x.play('wave', {}); x.char.face('cry'); p.char.face('sad'); return T.wait(.5) }
     if (k === 'stand') { l.char.face('closed'); l.char.look?.(null); l.play('rub_wrist', {}); return T.wait(1.4) }
     void q
   },
-  ayun_hands(g) { const y = hold(g, 'ayun'), q = Z.top; if (!y) return; const T = stagecraft(g), P = [[1.35, -1.7], [.62, .1]]; (async () => { if (!T.fast) for (const [x, z] of P) await Promise.race([y.moveTo(q.x + x, q.z + z, { direct: true, speed: 1.7 }), T.wait(2)]); y.stop(); y.teleport(q.x + .62, q.z + .1, Math.PI); y.play('cast', { loop: true, speed: .18 }) })(); return T.wait(1.2) },
+  ayun_hands(g) { const y = hold(g, 'ayun'), q = Z.top; if (!y) return; const T = stagecraft(g), P = [[1.35, -1.7], [.62, .1]]; (async () => { if (!T.fast) for (const [x, z] of P) await Promise.race([y.moveTo(q.x + x, q.z + z, { direct: true, speed: 1.7 }), T.wait(2)]); y.stop(); y.teleport(q.x + .62, q.z + .1, 1.85); y.play('cast', { loop: true, speed: .01 }); let t = 0; const off = T.eng.onUpdate(dt => { if (y.char.clip?.name !== 'cast' || !y.obj.parent) return off(); t += dt; y.char.t = .765 + .012 * Math.sin(t * 27) }) })()   /* 侧着身，两只手一直抬着、抖着，看得见 */; return T.wait(1.2) },
   beads_break(g) { // 手串断了，珠子滚了一地
     const T = stagecraft(g), e = T.eng, l = def.luo || { x: Z.top.x - 3, z: Z.top.z - 2 }, n = 24, im = def.beads = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshStandardMaterial({ color: '#7a4a2c', roughness: .3 }), n), B = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283 + Math.random() * .3, v = 1.4 + Math.random() * 2.2; return { x: l.x, y: .9, z: l.z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 1 + Math.random() } }), M = new THREE.Matrix4(); im.castShadow = true; im.frustumCulled = false; def.ctx.scene.add(im); def.bb = B
     e.onUpdate(dt => { if (!im.parent) return; B.forEach((b, i) => { b.vy -= 9 * dt; b.y += b.vy * dt; if (b.y < .05 && !b.fly) { b.y = .05; b.vy = Math.abs(b.vy) > .5 ? -b.vy * .4 : 0 } const f = b.fly ? 1 : Math.exp(-dt * .9); b.vx *= f; b.vz *= f; b.x += b.vx * dt; b.z += b.vz * dt; if (!b.fly) { if (Math.abs(b.x - Z.top.x) > 8.6) b.vx *= -1; b.z = clamp(b.z, Z.top.z - 5, Z.top.z + 5) } im.setMatrixAt(i, M.makeTranslation(b.x, b.y, b.z)) }); im.instanceMatrix.needsUpdate = true })

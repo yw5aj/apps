@@ -4,7 +4,9 @@
 import * as THREE from 'three'
 import { S, setFlag, addItem } from '../state.js'
 import { weekMontage } from './_week.js'
+import { handCalls } from './_hand.js'
 import { birds, windLines, Leaf, boardingTex, canvasTex, font, seaRift, cue, tween, lerp, clamp, ss } from './_coast.js'
+import { hand } from './_hand.js'
 import { tagAlong, dressAnai, stagecraft, hold, fitDist } from './_lake.js'
 
 const LEVEL = -.25, DECK = .30, RX = -12, RZ = 3.4                // 水面、桥面、路口
@@ -47,7 +49,7 @@ export default {
     gale: { x: -7.6, z: 5.6, face: 'n' }, rain: { x: -7.2, z: 5.4, face: 'n' }, after: { x: -5.2, z: -24.3, face: 'n' }, town: { x: -25.4, z: 13, face: 'n' },
   },
   points: {
-    car: [15.6, 9.9, 'w'], water: [-.7, -32], side: [-4.1, -24.7, 'n'], wrist: [-3.2, -25], nt1: [-3.9, -24.6], moonw: [-3.4, -31], pier_end: [-2.3, -25.3, 'n'], bench: [-5.2, -24.3, 'n'], sea_gate: [RX, 1.2],
+    car: [15.3, 8.75, 'w'], car_door: [17.9, 9.2, 's'], water: [-.7, -32], side: [-4.1, -24.7, 'n'], wrist: [-3.2, -25], nt1: [-3.9, -24.6], moonw: [-3.4, -31], pier_end: [-2.3, -25.3, 'n'], bench: [-5.2, -24.3, 'n'], sea_gate: [RX, 1.2], edge_c: [RX - .1, 1.9], edge_zy: [RX - .1, 1.15, -1.9], edge_xm: [RX + .85, 1.5, -1.7], edge_anai: [RX + 1.75, 2.35, -1.6],
     crowd: [-3.6, 6.2], pier_in: [1.5, 7.2, 'w'], pier_mid: [-8.9, 5.0, 'e'],
   },
 
@@ -176,6 +178,7 @@ export default {
   },
 
   calls: {
+    ...handCalls,
     // 第一眼洱海：一整片蓝先给足，再盖章名，再说正事。点一下就过
     erhai_open: async g => {
       const { eng } = g; if (g.skipping()) return
@@ -198,7 +201,7 @@ export default {
     boardingpass_hop: async g => {
       const L = M.pass; if (!L) return; const f = g.opts.fast; g.audio.sfx('paper_fly')
       if (!S.flags.c1_chase1) { // 第一次：从栏杆上跳走，点一下荷塘，落在另一边栏杆
-        g.eng.player.play('give'); const go = L.fly([4.72, DECK + .78, -3.7], f ? .01 : 1.5, { mids: [[7.6, 1.9, -1.6], [6.2, 2.5, -2.6]], loop: 1, yaw: .5 }); f ? L.finish() : await go; M.stage = 2
+        hand(g, 'zhouyi'); const go = L.fly([4.72, DECK + .78, -3.7], f ? .01 : 1.5, { mids: [[7.6, 1.9, -1.6], [6.2, 2.5, -2.6]], loop: 1, yaw: .5 }); f ? L.finish() : await go; M.stage = 2
       } else { // 第二次：带着大叔的帽子一起，斜着飞过水面
         gustProps(g, 7.4, -9.6); M.hat?.go(g); const go = L.fly([-1.78, DECK + .78, -12.2], f ? .01 : 2.7, { mids: [[6.6, 2.6, -10.2], [3.4, 1.5, -13.4], [.6, 2.6, -14.2]], loop: 2, yaw: -.5 })
         if (f) L.finish(); else { g.eng.cam.focus({ x: 3.4, y: .2, z: -10 }, { dist: 18, time: 1.1 }); await go; g.eng.cam.release(1) } M.stage = 4
@@ -210,7 +213,7 @@ export default {
       const T = stagecraft(g), p = T.eng.player, l = g.stage.find('luozong'), x = hold(g, 'xiaoman'); if (!l) return; const X = l.x + 1.15, Z0 = l.z + .1; if (T.fast) p.teleport(X, Z0, Math.PI); else { x?.moveTo(l.x + 3.4, l.z + 2.6, { speed: 2 }).then(() => x.face(Math.PI)); await Promise.race([p.moveTo(X, Z0, { direct: true, speed: 1.6 }), T.wait(2.5)]); p.stop() } p.face(Math.PI + .2); p._keep = true; p.play('sitGround', { loop: true, fade: .5 }); T.cam({ x: l.x + .55, y: l.pos.y - .1, z: l.z }, { dist: fitDist(T.eng, 3.1, 6.2), pitch: 21, horizon: .30, time: 3 }); await T.wait(1.4)
     },
     luo_turn(g) { const T = stagecraft(g), p = T.eng.player, l = g.stage.find('luozong'); if (!l) return; l.face(1.15); p.face(-1.0); l.char.look?.(p.char); p.char.look?.(l.char); return T.wait(.5) },
-    async luo_drink(g) { const T = stagecraft(g), l = g.stage.find('luozong'); if (!l || T.fast) return; l.char.look?.({ x: l.x + .5, y: .5, z: l.z + .5 }); l.face(.7); for (let i = 0; i < 3; i++) { T.sfx('drip', { vol: .5 }); T.eng.fx.burst('splash', { x: l.x + .25, y: l.pos.y + .75, z: l.z + .3 }, { n: 2, scale: .5 }); await T.wait(.5) } },
+    async luo_drink(g) { const T = stagecraft(g), l = g.stage.find('luozong'); if (!l || T.fast) return; l.char.look?.({ x: l.x + .5, y: .5, z: l.z + .5 }); l.face(.7); hand(g, 'luozong', 'none', 2.4); for (let i = 0; i < 3; i++) { T.sfx('drip', { vol: .5 }); T.eng.fx.burst('splash', { x: l.x + .25, y: l.pos.y + .75, z: l.z + .3 }, { n: 2, scale: .5 }); await T.wait(.5) } },
     luo_alone(g) { const T = stagecraft(g), l = g.stage.find('luozong'); if (!l) return; l.char.look?.(null); l.face(Math.PI - .25); T.cam({ x: l.x + .4, y: l.pos.y, z: l.z - .6 }, { dist: fitDist(T.eng, 5, 9.5), pitch: 18, horizon: .34, time: 6 }) },
     // —— 第四章：她在码头尽头忙着 ——
     busy_place(g) { // 黑场里站好：她对着湖，两个人在她身后
@@ -240,7 +243,7 @@ export default {
       const T = stagecraft(g), a = M.anai, x = hold(g, 'xiaoman'); if (!x || T.fast) return; await Promise.race([x.moveTo(a.x + .62, a.z + .12, { direct: true, speed: 2 }), T.wait(2.5)]); x.stop(); x.lookAt(a); x._keep = true; x.play('kneel', { loop: true }); x.char.look?.({ x: a.x, y: .1, z: a.z }); a.char.look?.({ x: x.x, y: .5, z: x.z }); T.cam({ x: a.x + .3, y: a.pos.y - .1, z: a.z }, { dist: fitDist(T.eng, 2.2, 4.8), pitch: 22, horizon: .2, time: 1.6 }); await T.wait(1.1); for (let i = 0; i < 3; i++) { T.sfx('cloth', { vol: .5, rate: 1.1 + i * .15 }); await T.wait(.42) }
     },
     async headset(g) { // 周逸递耳机。阿奶戴上：满世界的风一下子没了
-      const T = stagecraft(g), a = M.anai, x = T.find('xiaoman'), p = T.eng.player; if (x) { x._keep = false; x.unhold(); x.char.look?.(null) } a.char.look?.(null); if (T.fast) { M.gear.phones.visible = true; return } x?.moveTo(a.x - .75, a.z + .3, { direct: true, speed: 1.6 }).then(() => x.lookAt(a)); await Promise.race([p.moveTo(a.x + .8, a.z - .05, { direct: true, speed: 1.8 }), T.wait(2.5)]); p.stop(); p.lookAt(a); a.lookAt(p); T.cam({ x: a.x + .4, z: a.z }, { dist: fitDist(T.eng, 2.4, 5), pitch: 21, horizon: .2, time: 1.2 }); p.play('give', {}); await T.wait(.9)
+      const T = stagecraft(g), a = M.anai, x = T.find('xiaoman'), p = T.eng.player; if (x) { x._keep = false; x.unhold(); x.char.look?.(null) } a.char.look?.(null); if (T.fast) { M.gear.phones.visible = true; return } x?.moveTo(a.x - .75, a.z + .3, { direct: true, speed: 1.6 }).then(() => x.lookAt(a)); await Promise.race([p.moveTo(a.x + .8, a.z - .05, { direct: true, speed: 1.8 }), T.wait(2.5)]); p.stop(); p.lookAt(a); a.lookAt(p); T.cam({ x: a.x + .4, z: a.z }, { dist: fitDist(T.eng, 2.4, 5), pitch: 21, horizon: .2, time: 1.2 }); hand(g, 'zhouyi', 'phones', 1.6); await T.wait(.9)
     },
     async headset_on(g) { const T = stagecraft(g), a = M.anai; M.gear.phones.visible = true; if (T.fast) return; a.play('nod', {}); T.sfx('switch', { vol: .4 }); g.audio.setMuffle(.92, .12); a.char.face('closed'); await T.wait(.5); a.char.face('surprised'); a.face(.2); await T.wait(.6) },
     headset_off(g) { g.audio.setMuffle(0, 1.2); const T = stagecraft(g), a = M.anai; a?.char.face('normal'); T.eng.cam.release(1.8) },
@@ -312,7 +315,6 @@ function passSetup(ctx) {
   if (uncle && !f.c1_chase2) { hat.position.set(0, -.16, 0); hat.scale.setScalar(1.05); uncle.char.attach?.('head', hat); H.go = g => { const w = new THREE.Vector3(); hat.updateWorldMatrix(true, false); w.setFromMatrixPosition(hat.matrixWorld); hat.removeFromParent(); hat.scale.setScalar(1); hat.position.copy(w); ctx.scene.add(hat); H.c = new THREE.CatmullRomCurve3([w, new THREE.Vector3(7, 3.3, -11.6), new THREE.Vector3(3.6, 2.2, -14.6), new THREE.Vector3(.8, LEVEL + .04, -15.4)]); H.t = 0; uncle.play('surprised').then(() => uncle.play('wave')) } } else { hat.position.set(.8, LEVEL + .03, -15.4); hat.rotation.x = 3.0; ctx.scene.add(hat); H.float = true }
   M.ups.push((dt, t) => { if (H.c) { H.t += dt / 3; const k = Math.min(1, H.t); H.c.getPointAt(k, hat.position); hat.rotation.set(k * 9.2, k * 14, Math.sin(k * 9)); if (k >= 1) { H.c = null; H.float = true; splash(eng, hat.position.x, hat.position.z) } } if (H.float) { hat.position.y = LEVEL + .03 + Math.sin(t * 1.3) * .02; hat.rotation.set(3.05 + Math.sin(t) * .06, t * .15, 0) } })
   // 演出跟着对白走：车开走；她弯腰捡起来
-  if (game && !f.c1_arrive) M.stop1 = cue(game, [[/那你自己修修/, () => { M.car.leave = 3.2 }]])
   if (game) cue(game, [[/用伞尖轻轻按住/, () => { L.finish(); if (M.stage < 7) { L.put(-2.05, DECK + .03, -24.95, .3); L.flat = true; M.stage = 7 } L.mode = 'perch'; eng.setWind(1, 0, .8, .5) }], [/她把登机牌捡起来/, () => { const a = eng.npcs.get('ayun'); a.play('pickup').then(() => { a.char.prop?.('letter', true) }); setTimeout(() => L.show(false), 620) }], [/打什么伞/, () => { eng.npcs.get('ayun').char.prop?.('letter', false) }]])
 }
 
@@ -336,33 +338,38 @@ function people(ctx, mode, open) {
     stroll(ctx, 'w1', 'tourist3', [[-16, 7.6], [14, 7.9]], { palette: 1 }); stroll(ctx, 'w2', 'child1', [[-3, 6.6], [2, 7.4], [-1, 8.2], [-6, 7.4]], {}, 3.4); stroll(ctx, 'w3', 'tourist4', [[20, 9.6], [4, 9.0], [-20, 8.4]], { palette: 2 })
   }
   if (mode === 'noon') {
-    if (!f.c1_arrive) { M.car = car(kit, '#f4f5f3'); ctx.add(M.car.obj, 17.2, 10.6, -Math.PI / 2, 1); npc({ id: 'driver', name: '师傅', char: 'villager3', x: 15.6, z: 9.9, face: 'w' }); let v = 0; M.ups.push(dt => { const c = M.car; if (c.leave === undefined) return; if ((c.leave -= dt) > 0) return; v = Math.min(9, v + dt * 3.2); c.obj.position.x += v * dt; c.roll(v * dt); c.obj.rotation.y = Math.PI / 2 }) ; M.car.obj.rotation.y = Math.PI / 2 }
+    if (!f.c1_arrive) { M.car = car(kit, '#f4f5f3'); ctx.add(M.car.obj, 17.2, 10.6, -Math.PI / 2, 1); npc({ id: 'driver', name: '师傅', char: 'villager3', x: 15.3, z: 8.75, face: 'w' }); let v = 0; M.ups.push(dt => { const c = M.car; if (c.leave === undefined) { if (eng.npcs.get('driver')?.visible === false) c.leave = .4; return } if ((c.leave -= dt) > 0) return; v = Math.min(9, v + dt * 3.2); c.obj.position.x += v * dt; c.roll(v * dt); c.obj.rotation.y = Math.PI / 2 }) ; M.car.obj.rotation.y = Math.PI / 2 }
     npc({ id: 'ayun', name: f.c1_ayun ? '阿云' : '撑伞的姑娘', char: 'ayun', x: -2.3, z: -25.3, face: 'n', idle: 'umbrella' })
   }
   if (mode === 'night') { npc({ id: 'ayun', name: '阿云', char: 'ayun', x: -2.3, z: -25.3, face: 'n', idle: 'umbrella' }); npc({ id: 'cat_moyu', char: 'cat', opts: { color: 'tabby' }, x: 6.1, z: -11.6, face: 's', idle: 'sit' }) }
   if (mode === 'still') { if (f.c4_letter4 && !f.c4_busy) { const a = npc({ id: 'ayun', name: '阿云', char: 'ayun', x: -2.3, z: -25.3, face: 'n', idle: 'cast' }); a.setIdle('umbrella'); a.char.setOpacity?.(.3); a.blob = .15 } stroll(ctx, 'w1', 'tourist2', [[-10, 6.8], [4, 7.4]], { palette: 1 }) }
   if (mode === 'after') { stroll(ctx, 'w1', 'tourist1', [[-14, 7.4], [12, 7.8]], { palette: 2 }); stroll(ctx, 'w2', 'child2', [[1, 6.6], [6, 7.6], [-3, 7.2]], {}, 3.2); npc({ id: 'c1', name: '', char: 'child1', x: 1.6, z: -10, face: 'n', idle: 'cheer', talk: false }) }
-  if (mode === 'gale') crowd(ctx, [['akun', -4.6, 5.2, .4, 'lean'], ['dapeng', -5.45, 6.05, -2.2, 'guard'], ['sufen', -2.8, 6.2, -2.4, 'guard'], ['luyiming', -14.9, 6.2, 2.6, 'surprised'], ['tourist1', -17, 5.6, 2.4, 'guard'], ['tourist3', -16, 6.9, 2.6, 'phone'], ['villager2', -6.4, 7.6, -2.6, 'point'], ['villager4', 0.4, 6.4, -2.2, 'idle'], ['child1', -2.2, 6.9, -2.4, 'guard'], ['child2', -3.5, 6.9, -2.4, 'guard']], true)
+  if (mode === 'gale') crowd(ctx, [['akun', -4.6, 5.2, .4, 'lean'], ['dapeng', -5.45, 6.05, -2.2, 'guard'], ['sufen', -2.8, 6.2, -2.4, 'guard'], ['luyiming', -14.9, 6.2, 2.6, 'guard'], ['tourist1', -17, 5.6, 2.4, 'guard'], ['tourist3', -16, 6.9, 2.6, 'phone'], ['villager2', -6.4, 7.6, -2.6, 'point'], ['villager4', 0.4, 6.4, -2.2, 'idle'], ['child1', -2.2, 6.9, -2.4, 'guard'], ['child2', -3.5, 6.9, -2.4, 'guard']], true)
+  if (mode === 'gale') { const l = eng.npcs.get('luyiming'), c = l && npc({ id: 'mao_chanding', char: 'cat', opts: { color: 'siamese' }, x: l.x, z: l.z, y: .5, face: 0, idle: 'sit', talk: false, solid: false, blob: 0 }); if (c) M.ups.push(() => { c.x = l.x + Math.sin(l.angle) * .27; c.z = l.z + Math.cos(l.angle) * .27; c.angle = c.want = l.angle + .5 }) }   // 他抱着的那只布偶猫
   if (mode === 'rain') crowd(ctx, [['akun', -4.6, 5.4, -2.7, 'idle'], ['dapeng', -9.4, 6.7, 2.9, 'idle'], ['sufen', -3.4, 3.7, -2.9, 'cheer'], ['luyiming', -15.4, 6.5, 2.8, 'idle'], ['tourist1', -17.2, 5.8, 2.8, 'idle'], ['tourist3', .2, 6.4, -2.8, 'idle'], ['villager2', -1.6, 5.4, -2.9, 'idle'], ['anai', -10.7, 6.5, 2.9, 'idle', { palette: 1 }], ['child1', -2.5, 4.4, -2.9, 'idle']], false)
   if (mode === 'gale') { // 罗总坐在路口的泥地上，鞋整整齐齐
-    if (!f.c5_luo_edge || true) { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', x: RX - 1.15, z: 1.5, face: .7, talk: false }); a.setIdle('sitGround'); shoes(ctx, RX - 1.75, 1.9); M.luo = a
+    if (!f.c5_luo_edge || true) { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: RX - 1.15, z: 1.5, face: .7, talk: false }); a.setIdle('sitGround'); keepSeat(ctx, a); shoes(ctx, RX - 1.75, 1.9); M.luo = a
     // 阿奶：旧邮差绿制服、木匣、小马扎。剧情里从人堆里走出来，之后一路跟着（读档也在）
     M.anai = tagAlong(ctx, globalThis.game, { id: 'anai', char: 'anai', opts: { palette: 1 }, name: '阿奶', x: -8.6, z: 6.6, face: 'n', gap: 2.6 }); M.gear = dressAnai(M.anai.char, { phones: open }); M.anai.visible = M.anai.obj.visible = open; a.visible = open; a.obj.visible = open }
   }
-  if (mode === 'rain') { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', x: -12.4, z: 3.9, face: Math.PI - .25, talk: !f.c5_luo }); a.setIdle('sitGround'); shoes(ctx, -13.1, 4.2); const u = new kit.Clay(3); u.lathe([[0, 0], [.03, .02], [.085, .42], [.075, .5], [.03, .54]], 10, { p: [-.36, 0, 0], r: [0, 0, -1.571], c: '#8c3a30', l: 'fabric', uv: 3 }); u.tube([[.16, 0, 0], [.34, 0, 0], [.4, -.03, 0], [.38, -.09, 0]], .022, 6, { c: '#d9b27a', l: 'wood', div: 8 }); ctx.add(u.build('fineUmbrella'), -12.36, 3.62, .15, 1, { y: ctx.heightAt(-12.4, 3.6) + .26 })
+  if (mode === 'rain') { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: -12.4, z: 3.9, face: Math.PI - .25, talk: !f.c5_luo }); a.setIdle('sitGround'); keepSeat(ctx, a); shoes(ctx, -13.1, 4.2); const u = new kit.Clay(3); u.lathe([[0, 0], [.03, .02], [.085, .42], [.075, .5], [.03, .54]], 10, { p: [-.36, 0, 0], r: [0, 0, -1.571], c: '#8c3a30', l: 'fabric', uv: 3 }); u.tube([[.16, 0, 0], [.34, 0, 0], [.4, -.03, 0], [.38, -.09, 0]], .022, 6, { c: '#d9b27a', l: 'wood', div: 8 }); ctx.add(u.build('fineUmbrella'), -12.36, 3.62, .15, 1, { y: ctx.heightAt(-12.4, 3.6) + .26 })
     // 素芬举的那块白布
     const s = eng.npcs.get('sufen'), cl = new kit.Clay(6); cl.grid((u, v) => [(u - .5) * 1.05, -v * .75, Math.sin(u * 9) * .025], 10, 6, { c: '#fbfaf4', l: 'fabric', uvw: [1, .7] }); cl.grid((u, v) => [(.5 - u) * 1.05, -v * .75, Math.sin((1 - u) * 9) * .025 - .006], 10, 6, { c: '#fbfaf4', l: 'fabric', uvw: [1, .7] }); s.play('guard', { loop: true }); s._keep = true; ctx.add(cl.build('cloth'), -3.4, 3.35, .2, 1, { y: ctx.heightAt(-3.4, 3.6) + 1.75, collide: false }) }
   // 远处一条慢船
   if (mode !== 'gale' && mode !== 'rain') { const b = kit.fishingBoat({ seed: 9, color: '#54707a', canopy: mode !== 'noon' }); ctx.add(b, 24, -40, 1.6, 1.3, { y: LEVEL, collide: false }); M.ups.push(dt => { b.position.x -= dt * (mode === 'still' ? .12 : .35); if (b.position.x < -44) b.position.x = 44 }) }
 }
 /** 来回散步的路人 */
-function stroll(ctx, id, char, pts, opts, speed = 1.3) { const a = ctx.npc({ id, char, opts, x: pts[0][0], z: pts[0][1], talk: false, solid: false }); a.speed = speed; let i = 0, w = Math.random() * 3; M.ups.push(dt => { if (a.path || a.hold || a.free) return; if ((w -= dt) > 0) return; i = (i + 1) % pts.length; w = speed > 2 ? .3 : 2 + Math.random() * 4; a.moveTo(pts[i][0], pts[i][1], { direct: true, speed }) }); return a }
+function stroll(ctx, id, char, pts, opts, speed = 1.3) { const a = ctx.npc({ id, char, opts, x: pts[0][0], z: pts[0][1], talk: false, solid: false }); a.speed = speed; let i = 0, w = Math.random() * 3; M.ups.push(dt => { if (a.path || a.hold || a.free || globalThis.game?.story?.running) return; if ((w -= dt) > 0) return; i = (i + 1) % pts.length; w = speed > 2 ? .3 : 2 + Math.random() * 4; a.moveTo(pts[i][0], pts[i][1], { direct: true, speed }) }); return a }
 function crowd(ctx, list, windy) { for (const [c, x, z, r, anim, opts] of list) { const a = ctx.npc({ id: c, char: c, opts, x, z, face: r, talk: false, solid: c !== 'child1' && c !== 'child2' }); a.char.t = Math.random() * 3; if (anim !== 'idle') a.setIdle(anim) }
   const { kit, eng } = ctx; if (!windy) return
   // 一匹布把三个小孩和一条狗捆在一起
   const c = new kit.Clay(9); c.grid((u, v) => { const a = u * 6.283; return [Math.sin(a) * (.95 + .05 * Math.sin(a * 5)), .35 + v * .42 + Math.sin(a * 3) * .04, Math.cos(a) * .52] }, 30, 3, { c: '#34699f', l: 'dye:butterfly', rect: [0, 0, 5, .8] }); c.grid((u, v) => [.9 + u * 2.6, .75 - v * .5 + Math.sin(u * 7) * .1, .1 + Math.sin(u * 5) * .2], 14, 3, { c: '#34699f', l: 'dye:butterfly', rect: [0, 0, 3, .8], bend: x => x * .15, fl: x => .3 }); c.grid((u, v) => [.9 + (1 - u) * 2.6, .75 - v * .5 + Math.sin((1 - u) * 7) * .1, .09 + Math.sin((1 - u) * 5) * .2], 14, 3, { c: '#34699f', l: 'dye:butterfly', rect: [0, 0, 3, .8], bend: x => x * .15, fl: x => .3 }); ctx.add(c.build('wrap'), -2.85, 6.75, 0, 1, { collide: false })
   // 满天乱飞的东西：炉子、帽子、雨棚、报纸
   const things = [kit.brazier({ teapot: false, s: .8 }), strawHat(kit), strawHat(kit, '#c8583f'), kit.paperUmbrella({ color: '#c8583f', s: .8 }), kit.standSign({ text: '热水免费' })]; things.forEach((o, i) => { ctx.add(o, 0, 0, 0, 1, { y: 0, collide: false }); const ph = i * 3.1; M.ups.push((dt, t) => { const T = 11 + i * 2.3, k = ((t + ph * 2) % T) / T; o.position.set(-34 + k * 74, 3.2 + i * .75 + Math.sin(t * 1.3 + ph) * 1.1, 1.5 - i * 1.7 + Math.sin(t * .8 + ph) * 2); o.rotation.set(t * (1.6 + i * .3), t * 1.1 + ph, t * .7) }) }) }
+/** 坐在地上连说两句，第二句会忽然站起来：把"坐着说"补回去 */
+const keepSeat = (ctx, a) => ctx.onUpdate(() => { const c = a.char, o = c?.playing?.o; if (o && !o.base && c.clip?.name === 'talk' && a.idle === 'sitGround') o.base = 'sitGround' })
+/** 鞋放在旁边，脚上就是光的：把鞋染成皮肤色 */
+const BAREFOOT = { shoe: { a: [2.94, 3.14, 2.83], rough: .62, sss: 1 }, sole: { a: [4.59, 4.42, 3.84], rough: .62, sss: 1 } }
 function shoes(ctx, x, z) { const c = new ctx.kit.Clay(3); for (const s of [-1, 1]) { c.blob(.05, .045, .13, { p: [s * .065, .045, 0], c: '#2a211c', seg: 9, ro: .3, cut: -.8 }); c.blob(.036, .02, .06, { p: [s * .065, .082, -.05], c: '#0f0c0a', seg: 7 }) } ctx.add(c.build('shoes'), x, z, .2, 1, { collide: false }) }
 function veil(ctx, a) { const c = new ctx.kit.Clay(4); for (const s of [0, 1]) c.grid((u, v) => { const k = s ? 1 - u : u; return [(k - .5) * (.34 + v * .5), .02 - v * .95, -.10 - v * .16 - s * .006] }, 8, 8, { c: '#ffffff', l: 'fabric', bend: (x, y) => Math.max(0, -y) * .8, fl: (x, y) => Math.max(0, -y) * .16 }); c.lathe([[.0, 0], [.12, 0], [.13, .03], [0, .04]], 12, { p: [0, 0, 0], c: '#fff' }); const o = c.build('veil'); o.position.y = -.12; a.char.attach?.('head', o) }
 /** 网约车。车头 +Z */

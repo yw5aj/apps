@@ -17,6 +17,14 @@ function tex(id, pose) {
   const c = foeCanvas(id, pose); if (texs.has(c)) return texs.get(c)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true; texs.set(c, t); return t
 }
+/** 进场前一帧传一张，免得开打第一帧全挤在一起 */
+export async function warmFoes(renderer, list, frame) { for (const [id, p] of list) { const t = tex(id, p); if (t.userData.up) continue; t.userData.up = 1; renderer.initTexture(t); await frame() } }
+/** 只留最近几种纸怪的画和贴图（一种四张，全留着手机吃不消） */
+const recent = []
+export function trimFoes(ids, max = 5) {
+  for (const x of ids) { const k = ENEMIES[x]?.art || x, i = recent.indexOf(k); if (i >= 0) recent.splice(i, 1); recent.push(k) }
+  while (recent.length > max) { const k = recent.shift(); for (const p of ['idle', 'attack', 'hurt', 'loose']) { const c = cache.get(k + p); if (!c) continue; cache.delete(k + p); texs.get(c)?.dispose(); texs.delete(c) } }
+}
 export const disposeFoeTextures = () => { texs.forEach(t => t.dispose()); texs.clear() }
 
 const VS = `

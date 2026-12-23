@@ -45,7 +45,7 @@ export function gableRoofP(c, { w, d, y, rise, over = 0.55, side = 0.18, lift = 
     for (const f of [1, -1]) c.tube(Array.from({ length: 6 }, (_, i) => { const t = i / 5; return [s * (W / 2 - 0.05), H(W / 2, t) + 0.09, f * run * (1 - t) + f * lift * 0.6 * (1 - t) ** 2]; }), 0.095, 6, { c: '#a3aaab', l: 'roof', uv: 0.6, snow });
     if (gable) { // 山尖（白墙三角）+ 山花
       const X = w / 2, pr = []; for (let i = 0; i <= 8; i++) { const zz = (i / 8 - 0.5) * d, t = 1 - Math.abs(zz) / run; pr.push([zz, y + rise * sag(t) - 0.04]); }
-      c.at([s * (X - 0.1), 0, 0], [0, s * Math.PI / 2, 0], () => {
+      c.at([s * (X - 0.085), 0, 0], [0, s * Math.PI / 2, 0], () => { /* 比山墙多探出 1.5 厘米：同一个面会来回闪 */
         c.extrude([[-d / 2, y - 0.3], [d / 2, y - 0.3], ...pr.map(([a, b]) => [a, b]).reverse()], 0.2, { c: PAL.wall, l: 'plaster', bev: 0.01 });
         const g = Math.min(1.5, rise * 1.1); c.quad(g, g, { p: [0, y + rise * 0.3 - g * 0.32, 0.115], l: 'mural', rect: MUR.gable });
       });
@@ -266,7 +266,7 @@ export const gateHouse = make('gateHouse', gateHouseP);
 export function wallP(c, { len = 4, h = 2.2, win = 0, style = 'plaster', cap = true, vine = false, snow = 0, band = true, d = 0.36 } = {}) {
   c.hit('box', 0, 0, len, d + 0.1); const peb = style === 'pebble';
   const seg = (x, w, y, H, foot) => c.box(w, H, d, { p: [x, y, 0], c: peb ? '#d8cdb9' : PAL.wall, l: peb ? 'pebble' : 'plaster', uv: peb ? 0.55 : 0.45, bev: 0.025, skip: 'bt', sh: (X, Y) => wallShade(h)(X, Y + y) });
-  if (win) { const q = 0.95, y0 = 0.95; seg(0, len, 0, y0); seg(0, len, y0 + q, h - y0 - q); let x = -len / 2; for (let i = 0; i < win; i++) { const cx = ((i + 0.5) / win - 0.5) * len, a = cx - q / 2; seg((x + a) / 2, a - x, y0, q); x = a + q; c.box(q + 0.14, 0.07, d + 0.08, { p: [cx, y0 - 0.07, 0], c: PAL.brick }); c.box(q + 0.14, 0.07, d + 0.08, { p: [cx, y0 + q, 0], c: PAL.brick }); for (const s of [-1, 1]) c.box(0.07, q, d + 0.08, { p: [cx + s * (q / 2 + 0.035), y0, 0], c: PAL.brick }); for (const z of [-0.035, 0.035]) c.quad(q, q, { p: [cx, y0, z], l: 'huachuang', rect: HUA[(i + (c.rng() * 4 | 0)) % 4], c: '#e9e4d6', nfn: () => [0, 0.2, 1] }); } seg((x + len / 2) / 2, len / 2 - x, y0, q); }
+  if (win) { const q = 0.95, y0 = 0.95; seg(0, len, 0, y0); seg(0, len, y0 + q, h - y0 - q); let x = -len / 2; for (let i = 0; i < win; i++) { const cx = ((i + 0.5) / win - 0.5) * len, a = cx - q / 2; seg((x + a) / 2, a - x, y0, q); x = a + q; c.box(q + 0.14, 0.07, d + 0.08, { p: [cx, y0 - 0.07, 0], c: PAL.brick }); c.box(q + 0.14, 0.07, d + 0.08, { p: [cx, y0 + q, 0], c: PAL.brick }); for (const s of [-1, 1]) c.box(0.09, q, d + 0.08, { p: [cx + s * (q / 2 + 0.03), y0, 0], c: PAL.brick }); for (const z of [-0.035, 0.035]) c.quad(q, q, { p: [cx, y0, z], l: 'huachuang', rect: HUA[(i + (c.rng() * 4 | 0)) % 4], c: '#e9e4d6', nfn: () => [0, 0.2, 1] }); } seg((x + len / 2) / 2, len / 2 - x, y0, q); }
   else seg(0, len, 0, h);
   if (!peb) c.box(len + 0.02, 0.45, d + 0.1, { c: PAL.stone, l: 'ashlar', uv: 0.55, bev: 0.03, skip: 'b', sh: [0, 0.72, 0.45, 1] });
   if (band && !peb) c.quad(len, 0.2, { p: [0, h - 0.24, d / 2 + 0.012], l: 'mural', rect: rep(MUR.B, Math.max(1, Math.round(len / 1.8))) });

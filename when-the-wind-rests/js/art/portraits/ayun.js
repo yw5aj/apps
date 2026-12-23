@@ -6,17 +6,17 @@ import { headAt } from './parts.js';
 
 export const ayun = {
   seed: 33, colors: { skin: '#fbeedd', shade: '#b7c4d8', main: '#6f93b8', oil: '#e8c489', accent: '#cb4636' },
-  head: [368, 322, 1.1], neck: [372, 486], tiltK: 1.1,
+  head: [368, 330, 1.1], neck: [372, 486], tiltK: 0.3,
   F: {
-    contour: 'M-92 -100 R-101 -40 -99 8 -94 44 -79 84 -47 121 -4 143 R16 145 40 131 63 102 79 64 86 32 84 13 78 -8 84 -34 85 -70 76 -104 Z',
-    shade: 'M-110 -110L-110 160 0 160 R-34 142 -60 106 -72 64 -78 20 -82 -30 -52 -66 0 -82 50 -74 90 -52 L90 -110Z',
-    under(p) { p.blend('M-94 40 R-86 80 -54 116', 'M-72 74 R-62 94 -42 116', 4, { w: 3, vary: 0.4 }); },
-    cheekTone: 0.4, mouth: { lip: 0.8, w: 44, y: 92, x: 20, lw: 4.4 }, nose: { y: 56, big: 0.92 },
-    eye: { near: [-50, 0, 73], far: [51, 0, 57], h: 24, ir: 15.5, tilt: 0.2, lash: 1.5, th: 8.5, iris: ['main', 'shade'], dark: 0.3, wet: 1, open: 0.86, crease: 0.9 },
-    brow: { th: 6.5, arch: 9, y: -40, nw: 76, fw: 56, slope: 0.14 },
-    expr: { normal: { open: 0.84, g: [0.14, 0.12] }, smile: { open: 0.72, g: [0.1, 0.1] }, laugh: { mouth: 'laugh', eye: 'arc', tilt: 0.05 }, angry: { mouth: 'frown', open: 0.86 }, tired: { mouth: 'flat', open: 0.5 }, smug: { mouth: 'smile', brow2: [-2, -5, 3], brow: [-2, -5, 3], g: [-0.5, 0] }, deadpan: { sweat: 0, open: 0.62 } },
+    contour: 'M-89 -100 R-97 -40 -96 0 -88 42 -67 78 -36 107 -12 125 10 131 26 125 44 107 67 78 83 42 86 0 89 -40 84 -100 Z',
+    shade: 'M-110 -110L-110 160 0 160 R-32 128 -57 94 -71 58 -78 20 -82 -30 -52 -66 0 -82 50 -74 90 -52 L90 -110Z',
+    under(p) { p.blend('M-93 40 R-82 78 -50 108', 'M-72 68 R-60 88 -40 108', 3, { w: 2.8, vary: 0.4 }); },
+    mid: 10, cheekTone: 0.4, mouth: { sym: 1, lip: 0.7, gentle: 0.8, curve: 1.15, laugh: 1.25, w: 36, y: 86, x: 10, lw: 4 }, nose: { style: 'small', x: -13, y: 52, big: 0.95 },
+    eye: { soft: 1, near: [-43, 5, 62], far: [54, 5, 52], h: 23, rx: 16.5, ry: 19, gy: -2, dark: -0.12, tilt: 0.13, th: 9, iris: ['main'], wet: 1, open: 0.9, crease: 0.8, wing: 1.3 },
+    brow: { th: 5.6, arch: 6, y: -39, nw: 62, fw: 52, slope: 0.06 },
+    expr: { normal: { open: 0.74, flatlid: 0.25, g: [0.06, 0.1] }, smile: { open: 0.7, g: [0.12, 0.1] }, laugh: { mouth: 'laugh', eye: 'arc', tilt: 0.05 }, angry: { mouth: 'frown', open: 0.86 }, tired: { mouth: 'flat', open: 0.56 }, smug: { mouth: 'smile', brow2: [-2, -5, 3], brow: [-2, -5, 3], g: [-0.5, 0] }, deadpan: { sweat: 0, open: 0.6, flatlid: 0.8 } },
     marks(p) {   // 额间花钿
-      for (const [a, l] of [[-1.57, 13], [-0.75, 9], [-2.4, 9]]) p.fill('accent', ell(8 + Math.cos(a) * l * 0.7, -56 + Math.sin(a) * l * 0.8, l * 0.62, 3.6, a)); p.fill('accent', ell(8, -52, 3.2));
+      for (const [a, l] of [[-1.57, 13], [-0.75, 9], [-2.4, 9]]) p.fill('accent', ell(10 + Math.cos(a) * l * 0.7, -56 + Math.sin(a) * l * 0.8, l * 0.62, 3.6, a)); p.fill('accent', ell(10, -52, 3.2));
     },
   },
   draw(p, E, S) {

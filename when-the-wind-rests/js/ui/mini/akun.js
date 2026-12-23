@@ -5,26 +5,24 @@
 import { h, wait, clamp, rng } from '../dom.js'
 import { portraitSrc } from '../artkit.js'
 
-const PERFECT = .075, GOOD = .16, LEAD = 1.75                   // 判定窗（秒）、音符提前出现的时间
+const PERFECT = .085, GOOD = .18, LEAD = 1.75                   // 判定窗（秒）、音符提前出现的时间
 
-// 谱：八分音符一格。o=咚 x=哒 _=空（千万别打）E=大空。小节数和速度跟 js/audio/songs/story.js 的 game_akun 对齐（88 拍，form: I V V2 C B C C2 O）
+// 谱：八分音符一格。o=咚 x=哒 _=空（千万别打）E=大空。小节数和速度跟 js/audio/songs/story.js 的 game_akun 对齐（88 拍，form: I V C B C2 O）
 const BPM = 88, E8 = 60 / BPM / 2
 // 副歌的鼓点就是阿木信里写的那句：咚　咚哒　咚咚哒　（空）　咚哒 —— 两小节一句。大写 E = 那句最要紧的空（音乐也停）
 const HOOK = ['o... ox..', 'oox. _.ox'], LAST = ['o... ox..', 'oox. E...'], CH = [...HOOK, ...HOOK, ...HOOK, ...LAST]
 const FORM = [
   ['.... ....', '.... ....', 'o... x...', 'o... x...'],
   ['o... x...', 'o... x...', 'o... x...', 'o... x.x.', 'o... x...', 'o... x...', 'o... x...', 'o.o. x...'],
-  ['o..o x...', 'o..o x...', 'o..o x...', 'o..o x.x.', 'o..o x...', 'o..o x...', 'o..o x...', 'o.o. x...'],
   CH,
   ['o... x...', 'o... x...', 'o... x...', 'o... ....'],
-  CH, CH,
+  CH,
   ['o... x...', 'o... ....', 'o... ....'],
 ]
 // 歌词：[第几小节, 词]。编剧可在剧本里写 @scene data_akun，每行 "> 小节 词" 覆盖
 const WORDS = [
   [4, '下关的风吹了一整夜'], [6, '吹翻谁家晾着的蓝'], [8, '你说等等，等风停了就走'], [10, '我说好啊，反正也不急'],
-  [12, '米线坨了　人还没坐稳'], [14, '锅里的水　替我先滚一滚'], [16, '有句话要说　得先空一拍'], [18, '空的那一拍　你别急着来'],
-  [20, '啦——'], [24, '啦——啦——'], [28, '我不催你　你也别催我'], [30, '风停了　自然有人来坐'], [32, '啦——'], [36, '啦——啦——'], [40, '啦——'], [44, '啦——啦——'], [48, ''],
+  [12, '啦——'], [16, '啦——啦——'], [20, '米线坨了　你还没来'], [22, '那我先坐下　你慢慢来'], [24, '啦——'], [28, '啦——啦——'], [32, ''],
 ]
 export function chart(game) {
   const notes = []; let bar = 0
@@ -39,9 +37,10 @@ export default async function akun(game) {
   const ch = chart(game)
   // 计时：优先音乐时钟（已扣输出延迟），拿不到就用系统时钟
   let t0 = 0, clk = null
+  A.warm?.(['dong', 'da'])
   const start = async () => {
     if (A.ctx?.state === 'running') {
-      await Promise.race([A.music('akun', { fade: .4, restart: true }), wait(9000)])
+      await Promise.race([A.music('akun', { fade: .4, restart: true }), wait(16000)])
       for (let i = 0; i < 60 && !(A.curId === 'game_akun' && A.beatClock?.playing && A.beatClock.t < 4); i++) await wait(50)       // 别把上一首的时钟当成这一首的
       if (A.curId === 'game_akun' && A.beatClock?.playing && A.beatClock.t < 4) clk = A.beatClock
     }
@@ -52,9 +51,14 @@ export default async function akun(game) {
   const st = ch.notes.map(n => ({ ...n, hit: 0 })), real = st.filter(n => !n.rest).length
   let combo = 0, good = 0, filled = 0, lamps = 0, flash = [0, 0], hush = 0, sway = 0, pops = [], alive = true, li = -1, ducked = false
   const total = 26, rr = rng(3), crowd = Array.from({ length: 34 }, (_, i) => ({ x: rr(), s: .7 + rr() * .5, o: rr() * 7, at: i / 34, k: rr() }))
-  function strike(lane) {
-    flash[lane] = 1; street?.hit(lane); const t = time(); let best = null, bd = GOOD
-    for (const n of st) { if (n.hit) continue; const d = Math.abs(n.t - t); if (d < bd && (n.rest || n.lane === lane)) { bd = d; best = n } }
+  // 每台手机、每副耳机的声音都晚得不一样：看他前几下平均早了还是晚了，判定跟着挪过去
+  let shift = 0; const errs = []
+  function strike(lane, e) {
+    flash[lane] = 1; street?.hit(lane); const age = e?.timeStamp ? clamp((performance.now() - e.timeStamp) / 1000, 0, .12) : 0, raw = time() - age - (e?.pointerType === 'touch' ? .025 : 0)
+    let nr = null, nd = .3; for (const n of st) if (!n.rest && n.lane === lane && Math.abs(n.t - raw) < nd) { nd = Math.abs(n.t - raw); nr = n }
+    if (nr) { errs.push(raw - nr.t); if (errs.length > 14) errs.shift(); if (errs.length > 4) { const m = [...errs].sort((a, b) => a - b)[errs.length >> 1]; shift += (clamp(m, -.16, .16) - shift) * .5 } }
+    const t = raw - shift; let best = null, bd = GOOD
+    for (const n of st) { if (n.hit && (n.rest || n.hit > 0)) continue; const d = Math.abs(n.t - t); if (d < bd && (n.rest || n.lane === lane)) { bd = d; best = n } }
     ui.snd(lane ? 'da' : 'dong', { vol: .8, rate: lane ? 1.45 : .8 })
     if (!best) { if (hush > .3) { filled++; hush = 0; pops.push({ x: .5, t: 1, s: '……' }) } return }
     if (best.rest) { best.hit = -1; filled++; hush = 0; combo = 0; pops.push({ x: .5, t: 1, s: '哎' }); return }
@@ -63,13 +67,13 @@ export default async function akun(game) {
   }
   const LW = .5 * .28; let W = 0, H = 0, D = 1
   const pop = ui.layer('mini', { key: (k, e) => { const c = e.code; if (k === 'left' || c === 'KeyF' || c === 'KeyD' || k === 'ok') strike(0); else if (k === 'right' || c === 'KeyJ' || c === 'KeyK') strike(1) } })
-  el.addEventListener('pointerdown', e => { e.preventDefault(); strike(e.clientX > innerWidth / 2 ? 1 : 0) })
+  el.addEventListener('pointerdown', e => { e.preventDefault(); strike(e.clientX > innerWidth / 2 ? 1 : 0, e) })
 
   const street = game.eng && !game.eng.stub && game.mapDef?.id === 'oldtown' && !ui.opts.fast ? liveStreet(game) : null; if (street) el.classList.add('live')
   const face = street ? null : (() => { const s = portraitSrc('akun', 'closed'), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c })()
   let bg = null
   function bake() {
-    D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; bg = document.createElement('canvas'); bg.width = W; bg.height = H; const b = bg.getContext('2d'), r = rng(8)
+    D = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; bg = document.createElement('canvas'); bg.width = W; bg.height = H; const b = bg.getContext('2d'), r = rng(8)
     const s = b.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#101a30'); s.addColorStop(.55, '#26314c'); s.addColorStop(1, '#3a2c33'); b.fillStyle = s; b.fillRect(0, 0, W, H)
     // 人民路两侧屋檐，向中间收
     for (const sd of [-1, 1]) for (let i = 4; i >= 0; i--) { const k = i / 5, x = W / 2 + sd * W * (.5 - k * .36), w = W * .3 * (1 - k * .6), y = H * (.24 + k * .13), hh = H * .62 * (1 - k * .55); b.fillStyle = ['#0c1220', '#111a2c', '#162138', '#1c2944', '#233250'][i]; b.fillRect(x - w / 2, y, w, hh); b.beginPath(); b.moveTo(x - w * .66, y + 5); b.quadraticCurveTo(x - w * .4, y - H * .02, x - w * .3, y - H * .05); b.lineTo(x + w * .3, y - H * .05); b.quadraticCurveTo(x + w * .4, y - H * .02, x + w * .66, y + 5); b.closePath(); b.fill(); for (let j = 0; j < 5; j++) if (r() < .5) { b.fillStyle = 'rgba(224,168,58,.2)'; b.fillRect(x - w * .34 + (j % 3) * w * .26, y + hh * (.16 + (j / 3 | 0) * .24), w * .14, hh * .13) } }
@@ -82,7 +86,7 @@ export default async function akun(game) {
     // 空拍：灯暗下去，只剩一圈光
     const rest = st.find(n => n.rest && !n.hit && n.t - t < .3 && t - n.t < .42); hush = rest ? Math.min(rest.big ? 1 : .5, hush + .09 * fr) : hush * .86 ** fr
     if (!!rest !== ducked) { ducked = !!rest; A.duck?.(ducked ? (rest.big ? .02 : .45) : false, .12) }              // 空拍：音乐也真的停下来
-    for (const n of st) if (n.rest && !n.hit && t > n.t + GOOD) { n.hit = 3; lamps = Math.min(total, lamps + 4); sway = 2; pops.push({ x: .5, t: 1.4, s: '空' }) } else if (!n.rest && !n.hit && t > n.t + GOOD) { n.hit = -1; combo = 0 }
+    for (const n of st) if (n.rest && !n.hit && t > n.t + shift + GOOD) { n.hit = 3; lamps = Math.min(total, lamps + 4); sway = 2; pops.push({ x: .5, t: 1.4, s: '空' }) } else if (!n.rest && !n.hit && t > n.t + shift + GOOD) { n.hit = -1; combo = 0 }
     sway *= .96 ** fr; street?.tick(lamps / total, hush, combo, fr)
     if (street) { const v = g.createLinearGradient(0, H * .5, 0, H); v.addColorStop(0, 'rgba(10,12,24,0)'); v.addColorStop(.5, 'rgba(10,12,24,.62)'); v.addColorStop(1, 'rgba(10,12,24,.86)'); g.fillStyle = v; g.fillRect(0, H * .5, W, H * .5) } else {
     // 灯笼两串
@@ -94,7 +98,7 @@ export default async function akun(game) {
     const show = .12 + lamps / total * .9; for (const c of crowd) if (c.at < show) { const x = c.x * W, y = H * (.76 + c.k * .05) + Math.sin(t * 3.4 + c.o) * 3 * (1 - hush), s = Math.min(W, H) * .05 * c.s; if (Math.abs(c.x - .5) < .3 && W > H) continue; g.fillStyle = c.k > .5 ? '#1d2233' : '#262b3d'; g.beginPath(); g.arc(x, y, s * .55, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + s * 1.9, s, s * 1.6, 0, 3.14, 0); g.fill(); g.fillRect(x - s, y + s * 1.85, s * 2, H) }
     }
     // 两条绳：纸签从上面滑下来，落到鼓面的圈里
-    const lw = Math.min(W * .28, 190), yT = H * .2, yH = H * .82, R = Math.min(lw * .38, H * .085, 58)
+    const lw = Math.min(W * .28, 190), yT = H * .14, yH = H * .67, R = Math.min(lw * .38, H * .085, 58)
     for (let l = 0; l < 2; l++) { const x = W / 2 + (l ? lw : -lw) * .72; flash[l] *= .86 ** fr; g.strokeStyle = `rgba(243,236,220,${.16 + flash[l] * .3})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, yT); g.lineTo(x, yH); g.stroke()
       g.fillStyle = l ? `rgba(31,58,95,${.75 + flash[l] * .25})` : `rgba(168,52,36,${.75 + flash[l] * .25})`; g.beginPath(); g.arc(x, yH, R * (1 + flash[l] * .12), 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#f3ecdc'; g.stroke(); g.fillStyle = '#f3ecdc'; g.font = `700 ${R * .8}px WenKai,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l ? '哒' : '咚', x, yH + 2) }
     for (const n of st) { const k = 1 - (n.t - t) / LEAD; if (k < 0 || n.hit > 0 && !n.rest) continue; const y = yT + (yH - yT) * k
@@ -105,6 +109,7 @@ export default async function akun(game) {
     while (ch.lyrics[li + 1] && t >= ch.lyrics[li + 1].t - .15) { li++; ly.textContent = ch.lyrics[li].text; ly.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 350) }
     requestAnimationFrame(frame)
   }
+  if (street) await Promise.race([import('../../chars/index.js').then(m => m.preload?.(CROWD)), wait(2500)]).catch(() => {})   // 听众的模型先备好，走过来时不顿
   bake(); await wait(ui.opts.fast ? 0 : 500); await start(); frame()
   if (ui.opts.autoplay) { if (ui.opts.fast) { await wait(400) } else for (const n of st) { while (time() < n.t) await wait(8); if (!n.rest) strike(n.lane) } } else setTimeout(() => { tip.style.transition = 'opacity 1s'; tip.style.opacity = 0 }, 9000)
   if (!ui.opts.fast) while (time() < ch.end && performance.now() - t0 < (ch.end + 8) * 1000) await wait(60)
@@ -114,6 +119,7 @@ export default async function akun(game) {
 
 // ───────── 拿真街当舞台 ─────────
 /** 灯的亮度跟着唱得好不好走；人从街两头走过来停下。返回 {tick, hit, end} */
+const CROWD = ['tourist1', 'tourist2', 'tourist3', 'tourist4', 'villager1', 'villager2', 'villager3', 'villager4', 'child1', 'child2']
 function liveStreet(game) {
   const { eng } = game, L = eng.lights, tall = innerHeight > innerWidth, ak = game.stage.find('akun'), me = eng.player, f0 = L.lampFactor ?? 1; let cur = .3, bump = 0, said = 0, n = 0
   game.stage.setLift(false); eng.cam.focus({ x: tall ? 3.55 : 3.7, y: .2, z: tall ? 1.5 : .5 }, { dist: tall ? 9.2 : 11, pitch: 31, horizon: .15, time: 2.4 }); ak?.play('sing', { loop: true }); ak?.face?.(-.05)

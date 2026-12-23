@@ -2,10 +2,10 @@
 // 循环：core 决定轮到谁 → 玩家下指令/AI → 演起手 → 按准 → core 结算 → 逐条播放事件。
 import { Battle, SKILLS, COMBOS, ITEMS, TROOPS, ENEMIES, STATUS, JIAMA } from './core.js'
 import { decide } from './ai.js'
-import { BattleView } from './view.js'
+import { BattleView, warmStage } from './view.js'
 import { BattleUI } from './ui.js'
 import { actOf } from './acts.js'
-import { setFoeArt, foeCanvas } from './foe.js'
+import { setFoeArt, foeCanvas, warmFoes, trimFoes } from './foe.js'
 import { gainExp, expNeed, learnAt } from './grow.js'
 import { S, saveSettings } from '../state.js'
 import { installTextures } from '../ui/textures.js'
@@ -21,7 +21,8 @@ export async function loadMods() {
 }
 /** 提前画好这组敌人、载入角色网格，进战斗时不卡。可在进迷宫时调用 */
 export async function preloadBattle(troop, ids = ['zhouyi', 'xiaoman', 'ayun']) {
-  const m = await loadMods(), t = typeof troop === 'string' ? TROOPS[troop] : troop; await Promise.resolve(m.chars?.preload?.(ids)).catch(() => { }); for (const id of new Set(t?.foes || [])) for (const p of POSES) { foeCanvas(id, p); await tick() }
+  const m = await loadMods(), t = typeof troop === 'string' ? TROOPS[troop] : troop; await Promise.resolve(m.chars?.preload?.(ids)).catch(() => { }); const list = [...new Set(t?.foes || [])].flatMap(id => POSES.map(p => [id, p]))
+  await Promise.all(list.map(([id, p]) => Promise.resolve(m.art?.paperLater?.(ENEMIES[id]?.art || id, p)).catch(() => { }))); for (const [id, p] of list) { foeCanvas(id, p); if (!m.art) await tick() }
 }
 const TIPS = ['名字旁边的小圆印，是它怕什么。', '「松动」的时候打，最疼。', '敌人头顶写着它打算干嘛。信它。', '「收到」可以替队友挨打。', '苦、甜、回味，按顺序吃。']
 /** 输了说人话：看这一场缺了什么 */
@@ -32,7 +33,9 @@ const SONG = { boss: 'battle_boss', final: 'battle_final' }
 export async function startBattle(eng, o) {
   const troop = typeof o.troop === 'object' ? o.troop : TROOPS[o.troop]; if (!troop) throw new Error('没有这组敌人：' + o.troop)
   const own = !o.party, party = (o.party || S.party).slice(0, 3), inv = o.inv || (own ? S.inv : {}), jiama = o.jiama || (own ? S.jiama.equipped : []), st = o.settings || S.settings, root = o.root || document.getElementById('ui') || document.body, audio = o.audio
-  const snd = (id, q) => { try { audio?.sfx?.(id, q) } catch { } }, theme = (o.bg || troop.bg || 'paper:风').split(':')[1] || '风'; await preloadBattle(troop, party.map(p => p.id)); if (!o.keepMusic) try { audio?.music?.(troop.foes[0] === 'luoquan' ? 'battle_luoquan' : SONG[troop.music] || 'battle', { fade: .4 }) } catch { }
+  const snd = (id, q) => { try { audio?.sfx?.(id, q) } catch { } }, theme = (o.bg || troop.bg || 'paper:风').split(':')[1] || '风'; const ready = preloadBattle(troop, party.map(p => p.id)), kinds = [...new Set(troop.foes || [])]; audio?.warm?.(['encounter', 'boss_in', 'paper_fly', 'timing_good', 'timing_perfect', 'timing_miss']); await ready
+  const frame = () => new Promise(r => { let ok = 0; const f = () => { if (!ok) { ok = 1; r() } }; requestAnimationFrame(f); setTimeout(f, 60) }); if (eng.renderer?.initTexture) try { await warmStage(eng.renderer, theme, frame); await warmFoes(eng.renderer, kinds.flatMap(id => POSES.map(p => [id, p])), frame) } catch (e) { console.warn('[battle] 预热', e) }
+  if (!o.keepMusic) try { audio?.music?.(troop.foes[0] === 'luoquan' ? 'battle_luoquan' : SONG[troop.music] || 'battle', { fade: .4 }) } catch { }
   let diff = o.difficulty || st.difficulty || 'standard', res, tries = 0, auto = !!o.auto, speed = o.speed || st.battleSpeed || 1, resume = 0, quip = false; const heard = own ? Object.keys(S.flags).filter(k => k.startsWith('last_')).map(k => k.slice(5)) : []
   for (; ;) {
     try { audio?.setLayers?.(99, .1) } catch { } // 层数是全局的，重来时要复位
@@ -49,7 +52,7 @@ export async function startBattle(eng, o) {
         pick = await ui.result({ win: false, tip: why(b, troop), near: troop.boss ? pct <= 15 ? `就差一口气了，它只剩${pct}%。` : null : left.length === 1 && b.enemies.length > 1 ? '就剩最后一个了。' : null, keep: resume ? `它没跑。从第${'一二三四'[resume]}段接着打，心力回满。` : null, easyFirst: tries >= 1 && diff !== 'easy', canEasy: diff !== 'easy', leave: '先不打了' })
       } else if (own) useUp(inv, res.used)
       await o.onEvent?.({ t: 'end', b, res })
-    } finally { try { audio?.setMuffle?.(0, .3) } catch { } view.dispose(); ui.dispose() }
+    } finally { try { audio?.setMuffle?.(0, .3) } catch { } view.dispose(); ui.dispose(); trimFoes(kinds) }
     if (pick === 'easy') diff = 'easy'; if (pick === 'retry' || pick === 'easy') { tries++; continue } return { ...res, escaped: !res.win, difficulty: diff, tries }
   }
 }
@@ -81,7 +84,7 @@ class Runner {
       if (a.kind === 'combo') { this.sfx('combo'); COMBOS[a.id].who.forEach(id => { const h = b.hero(id); if (h !== u) { v.step(h.uid); v.anim(h.uid, 'cast'); v.actors.get(h.uid).char.face('angry') } }); await ui.cutin(act.name, COMBOS[a.id].who) } else if (a.kind !== 'rest') ui.title(act.name)
       await A.wind(v, u.uid, act.targets, act)
       if (act.attack && a.kind !== 'item') {
-        const at = act.targets[(act.targets.length - 1) >> 1]; if (this.o.troop.tutorial === 1) this.once('ring', '黑圈缩到红圈上，点屏幕！')
+        const at = act.targets[(act.targets.length - 1) >> 1]; if (this.o.troop.tutorial === 1) this.once('ring', '黑圈缩到红圈上时点一下。点屏幕哪儿都行，不用点圈。')
         if (a.kind === 'combo') { const g = []; for (const id of COMBOS[a.id].who) g.push(await ui.ring(at, 'atk', g.length ? .46 : .66, this.o.win, { lb: b.hero(id).name })); const n = g.reduce((x, y) => x + y, 0) / g.length; grade = n === 2 ? 2 : n >= .6 ? 1 : 0 } // 合击：一人按一下
         else grade = await ui.ring(at, 'atk', .7, this.o.win); ui.coach(null)
       }
@@ -168,7 +171,7 @@ class Runner {
   // ───── 教学：一次一句，只说这会儿用得上的 ─────
   /** 有人崩着，声音就闷着 */
   muffle() { try { this.o.audio?.setMuffle?.(this.b.party.some(p => p.collapsed) ? .45 : 0, .4) } catch { } }
-  once(k, t) { if (!this.said[k] && !this.ui.auto) { this.said[k] = 1; this.ui.coach(t, 'mid') } }
+  once(k, t) { if (!this.said[k] && !this.ui.auto) { this.said[k] = 1; this.ui.coach(t, k === 'ring' || k === 'def' ? 'mid low' : 'mid') } }
   teach(u) {
     const { b, ui } = this, T = this.o.troop.tutorial, e = b.foes(u)[0], k = b.moveOf(e)?.kind, F = S.flags; if (ui.auto) return
     const L = { // [时机, 一句话, 指着哪儿]。一回合最多一句

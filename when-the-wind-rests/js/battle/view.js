@@ -5,6 +5,13 @@ import { Foe, foeCanvas } from './foe.js'
 import { BattleFx } from './fx.js'
 import { COL, THEME, groundCanvas, flatCanvas, prop } from './props.js'
 
+// 舞台的地和三层景片：只留最近一个主题的，同一处连着打不用重画重传
+let stageT = null
+const stTex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true; return t }
+function stageTex(theme, i) { if (stageT?.theme !== theme) { stageT?.t.forEach(t => t?.dispose()); stageT = { theme, t: [] } } if (!stageT.t[i]) { const t = stageT.t[i] = stTex(i === 3 ? groundCanvas(theme) : flatCanvas(theme, i)); if (i === 3) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(2, 2) } } return stageT.t[i] } // 环绕方式要在上传前定好
+/** 进场前一帧备一张 */
+export async function warmStage(renderer, theme, frame) { theme = THEME[theme] ? theme : '风'; for (let i = 0; i < 4; i++) { const t = stageTex(theme, i); if (t.userData.up) continue; await frame(); renderer.initTexture(t); t.userData.up = 1; await frame() } }
+
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const EASE = { io: t => t * t * (3 - 2 * t), out: t => 1 - (1 - t) ** 3, in: t => t * t * t, back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, lin: t => t }
 const LIT = { light: [214, 40], lightInt: 3.5, hemiInt: 1.9, exposure: 1.12, saturation: 1.06, contrast: 1.03, vignette: .12, fogDen: 0 }
@@ -22,9 +29,9 @@ export class BattleView {
     this._stage(); this.off = eng.onUpdate(dt => this.update(dt)); this._layout(); eng.cam._apply = dt => this._camera(dt) // 战斗期间镜头由这里接管
   }
   _stage() {
-    const mk = (c, w, h, o = {}) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = o.lit ? new THREE.MeshLambertMaterial({ map: t }) : new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, fog: false }); if (!o.lit) m.color.setScalar(1.12); const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); this.root.add(x); return x }
-    const f = mk(groundCanvas(this.theme), 30, 30, { lit: true }); f.material.map.wrapS = f.material.map.wrapT = THREE.MirroredRepeatWrapping; f.material.map.repeat.set(2, 2); f.rotation.x = -Math.PI / 2; f.position.z = -3; f.receiveShadow = true
-    this.flats = [2, 1, 0].map((i, n) => { const x = mk(flatCanvas(this.theme, i), [34, 26, 22][n], [7.6, 3.6, 2.9][n]); x.position.set([1, -2, 2][n], [1.9, 1.5, 1.05][n], [-15.5, -11, -7.9][n]); x.userData.k = n; return x })
+    const mk = (t, w, h, o = {}) => { const m = o.lit ? new THREE.MeshLambertMaterial({ map: t }) : new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, fog: false }); if (!o.lit) m.color.setScalar(1.12); const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); this.root.add(x); return x }
+    const f = mk(stageTex(this.theme, 3), 30, 30, { lit: true }); f.rotation.x = -Math.PI / 2; f.position.z = -3; f.receiveShadow = true
+    this.flats = [2, 1, 0].map((i, n) => { const x = mk(stageTex(this.theme, i), [34, 26, 22][n], [7.6, 3.6, 2.9][n]); x.position.set([1, -2, 2][n], [1.9, 1.5, 1.05][n], [-15.5, -11, -7.9][n]); x.userData.k = n; return x })
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshBasicMaterial({ color: THEME[this.theme].sky, fog: false })); sky.material.color.multiplyScalar(THEME[this.theme].night ? 1 : 1.3); sky.position.set(0, 8, -19); this.root.add(sky)
     this.blobs = []
   }
@@ -147,9 +154,10 @@ export class BattleView {
 
   // ───── 剪纸飞行物：招式的具体物件 ─────
   flyer(name, { from, to, size = .8, sec = .4, arc = .6, spin = 0, ease = 'io', o, hold = 0, grow = 1, fade = .12, rz = 0 }) {
-    const t = new THREE.CanvasTexture(typeof name === 'string' ? prop(name, o) : name); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .3, transparent: true, side: THREE.DoubleSide, fog: false }), x = new THREE.Mesh(this._fg ||= new THREE.PlaneGeometry(1, 1), m); x.renderOrder = 15; this.root.add(x); x.position.copy(from)
+    const ck = typeof name === 'string' ? name + (o ? JSON.stringify(o) : '') : name, T = this._ft ||= new Map(); let t = T.get(ck); if (!t) { t = new THREE.CanvasTexture(typeof name === 'string' ? prop(name, o) : name); t.colorSpace = THREE.SRGBColorSpace; T.set(ck, t) } // 同一种飞行物只传一次图
+    const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .3, transparent: true, side: THREE.DoubleSide, fog: false }), x = new THREE.Mesh(this._fg ||= new THREE.PlaneGeometry(1, 1), m); x.renderOrder = 15; this.root.add(x); x.position.copy(from)
     const p = this.tween(sec, k => { x.position.lerpVectors(from, to, k); x.position.y += Math.sin(k * 3.14) * arc; x.position.z += .3; x.rotation.z = rz + spin * k; const s = size * lerp(1, grow, k) * Math.min(1, k * 8 + .3); x.scale.set(s, s, s) }, ease)
-    p.then(async () => { if (hold) await this.wait(hold); if (fade) await this.tween(fade, k => { m.opacity = 1 - k; x.scale.setScalar(size * grow * (1 + k * .3)) }); x.removeFromParent(); m.dispose(); t.dispose() }); return p
+    p.then(async () => { if (hold) await this.wait(hold); if (fade) await this.tween(fade, k => { m.opacity = 1 - k; x.scale.setScalar(size * grow * (1 + k * .3)) }); x.removeFromParent(); m.dispose() }); return p
   }
   slash(uid, col = '#1c1a1a', n = 1, big = 1) { const p = this.point(uid); for (let i = 0; i < n; i++) this.fx.add({ kind: 'arc', x: p.x, y: p.y, z: p.z + .5, size: 2.1 * big, grow: .35, life: .2, rot: -.7 + i * 1.9 + Math.random() * .3, stretch: 1.15, color: col, delay: i * .07, glow: 1.2 }) }
   gust(col = '#f6f0e0', n = 26, dir = -1) { for (let i = 0; i < n; i++) this.fx.add({ kind: 'line', x: -dir * (2 + Math.random() * 5), y: .3 + Math.random() * 2.6, z: -2 + Math.random() * 3.6, vx: dir * (13 + Math.random() * 7), size: .16 + Math.random() * .16, stretch: 9, life: .55, delay: Math.random() * .3, color: i % 3 ? col : COL.feng, alpha: .9 }) }
@@ -160,7 +168,7 @@ export class BattleView {
   elem(el, p, n = 14) { if (el === 'hua') this.petals(p, n); else if (el === 'xue') this.snow(p, n); else if (el === 'yue') this.moonlight(p, n * .6); else if (el === 'feng') { this.fx.burst('leaf', p, n * .6, { color: ['#5d7a52', '#8aa56a'], size: .2, speed: 3.4, g: .5, wx: -2 }); this.fx.burst('line', p, 8, { color: '#f6f0e0', size: .5, speed: 6, g: 0, life: .3, each: { face: true, stretch: 3 } }) } }
 
   dispose() {
-    this.off(); this.tw.forEach(o => o.done()); this.tw.clear(); delete this.eng.cam._apply; this.eng.camera.rotation.order = this._camOrder; this.eng.camera.clearViewOffset(); for (const a of this.actors.values()) { a.char?.dispose?.(); a.foe?.dispose() } this.fx.dispose(); this.calm(false); const w = this._savedWind; this.eng.setBattleStage(false); this.eng.setWind(w.x, w.z, w.strength); this.eng.cam.snap()
+    this.off(); this._ft?.forEach(t => t.dispose()); this._ft = null; this.tw.forEach(o => o.done()); this.tw.clear(); delete this.eng.cam._apply; this.eng.camera.rotation.order = this._camOrder; this.eng.camera.clearViewOffset(); for (const a of this.actors.values()) { a.char?.dispose?.(); a.foe?.dispose() } this.fx.dispose(); this.calm(false); const w = this._savedWind; this.eng.setBattleStage(false); this.eng.setWind(w.x, w.z, w.strength); this.eng.cam.snap()
   }
 }
 const xyz = p => ({ x: p.x, y: p.y, z: p.z })

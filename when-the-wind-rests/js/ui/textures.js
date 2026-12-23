@@ -69,8 +69,18 @@ function brush(color, seed) {
   })
 }
 
+/** 变量里塞着 20 万字的 data: 网址时，每个用到 var(--tx-paper) 的元素一重算样式就要把它从头读一遍（一个上下晃的小三角，每帧白花好几毫秒）。
+ *  画好以后换成 blob: 短网址；换不了（被页面策略拦）就还用原来的 */
+const keep = []
+function shorten(root, k, v) {
+  try {
+    const [h, b] = v.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i)
+    const u = URL.createObjectURL(new Blob([a], { type: h.slice(5, h.indexOf(';')) })), im = new Image(); keep.push(im)
+    im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => root.style.setProperty(k, `url("${u}")`)); im.onerror = () => URL.revokeObjectURL(u); im.src = u
+  } catch { }
+}
 export function installTextures(root = document.documentElement) {
-  const set = (k, v) => root.style.setProperty(k, `url("${v}")`)
+  const set = (k, v) => { root.style.setProperty(k, `url("${v}")`); shorten(root, k, v) }
   set('--tx-paper', paper(11)); set('--tx-paper2', paper(29, 150, .07)); set('--tx-cloth', cloth())
   set('--bd-ink', carved('#1c1a1a')); set('--bd-ink2', carved('#1c1a1a', { lines: 2, seed: 8 }))
   set('--bd-red', carved('#c8402f', { lines: 2, seed: 4, weight: 2.6 })); set('--bd-red1', carved('#c8402f', { seed: 14, weight: 2.4 }))

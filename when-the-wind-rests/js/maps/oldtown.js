@@ -67,7 +67,7 @@ const def = {
     nowind: { x: 14.4, z: 2.2, face: 'w' }, leave: { x: 27.2, z: .6, face: 'w' }, market: { x: -26, z: 1.5, face: 'w' },
   },
   points: {
-    alley1: { x: 8.7, z: -13.9, face: 'n' }, alley2: { x: 10, z: -13.7, face: 'n' }, wallfold: { x: 9.3, z: -15 },
+    st_kid: { x: -5.2, z: 1.9 }, st_comb: { x: .6, z: -1.7 }, st_barber: { x: -20.9, z: -.2 }, dp_stand: { x: 21.75, z: .3, face: -2.8 }, dp_give: { x: 21.8, z: .25, face: -1 }, down_go: { x: 19.2, z: 3.4, face: 'e' }, alley1: { x: 8.7, z: -13.9, face: 'n' }, alley2: { x: 10, z: -13.7, face: 'n' }, wallfold: { x: 9.3, z: -15 }, alley_cam: { x: 9.3, z: -13.6 },
     stall1: { x: -27.2, z: -.9, face: 'n' }, mk_c: { x: -26.6, z: -.7 }, mk_z: { x: -26, z: -.35, face: 'n' }, mk_z2: { x: -28.4, z: -.9, face: 'n' }, mk_a: { x: -25, z: -.2, face: 'w' }, mk_x: { x: -25.9, z: .35, face: 'n' }, nanmen1: { x: 24.4, z: .9, face: 'e' }, nanmen2: { x: 25.1, z: 2.1, face: 'e' }, nanmen3: { x: 26, z: -1, face: 'e' },
     wk1: { x: -4.4, z: 1.75, face: 'e' }, wk2: { x: -3.2, z: 1.95, face: 'e' }, dj1: { x: -2.6, z: 1.3, face: 'n' }, dj2: { x: -1.7, z: 1.55, face: -2.6 }, dj_cam: { x: -2.4, z: .9 }, ak_zy: { x: 3.0, z: .3, face: 2.8 }, ak_xm: { x: 2.0, z: .1, face: 2.3 }, ak_cam: { x: 3.4, z: -.2 }, dp_near: { x: 24.05, z: -1.35, face: 'e' }, dp_cam: { x: 24.5, z: -1.2 }, dp_home: { x: 21.3, z: -1.1, face: 's' }, trike: { x: 29.4, z: -.9, face: 'w' }, alley_out: { x: 16.6, z: 2, face: 'w' }, dapeng_stool: { x: 21, z: .7, face: 'n' }, stage: { x: 3.75, z: -1.35, face: 's' }, akun_seat: { x: 5, z: -1.62, face: -.35 }, akun_cam: { x: 3.8, z: .9 }, akun_xm: { x: 2.35, z: .45, face: 1.5 },
   },

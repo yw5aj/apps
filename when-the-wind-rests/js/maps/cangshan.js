@@ -3,6 +3,7 @@
 import { THREE, S, setFlag, G, lerp, clamp, ss, lin, tuneTod, onLeave, tween, sfx, cam, pickRules, fadeAyun, burnJiama } from './_ch3.js'
 import { buildDay, block, LEVEL, FAD } from './_cs_day.js'
 import { buildSnow, hutLocal, HUT, ROOM, CAM } from './_cs_snow.js'
+import { handCalls, hand, handOff } from './_hand.js'
 import { papercut, blow } from './_cs_papercut.js'
 import { fadaiGame, yunScore, letterLight, shotOpen, shotRead, shotClose, unsend, pagesDrop, eggPut, eggGone, murmur } from './_ch3_moments.js'
 
@@ -29,14 +30,14 @@ const TUNE_SNOW = {
 
 const POINTS = {
   day: {
-    path_up: { x: 5.4, z: 7.4, face: 'w' }, stall_xm: { x: 12.6, z: 7.7, face: 'n' }, stall_zy: { x: 14, z: 8.2, face: 'n' }, stall_yun: { x: 15.6, z: 8.4, face: 'n' }, stall: { x: 14.2, z: 6.4 },
-    gate_zy: { x: -7.6, z: 3.1, face: 'w' }, gate_xm: { x: -6.3, z: 2.6, face: 'w' }, gate_yun: { x: -5.6, z: .4, face: 'n' }, gate: { x: -7.4, z: 2.2 },
-    fadai: { x: FAD.x - .1, z: FAD.z + .02, face: 'n' }, fadai_stand: { x: .9, z: -9.7, face: 'n' }, fadai_lu: { x: 1.1, z: FAD.z, face: 'n' }, fadai_xm: { x: -.6, z: -9.5, face: 'n' }, fadai_yun: { x: 6, z: -11.7, face: 'n' }, fadai_sj: { x: -4.6, z: -10.2, face: .9 }, fadai_san: { x: 2.3, z: FAD.z, face: 'n' }, fadai_cam: { x: .8, z: -12.6, y: LEVEL }, burn: { x: .3, z: -9 }, box: { x: 16.6, z: 7.2 },
+    path_up: { x: 5.4, z: 7.4, face: 'w' }, fork_yun: { x: -25.3, z: 21.9, face: -1.9 }, stall_xm: { x: 12.7, z: 7.4, face: 'n' }, stall_zy: { x: 13.7, z: 7.65, face: 'n' }, stall_out: { x: 13.9, z: 8.6, face: 'n' }, nai_give: { x: 14.5, z: 7.35, face: -1.2 }, nai_home: { x: 14.3, z: 5.35, face: 's' }, stall_yun: { x: 15.6, z: 8.4, face: 'n' }, stall: { x: 14.2, z: 6.4 },
+    gate_zy: { x: -7.6, z: 3.1, face: 'w' }, gate_xm: { x: -6.3, z: 2.6, face: 'w' }, gate_yun: { x: -5.6, z: .4, face: 'n' }, gate: { x: -7.4, z: 2.2 }, kpi: { x: -5.3, z: 3.6 }, kpi_zy: { x: -5.75, z: 4.75, face: 1.95 },
+    fadai: { x: FAD.x - .1, z: FAD.z + .02, face: 'n' }, fadai_stand: { x: .9, z: -9.7, face: 'n' }, fadai_lu: { x: 1.1, z: FAD.z, face: 'n' }, fadai_xm: { x: -.6, z: -9.5, face: 'n' }, fadai_yun: { x: 6, z: -11.7, face: 'n' }, fadai_sj: { x: 2.95, z: -10.4, face: -2.65 }, sj_yun: { x: 4.75, z: -11, face: 2.05 }, xm_letter: { x: .55, z: -10.35, face: 2.5 }, shenji: { x: -4.6, z: -3.4 }, fadai_san: { x: 2.3, z: FAD.z, face: 'n' }, fadai_cam: { x: .8, z: -12.6, y: LEVEL }, burn: { x: .3, z: -9 }, box: { x: 16.6, z: 7.2 },
   },
   golden: {
-    terrace_in: { x: -5.4, z: -3.2, face: 'e' }, terrace: { x: 1.9, z: -7.4, face: 'n' }, lake_view: { x: .6, z: -13.4, y: LEVEL }, path_down: { x: 4.9, z: 3.9, face: 'n' }, path_exit: { x: 15.5, z: 8.4, face: 'e' }, farewell: { x: 2.4, z: .9, y: LEVEL }, xm_pack: { x: .4, z: -7, face: 'w' }, yun_rail: { x: 3.1, z: -10.9, face: 'n' }, yun_side: { x: 2.1, z: -10.6, face: 'e' }, lu_side: { x: -1.5, z: -3.7, face: 'w' }, xm_rail: { x: -.5, z: -12.1, face: 'n' }, pages: { x: -.45, z: -12.2, face: 'n' }, duo: { x: -.5, z: -7, y: LEVEL }, zy_rail: { x: -.4, z: -11.2, face: 'n' }, zy_face: { x: -1.5, z: -7, face: 'e' },
+    terrace_in: { x: -5.4, z: -3.2, face: 'e' }, terrace: { x: 1.9, z: -7.4, face: 'n' }, yun_luo: { x: 2.2, z: -9.4, y: LEVEL }, lake_view: { x: .6, z: -13.4, y: LEVEL }, path_down: { x: 4.9, z: 3.9, face: 'n' }, path_exit: { x: 15.5, z: 8.4, face: 'e' }, farewell: { x: 2.4, z: .9, y: LEVEL }, xm_pack: { x: .4, z: -7, face: 'w' }, xm_let: { x: -.3, z: -5.5, face: -1.1 }, yun_rail: { x: 3.1, z: -10.9, face: 'n' }, yun_side: { x: 2.1, z: -10.6, face: 'e' }, lu_side: { x: -1.5, z: -3.7, face: 'w' }, xm_rail: { x: -.5, z: -12.1, face: 'n' }, pages: { x: -.45, z: -12.2, face: 'n' }, duo: { x: -.5, z: -7, y: LEVEL }, zy_rail: { x: -.4, z: -11.2, face: 'n' }, zy_face: { x: -1.5, z: -7, face: 'e' },
   },
-  snow: { hut_door: { x: ROOM.x + 1.7, z: ROOM.z + 1.55, face: 's' }, hut_path: { x: 3.2, z: .4, face: 'n' }, hut_yard: { ...hutLocal(1.3, 4.4), face: 'w' }, sill: { ...hutLocal(-.84, 2.02), face: HUT.r }, snow_yun: { x: -1.9, z: -9.5, face: 'e' }, egg: { ...hutLocal(-.2, 2.35) }, story_yun: { ...hutLocal(1.1, 3.3), face: -.9 } },
+  snow: { hut_stool: { x: ROOM.x + .75, z: ROOM.z - .3, face: .25 }, hut_door: { x: ROOM.x + 1.7, z: ROOM.z + 1.55, face: 's' }, hut_path: { x: 3.2, z: .4, face: 'n' }, hut_yard: { x: -1.9, z: -8.2, face: -2.6 }, sill: { ...hutLocal(-.84, 2.02), face: HUT.r }, snow_yun: { x: -1.9, z: -9.5, face: 'e' }, egg: { ...hutLocal(-.2, 2.35) }, story_yun: { ...hutLocal(1.1, 3.3), face: -.9 } },
 }
 const SPAWN = { day: { x: -28.5, z: 23.2, face: 'e' }, golden: { x: -1.2, z: -6.7, face: 'w' }, snow: { x: 1.7, z: 24.6, face: 'n' }, after: { x: -28.5, z: 23.2, face: 'e' }, hut: { x: 1.9, z: 25.6, face: 'n' } }
 
@@ -58,7 +59,7 @@ const def = {
       Object.assign(W, buildDay(ctx, P))
       if (P === 'golden') { block(ctx, { xiaoman: [.5, -5.6, 'w'], ayun: [4.4, -11.2, 'n'] }); if (S.flags.c3_dingfeng) W.lake.setCalm(-200) }
       if (windless()) { W.lake.setCalm(-200); W.lake.water.userData.set({ swell: 0 }) }
-      if (P === 'day' && !S.flags.c3_up) block(ctx, { ayun: [-22.6, 21.9, 'n'], xiaoman: [-27.2, 22.2, 'e'] })
+      if (P === 'day' && !S.flags.c3_up) block(ctx, { ayun: [-22.6, 21.9, 'n'], xiaoman: [-26.9, 23, -1.7] })
     }
   },
 
@@ -95,12 +96,45 @@ const def = {
   },
 
   calls: {
+    ...handCalls,
+    /** 开场他扶着路边那棵松树喘气：手臂前伸的那一帧停住 */
+    tree_lean: g => { const p = g.eng.player; p.teleport(-28.6, 21.98, 'e'); p.play('point', { loop: true, speed: 0, fade: .01 }); if (p.char) p.char.t = .9 },
+    /** 坐到草凳上（凳面 .34） */
+    stool_sit: (g, id) => { const a = g.stage.find(id); if (!a) return; g.stage.anim(id, 'sit', true); a.play('sit', { loop: true, seat: .34 }) },
+    /** 发呆那一排坐满：散在院子里的客人也过来坐下 */
+    fadai_row: g => { for (const [id, x] of [['g5', -4.4], ['g6', -1.1], ['g7', 4.4]]) { const a = g.eng.npcs.get(id); if (!a) continue; a.yOff = 0; a.setIdle('sitGround'); a.unhold(); a.teleport(FAD.x + x, FAD.z, 'n') } },
+    /** 陆一鸣和那封信：up 真的站起来（他平时的待机是坐摇椅）| take 接过来，翻两下 | hold 捏在手里不还 */
+    lu_letter: (g, k) => {
+      const a = g.stage.find('luyiming'); if (!a) return
+      if (k === 'up') { a.setIdle('idle'); a.play('idle', { loop: true }); a.unhold(); return }
+      if (k === 'hold') { a.unhold(); hand(g, 'luyiming', 'letter', 600, 'keep'); return }   // 道具信在远处的低模里不画，用真的一张
+      tween(1.1).then(() => { hand(g, 'luyiming', 'letter', 600, 'keep'); a.play('work', { loop: true, speed: .45 }) })
+    },
     burn_jiama: g => burnJiama(g, def.points.burn || g.eng.player),
     ayun_fade1: g => fadeAyun(g, .55, 3), ayun_fade2: g => fadeAyun(g, .45, 3),
     // 黄昏
     guests_in: g => { for (const id of ['g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人']) { const a = g.eng.npcs.get(id); if (a) a.visible = true } g.eng.npcs.get('审计员')?.teleport(-3.2, -10.3, 'n') },
     // 罗总一走，客人也散了；剩下的话只有他们三个听见
-    guests_out: g => { if (W) W.leaving = 1; ['g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人', '审计员', 'luyiming'].forEach((id, i) => { const a = g.eng.npcs.get(id); if (!a) return; if (g.opts.fast) { a.visible = false; return } a.unhold(); a.idle = 'idle'; setTimeout(() => a.moveTo(-9 - i * .3, -2.2, { direct: true, speed: 1.7 }).then(() => { a.visible = false }), i * 220) }) },
+    guests_out: g => { if (W) W.leaving = 1; ['luozong', 'crew1', 'crew2', 'g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人', '审计员', 'luyiming'].forEach((id, i) => { const a = g.eng.npcs.get(id); if (!a) return; if (g.opts.fast) { a.visible = false; return } a.unhold(); a.idle = 'idle'; setTimeout(() => a.moveTo(-9 - i * .3, -2.2, { direct: true, speed: 1.7 }).then(() => { a.visible = false }), i * 220) }) },
+    /** 跟在罗总后面扛机器的两个人 */
+    luo_crew: g => {
+      for (const [id, char, x, z] of [['crew1', 'villager4', 1.2, -5.3], ['crew2', 'tourist3', 2.6, -5.5]]) {
+        const a = g.eng.addNpc({ id, char, opts: { palette: 1 }, x: -5.4 - x * .3, z: -2.9, face: 'e', talk: false, solid: false }), b = new THREE.Group(), box = new THREE.Mesh(new THREE.BoxGeometry(.46, .3, .3), new THREE.MeshStandardMaterial({ color: '#dfe6e4', roughness: .45 })), led = new THREE.Mesh(new THREE.BoxGeometry(.3, .05, .01), new THREE.MeshBasicMaterial({ color: '#8fe6d6' }))
+        led.position.set(0, .02, .156); box.castShadow = true; b.add(box, led); b.position.set(0, -.05, .29); a.char?.attach?.('chest', b); a.setIdle('guard')
+        g.opts.fast ? a.teleport(x, z, 'n') : a.moveTo(x, z, { direct: true, speed: 2.2 }).then(() => a.face('n'))
+      }
+    },
+    /** 看看她，又看看周逸；退一步，朝周逸欠身 */
+    luo_leave: g => {
+      const a = g.stage.find('luozong'), x = g.stage.find('xiaoman'), p = g.eng.player; if (!a || g.opts.fast) return
+      const on = () => !a.path                                       // 已经走开了就别再摆姿势
+      a.unhold(); if (x) a.lookAt(x)
+      ;(async () => { await tween(.6); if (!on()) return; a.lookAt(p); await tween(.5); if (!on()) return; const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz) || 1, x0 = a.x, z0 = a.z; await tween(.5, k => { if (on()) { a.x = x0 + dx / d * .45 * k; a.z = z0 + dz / d * .45 * k } }); if (on()) a.play('bow', {}) })()
+    },
+    /** 手伸出去，停在那儿（接雪、扶树） */
+    reach: (g, id) => { const a = g.stage.find(id); if (!a) return; g.stage.anim(id, 'point', true); a.play('point', { loop: true, speed: 0, fade: .3 }); if (a.char) a.char.t = .9 },
+    /** 阿云想去够风车：抬到一半，停住 */
+    ayun_reach: g => { const a = g.stage.find('ayun'); if (!a) return; a.face(2.2); g.stage.anim('ayun', 'point', true); a.play('point', { loop: true, speed: .3 }); tween(1.05).then(() => { if (a.anim === 'point' && a.char?.playing) a.char.playing.speed = 0 }) },
     phones_up: g => { ['g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人'].forEach((id, i) => setTimeout(() => { const a = g.eng.npcs.get(id); if (!a) return; a.play('phone', { loop: true }); sfx('camera', { vol: .35, pan: a.x / 9 }) }, g.opts.fast ? 0 : 200 + i * 260)) },
     dingfeng_start: dingfeng,
     fadai_game: fadaiGame, yun_score: yunScore, letter_light: letterLight, shot_open: shotOpen, shot_read: shotRead, shot_close: shotClose, unsend,
@@ -110,10 +144,21 @@ const def = {
     /** 抬头：云缝里那截白的。十年没见过雪的人，第一眼 */
     peak_look: async g => { const t = innerHeight > innerWidth; await cam({ x: t ? -36 : -40, y: 14, z: -2 }, { dist: 24, pitch: 14, horizon: t ? .6 : .5, time: 3.4 }) },
     egg_put: g => eggPut(g, def.points.egg), egg_gone: eggGone, story_blow: blow,
+    /** 膝盖上那封信：1 搁在手边 | 2 捧起来看 | 0 收了 */
+    lu_page: (g, k) => { const a = g.stage.find('luyiming'); if (!a) return; k === '0' ? handOff(g, 'luyiming') : hand(g, 'luyiming', k === '2' ? 'page' : 'letter', 900, 'keep'); if (k === '2') { a.play('give', { loop: true, speed: .012, fade: .5 }); a.char.t = .75 } else if (k === '0') a.unhold() },
+    page_on: (g, id, k) => { k === '0' ? handOff(g, id) : hand(g, id, 'page', 900, 'keep') },
+    /** 陆一鸣端来的保温桶：1 端在怀里 | 0 放在雪地上 */
+    lu_pot: (g, k) => {
+      const a = g.stage.find('luyiming'); if (!a) return
+      if (k === '1') { const o = W.pot = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .45 }), b = new THREE.Mesh(new THREE.CylinderGeometry(.105, .1, .2, 18), M('#3f7f8f')), l = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .05, 18), M('#e9e4d6')); l.position.y = .12; b.castShadow = l.castShadow = true; o.add(b, l); o.position.set(0, -.12, .2); a.char?.attach?.('chest', o); return }
+      const o = W.pot; if (!o) return; o.removeFromParent(); const x = a.x + Math.sin(a.angle) * .42, z = a.z + Math.cos(a.angle) * .42; o.position.set(x, g.eng.nav.heightAt(x, z) + .1, z); g.eng.mapRoot.add(o); sfx('step_snow', { vol: .5 }); a.play('pickup', {})
+    },
     lu_wipe: g => { const a = g.stage.find('luyiming'); a?.char?.setTint?.('#4f83c4', .12) },
     // 雪
     snow_first: snowFirst, hut_sleep: hutSleep, hut_wake: hutWake, snow_vista: snowVista,
-    vista_close: () => { cam({ x: innerHeight > innerWidth ? -3.8 : -2.4, y: 2.2, z: -11.6 }, { dist: 13.5, pitch: 30, horizon: .36, time: 4 }) },
+    vista_close: () => { cam({ x: innerHeight > innerWidth ? -1.75 : -1.9, y: 2.2, z: -11.2 }, { dist: 13.5, pitch: 30, horizon: .36, time: 4 }) },
+    /** 他坐到门槛上去了：镜头跟过去，她也在里头 */
+    vista_sit: () => { cam({ x: innerHeight > innerWidth ? -4.9 : -3.6, y: 2.2, z: -11.8 }, { dist: 12, pitch: 29, horizon: .36, time: 2.4 }) },
     yun_near: g => { const a = g.stage.find('ayun'); if (a) { a.free = true; a.teleport(def.points.story_yun.x, def.points.story_yun.z, def.points.story_yun.face) } },
     story_papercut: g => papercut(g, true), story_end: g => papercut(g, false),
   },
@@ -175,7 +220,7 @@ async function snowFirst(g) {
 
 async function enterHut(g) {
   const { eng, ui, audio } = g, w = W; await eng.player.moveTo(def.points.sill.x, def.points.sill.z, { direct: true }); sfx('door_open'); await ui.fade('out', 1.1); audio.setMuffle(.12, 1.5)
-  w.inside = true; w.enter(true); w.room.fire.intensity = 1.5; eng.player.teleport(ROOM.x + .75, ROOM.z - .3, .25); w.prints.clear()
+  w.inside = true; w.enter(true); w.room.fire.intensity = 1.5; eng.player.teleport(ROOM.x + .82, ROOM.z + .3, 2.75); w.prints.clear()
   const a = g.stage.find('ayun'); if (a) { a.free = true; a.teleport(ROOM.x + 1.62, ROOM.z + 2.85, -2.5) }
   let t = 0; w.off = eng.onUpdate(dt => { if (w.inside && !w.morning && (t -= dt) < 0) { t = .28; eng.fx.burst('snow', { x: ROOM.x + Math.random() * 3.4, y: 2.6, z: ROOM.z + 2.7 + Math.random() * 1.2 }, { n: 2, speed: .12, life: 5, scale: .7, dir: [0, -.5, 0], spread: .3 }) } })
   return g.startScene('ch3_hut')
@@ -185,6 +230,7 @@ function hutSleep(g) { const p = g.eng.player, w = W; if (!w?.room) return; p.st
 function hutWake(g) {
   const { eng } = g, w = W, r = w.room; w.morning = true; w.off?.(); eng.fx.clear(); eng.cam.pullBack(0, .01); r.fire.intensity = .25; r.dawn.intensity = 1.5; g.audio.setMuffle(0, 2)
   const x = ROOM.x - .4, z = ROOM.z - 1.3; w.rays = eng.fx.godrays({ x, z: z + .7, y: 0, h: 2.6, count: 5, width: 1.5, tilt: -.35, color: '#fff2dc', intensity: .5 }); eng.fx.weather('motes', .5, 1)
+  { const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .045, .12), new THREE.MeshStandardMaterial({ color: '#2f7a62', roughness: .4 })), s = new THREE.Mesh(new THREE.BoxGeometry(.12, .004, .05), new THREE.MeshStandardMaterial({ color: '#f4f1e6' })); s.position.y = .024; b.add(s); b.position.set(r.bed.x - .42, .66, r.bed.z + .36); b.rotation.y = .3; b.castShadow = true; eng.mapRoot.add(b) }   // 枕头边上那只充电宝
   const p = eng.player; p.x = r.bed.x + .1; p.z = r.bed.z + .62; p.angle = p.want = .25; p.blob = .42; p.sync(0, true); p.play('sit', { loop: true, seat: .5 }); r.quilt.position.x -= .1; r.quilt.position.y += .0; const a = g.stage.find('ayun'); if (a) a.visible = false
 }
 /** 推门：过曝半秒，满世界的雪 */

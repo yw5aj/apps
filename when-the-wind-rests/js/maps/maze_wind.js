@@ -7,6 +7,7 @@
 //   C1 空调外机（西） C2 两台轮流吹（北） C3 吹风机（南，来的那头） ← 会骗人的风
 //   end 从前的乐队、留声机
 // 存档旗标：c1_loop 绕了几圈，c1_loop_c 遇见情侣时是第几圈，c1_room 在哪，c1_plug_c1/c2 拔了插头，c1_seen_<room><dir> 走错过
+import { handCalls } from './_hand.js'
 import { WIND_ROOMS, leaveRoom, misprinted, blowTo, DIRS } from './_maze_logic.js'
 import { G, say, clamp, card, cardChar, folk, folkNpc, foe, hookFoes, chest, chestRules, flip, hints, swingers, groundLeaves, inkGusts, rest, skits } from './_maze.js'
 import { S, setFlag } from '../state.js'
@@ -48,7 +49,7 @@ export default {
   tod: 'paper:风', wind: [1, 0, .5], music: 'maze_wind', amb: ['wind'], camera: { dist: 16.5, pitch: 38, horizon: .235 },
   /** start/default 跟着走到哪间算：打输了退回来，站在这间的门口，不用从街口重绕 */
   get spawns() { const h = ROOM_AT[S.flags.c1_room] || { x: -18.6, z: 52.4, face: 'e' }; return { ...ROOM_AT, start: h, default: h } },
-  points: { boss: { x: 0, z: -72.2 }, stage: { x: -4.6, z: -54 }, stage_cam: { x: -4.5, z: -53.6 }, fan_cam: { x: 47.2, z: 17.4 }, fan_zy: { x: 47.6, z: 17.5, face: 2.2 } },
+  points: { wall_in: [-18.6, 50.2, 'n'], boss: { x: 0, z: -72.2 }, stage: { x: -4.6, z: -54 }, stage_cam: { x: -4.5, z: -53.6 }, fan_cam: { x: 47.2, z: 17.4 }, fan_zy: { x: 47.6, z: 17.5, face: 2.2 } },
 
   build(ctx) {
     const { THREE, eng, kit, env, scene } = ctx, P = kit.place, f = S.flags
@@ -172,7 +173,7 @@ export default {
       chest(ctx, { id: 'rest', parent: Z('rest').g, x: x + 5.9, z: z + 2.7, items: { xianhuabing: 1, mianzhi: 2 } })
       ctx.trigger({ id: 'fan', x: x + 1.5, z: z - .9, w: 8, d: 3.8 }); ctx.trigger({ id: 'rest_n', x, z: z - 9.6, w: 4, d: 1.6 }); ctx.trigger({ id: 'rest_s', x, z: z + 8.4, w: 4, d: 1.2 }) }
     // —— 会骗人的风 ——
-    const acUnit = () => { const c = new kit.Clay(4); c.box(2.2, 1.6, .8, { c: '#e9e0cb', l: 'pface', fit: true, bev: .04 }); c.cyl(.66, .66, .06, 20, { p: [-.32, .8, .41], r: [Math.PI / 2, 0, 0], c: '#2c3a4c' }); for (let i = 0; i < 5; i++) c.lathe([[.14 + i * .12, 0], [.155 + i * .12, .02]], 18, { p: [-.32, .8, .47], r: [Math.PI / 2, 0, 0], c: '#f3ecdc' }); c.quad(.5, .3, { p: [.72, 1.05, .41], l: 'sign', rect: kitSign(kit, '制冷', '#f3ecdc', 90, 54, 36) }); for (let i = 0; i < 5; i++) c.box(.5, .035, .02, { p: [.72, .35 + i * .11, .41], c: '#2c2622' }); for (const s of [-1, 1]) c.box(.12, .3, .7, { p: [s * .8, -.3, 0], c: '#3a3634' }); const g = new THREE.Group(), b = c.build('ac'); g.add(b); const k = new kit.Clay(5); for (let i = 0; i < 4; i++) k.at([0, 0, 0], [0, 0, i * 1.571], () => k.extrude([[-.05, .08], [.05, .08], [.24, .54], [-.02, .58]], .03, { c: '#c8402f', l: 'pwood' })); const fan = k.build('fan'); fan.position.set(-.32, .8, .455); g.add(fan); g.userData = { fan, colliders: [{ type: 'box', x: 0, z: 0, w: 2.2, d: .9 }] }; return g }
+    const acUnit = () => { const c = new kit.Clay(4); c.box(2.2, 1.6, .8, { c: '#e9e0cb', l: 'pface', fit: true, bev: .04 }); c.cyl(.66, .66, .06, 20, { p: [-.32, .8, .41], r: [Math.PI / 2, 0, 0], c: '#2c3a4c' }); for (let i = 0; i < 5; i++) c.lathe([[.14 + i * .12, 0], [.155 + i * .12, .02]], 18, { p: [-.32, .8, .47], r: [Math.PI / 2, 0, 0], c: '#f3ecdc' }); c.quad(.5, .3, { p: [.72, 1.05, .41], l: 'sign', rect: kitSign(kit, '制冷', '#f3ecdc', 90, 54, 36) }); for (let i = 0; i < 5; i++) c.box(.5, .035, .02, { p: [.72, .35 + i * .11, .41], c: '#2c2622' }); for (const s of [-1, 1]) c.box(.12, .3, .7, { p: [s * .8, -.3, 0], c: '#3a3634' }); const g = new THREE.Group(), b = c.build('ac'); g.add(b); const k = new kit.Clay(5); for (let i = 0; i < 4; i++) k.at([0, 0, 0], [0, 0, i * 1.571], () => k.extrude([[-.05, .08], [.05, .08], [.24, .54], [-.02, .58]], .03, { c: '#c8402f', l: 'pwood' })); const fan = k.build('fan'); fan.position.set(-.32, .8, .5); g.add(fan); g.userData = { fan, colliders: [{ type: 'box', x: 0, z: 0, w: 2.2, d: .9 }] }; return g }
     const blower = (zone, i, x, z, rot, s = 1) => { const g = acUnit(); live(zone, g, x, z, rot, s, { y: .3 * s }); (my.blow ||= []).push({ zone, i, fan: g.userData.fan, g }); return g }
     const flags = [], flagGeo = (() => { const c = new kit.Clay(8); c.grid((u, v) => [(u - .5) * .26, -(1 - v) * .8, .03 * Math.sin(v * 8)], 2, 6, { c: '#e6b655', l: 'pplain', fl: (x, y) => clamp(-y * .1, 0, .08) }); return c.build('flag') })()
     const lowFlag = (zone, x, z) => { const c = new kit.Clay(1); c.tube([[0, 0, 0], [0, 1.02, 0]], .028, 5, { c: '#8a6a4c' }); put(zone, c.build('stick'), x, z); flags.push({ id: zone, x, y: 1, z, s: 1, k: 1.5 }) }
@@ -204,7 +205,7 @@ export default {
       const c = new kit.Clay(12); c.box(5.4, 1.5, 3, { c: '#8a5a38', l: 'pwood', uv: .5, bev: .06 }); c.box(5.7, .2, 3.3, { p: [0, 1.45, 0], c: '#d2553f', l: 'pwood', bev: .04 }); c.box(5.7, .25, 3.3, { c: '#3a3634', bev: .04 }); c.lathe([[0, 0], [1.25, 0], [1.25, .07], [0, .07]], 26, { p: [-1.1, 1.68, .35], c: '#22252c' }); for (let i = 1; i < 5; i++) c.lathe([[.25 * i, 0], [.25 * i + .02, .01]], 24, { p: [-1.1, 1.75, .35], c: '#6b7280' }); c.lathe([[0, 0], [.3, 0]], 12, { p: [-1.1, 1.762, .35], c: '#d2553f' }); c.tube([[2.2, .7, 1.2], [2.95, .7, 1.2], [2.95, .25, 1.2], [3.3, .25, 1.2]], .06, 6, { c: '#3a3634' })
       c.tube([[1.6, 1.6, -.9], [1.7, 2.6, -1.1], [1.1, 3.4, -1.2], [.4, 3.5, -.9]], .17, 8, { c: '#e6b655', l: 'pwood' })
       c.at([.35, 3.5, -.95], [Math.PI / 2 - .42, 0, 0], () => { const prof = [[.16, 0], [.34, .7], [.66, 1.3], [1.3, 1.9], [2.2, 2.3], [2.75, 2.42]], n = 12; for (let i = 0; i < n; i++) for (let j = 0; j < prof.length - 1; j++) { const w = q => q * (j === prof.length - 2 ? 1 : 1), a0 = i / n * 6.283, a1 = (i + 1) / n * 6.283, am = (a0 + a1) / 2, [r0, y0] = prof[j], [r1, y1] = prof[j + 1], pt = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r]; c.mesh([...pt(a0, r0, y0), ...pt(a1, r0, y0), ...pt(a0, w(r1), y1), ...pt(a1, w(r1), y1)], [0, 0, 1, 0, 0, 1, 1, 1], [0, 1, 2, 1, 3, 2], { l: 'pface', rect: [0, 0, 1, 1], c: i % 2 ? '#e6b655' : '#d2553f', facet: true }) } })
-      const T = ['大理的朋友', '再来一首', '三十块', '那年', '三十一首', '点歌', '来都来了', '不会唱']; for (let i = 0; i < 26; i++) { const w = .62, h = .34, u = i % 13, r = i / 13 | 0; c.at([-2.45 + u * .41, .32 + r * .55 + (i * 7 % 5) * .04, 1.53], [0, 0, (i * 37 % 11 - 5) * .06], () => c.quad(w, h, { l: 'sign', rect: kitSign(kit, T[i % 8], ['#f3ecdc', '#f0dfb0', '#e9c9b8'][i % 3], 110, 60, 110 / [...T[i % 8]].length * .86) })) }
+      const T = ['大理的朋友', '再来一首', '三十块', '那年', '三十一首', '点歌', '来都来了', '不会唱']; for (let i = 0; i < 26; i++) { const w = .62, h = .34, u = i % 13, r = i / 13 | 0; c.at([-2.45 + u * .41, .32 + r * .55 + (i * 7 % 5) * .04, 1.53 + (i * 5 % 26) * .0045], [0, 0, (i * 37 % 11 - 5) * .06], () => c.quad(w, h, { l: 'sign', rect: kitSign(kit, T[i % 8], ['#f3ecdc', '#f0dfb0', '#e9c9b8'][i % 3], 110, 60, 110 / [...T[i % 8]].length * .86) })) }
       put('end', c.build('gramo'), 0, -74.4); my.akun = ctx.npc({ id: 'akun', char: 'akun', name: '阿坤', x: .35, z: -73.1, y: 3.05, face: 's', talk: false, solid: false })
       my.notes = Array.from({ length: 16 }, (_, i) => { const m = card(noteCv(i), .7, 0); m.castShadow = false; m.position.set((i * 5.3 % 15) - 7.5, 1 + i * 1.7 % 6, -73 - i * 2.9 % 8); Z('end').g.add(m); return m }) ; ctx.trigger({ id: 'boss_pre', x: 0, z: -66.6, w: 15, d: 2.6 }); ctx.collider({ type: 'box', x: 0, z: -74, w: 6, d: 3 }) }
 
@@ -297,6 +298,7 @@ export default {
     },
   },
   calls: {
+    ...handCalls,
     /** 她走过来，两边都进画面 */
     ayun_near: async g => { const a = cur?.ayun, p = g.eng.player; if (!a) return; const x = p.x + (a.x > p.x ? 1.9 : -1.9); g.eng.cam.focus({ x: (x + p.x) / 2, z: p.z - .2 }, { dist: 12.5, time: g.skipping() ? .01 : 1.3 }); const go = a.moveTo(x, p.z - .25, { direct: true, speed: 1.9 }); await g.hold(3, { until: go }); if (Math.abs(a.x - x) > .4) a.teleport(x, p.z - .25); a.lookAt(p); p.lookAt(a) },
     /** 凑近看那盏错版的灯笼：左下角的红没对上 */

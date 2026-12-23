@@ -21,7 +21,7 @@ export { TOD, FX_KINDS, placeholderChar, Actor }
 //  pr/maxPx 分辨率上限（倍率、总像素取小的）  samples MSAA  reflect 倒影分辨率  *Every 隔几帧更新  shadowR 影子范围  lodPx 人高过多少像素用全模  detail 造件精细度
 const QUALITY = {
   high: { name: 'high', pr: 2, maxPx: 3.7e6, samples: 4, ao: true, dof: true, shadow: 2048, shadowR: 1, shadowEvery: 1, lights: 8, reflect: 0.5, reflEvery: 1, grass: 1, fx: 1, bloomLevels: 5, lodPx: 260, detail: 1 },
-  medium: { name: 'medium', pr: 1.75, maxPx: 1.3e6, samples: isPhone ? 2 : 4, ao: false, dof: true, shadow: 1536, shadowR: 1, shadowEvery: 1, lights: 4, reflect: 0.33, reflEvery: 2, grass: 0.7, fx: 0.7, bloomLevels: 4, lodPx: 300, detail: 1 },
+  medium: { name: 'medium', pr: 1.75, maxPx: 1.3e6, samples: isPhone ? 2 : 4, ao: false, dof: true, shadow: 1536, shadowR: 1, shadowEvery: isPhone ? 2 : 1, lights: 4, reflect: 0.33, reflEvery: 2, grass: 0.7, fx: 0.7, bloomLevels: 4, lodPx: 300, detail: 1 },
   low: { name: 'low', pr: 1.25, maxPx: 0.75e6, samples: 0, ao: false, dof: false, shadow: 1024, shadowR: 0.72, shadowEvery: 2, lights: 2, reflect: 0, reflEvery: 1, grass: 0.42, fx: 0.45, bloomLevels: 3, lodPx: 430, detail: 0.5 },
 }
 const guess = () => isPhone || (navigator.hardwareConcurrency || 8) <= 4 ? 'medium' : 'high'
@@ -68,7 +68,7 @@ class Engine extends Emitter {
     document.addEventListener('visibilitychange', this._vis = () => { this._last = 0; this.pacer.reset(); this.autoQ?.hold() })
     // 显卡上下文丢了（手机切后台久了、内存紧）：three 会自己重建程序和网格，我们补上 GPU 里算出来的贴图
     o.canvas.addEventListener('webglcontextlost', this._lostFn = e => { e.preventDefault(); this.lost = true; this.emit('contextlost') })
-    o.canvas.addEventListener('webglcontextrestored', this._backFn = () => { setTimeout(() => { try { this.lost = false; rebakeGround(r); this._mods.kit?.restoreTextures?.(); this.post.setSize(this.post.w, this.post.h, true); this._refl?.dispose(); this._refl = null; const s = this.lights.key.shadow; s.map?.dispose(); s.map = null; this._fresh = 3; this._last = 0; this.autoQ?.hold(120); this.emit('contextrestored') } catch (e) { console.error('[engine] 画面恢复失败', e); this.lost = true; this.emit('contextdead', e) } }, 0) })
+    o.canvas.addEventListener('webglcontextrestored', this._backFn = () => { setTimeout(() => { try { this.lost = false; rebakeGround(r); this._mods.kit?.restoreTextures?.(); this._mods.chars?.restoreFaces?.(); this.post.setSize(this.post.w, this.post.h, true); this._refl?.dispose(); this._refl = null; const s = this.lights.key.shadow; s.map?.dispose(); s.map = null; this._fresh = 3; this._last = 0; this.autoQ?.hold(120); this.emit('contextrestored') } catch (e) { console.error('[engine] 画面恢复失败', e); this.lost = true; this.emit('contextdead', e) } }, 0) })
   }
 
   // ---------- 画质 / 尺寸 ----------
@@ -141,7 +141,7 @@ class Engine extends Emitter {
   render(target = null) {
     const ri = this.renderer.info.render, ps = this._ps; this.renderer.info.reset(); ps.shadow[0] = ps.shadow[1] = 0; this.scene.updateMatrixWorld()
     this.reflecting = !!(this._water?.visible && this.Q.reflect && this._water.userData.water.reflect && !this.stage); this.lod.update()
-    this._reflect(); if (this.Q.shadowEvery > 1) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = this._fresh > 0 || this.clock.frame % this.Q.shadowEvery === 0 } else this.renderer.shadowMap.autoUpdate = true // 隔帧更新影子（省电档）
+    this._reflect(); if (this.Q.shadowEvery > 1) { this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = this._fresh > 0 || this.clock.frame % this.Q.shadowEvery === 1 } else this.renderer.shadowMap.autoUpdate = true // 隔帧更新影子（省电档）
     if (this._fresh > 0) this._fresh--
     ps.refl[0] = ri.triangles; ps.refl[1] = ri.calls
     this.lights.halo.material.uniforms.uPx.value = this.post.h / (2 * Math.tan(this.camera.fov * Math.PI / 360))

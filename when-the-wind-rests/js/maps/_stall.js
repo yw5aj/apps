@@ -18,7 +18,7 @@ const TACTICS = {
 const YES = ['拿去拿去。', '行嘛，就这一回。', '你这个人……好，算你的。', '莫跟别个讲。']
 // 货名写 'jiama:追魂的id' 就是卖甲马：每样只卖一张，买过的不再摆出来；再要就自己印
 const jid = id => id.startsWith('jiama:') ? id.slice(6) : null
-const itemEl = (id, s) => jid(id) ? jiamaEl(jid(id), s, s * 1.5) : itemPic(id, s)
+const itemEl = (id, s) => jid(id) ? jiamaEl(jid(id), s, s * 1.5, true) : itemPic(id, s)
 const rnd = a => a[Math.random() * a.length | 0]
 let css = false
 

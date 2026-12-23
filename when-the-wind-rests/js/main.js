@@ -3,7 +3,7 @@
 import { grab } from './net.js'
 import { createUI } from './ui/index.js'
 import { onGlobalKey } from './ui/input.js'
-import { setArt } from './ui/artkit.js'
+import { setArt, outfitOf } from './ui/artkit.js'
 import { S, resetState, load, save, latestSlot, peek, onState, setFlag, collect, join, storage } from './state.js'
 import { createStory, registerCommand, registerCall, charId, EXPR } from './story/engine.js'
 import { LETTERS, mergeLetters } from './story/letters.js'
@@ -93,18 +93,19 @@ game.onParty = () => {
 /** 主角换装：'work' 上班装 / 'postbag' 邮包 */
 game.setOutfit = v => { S.flags.outfit = v; if (createChar) { const p = game.eng.player, old = p.char; p.setModel(createChar('zhouyi', { variant: v })); old?.dispose?.() } }
 
+const at = id => { const v = outfitOf(id)?.variant; return v ? '@' + v : '' }   // 立绘 id 后面跟的那一身
 /** 后台把一场戏要用的立绘先刻好；maxWait 毫秒内刻完就等它（黑场里用） */
 game.preloadScene = (id, maxWait = 0) => {
   const sc = game.story.scenes.get(id); if (!sc || !artMod?.preload) return
-  const out = [], bag = S.flags.outfit === 'postbag' || sc.ops.some(o => o.args?.[0] === 'zhouyi_postbag')
-  for (const o of sc.ops) if (o.t === 'say') { const w = charId(o.who); if (artMod.PORTRAIT_IDS?.includes(w)) out.push(`${w}${w === 'zhouyi' && bag ? '@postbag' : ''}:${EXPR[o.expr] || 'normal'}`) }
+  const out = [], bag = sc.ops.some(o => o.args?.[0] === 'zhouyi_postbag')
+  for (const o of sc.ops) if (o.t === 'say') { const w = charId(o.who); if (artMod.PORTRAIT_IDS?.includes(w)) out.push(`${w}${w === 'zhouyi' && bag ? '@postbag' : at(w)}:${EXPR[o.expr] || 'normal'}`) }
   const list = [...new Set(out)]; if (!list.length) return
   const first = artMod.preload(list.slice(0, 4)); artMod.preload(list)
   return maxWait ? Promise.race([first, wait(maxWait)]) : undefined
 }
 
 /** 确保一张立绘已刻好（走 worker，不卡主线程）；最多等 0.9 秒 */
-game.ensurePortrait = (id, expr) => artMod?.PORTRAIT_IDS?.includes(id) ? Promise.race([artMod.preload([`${id}${id === 'zhouyi' && S.flags.outfit === 'postbag' ? '@postbag' : ''}:${expr}`]), wait(900)]) : undefined
+game.ensurePortrait = (id, expr) => artMod?.PORTRAIT_IDS?.includes(id) ? Promise.race([artMod.preload([`${id}${at(id)}:${expr}`]), wait(900)]) : undefined
 
 // ---------- 菜单 ----------
 game.openMenu = async id => {

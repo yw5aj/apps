@@ -7,19 +7,16 @@ import { headAt, ear } from './parts.js';
 
 export const zhouyi = {
   seed: 5, colors: { skin: '#f2d8bd', shade: '#cfa084', main: '#6d7c84', grey: '#b4c2c6', blue: '#2a5583', green: '#4d7a55', accent: '#cf4a34' },
-  head: [376, 318, 1.17], neck: [376, 490],
+  head: [376, 330, 1.17], neck: [376, 490], tiltK: 0.3,
   F: {
-    contour: 'M-98 -100 R-107 -40 -104 10 -100 52 -88 92 -58 127 -16 149 R14 153 44 142 68 113 83 74 91 40 89 15 84 -8 91 -34 93 -70 85 -104 Z',
-    shade: 'M-112 -112L-112 170 -6 170 R-40 148 -68 110 -78 66 -82 20 -88 -24 -70 -64 0 -72 60 -70 95 -50 L95 -112Z',
-    under(p) { p.blend('M-104 36 R-94 84 -58 124', 'M-74 70 R-66 96 -42 124', 5, { w: 3.6, vary: 0.4 }); },
-    cheekTone: 0, mouth: { x: 21, y: 97, w: 60 }, nose: { style: 'man', y: 57, len: 0.8, big: 0.98 },
-    eye: { near: [-49, 0, 63], far: [49, 0, 50], h: 19.5, ir: 12.5, tilt: -0.05, th: 8.5, lash: 0, bag: 1.1, open: 0.66, low: 0.85, crease: 1.2 },
-    brow: { th: 12, arch: 5, y: -36, nw: 72, fw: 52, slope: -0.02 },
-    expr: { normal: { open: 0.92, flatlid: 0.8, mouth: 'flat', brow: [-1, 3, -2], brow2: [0, -3, 2] }, laugh: { sweat: 0 }, smile: { mouth: 'smirk', brow: [-4, 2, 0] }, deadpan: { open: 0.46 }, tired: { open: 0.4 }, smug: { mouth: 'grin' } },
+    contour: 'M-95 -100 R-99 -40 -98 0 -91 48 -72 90 -42 122 -14 141 10 147 28 141 50 122 72 90 86 48 89 0 93 -40 89 -100 Z',
+    shade: 'M-112 -112L-112 170 0 170 R-34 136 -62 102 -76 62 -82 20 -88 -24 -70 -52 0 -62 60 -60 95 -44 L95 -112Z',
+    under(p) { p.blend('M-100 40 R-88 82 -56 114', 'M-80 66 R-68 90 -46 112', 4, { w: 3.2, vary: 0.45 }); },
+    mid: 10, cheekTone: 0, mouth: { sym: 1, x: 10, y: 97, w: 54 }, nose: { style: 'young', x: -17, y: 56 },
+    eye: { soft: 1, near: [-44, 0, 60], far: [55, 0, 50], h: 17.5, rx: 12.5, ry: 14.5, gy: -2.5, tilt: 0.01, th: 8, lash: 0, bag: 0.75, open: 0.74, low: 0.92, crease: 1.1, wing: 0.7, dark: -0.08 },
+    brow: { th: 11.5, arch: 4, y: -31, nw: 72, fw: 60, slope: 0.05 },
+    expr: { normal: { flatlid: 0.4, brow: [-2, 2, 0], g: [0.06, 0.05] }, laugh: { sweat: 0 }, surprised: { brow: [-5, -5, 4], open: 1.22 }, smile: { brow: [-5, 1, 1], open: 0.9 }, smug: { mouth: 'grin', brow: [2, -7, 3], brow2: [-3, -10, 4] }, tired: { open: 0.62, flatlid: 0.5 }, deadpan: { open: 0.6, flatlid: 1.2 } },
     sweatAt: [99, -6],
-    marks(p) {   // 胡茬
-      for (let i = 0; i < 26; i++) { const a = p.r() * 2.2 + 0.45, q = 0.66 + p.r() * 0.3, x = 12 + Math.cos(a) * 62 * q, y = 82 + Math.sin(a) * 74 * q; if (y > 121 && y < 143) p.ink(`M${x} ${y - 6}L${x + 1} ${y - 1}`, { w: 2.2, chip: 0 }); }
-    },
   },
   draw(p, E, S, o = {}) {
     const h = headAt(p, E, S), post = o.variant === 'postbag';
@@ -68,12 +65,11 @@ export const zhouyi = {
     h(() => { ear(p, { x: -102, y: 16 }); face(p, this.F, E); this.hair(p, E); });
   },
   hair(p, E) {
-    const up = E.id === 'surprised' ? 1.35 : E.id === 'tired' ? 0.8 : 1;
-    p.at(-50, -186, -0.12, 0.92, () => { for (const [d, w] of [['M8 26 R-6 -8 -4 -36 22 -62', 21], ['M-8 24 R-24 -6 -26 -26 -12 -46', 16], ['M20 24 R16 0 26 -18 46 -26', 15]]) p.ink(d, { w, taper: [0, 0.75], min: 0.06, margin: 8, nib: 0.1, chip: 0 }); p.white('M8 18 R-1 -8 2 -30', 3); }, up);     // 那撮翘毛
-    p.part('M-104 24 L-116 4 R-130 -50 -128 -108 -100 -164 -40 -200 L-22 -192 R20 -210 68 -194 104 -160 L98 -152 R118 -120 114 -76 100 -36 L92 -50 R92 -78 82 -100 L66 -62 R60 -86 50 -104 L20 -58 R18 -82 10 -100 L-34 -60 -22 -88 R-50 -72 -76 -44 L-88 -54 R-92 -20 -92 8 Z', { fill: 'key', ink: 4 });
-    p.blend('M-52 -186 R-104 -140 -104 -20', 'M-20 -186 R-60 -140 -64 -66', 6, { cut: true, w: 4.6, vary: 0.5 });
-    p.blend('M-14 -184 R-40 -130 -24 -76', 'M40 -190 R16 -140 22 -76', 6, { cut: true, w: 4.6, vary: 0.5 });
-    p.blend('M48 -186 R44 -140 60 -84', 'M88 -160 R94 -120 94 -70', 4, { cut: true, w: 4.4, vary: 0.4 });
+    // 有点乱的短发：发旋处几缕自己翘着，刘海往右边扫
+    p.part('M-100 34 L-112 8 -121 12 R-127 -40 -124 -88 -106 -134 L-117 -136 R-98 -164 -72 -180 L-82 -188 R-50 -202 -18 -202 L-22 -214 R4 -214 28 -200 R58 -196 82 -178 L96 -178 R103 -162 108 -146 L117 -142 R119 -100 110 -62 98 -36 L89 -56 R91 -76 86 -96 L82 -58 R72 -78 62 -99 L48 -102 R30 -78 -12 -50 L-4 -78 R-28 -54 -56 -38 L-44 -62 R-66 -42 -90 -26 R-94 -6 -92 14 Z', { fill: 'key', ink: 4 });
+    p.blend('M10 -176 R-70 -170 -106 -90 -108 -6', 'M12 -160 R-40 -140 -66 -100 -78 -54', 6, { cut: true, w: 4.4, vary: 0.5 });
+    p.blend('M8 -166 R-24 -130 -52 -62', 'M36 -168 R34 -124 6 -74', 6, { cut: true, w: 4.4, vary: 0.5 });
+    p.blend('M50 -172 R66 -140 76 -84', 'M56 -178 R98 -150 104 -60', 4, { cut: true, w: 4.4, vary: 0.5 });
   },
 };
 const rect2 = (x, y, w, h) => `M${x} ${y}L${x + w} ${y} ${x + w} ${y + h} ${x} ${y + h}Z`;

@@ -4,6 +4,7 @@
 // 五道题，一题一个新念头：
 //   d2 漂（多了能退）  d5 晾（缸只吃四道，第五道要见风）  dw 素（谁染不上？）  dp 扎（想留住的先扎，再往深了染）  df 三层三个人
 // 存档旗标：c2_v 几道，c2_wet 湿不湿，c2_p 扎住的花几道（-1 没有），c2_open 开了的门（逗号串），c2_df 三重帘贴到哪
+import { handCalls, hand as handOut } from './_hand.js'
 import { OPS, DOORS, NUM, V_NAMES, VAT_MAX, WHO, FIXED, layerFor, fits } from './_maze_logic.js'
 import { G, say, clamp, card, folk, folkNpc, foe, hookFoes, chest, chestRules, hints, rest, skits, vividMat, idle } from './_maze.js'
 import { DYES } from '../kit/dye.js'
@@ -86,8 +87,8 @@ export default {
     const home = isOpen('df') ? y.boss : isOpen('dp') ? y.y5 : isOpen('dw') ? y.y4 : isOpen('d5') ? y.y3 : isOpen('d2') ? y.y2 : S.flags.c2_maze_same ? y.y1 : y.start
     return { ...y, default: home, start: home }   // start 也一起走：打输退回用的是进来时的出生点名
   },
-  points: { boss: at(6, .9), b_x: { ...at(5.7, 1.8), face: 'n' }, b_z: { ...at(6.35, 2.1), face: 'n' }, b_a: { ...at(5.15, 2.15), face: 'n' }, b_near: { x: CX(6) - .75, z: CZ(.9) + .75, face: 'e' }, b_close: { x: CX(6) - .1, z: CZ(.9) + .3 }, same: at(3.7, 24.9), same_z: { ...at(3.05, 25.25), face: 'e' }, same_x: { ...at(2.75, 24.75), face: 'e' }, same_a: { ...at(2.35, 25.3), face: 'e' },
-    ring: at(3.4, 18.3), ring_z: { ...at(4.75, 18.6), face: 'w' }, ring_x: { ...at(5.2, 18.1), face: 'w' }, ring_a: { ...at(5.4, 18.9), face: 'w' }, ring_gap: { ...at(3.25, 18.55), face: 'n' },
+  points: { boss: at(6, .9), b_x: { ...at(5.7, 1.8), face: 'n' }, b_z: { ...at(6.35, 2.1), face: 'n' }, b_a: { ...at(5.15, 2.15), face: 'n' }, b_near: { x: CX(6) - .75, z: CZ(.9) + .75, face: 'e' }, b_close: { x: CX(6) - .1, z: CZ(.9) + .3 }, same: at(3.3, 24.9), same_z: { ...at(3.05, 25.25), face: 'e' }, same_x: { ...at(2.75, 24.75), face: 'e' }, same_a: { ...at(2.35, 25.3), face: 'e' },
+    ring: at(3.95, 18.3), ring_z: { ...at(4.75, 18.6), face: 'w' }, ring_x: { ...at(5.2, 18.1), face: 'w' }, ring_a: { ...at(5.4, 18.9), face: 'w' }, ring_gap: { ...at(3.25, 18.55), face: 'n' },
     baby: at(9.9, 13.9), baby_z: { ...at(9.45, 14.35), face: 'n' }, baby_x: { ...at(10.05, 14.5), face: 'n' }, baby_a: { ...at(8.95, 14.2), face: 'n' },
     girl: at(6.6, 10.9), girl_z: { ...at(7.3, 11.15), face: 'w' }, girl_x: { ...at(6.95, 11.3), face: 'w' }, girl_a: { ...at(7.7, 11.1), face: 'w' }, girl_near: { ...at(6.45, 11.05), face: 'w' }, vat0: { x: CX(4.75) - .5, z: CZ(27.3) + 1.05, face: 'n' }, vat0x: { x: CX(4.75) - 1.7, z: CZ(27.3) + .7, face: 'e' }, door4: { ...at(2, 26), z: CZ(26) + C / 2 + .95, face: 'n' }, door4x: { x: CX(2) + 1.3, z: CZ(26) + C / 2 + 1.3, face: 'w' } },
 
@@ -249,6 +250,7 @@ export default {
     },
   },
   calls: {
+    ...handCalls,
     /** 袖子浸到第 n 道（剧本 ch2_maze_in） */
     dye_to: (g, n) => { put({ v: +n, wet: true, p: null }); splash(g, 'dip'); cur?.setCloth() },
     dye_open: (g, d) => openDoor(g, d),
@@ -265,7 +267,7 @@ const nameOf = c => `${NUM[c.v]}道　${V_NAMES[c.v]}`
 function splash(g, k) { const p = g.eng.player; g.eng.fx.burst('splash', { x: p.x + Math.sin(p.angle) * .7, y: .9, z: p.z + Math.cos(p.angle) * .7 }, { n: 12, color: k === 'dip' ? '#3b7fb8' : '#dff0f4' }) }
 async function useTool(g, kind, it, y) {
   const a = cloth(), p = g.eng.player, sfx = n => g.audio.sfx?.(n); if (kind === 'tie') return tieTool(g, a)
-  p.lookAt({ x: it.x, z: it.z }); p.play('give')
+  p.lookAt({ x: it.x, z: it.z }); handOut(g, 'zhouyi')
   if (kind === 'air') {
     if (!a.wet) return say('已经干透了。再晾也不会变。', 2000)
     const m = cur.racks[y], b = OPS.air(a), show = (v, gr) => { const c = clothCanvas(v, a.p, { green: gr }); m.material.map.image = m.material.emissiveMap.image = c; m.material.map.needsUpdate = m.material.emissiveMap.needsUpdate = true }
@@ -277,7 +279,7 @@ async function useTool(g, kind, it, y) {
 }
 async function tieTool(g, a) {
   if (a.p !== null) { const i = await g.ui.choice('布上已经扎着一朵花。', [`剪线，用现在的颜色重扎（${V_NAMES[a.v]}）`, '剪线，不要花了', '先不动']); if (i === 2) return; put(i ? OPS.cut(a) : OPS.tie(a)) } else put(OPS.tie(a))
-  const b = cloth(); g.eng.player.play('give'); g.audio.sfx?.('cloth'); await g.wait(.3); cur.setCloth(); say(b.p ? `扎住了。这一朵，${V_NAMES[b.p]}，后头再怎么浸也不变。` : '线剪掉了。', 2600)
+  const b = cloth(); handOut(g, 'zhouyi', 'cloth'); g.audio.sfx?.('cloth'); await g.wait(.3); cur.setCloth(); say(b.p ? `扎住了。这一朵，${V_NAMES[b.p]}，后头再怎么浸也不变。` : '线剪掉了。', 2600)
 }
 function openDoor(g, id) { const o = new Set((F().c2_open || '').split(',').filter(Boolean)); o.add(id); setFlag('c2_open', [...o].join()); const d = cur?.doors[id]; if (d) { d.sync(); g.audio.sfx?.('cloth'); g.eng.fx.burst('petal', { x: d.x, y: 2.4, z: d.z }, { n: 14, spread: .9 }) }; if (g.world?.last) g.world.last.spawn = 'default' }
 const crew = () => ['zhouyi', ...S.party.map(p => p.id).filter(k => FIXED[k])]
@@ -297,7 +299,7 @@ async function tryDoor(g, id) {
     if (n.p && a.v === n.v) return say(a.p ? `底子对了，花不对。门上那朵是${V_NAMES[n.p]}的。` : '底子对了，可门上那块有一朵花。', 3000)
     return say(`门上的戳是「${NUM[n.v]}」，手里是${nameOf(a)}。`, 2600)
   }
-  const d = cur.doors[id], hand = g.stage.find(who); if (hand && who !== 'zhouyi') { hand.lookAt?.({ x: d.x, z: d.z }); hand.play?.('give') } else g.eng.player.play('give')
+  const d = cur.doors[id], hand = g.stage.find(who); if (hand && who !== 'zhouyi') { hand.lookAt?.({ x: d.x, z: d.z }); handOut(g, who) } else handOut(g, 'zhouyi')
   if (id === 'df') {
     const dn = { ...done(), [layer]: who }; setFlag('c2_df', Object.entries(dn).map(e => e.join(':')).join()); d.sync(); g.audio.sfx?.('buff'); g.eng.fx.burst('petal', { x: d.x + (layer - 1) * .88, y: 2.2, z: d.z }, { n: 10 })
     if (Object.keys(dn).length < 3) return say(`${{ zhouyi: '周逸', xiaoman: '小满', ayun: '阿云' }[who]}贴开了一层。还剩 ${3 - Object.keys(dn).length} 层。`, 2400)

@@ -12,14 +12,24 @@ const ALIAS = { umbrella: 'umbrella' };
 
 export class CharBase {
   constructor(id, o = {}) {
-    this.id = id; this.opt = o; this.obj = new THREE.Group(); this.obj.name = 'char:' + id; this.inner = new THREE.Group(); this.obj.add(this.inner); this.slots = {}; this.pending = []; this.height = 1.55; this.clip = null; this.t = 0; this.expr = 'normal'; this.opacity = 1; this.alive = true; this.lookT = null; this.lookW = new V3(); this.lk = { y: 0, p: 0, gy: 0, gp: 0 }; this.lastP = new V3(); this.v = 0; this.moved = false; this.seed = (o.seed ?? Math.random() * 10); this.dissolve = 0; this.cloud = null;
+    this.id = id; this.opt = o; this.obj = new THREE.Group(); this.obj.name = 'char:' + id; this.inner = new THREE.Group(); this.obj.add(this.inner); this.slots = {}; this.pending = []; this.height = 1.55; this.clip = null; this.t = 0; this.expr = 'normal'; this.opacity = 1; this.alive = true; this.lookT = null; this.lookW = new V3(); this.lk = { y: 0, p: 0, gy: 0, gp: 0 }; this.lastP = new V3(); this.v = 0; this.moved = false; this.seed = (o.seed ?? Math.random() * 10); this.dissolve = 0; this.cloud = null; this.lazyMatrix();
     const file = this.fileOf(id), d = cached(file); this.ready = d ? Promise.resolve(this) : load(file).then(d => { if (this.alive) this.build(d); return this; }); if (d) this.build(d);
+  }
+  /** 世界矩阵：位置、姿势都没变就跳过整棵骨架（每人四五十根骨头，满街的人加起来是每帧的大头） */
+  lazyMatrix() {
+    const o = this.obj, base = THREE.Object3D.prototype.updateMatrixWorld, M = new THREE.Matrix4(); let ver = -1, vis = null, n = 0;
+    o.updateMatrixWorld = (force) => {
+      o.updateMatrix(); if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix);
+      const R = this.rig; if (R && ver === R.ver && vis === o.visible && M.equals(o.matrixWorld) && ++n < 20) return; // 每 20 帧兜底刷一次：手里拿的东西可能自己在动
+      n = 0; ver = R ? R.ver : -1; vis = o.visible; M.copy(o.matrixWorld); if (R) R.wver++;
+      base.call(o, true);
+    };
   }
   fileOf(id) { return id; }
   makeMesh(d, recolor, hide) {
     const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aCol', 'aMat', 'skinIndex', 'skinWeight']) g.setAttribute(k, d.attr[k]); g.setIndex(d.indexFor(hide)); g.boundingSphere = new THREE.Sphere(new V3(0, .75, 0), 1.5);
     let ft = null; if (d.face) { this.faceCv = new (this.FaceCls || Face)({ ...d.head.face, ...(this.faceOver || {}) }, /^(tourist|villager|child|monk)/.test(this.id)); ft = this.faceCv.tex; }
-    const M = this.mats = makeMaterials(d.head, ft, recolor); const m = this.mesh = new THREE.SkinnedMesh(g, M.body); m.castShadow = m.receiveShadow = true; m.boundingSphere = g.boundingSphere.clone(); m.bind(this.rig.skeleton, new THREE.Matrix4()); this.inner.add(m);
+    const M = this.mats = makeMaterials(d.head, ft, recolor); if (this.faceCv && M.face) this.faceCv.onTex = t => { M.face.map = t; }; const m = this.mesh = new THREE.SkinnedMesh(g, M.body); m.castShadow = m.receiveShadow = true; m.boundingSphere = g.boundingSphere.clone(); m.bind(this.rig.skeleton, new THREE.Matrix4()); this.inner.add(m);
     // 精简版：geos[1] 远看时换上；geos[2] 给影子和倒影的替身（engine/lod.js 的图层约定：4=只进主画面，2/3=只进影子/倒影）
     this.geos = [g]; for (let i = 1; i < (d.levels || 1); i++) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(d.indexFor(hide, i)); q.boundingSphere = g.boundingSphere; this.geos.push(q); }
     if (this.geos[2]) { const s = this.shadowMesh = new THREE.SkinnedMesh(this.geos[2], M.body); s.userData.proxyOf = m; s.receiveShadow = true; s.boundingSphere = m.boundingSphere; s.bind(this.rig.skeleton, m.bindMatrix); s.layers.mask = 12; s.matrixAutoUpdate = false; m.layers.mask = 16; m.add(s); }
@@ -28,7 +38,7 @@ export class CharBase {
     this.pre = new THREE.SkinnedMesh(g, this.preMat = new THREE.MeshBasicMaterial({ colorWrite: false })); this.pre.bind(this.rig.skeleton, new THREE.Matrix4()); this.pre.boundingSphere = m.boundingSphere; this.pre.visible = false; this.pre.renderOrder = -1; this.inner.add(this.pre);
   }
   /** 换主画面的精度：0 近看 1 远看 2 极远 */
-  setLod(n) { const g = this.geos?.[Math.min(n, this.geos.length - 1)]; if (g && this.mesh.geometry !== g) { this.mesh.geometry = g; this.pre.geometry = g; } }
+  setLod(n) { this.small = n > 0; const g = this.geos?.[Math.min(n, this.geos.length - 1)]; if (g && this.mesh.geometry !== g) { this.mesh.geometry = g; this.pre.geometry = g; } }
   attach(slot, obj) { if (!this.rig) { this.pending.push([slot, obj]); return obj; } this.slot(slot).add(obj); return obj; }
   detach(obj) { obj.parent?.remove(obj); }
   setTint(c, amt = .5) { this._tint = [c, amt]; if (this.mats) { this.mats.U.uTint.value.set(c ?? '#fff'); this.mats.U.uTintA.value = c == null ? 0 : amt; } return this; }
@@ -75,7 +85,7 @@ export class Human extends CharBase {
   /** 道具显隐：umbrella / phone / letter / weapon */
   prop(n, on) { this.props && (this.props[n] = on ? 1 : 0); (this.opt.props ||= {})[n] = on; return this; }
   play(name, o = {}) {
-    const c = CLIPS[name] || CLIPS.idle; const loop = c.hold ? false : o.loop ?? c.loop; if (this.clip === c && c.hold && this.pose) return Promise.resolve(); if (this.clip === c && loop && this.playing?.loop) { this.playing.speed = o.speed ?? 1; this.playing.o = o; return Promise.resolve(); }
+    const c = CLIPS[name] || CLIPS.idle; const loop = c.hold ? false : o.loop ?? c.loop; if (this.clip === c && c.hold && this.pose) return Promise.resolve(); if (this.clip === c && loop && this.playing?.loop) { const q = this.playing.o; if (c.seatable && q?.base && !o.base) o = { ...o, base: q.base, seat: o.seat ?? q.seat }; /* 坐着连说两句，别站起来 */ this.playing.speed = o.speed ?? 1; this.playing.o = o; return Promise.resolve(); }
     // 坐着的时候做上半身动作：下半身还坐着
     if (c.seatable && !o.base) { const q = this.playing, b = /^(sit|typing|sleepSit)$/.test(this.clip?.name) ? 'sit' : this.clip?.name === 'sitGround' ? 'sitGround' : this.clip?.seatable && q?.o?.base; if (b) o = { ...o, base: b, seat: o.seat ?? q?.o?.seat }; }
     const f = o.fade ?? c.fade; if (this.pose && this.clip) { Object.assign(this.pA, this.pose); this.fadeT = 0; this.fadeD = Math.max(f, 1e-3); } else { this.fadeT = 1; this.fadeD = 1; }
@@ -98,7 +108,7 @@ export class Human extends CharBase {
     this.rig.solve(F);
     for (const n of ['phone', 'letter']) { const b = this.rig.i[n]; if (b && b.show > .02) { b.mq.copy(this.rig.i.chest.mq).multiply(PQ[n]); tmp.set(0, n === "phone" ? .048 : .022, n === 'phone' ? .004 : .018).applyQuaternion(b.mq); b.mp.add(tmp); } }
     this.postSolve?.(F, dt, cl); this.rig.springs(dt, this.obj, this.scale); this.rig.commit();
-    if (this.faceCv) { const f = this.faceCv; f.talk = this._talk ?? (cl.talkT ? cl.talkT.some(q => this.t > q[0] && this.t < q[1]) : !!cl.talk); f.forceClose += ((cl.eyes === undefined ? 0 : 1 - cl.eyes) - f.forceClose) * Math.min(1, dt * 8 + (dt === 0 ? 1 : 0)); if (dt > 0) f.update(dt); }
+    if (this.faceCv) { const f = this.faceCv; f.talk = this._talk ?? (cl.talkT ? cl.talkT.some(q => this.t > q[0] && this.t < q[1]) : !!cl.talk); f.forceClose += ((cl.eyes === undefined ? 0 : 1 - cl.eyes) - f.forceClose) * Math.min(1, dt * 8 + (dt === 0 ? 1 : 0)); if (dt > 0) { this._fd = (this._fd || 0) + dt; if (!this.small || this._fd > .045) { f.update(this._fd); this._fd = 0; } } } /* 远处的小脸一秒重画二十来次就够 */
   }
   /** 手里的吃食：1=一小片，2=牛眼盅。吃一口少一点 */
   holdFood(kind, dt) {

@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { S, setFlag } from '../state.js'
 import { canvasTex, font, makeSet, cue, tween, windLines, lerp, clamp, ss } from './_coast.js'
 import { stagecraft, fitDist, hold } from './_lake.js'
+import { hand, handOff } from './_hand.js'
 import { bayWindow, crossroad, bayWalk, lobby, stool } from './_sz.js'
 
 let M = {}
@@ -62,14 +63,14 @@ export default {
     },
     rv_k(g, f) { const K = M.eng.npcs.get('老K'); g._kf = f; K?.char.face(f) },
     rv_lin(g) { const a = hold(g, 'xiaolin'), p = hold(g, 'zhouyi'); a.char.face('tired'); a.setIdle('idle'); a.play('idle', { loop: true }); a.teleport(1.2, -3.95, -1.5); p.char.face('normal'); return Promise.race([a.moveTo(.1, -3.88, { direct: true, speed: 1.7 }), stagecraft(g).wait(1.2)]).then(() => { a.stop(); a.face(-1.1) }) },
-    rv_stool(g) { const p = hold(g, 'zhouyi'), a = hold(g, 'xiaolin'); p.unhold(); p.play('give', {}); p.lookAt(a); const o = stool(M.ctx.kit); if (o) { o.scale.setScalar(.8); p.char.attach?.('handR', o); M.st = o; stagecraft(g).wait(9).then(() => o.removeFromParent()) } a.char.face('surprised'); g.audio.sfx('wood', { vol: .5 }) },
+    rv_stool(g) { const p = hold(g, 'zhouyi'), a = hold(g, 'xiaolin'); p.unhold(); hand(g, 'zhouyi'); p.lookAt(a); const o = stool(M.ctx.kit); if (o) { o.scale.setScalar(.8); p.char.attach?.('handR', o); M.st = o; stagecraft(g).wait(9).then(() => o.removeFromParent()) } a.char.face('surprised'); g.audio.sfx('wood', { vol: .5 }) },
     /** 回到工位：人站在桌子里侧，脸朝我们 */
     back_place: g => { const p = g.eng.player; p.teleport(SEAT.x, -3.72, 's'); shot(g, { x: -.9, y: .45, z: -3.1 }, 2.6, 4.8, 22, .01); shot(g, { x: -.9, y: .5, z: -3.2 }, 2.1, 4.2, 21, 6) },
     back_lin: g => { const p = hold(g, 'zhouyi'), a = hold(g, 'xiaolin'); shot(g, { x: -.5, y: .5, z: -3.5 }, 2.5, 4.6, 20, 1.8); a.char.face('surprised'); return Promise.race([a.moveTo(.08, -3.95, { speed: 2.4 }), stagecraft(g).wait(1.6)]).then(() => { a.stop(); a.teleport(.08, -3.85, -1.2); p.lookAt(a) }) },
     back_sleeve: g => { const p = g.eng.player; p.play('rub_wrist', {}); p.char.face('smile') },
-    back_plant: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; a.char.face('normal'); a.moveTo(2.05, -4.35, { speed: 2.4 }).then(() => { a.face('n'); a.play('give', { loop: true }) }); g.audio.sfx('pour', { vol: .35 }); shot(g, { x: 1.95, y: .55, z: -4.45 }, 2.3, 4.3, 20, 1.8); p.moveTo(.75, -4.35, { speed: 1.6 }).then(() => p.lookAt(a)); return stagecraft(g).wait(1.2) },
-    back_know: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; a.play('idle', { loop: true }); a.lookAt(p); a.char.face('smile'); p.char.face('surprised'); shot(g, { x: 1.5, y: .5, z: -4.4 }, 2.5, 4.5, 20, 1.6) },
-    back_window: g => { shot(g, { x: -1.6, y: .7, z: -5 }, 3, 5.2, 16, 2.4) },
+    back_plant: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; a.char.face('normal'); a.moveTo(2.05, -4.35, { speed: 2.4 }).then(() => { a.face(2.35); hand(g, 'xiaolin', 'pot', 60, 'keep'); a.play('give', { loop: true, speed: .012 }); a.char.t = .75 }); g.audio.sfx('pour', { vol: .35 }); shot(g, { x: 1.95, y: .55, z: -4.45 }, 2.3, 4.3, 20, 1.8); p.moveTo(.75, -4.35, { speed: 1.6 }).then(() => p.lookAt(a)); return stagecraft(g).wait(1.2) },
+    back_know: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; handOff(g, 'xiaolin'); a.play('idle', { loop: true }); a.lookAt(p); a.char.face('smile'); p.char.face('surprised'); shot(g, { x: 1.5, y: .5, z: -4.4 }, 2.5, 4.5, 20, 1.6) },
+    back_window: g => { shot(g, { x: -1.6, y: .7, z: -5 }, 3, 5.2, 16, 1.5) },
     back_free: g => { const a = hold(g, 'xiaolin'); a.char.face('normal'); a.unhold?.(); g.eng.player.unhold?.(); g.eng.cam.release(1.4) },
     async wipe_board(g) { // 玩家自己擦
       const T = stagecraft(g), p = g.eng.player; if (!T.fast) { await Promise.race([p.moveTo(-4.35, .3, { direct: true, speed: 1.8 }), T.wait(1.2)]); p.stop(); p.face('n'); shot(g, { x: -4.5, y: .8, z: -.5 }, 2.4, 4.4, 15, 1.1); g.audio.sfx('pour', { vol: .3 }); await T.wait(1) } await (await import('../ui/mini/wipe.js')).default(g, { draw: M.wbDraw }); M.wiped = 1; M.wipe?.(); setFlag('c5_wiped', 1)
@@ -81,7 +82,7 @@ export default {
     review_on: () => { use('meet') }, review_off: () => { M.day = 0; use('office'); seatPlayer() },
     bay_walk: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .8); use('bay'); if (tall()) { shot(g, { x: 0, y: .5, z: .2 }, 5.4, 8.6, 25, .01) } },
     bay_close: g => shot(g, { x: .15, y: .35, z: .9 }, 2.8, 4.8, 20, 3.5), bay_far: g => shot(g, { x: .2, y: .9, z: -.6 }, tall() ? 6 : 11, 9, 20, 7),
-    lobby_in: g => { use('lobby'); if (tall()) shot(g, { x: .4, y: .6, z: -1.6 }, 4.6, 7.4, 20, .01) },
+    lobby_in: g => { use('lobby'); hand(g, 'zhouyi', 'card', 90, 'keep'); g.eng.player.play('give', { loop: true, speed: .012 }); if (g.eng.player.char) g.eng.player.char.t = .75; if (tall()) shot(g, { x: .4, y: .6, z: -1.6 }, 4.6, 7.4, 20, .01) },
     lobby_out: g => shot(g, { x: .4, y: .5, z: 2.6 }, 4.8, 7.8, 22, 3),
     async rain_stand(g) { // 站着。让雨落在脸上
       const T = stagecraft(g), p = hold(g, 'zhouyi'); if (T.fast) return; shot(g, { x: p.x, y: .72, z: p.z }, 1.9, 3.8, 15, 9); p.face(.12); await T.wait(2); p.char.look?.({ x: p.x + .3, y: 3.2, z: p.z + 2.2 }); await T.wait(1.6); p.char.face('closed'); await T.wait(1.8); p.char.face('content'); g.audio.sfx('drip', { vol: .4 }); await T.wait(3)
@@ -178,7 +179,7 @@ function pantry(kit) { const c = new kit.Clay(8); c.box(2.1, .88, .62, { c: '#c9
 /** 白板。第三条写了两年 */
 function wb(ctx, add) {
   const { kit } = ctx; M.wbTex = null; const draw = M.wbDraw = wiped => (x, W, H) => { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, W, H); x.fillStyle = '#c8402f'; x.font = font(46, 1); x.fillText('再快一分钟 · 二期遗留', 26, 58); x.strokeStyle = '#c8402f'; x.lineWidth = 5; x.beginPath(); x.moveTo(26, 74); x.quadraticCurveTo(230, 86, 470, 72); x.stroke(); x.fillStyle = '#2a3a55'; x.font = font(34); x.fillText('1. 台风天系数（已上线）', 30, 132); x.fillText('2. 等电梯时长', 30, 190); x.fillText('3. 等红绿灯时长', 30, 248); if (!wiped) { x.fillStyle = '#7f8794'; x.fillText('（低优，暂缓）', 292, 248) } else { x.fillStyle = 'rgba(160,180,200,.22)'; x.beginPath(); x.ellipse(400, 238, 130, 26, -.05, 0, 7); x.fill() } x.strokeStyle = '#2f5f9a'; x.lineWidth = 4; x.beginPath(); x.moveTo(40, 380); x.lineTo(40, 290); x.moveTo(40, 380); x.lineTo(250, 380); x.stroke(); x.strokeStyle = '#c8402f'; x.beginPath(); x.moveTo(46, 298); x.bezierCurveTo(90, 310, 120, 366, 246, 372); x.stroke(); x.fillStyle = '#c8402f'; x.font = font(26); x.fillText('← 还能再压', 262, 352); x.fillStyle = '#5d7a52'; x.fillText('小林：仓鼠能送外卖吗', 330, 396) }
-  const c = new kit.Clay(4); for (const s of [-1, 1]) { c.box(.045, 1.95, .045, { p: [s * 1.05, .05, 0], c: '#9aa3a8' }); c.box(.05, .05, .52, { p: [s * 1.05, .04, 0], c: '#9aa3a8' }) } c.box(2.14, 1.42, .045, { p: [0, .66, 0], c: '#c9ced1', bev: .012 }); c.box(1, .03, .08, { p: [0, .66, .05], c: '#9aa3a8' }); add(c.build('wb'), -4.55, -.75, .06); ctx.collider(-4.55, -.75, 2.2, .5)
+  const c = new kit.Clay(4); for (const s of [-1, 1]) { c.box(.045, 1.95, .065, { p: [s * 1.05, .05, 0], c: '#9aa3a8' }); c.box(.05, .05, .52, { p: [s * 1.05, .04, 0], c: '#9aa3a8' }) } c.box(2.14, 1.42, .045, { p: [0, .66, 0], c: '#c9ced1', bev: .012 }); c.box(1, .03, .08, { p: [0, .66, .05], c: '#9aa3a8' }); add(c.build('wb'), -4.55, -.75, .06); ctx.collider(-4.55, -.75, 2.2, .5)
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.32), new THREE.MeshStandardMaterial({ map: canvasTex(660, 427, draw(!!(S.flags.c5_done || S.flags.c5_wiped))), roughness: .35 })); add(m, -4.55 + .0015, -.722, .06, 1, { y: 1.37 }); M.wipe = () => { m.material.map = canvasTex(660, 427, draw(true)); m.material.needsUpdate = true }
 }
 function blanket(kit, a) { const c = new kit.Clay(6); c.grid((u, v) => { const an = lerp(-2.5, 2.5, u); return [Math.sin(an) * (.155 + v * .05), .02 - v * .3, Math.cos(an) * -(.125 + v * .05)] }, 14, 4, { c: '#b9744f', l: 'fabric', uvw: [2, 1] }); c.grid((u, v) => { const an = lerp(2.5, -2.5, u); return [Math.sin(an) * (.15 + v * .05), .02 - v * .3, Math.cos(an) * -(.12 + v * .05)] }, 14, 4, { c: '#a8643f', l: 'fabric', uvw: [2, 1] }); a.char.attach?.('chest', c.build('blanket')) }

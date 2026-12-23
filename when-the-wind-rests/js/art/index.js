@@ -23,7 +23,7 @@ const jobs = {
   icon: (id, px = 128) => ['icon', String(id).replace(/^item:/, ''), Math.round(px)],
   ornament: (id, o = {}) => ['ornament', id, '', { scale: 1, ...o }],
 };
-/** 半身像 canvas，透明底，宽:高=3:4。o:{h 高, variant:'postbag'(周逸), color(猫)} 没有的 id 返回 null */
+/** 半身像 canvas，透明底，宽:高=3:4。o:{h 高, variant:'postbag'(周逸)|'uniform'(阿奶，第五章), color(猫)} 没有的 id 返回 null */
 export const portrait = (id, expr, o) => get(jobs.portrait(id, expr, o));
 /** 纸怪 canvas，透明底，四个姿势同尺寸；脚底在离下缘 24*scale 处，水平居中，面朝画面右。o:{scale} */
 export const paper = (id, pose, o) => get(jobs.paper(id, pose, o));
@@ -50,9 +50,9 @@ function getWorker() {
   const url = new URL('./worker.js', import.meta.url).href;
   const start = (src, blob) => new Promise((res) => {
     let w; const no = () => { clearTimeout(t); try { w?.terminate(); } catch {} if (blob) URL.revokeObjectURL(src); res(null); }, t = setTimeout(no, 5000);
-    try { w = new Worker(src, { type: 'module' }); w.onerror = no; w.onmessage = () => { clearTimeout(t); w.onmessage = null; w.onerror = null; res(w); }; } catch { no(); }
+    try { w = blob ? new Worker(src) : new Worker(src, { type: 'module' }); w.onerror = no; w.onmessage = () => { clearTimeout(t); w.onmessage = null; w.onerror = null; res(w); }; } catch { no(); }
   });
-  return wk ||= start(url).then((w) => { if (w) return w; try { return start(URL.createObjectURL(new Blob([`import ${JSON.stringify(url)}`], { type: 'text/javascript' })), true); } catch { return null; } });
+  return wk ||= start(url).then((w) => { if (w) return w; try { return start(URL.createObjectURL(new Blob([`import(${JSON.stringify(url)})`], { type: 'text/javascript' })), true); } catch { return null; } });
 }
 let busy = false;
 /** 造地图时让路：没有 worker 的环境里，主线程先别刻版 */
@@ -63,18 +63,30 @@ function viaWorker(w, job) {
   return new Promise((res) => { const n = ++seq; wait.set(n, res); w.postMessage({ n, job }); });
 }
 const breathe = () => new Promise((r) => (typeof requestAnimationFrame === 'undefined' || document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => setTimeout(r, 0))));
+const flying = new Map();
+/** 没有就在后台印好放进缓存，返回 Promise<canvas|null>；同一张不会重复印 */
+export function ensure(j, w) {
+  const k = key(j), c = hit(k); if (c) return Promise.resolve(c); if (flying.has(k)) return flying.get(k);
+  const p = (async () => {
+    let c = null; if (w === undefined) w = await getWorker();
+    if (w) { const r = await viaWorker(w, j); if (r.b) { c = newCanvas(r.b.width, r.b.height); c.getContext('2d').drawImage(r.b, 0, 0); r.b.close(); } }
+    if (!c) { do await breathe(); while (busy); try { c = DRAW[j[0]](j[1], j[2], j[3]); } catch (e) { console.warn('[art] ' + k, e); } }
+    return put(k, c);
+  })().finally(() => flying.delete(k));
+  flying.set(k, p); return p;
+}
+/** 列表用的小甲马：印好了直接给 canvas，没印好给 Promise */
+export const jiamaThumb = (id) => { const j = jobs.jiama(id, { scale: small ? 0.45 : 0.6 }); return hit(key(jobs.jiama(id))) || hit(key(j)) || ensure(j); };
+/** 纸怪：后台印好再给（进战斗前用） */
+export const paperLater = (id, pose) => { const j = jobs.paper(id, pose); return hit(key(j)) || ensure(j); };
+export const portraitLater = (id, expr, o) => { const j = jobs.portrait(id, expr, o); return hit(key(j)) || ensure(j); };
 /** 分批预热；优先走 worker，不卡帧。onProgress(0..1)。可以不 await。 */
 export async function preload(ids, onProgress) {
   const seen = new Set(), todo = [].concat(ids || []).flatMap(expand).filter((j) => { const k = key(j); if (seen.has(k) || cache.has(k)) return false; seen.add(k); return true; });
   if (!todo.length) { onProgress?.(1); return; }
   const w = todo.length > 1 || wk ? await getWorker() : null; let done = 0;
   for (const j of todo) {
-    const k = key(j);
-    if (!cache.has(k)) {
-      let c = null; if (w) { const r = await viaWorker(w, j); if (r.b) { c = newCanvas(r.b.width, r.b.height); c.getContext('2d').drawImage(r.b, 0, 0); r.b.close(); } }
-      if (!c) { do await breathe(); while (busy); try { c = DRAW[j[0]](j[1], j[2], j[3]); } catch (e) { console.warn('[art] ' + k, e); } }
-      put(k, c);
-    }
+    await ensure(j, w);
     onProgress?.(++done / todo.length);
   }
 }

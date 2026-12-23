@@ -8,6 +8,7 @@ import { h } from '../ui/dom.js'
 import { ff, tapSkip } from '../ui/ff.js'
 import { pushLayer } from '../ui/input.js'
 import { stampLoader } from '../ui/shell.js'
+import { placeFinds } from './finds.js'
 
 const VERBS = /^(说话|看看|坐下|坐一会儿|摸摸|拿|拿起|进去|出去|进门|出门|回去|上楼|下楼|上车|敲门|打开|翻翻|点上|烧掉|捡起来|尝尝|买点|推|拉|听听|照照|浸一下|等等|上船|下船|歇歇)$/
 
@@ -63,6 +64,7 @@ export function createWorld(game) {
     const loaded = game.opts.fast ? null : await stampLoader(ui.root, d.name || '')
     game.artBusy?.(true); try { await eng.loadMap(d, spawn) } finally { game.artBusy?.(false); loaded?.() }
     if (pos) { const q = eng.nav?.nearest ? eng.nav.nearest(pos.x, pos.z) : pos; if (q) eng.player.teleport(q.x, q.z, pos.face) }   // 存下的位置要是落在墙里水里，挪到最近的空处
+    placeFinds(game)                                              // 手放的小东西（game/finds.js）
     game.onParty()
     for (const [eid, e] of [...eng.enemies]) if (S.flags[`won:${id}:${eid}`] && !def.respawn) e.remove()
     if (S.sat !== undefined) eng.setGrade?.({ saturation: S.sat })

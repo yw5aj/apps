@@ -63,6 +63,7 @@ export function buildDay(ctx, mode) {
     (rng() < .5 ? trees : firs).push({ x, z, y: h(x, z) - .05, rot: rng() * 6, s: .72 + rng() * .5 })
   }
   ctx.add(kit.instanced(kit.pine, trees, { variants: 2, args: { h: 6.2, snow: snowy } })); ctx.add(kit.instanced(kit.fir, firs, { variants: 2, args: { h: 6.6, snow: snowy } }))
+  ctx.add(kit.pine({ h: 6, seed: 5, snow: snowy }), -28.02, 22.02)          // 上山头一棵：开场周逸扶着它喘气
   const az = []; for (let i = 0; i < 400 && az.length < 28; i++) { const x = lerp(-34, 20, rng()), z = lerp(-12, 26, rng()), r = dr(x, z); if (r < 2.15 || r > 6 || !keep(x, z, 2.1) || (roadSouth(x, z) && r < 2.7) || z < zEdge(x) + .5 || (x > 8.5 && z > 6)) continue; az.push({ x, z, y: h(x, z) - .1, rot: rng() * 6, s: .62 + rng() * .5 }) }
   ctx.add(kit.instanced(kit.bush, az.filter((_, i) => i % 3), { variants: 2, args: { flower: '#e0628e' } })); ctx.add(kit.instanced(kit.bush, az.filter((_, i) => !(i % 3)), { variants: 1, args: { flower: '#f6e3ea' } }))
   scene.add(env.makeGrass({ area: { x: -7, z: 8, w: 62, d: 42 }, density: 6, height: .26, colors: ['#5d7a34', '#8ea14a', '#cdc878'], mask: (x, z) => z < zEdge(x) + .2 || inYard(x, z) ? 0 : ss(1.0, 1.9, dr(x, z)) * ss(1.2, 1.9, env.distToPath(STREAM, x, z)) * (.3 + .7 * ss(.35, .55, env.fbm2(x * .3, z * .3, 12, 2))) * (after ? .5 : 1), flowers: { density: .35, colors: ['#e58ab0', '#f2d566'], height: .3 } }))
@@ -118,7 +119,8 @@ export function buildDay(ctx, mode) {
   const story = !after
   if (golden) npc({ id: 'luyiming', char: 'luyiming', name: '陆一鸣', x: -2.4, z: -4.55, face: .35, idle: 'sit' }).onSit = 1, ctx.onUpdate(() => { const a = N['luyiming']; if (a && !W.leaving && !a.hold && !a.path) a.play('sit', { loop: true }) })
   else { const lu = npc({ id: 'luyiming', char: 'luyiming', name: '陆一鸣', x: -9.6, z: 1.25, face: .5, idle: 'sit' }); lu.on = false; ctx.onUpdate((dt, t) => { const k = Math.sin(t * 1.5) * .11; chair.userData.rock.rotation.x = k; if (lu.char?.obj && !lu.hold) { lu.char.obj.rotation.x = -.16 + k } else if (lu.char?.obj) lu.char.obj.rotation.x = 0 }) }
-  npc({ id: '审计员', char: 'tourist3', opts: { palette: 1 }, name: '审计员', x: -6.6, z: -3.2, face: 'w', idle: 'typing' }); npc({ id: '三号客人', char: 'tourist2', opts: { palette: 2 }, name: '三号客人', x: golden ? 1.4 : .4, z: golden ? -11.5 : -3.6, face: golden ? 'n' : 'w', idle: golden ? 'idle' : 'think' })
+  npc({ id: '审计员', char: 'tourist3', opts: { palette: 1 }, name: '审计员', x: -6.6, z: -3.2, face: 'e', idle: 'work' }); npc({ id: '三号客人', char: 'tourist2', opts: { palette: 2 }, name: '三号客人', x: golden ? 1.4 : .4, z: golden ? -11.5 : -3.6, face: golden ? 'n' : 'w', idle: golden ? 'idle' : 'think' })
+  { const t = new THREE.Mesh(new THREE.BoxGeometry(.25, .012, .17), new THREE.MeshStandardMaterial({ color: '#232a33', roughness: .4 })), s = new THREE.Mesh(new THREE.PlaneGeometry(.22, .14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#bfe0ea' })); s.position.y = .008; t.add(s); t.position.set(0, -.075, .25); t.rotation.x = .5; N['审计员'].char?.attach?.('chest', t) }   // 抱着的平板
   if (!golden) npc({ id: '土豆奶奶', char: 'villager2', name: '土豆奶奶', x: sx + .3, z: sz - .55, face: 's', idle: 'idle' }); else N['审计员'].teleport(-5.8, -5.6, 'e')
   // 集体发呆的一排：平时散在各处，发呆时才坐过去（演出里 @点）
   const row = [['g1', 'tourist1', 0], ['g2', 'tourist4', 0], ['g4', 'tourist2', 1], ['g5', 'tourist1', 2], ['g6', 'tourist4', 2], ['g7', 'villager4', 1]]

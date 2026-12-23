@@ -21,14 +21,17 @@ const CATCOL = { 三花: 'calico', 奶牛: 'tuxedo', 纯白: 'white', 橘白: 'o
 export const catColor = coat => CATCOL[coat] || 'orange'
 
 const cache = new Map()
+/** 此刻穿哪一身：周逸的绿邮包；阿奶的旧邮差绿制服只在第五章去湖底送信那一路穿（码头、湖底），和 3D 里用 palette 1 的地方一致 */
+export const outfitOf = id => id === 'zhouyi' && S.flags.outfit === 'postbag' ? { variant: 'postbag' } : id === 'anai' && (S.ch >= 5 || S.flags.c4_done) && (S.map === 'pier' || S.map === 'seabed') ? { variant: 'uniform' } : undefined
 /** 半身像源图（canvas/ImageBitmap），画进自己的画布，不直接把别人缓存的 canvas 挂进 DOM */
 export function portraitSrc(id, expr = 'normal', o) {
-  if (id === 'zhouyi' && S.flags.outfit === 'postbag') o = { variant: 'postbag' }
+  o = outfitOf(id) || o
   try { const c = art?.portrait?.(id, expr, o); if (c) return c } catch (e) { warn('portrait ' + id, e) }
   const k = id; if (!cache.has(k)) cache.set(k, fakePortrait(id)); return cache.get(k)
 }
 /** 画一张高 h 的立绘画布 */
-export function portraitEl(id, expr, h) {
+export function portraitEl(id, expr, h, lazy) {
+  if (lazy && art?.portraitLater && hasPortrait(id)) { const s = art.portraitLater(id, expr, outfitOf(id)); if (s?.then) { const [c, g] = canvas2d(Math.round(h * .75), h); fadeIn(c, s.then(() => { const e = portraitEl(id, expr, h); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(e, 0, 0, c.width, c.height) })); return c } }
   const src = portraitSrc(id, expr), w = Math.round(h * src.width / src.height), [c, g] = canvas2d(w, h)
   g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); if (id === 'xiaoman' && S.flags.xm_prints) stampPrints(g, w, h); return c
 }
@@ -67,8 +70,13 @@ function fakePortrait(id) {
   return c
 }
 
-export function jiamaEl(id, w, h) {
+/** 图还没印好：先空着占位，好了再淡进来 */
+function fadeIn(c, p) { c.style.opacity = 0; c.style.transition = 'opacity .25s'; p.then(() => { c.style.opacity = 1 }, () => { c.style.opacity = 1 }) }
+/** lazy：列表里一次要好多张时用。没印好的先占位，后台印完再补上，不卡翻页 */
+export function jiamaEl(id, w, h, lazy) {
   let src = null
+  if (lazy && art?.jiamaThumb) { src = art.jiamaThumb(id); if (src?.then) { const [c, g] = canvas2d(w, h); fadeIn(c, src.then(s => { if (!s) return; g.imageSmoothingQuality = 'high'; const k = Math.min(w / s.width, h / s.height); g.drawImage(s, (w - s.width * k) / 2, (h - s.height * k) / 2, s.width * k, s.height * k) })); return c } }
+  else
   try { src = art?.jiamaArt?.(id) } catch (e) { warn('jiama ' + id, e) }
   const [c, g] = canvas2d(w, h)
   if (src) { g.imageSmoothingQuality = 'high'; const k = Math.min(w / src.width, h / src.height); g.drawImage(src, (w - src.width * k) / 2, (h - src.height * k) / 2, src.width * k, src.height * k); return c }

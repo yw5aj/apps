@@ -114,7 +114,9 @@ export function skits(ctx, list) {
 /** 来回走的路人 */
 export function stroller(ctx, o, pts, { pause = 2.5, speed = 1.15 } = {}) {
   const a = ctx.npc({ solid: false, talk: false, ...o, x: pts[0][0], z: pts[0][1] }); a.speed = speed; let i = 1, t = Math.random() * 2
-  ctx.onUpdate(dt => { if (a.path || a.hold || G().story.running) return; if ((t -= dt) > 0) return; const q = pts[i++ % pts.length]; t = pause * (.5 + Math.random()); a.moveTo(q[0], q[1], { direct: true, speed }) }); return a
+  // 演戏时停下不走；可要是正好停在主角跟前，就接着往前走，别挡着镜头
+  const block = () => { const p = ctx.eng.player, dz = a.z - p.z; return Math.abs(a.x - p.x) < 1.8 && dz > -.5 && dz < 3.4 }
+  ctx.onUpdate(dt => { if (a.path || a.hold) return; if (G().story.running) { if (!block()) return; t = 0 } if ((t -= dt) > 0) return; const q = pts[i++ % pts.length]; t = pause * (.5 + Math.random()); a.moveTo(q[0], q[1], { direct: true, speed }) }); return a
 }
 
 /** 雪地脚印：环形缓冲的贴地小印子。put(x,z,angle,side) */

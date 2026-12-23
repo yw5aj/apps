@@ -16,11 +16,16 @@ export default String.raw`
 > 阁楼。周逸睁着眼睛，听完了一条狗、两拨鸡，和一个很早就起来磨豆浆的人。
 （周逸）：五点四十一睡着，六点二十醒。三十九分钟。
 （周逸）：比飞机上还少一分钟。
-!move zhouyi @counter walk
+!move zhouyi @counter_w walk
+!turn zhouyi anai
+!anim anai drink
 > 楼下，阿奶坐在柜台后面，喝一碗豆浆。
+!turn anai zhouyi
 阿奶：起了？
 周逸：起了。二号件呢？今天早点出发。
 !anim anai give
+!wait 0.5
+!turn anai xiaoman
 > 阿奶把一封信推过来。推到一半，拐了个弯，推给了旁边的小满。
 !wait 0.6
 !anim xiaoman surprised
@@ -33,6 +38,7 @@ export default String.raw`
 小满：能看清，看清了是糊的。
 （周逸）：她心虚的时候字会变多。
 !wait 0.8
+!anim anai drink
 > 阿奶喝豆浆，眼睛从碗沿上面看过来。
 阿奶：小满。
 小满：嗯。
@@ -45,6 +51,7 @@ export default String.raw`
 !turn zhouyi ayun
 !turn xiaoman ayun
 !move ayun @door_in walk
+!turn ayun zhouyi
 > 门帘掀起来，又落下去。阿云站在门口。外头露水很重，她伞上一滴都没有。
 阿云：听说今日要去喜洲。
 周逸：听谁说的？
@@ -57,9 +64,11 @@ export default String.raw`
 周逸：昨天，阿坤那条巷子里。她给我们带的路。
 小满：对对对！……对。她？
 !wait 0.8
+!anim xiaoman work loop
 > 小满从耳朵后面摸出一支笔，在手心里写字。
 周逸：写什么？
 小满：记一下。"阿云，白衣服，能吃。"
+!anim xiaoman idle
 阿云(微笑)：是我。
 !join ayun
 !set c2_morning 1
@@ -81,7 +90,7 @@ export default String.raw`
 卖菜嬢嬢：那你去隔壁。
 小满：隔壁的没有你的薄嘛，我这不是来你这里了。十八，我拿三斤，下回还来。
 卖菜嬢嬢：十九。
-!anim xiaoman give
+!call hand xiaoman none
 小满：好嘞。
 !wait 0.4
 !turn xiaoman zhouyi
@@ -116,6 +125,7 @@ export default String.raw`
 周逸：您可以回家了。
 卖菜嬢嬢：回家也是我一个人坐着。在这里还有人跟我讲讲话。
 !wait 1.8
+!call hand npc_niangniang veg 2.6
 卖菜嬢嬢：没事没事，你好心。来，这把香菜给你，我藏了一把。
 !toast 得到：一把香菜
 !set market_opt 1
@@ -124,9 +134,14 @@ export default String.raw`
 > 嬢嬢转身，三秒，找钱。转身，三秒，跟旁边卖豆腐的说了句话。
 （周逸）：……那三秒她在聊天。
 #fin
+!turn xiaoman zhouyi
+!turn zhouyi xiaoman
 小满：走啦！周一！
 !move ayun -23.4 -2.6 walk tp
+!call hand ayun pile 300 keep
 !move ayun @mk_a walk nowait
+!turn xiaoman ayun
+!turn zhouyi ayun
 > 阿云抱着一捧东西从人群里出来：两块米糕，一根黄瓜，半个梨，一条活的泥鳅。
 阿云：他们让我尝的。
 小满：谁让你尝的？
@@ -134,6 +149,7 @@ export default String.raw`
 阿云：这个还没有尝。
 !emote xiaoman !
 小满(惊讶)：那个不是让你尝的！
+!call hand_off ayun
 !give rushan 2
 !give kucha 1
 !set c2_market 1
@@ -165,6 +181,7 @@ export default String.raw`
 !call stop_ready
 !cam pull .5 3
 > 车停在一排大青树底下。一边是洱海，一边是田，路就这么窄。
+!cam focus @stop_mid 15.5 2.2 nowait
 !sfx kickstand
 小满：歇五分钟，车烫了。
 !wait 1.5
@@ -174,11 +191,18 @@ export default String.raw`
 !wait 1
 > 水鸟在远处排成一条线，散开，又排成一条线。
 !wait 2
+!anim zhouyi phone loop
+!turn ayun zhouyi
 阿云：这是何物？
+!anim ayun point
 > 她指着周逸的手机。
+!anim zhouyi idle
+!turn zhouyi ayun
 周逸：手机。能打电话、看路、拍照。
 阿云：拍照。
 小满：你没拍过照？来来来，合影！周一，你手长，你拿。
+!turn zhouyi s
+!turn ayun s
 !anim zhouyi phone
 小满：你往中间来，哎呀伞收一下，挡我脸了。
 阿云：伞不能收。
@@ -217,8 +241,10 @@ export default String.raw`
 !music xizhou
 !amb field
 !call xizhou_cast
+!cam focus @xz_sign 15 0.01
 !fade in 1.2
 > 喜洲。村口一大片稻子，黄得发亮，边上立着牌子：本田不收割，供拍照，10 元。
+!cam focus @xz_mid 14.5 1.6 nowait
 周逸：别处都割完了。
 小满：就留这一块，给你们拍的。
 周逸：谁种的？
@@ -298,6 +324,8 @@ export default String.raw`
 小满：你也不问我。
 周逸：问什么？
 !wait 1.2
+!call pocket_out
+!call hand xiaoman letter 6
 > 小满把那封信从口袋里拿出来，正面朝上，自己看了一会儿。
 小满：你什么时候知道的？
 周逸：早上七点十分。
@@ -331,9 +359,12 @@ export default String.raw`
 !cam focus @desk_c 9.5 1.4
 !turn zhouyi @desk_c
 > 周逸看了看"那儿"。那儿有一张桌子，上面放着一摞账单、半个馒头、一盒没拆的护手霜、一部正在响的手机，和去年的日历。
+!call hand ayun pear 4 keep
 !move ayun @desk_l walk
 !anim ayun give
 !sfx wood
+!call desk_add pear
+!call hand_off ayun
 > 阿云把手里的半个梨也放了上去。
 阿云：放好了。
 !cam focus @yard_mid 13.5 1.4 nowait
@@ -351,6 +382,7 @@ export default String.raw`
 !wait 1.2
 !emote xiaoman 怒
 !move xiaoman @by_vat walk
+!turn xiaoman sufen
 !anim xiaoman give
 > 小满把信往前一递。递得太快，像递一张罚单。
 小满：有你一封信。
@@ -373,17 +405,24 @@ export default String.raw`
 小满：早上的馒头还在桌上，咬了一口！
 !wait 1
 !cam focus @desk_c 11 1.4 nowait
+!call hand xiaoman bowl 20 keep
 !move xiaoman @desk_r walk
+!turn xiaoman @desk_c
 !anim xiaoman give
+!wait 0.5
+!call hand_off xiaoman
+!call desk_add bowl
 !sfx wood
 > 她盛了一碗出来，夹了三筷子菜，摁得实实的，往"那儿"一放。桌子都响了一声。
 小满：放这儿了啊！
 !wait 1
 !wind 0.2 0 0.02 0.5
-!cam focus @yard_mid 14 1.6 nowait
-!turn ayun sufen
+!move ayun @ay_look walk tp
+!cam focus @ay_look_c 11.5 1.4 nowait
 !wait 0.8
+!turn ayun sufen
 > 风停了一小会儿。阿云转过头，看了素芬一眼。
+!move ayun @behind walk nowait
 !set c2_sufen 1
 !goto ch2_luozong
 
@@ -393,6 +432,8 @@ export default String.raw`
 !show luozong @gate
 !cam focus @gate_in 13 1.4
 !move luozong @gate_in walk
+!turn luozong sufen
+!wait 0.4
 !anim luozong bow wait
 !move luozong @yard walk nowait
 !cam focus @yard_mid 14 3 nowait
@@ -406,6 +447,9 @@ export default String.raw`
 > 罗荃文旅小助理：姐，在吗，今晚能先给一批吗
 !wait 0.8
 罗总(微笑)：年轻人。我回去说他。
+!turn luozong zhouyi
+!turn zhouyi luozong
+!turn xiaoman luozong
 罗总：您是外地来的朋友？睡得不好吧。
 周逸：你怎么看出来的？
 罗总：您站着的时候，脚后跟是抬着的。
@@ -422,6 +466,7 @@ export default String.raw`
 （周逸）：这个回答很好。他有团队。
 !wind 0.8 0 0.7 0.5
 !move ayun @chair_side walk
+!anim ayun think
 > 阿云从布后面绕出来，手指上沾了一点蓝，正在闻。
 > 罗总捻手串的手停住了。
 !turn luozong ayun
@@ -429,6 +474,9 @@ export default String.raw`
 !wait 1.5
 > 他走到墙边，搬了一把竹椅过来，掏出手帕，把椅面擦了一遍。
 !call chair
+!turn luozong ayun
+!turn ayun luozong
+!anim ayun idle
 罗总：您坐会儿。站久了，腰受不住。
 阿云：我不坐。
 罗总：我知道。
@@ -436,15 +484,20 @@ export default String.raw`
 罗总：椅子放在这里。您什么时候想坐都行。
 阿云(微笑)：你人真好。
 !wait 1
+!turn luozong ayun
+!wait 0.4
 !anim luozong bow wait
 > 罗总笑着往后退了一步，微微欠了欠身，走了。
 !move luozong @gate walk
 !hide luozong
 !cam focus @yard_mid 13 1.4 nowait
+!turn xiaoman ayun
+!turn ayun xiaoman
 小满：他谁啊，对你这么客气？
 阿云：不认得。
 阿云：……有点眼熟。
 !wait 0.8
+!turn xiaoman sufen
 小满：妈，那信……
 素芬：放那儿。
 !wait 1
@@ -469,6 +522,9 @@ export default String.raw`
 !fade in 1.2
 !title 纸境|染布阵
 > 布。从天上垂下来，看不见顶。一块挡着一块。
+!move xiaoman @door4x walk nowait
+!move zhouyi @door4 walk
+!call hand zhouyi none
 > 周逸推了推面前的布，推不动。
 周逸：门禁。
 小满：你看这个颜色。
@@ -481,24 +537,25 @@ export default String.raw`
 周逸：这是我唯一一件外套！
 小满：一。
 !sfx dip
-!anim zhouyi give
+!call hand zhouyi none
 !call dye_to 1
 小满：二。三。四。
 !call dye_to 4
 !move xiaoman @door4x walk nowait
 !move zhouyi @door4 walk
-!anim zhouyi give
+!call hand zhouyi none
 !wait 0.4
 !call dye_open d4
 > 她把袖子拎出来，往布上一贴。布自己掀开了。
 周逸：……权限分级。
 小满：颜色一样才让你过。浸多了退不回去的啊，那边有清水缸，能淡一道。
 !wait 0.5
+!cam focus @vat0 12.5 1.2 nowait
 !move ayun @vat0 walk
-!anim ayun give
+!call hand ayun none
 !sfx dip
 > 阿云把袖口放进缸里，拿出来。还是白的，一滴水都没沾。
-!anim ayun give
+!call hand ayun none
 !sfx dip
 > 她又放进去，拿出来。
 阿云(难过)：我染不上。
@@ -508,7 +565,7 @@ export default String.raw`
 !quest q2_maze 开始 穿过染布阵，找到素芬 @maze_dye
 
 @scene ch2_maze_same
-!cam focus @same 14 1.4 nowait
+!cam focus @same 15 1.4 nowait
 !move xiaoman @same_x walk nowait
 !move ayun @same_a walk nowait
 !move zhouyi @same_z walk
@@ -546,7 +603,7 @@ export default String.raw`
 !set c2_maze_same 1
 
 @scene ch2_maze_chain
-!cam focus @ring 15 1.6 nowait
+!cam focus @ring 16 1.6 nowait
 !move xiaoman @ring_x walk nowait
 !move ayun @ring_a walk nowait
 !move zhouyi @ring_z walk
@@ -638,7 +695,7 @@ export default String.raw`
 小满：太甜了嘛，那家的。
 !wait 1
 !move ayun @girl_near walk
-!anim ayun give
+!anim ayun pickup
 > 阿云蹲下来，把掉在盆边的那把刷子捡起来，放正了。
 !set c2_maze_wash 1
 
@@ -695,12 +752,14 @@ export default String.raw`
 !wind 0.2 0 0.2 0
 !sat 0.85 0
 !call dusk_cast
+!call hand sufen letter 600 keep
 !fade in 1.5
 > 堂屋门槛。素芬坐着，把信拆开了。
 !letter sufen
 !wait 2
 > 素芬看完了。又从头看了一遍。
 > 她把信按原来的折痕折好，放进围裙口袋，拍了拍。
+!call hand_off sufen
 !wait 2
 小满(难过)：妈，你说句话。
 !wait 1.5
@@ -720,6 +779,7 @@ export default String.raw`
 !wait 1.5
 > 一整面墙的柜子，一格一格。每一格都是蓝布头，叠得整整齐齐，每块上别着一张小纸条。
 !wait 2
+!call hand xiaoman cloth 5
 > 小满拿起最上头、最旧的一块。布角上有个小手印。
 > "九八年五月二十一。小满生。天晴。"
 !wait 1.5
@@ -748,6 +808,7 @@ export default String.raw`
 > "二四年春，三个月没打电话。不敢打过去，怕她在忙。"
 > "二四年六月初九。回来了。瘦了。"
 !wait 2.5
+!call hand xiaoman cloth 6
 > 小满把两块布举到光底下，叠在一起。又换了两块。
 !turn xiaoman sufen
 小满(惊讶)：……不一样。
@@ -768,6 +829,7 @@ export default String.raw`
 !wait 2
 !turn xiaoman sufen
 !turn sufen xiaoman
+!move ayun 19.6 -11 walk nowait
 !cam focus @cabinet 6.8 2.4 nowait
 小满(难过)：你怎么不跟我说！
 素芬：你没问。
@@ -807,6 +869,7 @@ export default String.raw`
 > 绳子上的蓝。缸里的蓝。墙根的苔。山茶花的红，一朵一朵的，不知道在那儿开了多久。
 !wait 2
 !cam pull 0 2.4
+!move zhouyi 14.7 -6.4 walk nowait
 !cam focus @rope_c 10 2.4
 !turn xiaoman zhouyi
 !turn zhouyi xiaoman
@@ -841,7 +904,7 @@ export default String.raw`
 素芬：不一样的，要不要？
 !wait 1.2
 素芬：那算了。
-!anim sufen give
+!call hand sufen none
 !sfx wood
 > 她挂了电话，把手机搁回桌上。
 素芬：放那儿。
@@ -854,6 +917,7 @@ export default String.raw`
 !call tie_cast
 !tod golden 1
 !music ranfang
+!call hand sufen white
 > 素芬拿了一块白布给周逸，又给他一根针，一卷线。
 素芬：扎一个。
 周逸：扎什么？
@@ -862,12 +926,15 @@ export default String.raw`
 素芬：没有。
 （周逸）：需求不清晰。
 !wait 1
+!call hand zhouyi white 40 keep
+!anim zhouyi work loop
 > 他开始折。先对折，再对折，每一道边都对得整整齐齐。
+!anim zhouyi idle
 素芬：太齐了。
 周逸：齐不好吗？
 素芬：齐的，机器扎。
 !wait 1
-!anim zhouyi work
+!anim zhouyi work loop
 > 他拆了，揪起一团，拿线绕。绕了三圈。
 !minigame zharan tie
 !if mini_zharan tied
@@ -877,14 +944,18 @@ export default String.raw`
 > 他勒得手指发白。
 素芬：好了。松手。
 #tied
+!anim zhouyi idle
 周逸：……这就好了？
 素芬：该紧的紧完了，剩下是缸的事。
 !wait 1.5
 !cam focus @tie_vat 10.5 2 nowait
-!move sufen @tie_sit walk
-!anim zhouyi give
+!move sufen @tie_sit walk nowait
+!move zhouyi @tie_dip walk
+!call vat_sit
+!call hand zhouyi white 1.4
 !sfx dip
 > 布团沉下去，冒了一串泡。素芬坐在缸沿上，什么也没干。
+!turn zhouyi sufen
 周逸：现在做什么？
 素芬：等。
 周逸：等多久？
@@ -899,6 +970,8 @@ export default String.raw`
 !wait 2.5
 !sfx cloth
 !anim xiaoman idle
+!move xiaoman @tie_xm walk nowait
+!move ayun @tie_ay walk nowait
 !minigame zharan open
 !call tie_show
 > 布拎出来，拆线，抖开。一团歪歪扭扭的白，边上毛毛的，说不出来是什么。
@@ -908,6 +981,7 @@ export default String.raw`
 素芬：好看。
 !wait 1
 !call tie_hide
+!call vat_up
 !move sufen @hall_in walk nowait
 !cam focus @hall_c 12 2.6 nowait
 > 她拿剪子剪下一个角，别上一张小纸条，走进里屋，拉开了柜子。
@@ -921,7 +995,9 @@ export default String.raw`
 @scene ch2_tea
 !music ranfang_night
 !call tea_cast
+!anim sufen work loop
 > 素芬切了核桃片，烤了乳扇，搓碎了丢进碗里，舀一勺红糖，热茶一冲，嗤的一声。
+!anim sufen idle
 小满：二道茶，甜的。这回你慢点。
 !anim zhouyi drink
 !wait 2
@@ -933,6 +1009,10 @@ export default String.raw`
 小满：你昨天吃的什么？
 周逸：热的。
 小满(大笑)：哈哈哈哈。
+!move ayun 19.8 -7.35 walk
+!turn ayun sufen
+!call hand ayun bowl 16
+!turn sufen ayun
 > 阿云举着空碗站在素芬旁边，等第三碗。她等得很有礼貌。
 素芬：站着吃不消化。
 阿云：我一直站着消化。
@@ -947,6 +1027,7 @@ export default String.raw`
 !wait 0.5
 老K：……行。你这脑子。几号回？
 !wait 1.2
+!anim xiaoman drink
 > 小满把脸埋在碗里，没有看他。
 周逸：下周。
 老K：下周？！
@@ -972,12 +1053,14 @@ export default String.raw`
 > 稻田边。阿云一个人站在田埂上，伞在月光底下，像一朵蘑菇。
 !move zhouyi @bench walk
 !call night_sit
+!turn ayun s
 阿云：白天那个人。
 周逸：罗总？
 阿云：他以前没有头发。
 !wait 0.8
 小满(大笑)：你说他植发啊？
 阿云：我想不起在哪里见过他了。
+!turn ayun n
 !call night_gust
 > 她又转回去，看远处那一线洱海。风吹过来，稻子哗的一声，全倒向那边。
 !wait 2

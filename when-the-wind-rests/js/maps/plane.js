@@ -1,5 +1,6 @@
 // 飞机客舱（清晨，三万英尺）→ 打盹 → 梦：座位还在，机舱一片片折开，四周全是纸。
 // 布局：座位朝右（东），舷窗在远处（北墙）。周逸坐靠过道 (0,-.35)，大叔靠窗 (0,-1.05)。
+import { hand } from './_hand.js'
 import * as THREE from 'three'
 import { S } from '../state.js'
 import { canvasTex, font, tween, cue, lerp, clamp, ss } from './_coast.js'
@@ -23,12 +24,13 @@ export default {
     ctx.npc({ id: '大叔', name: '大叔', char: 'villager3', x: .26, z: -1.09, face: 1.25, talk: false, solid: false }); M.uncle = eng.npcs.get('大叔'); M.uncle.setIdle('sit'); M.uncle.yOff = SEAT - .40
     for (const [i, x, z, c, p, a] of [[0, 1.22, -1.07, 'tourist3', 1, 'sleepSit'], [1, -1.18, -.35, 'tourist1', 2, 'sleepSit'], [2, 2.42, -.35, 'villager2', 1, 'sit'], [3, -2.38, -1.07, 'tourist2', 1, 'phone'], [4, 3.62, -1.07, 'child1', undefined, 'sleepSit']]) { const n = ctx.npc({ id: 'pax' + i, char: c, opts: p ? { palette: p } : undefined, x, z, face: 'e', talk: false, solid: false }); n.setIdle(a); n.yOff = SEAT - .40; if (a === 'phone') n.setIdle('sit') }
     eng.player.yOff = SEAT - .40
+    const un = eng.on?.('unmap', () => { eng.player.yOff = 0; un?.() })   // 下了飞机就踩回地上，不然后面一路都浮着七厘米
     // 笔记本电脑
     const c = new kit.Clay(2); c.box(.3, .015, .22, { c: '#8f979c', bev: .004, ro: .35 }); c.at([.15, .012, 0], [0, 0, -.28], () => { c.box(.012, .21, .3, { c: '#8f979c', bev: .004, ro: .35 }) }); c.at([.143, .02, 0], [0, 0, -.28], () => c.quad(.27, .18, { p: [-.002, .008, 0], r: [0, -1.571, 0], c: '#dfeeff', e: .9 })); M.laptop = c.build('laptop'); M.laptop.position.set(.44, .735, -.35); root.add(M.laptop)
     dreamWorld(ctx)
     // 睡着的时候电脑自己暗下去；大叔拉遮光板
     const g = globalThis.game
-    if (g) cue(g, [[/你看……/, () => { M.uncle.play('point') }], [/遮光板拉下来一半/, () => { M.uncle.play('give'); tween(g, 1.1, k => { M.shade.position.y = lerp(.36, .19, k); M.beam && (M.beam.material.uniforms.k.value = lerp(.5, .2, k)) }) }]])
+    if (g) cue(g, [[/你看……/, () => { M.uncle.play('point') }], [/遮光板拉下来一半/, () => { hand(g, '大叔'); tween(g, 1.1, k => { M.shade.position.y = lerp(.36, .19, k); M.beam && (M.beam.material.uniforms.k.value = lerp(.5, .2, k)) }) }]])
     M.offs = [ctx.onUpdate((dt, t) => { for (const f of M.ups) f(dt, t); eng.player.yOff = M.dream && M.stand ? 0 : SEAT - .40; const b = Math.sin(t * .7) * .012 + Math.sin(t * 1.9) * .005; if (!M.dream) root.position.y = b })]
   },
   on: { enter: { scene: 'ch0_plane', if: '!c0_plane' } },

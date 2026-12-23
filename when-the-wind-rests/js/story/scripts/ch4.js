@@ -15,32 +15,43 @@ export default String.raw`
 另一个路人：就是有点闷。
 路人：嗯。有点闷。
 !wait 1
+!call pass_through
 > 阿云走在他后面半步。有人从她身上走了过去，说了句"不好意思"，自己也愣了一下，不知道在跟谁说。
 !call ayun_fade2
+!turn zhouyi ayun
+!turn ayun zhouyi
 阿云：我去看看水。
 周逸：你一个人行吗？
 阿云：我一直一个人的呀。
 !wait 1
+!move ayun @down_go walk
 !leave ayun
 !set c4_down 1
 !quest q4_dapeng 开始 去找烤乳扇的大鹏 @oldtown#dapeng
 
 @scene ch4_street
+!cam focus @st_kid 9.5 1.6 nowait
 > 没有风的第二天。巷口的小孩举着纸风车，站着等。
 小孩：它坏了。
 > 他把风车还给他妈妈，换了一只手，接着等。
 !wait 1.5
+!cam focus @st_comb 9.5 1.6 nowait
 > 卖梳子的在扇扇子。隔壁卖扇子的在旁边看着，算了算，没有高兴起来。
 卖扇子的：多卖了十一把。
 卖梳子的：那你叹什么气？
 卖扇子的：不晓得。就是想叹一口，它好像也飘不走。
 !wait 1.5
+!cam focus @st_barber 9.5 2.4 nowait
 > 剃头铺的老师傅坐在门口。
 剃头师傅：我剃了五十年，碎头发都是风帮我扫的。我现在才晓得它还干这个。
+!cam release 1.6
 !set c4_street 1
 
 @scene ch4_dapeng
 !music none
+!move zhouyi @dp_stand walk
+!turn zhouyi dapeng
+!turn dapeng zhouyi
 > 大鹏的炉子冒着烟。没有风，烟全在他自己脸上。
 大鹏：哥！咳咳。回来了。
 大鹏：小满跟你说了吧。
@@ -54,16 +65,19 @@ export default String.raw`
 !wait 1
 > 大鹏从摊子底下勾出一张小板凳，拿脚推过来。
 大鹏：坐。站着我看着累。
+!move zhouyi @dapeng_stool walk direct
 !anim zhouyi sit loop
 !wait 1
 大鹏：我那会儿躺着没事，就想，写这个系统的人，他自己点的外卖，几分钟到？
 !wait 2
 周逸：……我吃食堂。
 !wait 1.5
+!anim dapeng laugh loop
 大鹏(大笑)：哈哈哈哈哈！
 大鹏：食堂！哈哈哈哈，我想了半年，我就没想到食堂！
 > 他笑得直拍大腿，拍的是右边那条。
 !wait 2
+!anim dapeng idle
 周逸：那单酸菜鱼。
 大鹏：嗯？
 周逸：是我们组点的。十九楼。
@@ -77,6 +91,9 @@ export default String.raw`
 大鹏：可惜了。那家好吃。
 大鹏：洒了我一身，我躺那儿还在想，这汤怎么这么香。
 !wait 3
+!move dapeng @dp_give walk
+!turn dapeng zhouyi
+!call hand dapeng rushan 2.4
 > 周逸低着头。大鹏把一串烤好的乳扇塞进他手里。玫瑰的。
 !anim zhouyi eat
 !wait 2
@@ -96,6 +113,7 @@ export default String.raw`
 
 @scene ch4_map
 !tod golden 2
+!turn dapeng zhouyi
 !call redlight_map_open
 > 一张包乳扇的油纸，铺在两张板凳中间。大鹏讲，周逸画。
 大鹏：从我们棚子出来，科苑路，左转。第一个灯，四十秒。这个不用等，它跟下一个是联动的。
@@ -166,6 +184,7 @@ export default String.raw`
 !wait 1.5
 > 小满瞟了一眼油纸。
 小满：……七十八。我写的时候在气头上。
+!call hand zhouyi page 4
 > 周逸从包里把那三页纸拿出来，在"七十五"旁边改了一笔。
 !wait 1.5
 小满：你还给我改错别字。
@@ -177,6 +196,8 @@ export default String.raw`
 小满：这儿不对。
 周逸：哪儿？
 小满：科苑路这个，早上七点半到九点，是六十五。学校门口，有个交警手动按的。
+!move xiaoman @fix3 walk direct
+!anim xiaoman point
 > 她爬过来，手指头点在纸上，点出一个油印子。
 小满：还有这儿。这儿下雨积水，要绕，绕过去多一个灯。
 周逸：几秒？
@@ -187,6 +208,8 @@ export default String.raw`
 周逸：修好了没有？
 小满：修好了。修好那天，站里那个老陈，专门绕过去等了一次。
 !wait 2
+!move zhouyi @fix4 walk direct
+!anim zhouyi sitGround loop
 > 油纸上的字越来越多。两个人趴在地上，头顶着头。
 !wait 2
 小满：你别以为画张图就完了。
@@ -212,6 +235,8 @@ export default String.raw`
 !fade out 0.8
 !wait 0.5
 !fade in 0.8
+!anim zhouyi eat
+!anim xiaoman eat
 > 烤饵块，抹了酱，夹根油条，一人一个，蹲着吃。
 > 周逸吃完，伸手去收碗。
 小满：放那儿。
@@ -220,6 +245,7 @@ export default String.raw`
 !wait 2
 !join xiaoman
 !skill 周逸 yidubuhui
+!call fix_up
 > 她站起来，看见自己左手手心。墨已经淡了，剩下半个字。
 小满：我这儿写的什么？"阿……能吃"？
 !wait 1.5
@@ -229,6 +255,7 @@ export default String.raw`
 > 周逸看着她。她是真的不记得了。
 !emote zhouyi !
 周逸：……笔给我。
+!call hand zhouyi none 2.4
 > 他抓过她的手，重新写了一遍。写得很用力。
 !give erkuai 2
 !set c4_xiaoman 1
@@ -314,6 +341,8 @@ export default String.raw`
 !wait 1.5
 阿奶：每回上去，云都在顶上。我就坐下吃个粑粑，下来。
 !wait 2.5
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
 > 周逸和小满对看了一眼。
 小满：玉局峰。
 周逸：独栋。四面都是景。
@@ -348,7 +377,7 @@ export default String.raw`
 小满：等一下，等一下等一下。
 小满：玉局峰上的云。吹洱海的。你是……望夫云？
 阿云：他们是这样叫。我不大喜欢，听着像块石头。
-小满：我从小听到大的那个望夫云？！我奶奶讲过一百遍的？！本人？！
+小满：我从小听到大的那个望夫云？！我阿奶讲过一百遍的？！本人？！
 阿云：本人。
 小满：那你怎么在我二叔那儿吃了六个粑粑？！
 !wait 1
@@ -389,7 +418,8 @@ export default String.raw`
 周逸：先把风还给她。
 小满：然后呢？
 周逸：然后她忙。她忙，我们等。信总得送到。
-小满：罗荃半岛在对岸，夜里大门不让进。双廊的三爷有船，走水路。
+小满：机器都归罗总那栋楼管，在对岸，罗荃半岛。夜里不让进。
+小满：双廊的三爷有船，走水路。
 !call busy_turn 1
 阿云：你们要出门？
 !wait 0.6
@@ -436,6 +466,8 @@ export default String.raw`
 * 向主任汇报 -> report
 * 给主任一条鱼 -> fish
 #report
+!turn zhouyi cormorant
+!wait 0.3
 !anim zhouyi bow
 周逸：主任您好。向您同步一下背景。罗荃半岛有一台设备，把洱海的风停了。我们计划今晚过去，把它关掉。预计天亮前归还船只，风险可控，恳请批准。
 !wait 1.5
@@ -537,6 +569,7 @@ export default String.raw`
 周逸：嗯。
 !wait 2
 #ed
+!anim xiaoman rest loop
 小满：（她把手垫在脑袋底下，躺在船板上）阿云，你见着他，第一句要说什么？
 !wait 2
 阿云：我想过很多。
@@ -714,6 +747,7 @@ export default String.raw`
 小满：看我鼻子。
 !wait 1.5
 > 阿云没有纠正他们。
+!cam release 1.6
 !set c4_mirror 1
 
 @scene ch4_ledger
@@ -839,9 +873,9 @@ export default String.raw`
 !wait 2
 > 他说不下去了。他转过头，看见阿云。
 !call ayun_hands
-> 阿云站在那三把椅子中间。她没有坐。她的两只手还抬着，朝着窗外那片湖，一直在抖，淡得快要看不见了。
 !call luo_act see
 !call luo_shot hands
+> 阿云站在那三把椅子中间。她没有坐。她的两只手还抬着，朝着窗外那片湖，一直在抖，淡得快要看不见了。
 !wait 2.5
 周逸：罗总，您看。
 周逸：风是停了。

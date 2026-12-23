@@ -7,6 +7,7 @@ export default String.raw`
 !music cangshan
 !amb forest
 !wind 0.7 0 0.6 0
+!call tree_lean
 !fade in 1.5
 !title 第三章 雪|苍山雪
 > 苍山，玉带路往上。石阶，松针，一条很细的溪一直在旁边讲话。
@@ -21,6 +22,10 @@ export default String.raw`
 （周逸）：她今天字变少了。
 !wait 0.6
 !call peak_look
+!anim zhouyi idle
+!move ayun @fork_yun tp
+!turn zhouyi ayun
+!turn xiaoman ayun
 > 阿云走在最前头，一点都不喘。她在一个岔口停下来，仰着头看。云缝里露出一截山顶，白的。
 周逸：那是什么？云？
 阿云：雪。
@@ -39,25 +44,31 @@ export default String.raw`
 阿云：……我管。
 !wait 0.8
 !sfx phone_buzz
+!anim zhouyi phone loop
 > 罗荃文旅给您发来一条短信：苍山半山"松弛感训练营"，三日见效，首日免费。回T退订。
 > 他回了个 T。
 > 回复：您退订得太快了。请放松后再试。
 !wait 0.8
+!anim zhouyi idle
+!turn xiaoman zhouyi
 小满：（她忽然笑了一声，又收住了）走吧。三号件在上头。
 !set c3_up 1
 !quest q3_inn 开始 沿石阶上山，找"半山松弛"民宿的陆一鸣 @cangshan#inn_door
 
 @scene ch3_stall
 !amb forest_wind
-!move xiaoman @stall_xm walk nowait
+!move xiaoman @stall_xm walk nowait direct
 !move ayun @stall_yun walk nowait
-!move zhouyi @stall_zy walk
+!move zhouyi @stall_zy walk direct
 !cam focus @stall 13.5 2 nowait
 !turn zhouyi n
 > 半山腰有个棚子，一位老奶奶守着一炉炭，烤土豆。棚子上写着：山泉水五块，坐着喝三块。
 周逸：为什么坐着喝便宜？
 土豆奶奶：站着喝的人喝完就走了，瓶子我还要下去捡。
 !wait 0.8
+!move xiaoman @stall_xm walk direct
+!call stool_sit xiaoman
+!call stool_sit zhouyi
 > 三个人，两张凳子。阿云站着。
 > 土豆烤得皮都裂了，掰开，冒白气，蘸一点辣椒面。
 !anim zhouyi eat
@@ -84,15 +95,23 @@ export default String.raw`
 周逸：调研问卷上写的。
 !wait 2
 > 小满把土豆放回盘子里，站起来，先走了。
+!anim xiaoman idle
 !move xiaoman @path_up walk nowait
 !wait 1.6
 土豆奶奶：吵架了？
 周逸：没有。
 土豆奶奶：那就是快了。
 !wait 1
+!move 土豆奶奶 @nai_give walk
+!turn 土豆奶奶 zhouyi
+!turn zhouyi 土豆奶奶
+!call hand 土豆奶奶 letter 2
 > 她把小满那个没吃的土豆用纸包好，塞给周逸。
 土豆奶奶：带着。吵完了会饿。
 !give erkuai 1
+!anim zhouyi idle
+!move zhouyi @stall_out walk direct
+!move 土豆奶奶 @nai_home walk nowait
 !cam release 1.5
 !set c3_stall 1
 
@@ -102,26 +121,40 @@ export default String.raw`
 !move xiaoman @gate_xm walk nowait
 !move ayun @gate_yun walk nowait
 !move zhouyi @gate_zy walk
-!cam focus @gate 14 2 nowait
+!cam focus @kpi 12 2 nowait
 > 半山腰一座院子，视野好得过分。门口立着一块屏：
 > 今日松弛感排行。第一名：禅定（猫）。第二名：陆一鸣，87 分，环比 +3。
+!cam focus @gate 13 1.6 nowait
+!turn zhouyi luyiming
+!turn xiaoman luyiming
+!turn ayun luyiming
 > 一个男人穿着亚麻长衫，躺在摇椅上，手里掐着秒表。
 陆一鸣(闭眼)：来了？先签到。
 周逸：我们送信。
 陆一鸣：先签到，再呼吸，再送信。流程是有温度的。
 周逸：……
+!cam focus @kpi 12 1.6 nowait
+!move zhouyi @kpi_zy walk nowait
 > 周逸看着那块屏。他往前走了一步，又走了一步。
+!cam focus @gate 14 1.6 nowait
+!turn zhouyi luyiming
 周逸：放空时长，你们怎么埋的点？
 陆一鸣：自己报。
 周逸：那水分很大。
 陆一鸣：所以有审计。
+!cam focus @shenji 13 1.8 nowait
+!turn 审计员 三号客人
 > 廊下站着一个人，抱着平板，正在盯着一位客人发呆。
 !wait 0.8
+!cam focus @gate 14 1.8 nowait
+!move zhouyi @gate_zy walk nowait
 周逸：人均放空九十二分钟，可以啊。七日留存呢？
 陆一鸣：百分之四。
 周逸：漏斗断在哪儿？
 陆一鸣：他们下山了。
 !wait 1
+!turn zhouyi luyiming
+!turn luyiming zhouyi
 > 陆一鸣睁开了眼睛。两个人对视了一会儿，像在地铁里碰见穿同一双鞋的人。
 陆一鸣：你做什么的？
 周逸：派单。你呢，以前？
@@ -152,6 +185,7 @@ export default String.raw`
 !move zhouyi @fadai_stand walk
 陆一鸣：旁听也计分。
 #go
+!call fadai_row
 !anim luyiming sitGround loop
 !anim 三号客人 sitGround loop
 !sfx bell_small
@@ -172,19 +206,27 @@ export default String.raw`
 > 队伍最边上，阿云没有坐。她看着湖，一动不动，连衣角都不动。远处水面推开一道纹，慢慢地走。
 !call yun_score
 > 屏幕上，她的分数一直往上跳。九十五。九十八。一百。一百零四。
+!move 审计员 @sj_yun walk nowait
 审计员(惊讶)：这位女士！您练了多久？
 阿云：一千……
 审计员：一千小时？
 !wait 0.6
+!turn ayun 审计员
 阿云：……嗯。
-!anim luyiming idle
+!call lu_letter up
+!turn luyiming ayun
 !cam focus @fadai_lu 11 1.5 nowait
 陆一鸣：（他站了起来，摇椅还在后面晃）一万小时理论，她只用了一千？
 !emote luyiming 汗
 !wait 0.8
-!move xiaoman @fadai_xm walk nowait
+!move xiaoman @xm_letter walk
+!turn xiaoman luyiming
+!turn luyiming xiaoman
 小满：你有一封信。
+!anim xiaoman give
+!call lu_letter take
 > 她把信递过去。陆一鸣接过来，熟练地翻到背面，又翻回来。
+!call lu_letter hold
 陆一鸣：没有主题，没有抄送，没写优先级。
 陆一鸣：对方什么诉求？
 周逸：没写。
@@ -198,6 +240,7 @@ export default String.raw`
 !wait 0.8
 周逸：小满，烧吧。
 小满：（她已经在找打火机了）嗯。
+!turn xiaoman s
 !anim xiaoman cast
 !call burn_jiama
 !sfx paper_big
@@ -210,23 +253,38 @@ export default String.raw`
 !tod paper:雪 0
 !music maze_fog
 !wind 0.1 0 0.1 0
+!call fog_thick
 !fade in 1.2
 !title 纸境|云雾径
 > 白。脚下有一小块地，别的都没有。
 小满：路呢？
 周逸：先往前。
 !wait 0.5
+!move zhouyi @in_zy walk nowait
+!move xiaoman @in_xm walk nowait
+!move ayun @in_yun walk nowait
 > 他走了十步。雾更浓了。他走得更快。雾浓得能用手推。
 周逸：……不对，越走能见度越低。
 小满：那怎么办？
 周逸：等一下，我查查。
+!move zhouyi @in_zy walk
+!anim zhouyi phone loop
+!turn zhouyi w
 > 他掏出手机，站在那里举着找信号。左边没有，右边没有。举高一点，没有。
-!wait 2
+!turn zhouyi e
+!wait 1
+!turn zhouyi n
+!wait 1
 !call fog_clear
 > 雾自己散了。前面有路，一直都在。
+!turn xiaoman zhouyi
 小满(惊讶)：你查到了？
+!anim zhouyi idle
+!turn zhouyi xiaoman
 周逸：没有。
 !wait 0.8
+!turn ayun zhouyi
+!turn zhouyi ayun
 阿云：你站住了。
 !wait 0.8
 周逸：……站住就行？
@@ -238,6 +296,7 @@ export default String.raw`
 
 @scene ch3_maze_calls
 !move xiaoman @calls_xm walk nowait
+!move ayun @calls_yun walk nowait
 !move zhouyi @calls_zy walk
 !cam focus @calls 13 1.5 nowait
 > 雾里全是电话铃。五个纸片人围成一圈，中间坐着纸片的陆一鸣，两个肩膀各夹一只手机，手里还有三只。
@@ -268,9 +327,12 @@ export default String.raw`
 
 @scene ch3_maze_sheep
 !move xiaoman @sheep_xm walk nowait
+!move ayun @sheep_yun walk nowait
 !move zhouyi @sheep_zy walk
 !cam focus @sheep 13 1.5 nowait
 > 雾里有栅栏，一只纸羊跳过去，又一只。旁边立着个计数器：4021。
+!turn zhouyi @sheep
+!turn xiaoman @sheep
 纸羊：您好，第四千零二十二只。您还没睡？
 周逸：没有。
 纸羊：陆先生也没有。我们三班倒，跳了三年了。
@@ -336,10 +398,12 @@ export default String.raw`
 > 她憋了两秒，没憋住。
 小满(大笑)：这什么玩意儿啊！
 #up
-> 两个人笑了好一会儿。笑完发现，不知道什么时候已经站起来了。
-!call bench_gone
 !anim zhouyi idle
 !anim xiaoman idle
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
+> 两个人笑了好一会儿。笑完发现，不知道什么时候已经站起来了。
+!call bench_gone
 > 长椅不见了。
 !wait 1
 !mood 小满 无语
@@ -354,6 +418,7 @@ export default String.raw`
 !move xiaoman @xm_away tp
 !move ayun @yun_away tp
 !hush on
+!anim zhouyi point
 > 雾突然厚了。周逸伸出手，看不见自己的手指。
 周逸：小满？
 !wait 1
@@ -434,12 +499,17 @@ export default String.raw`
 !music none
 !amb mountain_eve
 !wind 0.4 0 0.3 0
+!call lu_page 1
 !fade in 1.5
 > 露台。客人们都去厨房了。陆一鸣坐在台阶上，信放在膝盖上。
 !cam focus luyiming 11 2.5 nowait
+!turn zhouyi luyiming
+!move xiaoman @xm_let walk nowait
 陆一鸣：我先预判一下。三年前寄的，那会儿我刚辞职。八成是借钱，或者劝我回去上班，或者安排相亲。三选一。
+!turn xiaoman luyiming
 小满：你拆嘛。
 !wait 1
+!call lu_page 2
 > 他拆了。
 !letter luyiming
 !wait 1.5
@@ -456,11 +526,13 @@ export default String.raw`
 > 纸透着光。上面那行字，写之前打过草稿，铅笔印子还在。有好几行，都擦掉了，剩下这一句。
 !wait 1.9
 !cam focus luyiming 8.5 3 nowait
-!anim luyiming cry
+!call lu_page 0
+!anim luyiming cry loop
 陆一鸣(哭)：他，他就是……没什么事。
 !wait 2.2
 !move xiaoman @lu_side walk
-!anim xiaoman give
+!turn xiaoman luyiming
+!call hand xiaoman cloth 1.7
 > 小满把自己的扎染手帕递过去。陆一鸣擦了脸，脸也蓝了一块。
 !wait 1.1
 !move xiaoman @xm_pack walk nowait
@@ -485,6 +557,8 @@ export default String.raw`
 !wait 1.2
 陆一鸣的爸爸：卧了个鸡蛋。
 !wait 1.5
+!anim luyiming cry loop
+!face 陆一鸣 微笑
 > 陆一鸣笑了，拿手背捂着眼睛。
 !wait 1.1
 !anim luyiming idle
@@ -515,21 +589,29 @@ export default String.raw`
 !sfx car_quiet
 !call guests_in
 !move xiaoman @xm_pack walk nowait
+!anim xiaoman work loop
 !show luozong @terrace_in
+!call luo_crew
 !move luozong @terrace walk
+!turn luozong 三号客人
 !music luo
 > 罗总上来了，后面跟着几个扛机器的人。他先看了看廊下的客人，再看阿云，最后才看表。
+!turn luozong luyiming
+!turn luyiming luozong
 罗总(微笑)：陆老师，打扰您。合同的事不急，我今天是来请各位看个东西。
 陆一鸣：罗总，我今天不太会说话。
 罗总：那就更好了。不说话，看。
+!turn luozong n
 !cam focus @lake_view 20 2.5
 > 栏杆上插着一排纸风车，呼啦呼啦转。底下是整个洱海，风在上面走，一道一道的纹。
 罗总：苍山十九峰。每座峰上，我们放了一台机器，叫"定风"。
 罗总：洱海一年刮两百多天的风。照片拍出来，人人都在皱眉头。
 罗总：从今天起，不会了。
 !wait 1
+!anim luozong phone loop
 > 他对着手机，声音很轻。
 罗总：开吧。
+!anim luozong idle
 !sfx dingfeng_on
 !call dingfeng_start
 !wind 1 0 0 4
@@ -548,6 +630,7 @@ export default String.raw`
 !walkto @yun_side 0.8 去看看阿云
 !turn zhouyi ayun
 !cam focus ayun 8 2
+!call ayun_reach
 > 阿云站在栏杆边上。她抬起手，想去够那只风车，抬到一半，停住了。
 阿云：奇怪。
 阿云：抬不动了。
@@ -558,14 +641,20 @@ export default String.raw`
 !emote zhouyi !
 !hush off
 !call dingfeng_back
+!cam focus @yun_luo 12 1.6 nowait
+!turn luozong ayun
 罗总：您别使劲。今天起，都不用使劲了。
 罗总：您坐。
 !wait 1
+!anim ayun idle
+!turn ayun luozong
 阿云：我……还差一点的。
 罗总：我知道。
 > 他说这三个字的时候，没有笑。
 !wait 1.1
 !cam release 1.5
+!turn luozong zhouyi
+!turn zhouyi luozong
 罗总(微笑)：说起来，这事要谢谢周老师。
 周逸：我？
 罗总：这套系统的底子，是跟贵公司买的。叫什么来着。"再快一分钟"。
@@ -578,7 +667,10 @@ export default String.raw`
 !wait 1.1
 !cam focus xiaoman 9 2.2
 !mood 小满 无语
+!anim xiaoman idle
+!turn zhouyi xiaoman
 > 小满在后面收拾邮包。她的手停了。
+!turn xiaoman zhouyi
 小满：好用吧。
 !wait 0.8
 周逸：啊？
@@ -586,9 +678,9 @@ export default String.raw`
 !music none
 !cam release 1.5
 !wait 1
+!call luo_leave
 > 罗总看了看她，又看了看周逸。他往后退了一步，微微欠身，带着人走了。
 !call guests_out
-!hide luozong
 !set c3_dingfeng 1
 !goto ch3_tanpai
 
@@ -650,6 +742,7 @@ export default String.raw`
 小满：我申诉了。
 小满：等灯没算进去，我写得清清楚楚。路口，秒数，照片。申诉了十一次。
 小满：前面十次，是机器回的。第十一次，是个人。
+!anim xiaoman phone loop
 > 她把手机拿出来，没有翻，直接递到他面前。那张截图，她一直置顶着。
 !call shot_open
 小满：夜里两点十四分。念。
@@ -661,6 +754,7 @@ export default String.raw`
 周逸：收到。
 !wait 3.5
 !call shot_close
+!anim xiaoman idle
 小满：你不记得了吧。
 !wait 2
 !cam focus xiaoman 5.6 4 nowait
@@ -685,6 +779,7 @@ export default String.raw`
 !wait 3
 小满：你写的那个最优解，里头没有红绿灯。
 !cam focus @duo 19 6 nowait
+!tod night 7
 !wait 4
 > 天黑下来了。没有风，树一动不动。
 !wait 1.5
@@ -712,7 +807,9 @@ export default String.raw`
 !wait 1.5
 小满：第四封你自己送。
 !cam focus @farewell 15 2.5
+!turn zhouyi @path_down
 !move xiaoman @path_down walk
+!turn zhouyi xiaoman
 > 她走到石阶口。
 !wait 2
 小满：山上晚上冷。
@@ -720,6 +817,8 @@ export default String.raw`
 !move xiaoman @path_exit walk
 !hide xiaoman
 !leave xiaoman
+!turn zhouyi @path_down
+!cam focus zhouyi 10.5 3 nowait
 !wait 3
 > 周逸站着。阿云站在他旁边，淡得能看见她身后的灯。
 > 谁也没说话。
@@ -742,9 +841,9 @@ export default String.raw`
 !fade in 2
 > 山道往上。该往下走的。他没有纠正自己。
 !sfx phone_buzz
+!anim zhouyi phone loop
 > 老K：三期目标集团批了！55秒！兄弟们牛！
 > 老K：@周一 看到回一下
-!anim zhouyi phone
 > 输入框里有两个字，收到。
 !call unsend
 > 他一个字一个字地删掉了。
@@ -762,8 +861,13 @@ export default String.raw`
 !cam pull 0.5 4
 !weather snow 0.35 5
 !wait 3
+!turn zhouyi 2
+!call reach zhouyi
 > 他伸出手，掌心朝上，接了一片。
 !wait 1.1
+!anim zhouyi idle
+!turn zhouyi ayun
+!turn ayun zhouyi
 阿云：今年下得不大。
 > 她在前头，伞上落了雪，伞底下是空空的一点白。
 阿云：我没什么力气。
@@ -780,14 +884,18 @@ export default String.raw`
 !amb fire
 !fade in 1
 > 一张木床，一床旧被子，一个铁炉子。墙上钉着一张二〇〇八年的挂历，没人翻过。
+!anim zhouyi kneel loop
 > 周逸生了火。生了四次。
-!anim zhouyi sit loop
+!move zhouyi @hut_stool walk direct
+!call stool_sit zhouyi
+!call page_on zhouyi 1
 > 他把那三页纸摊在膝盖上。
 !letter sanye
 !wait 1.1
 > 最后一行涂掉了，涂得很黑。他对着火看，看不出来是什么。
 !wait 2.2
 > 他把纸按原来的折痕折好，放进邮包最里面的一层。
+!call page_on zhouyi 0
 !wait 1.1
 周逸：阿云。
 阿云：嗯。
@@ -822,6 +930,7 @@ export default String.raw`
 !wait 1.5
 （周逸）：……几点了。
 > 枕头边上多了个充电宝，印着"半山松弛"。手机满格。他不记得有人来过。
+!anim zhouyi phone
 > 十点四十七分。
 !wait 1.1
 > 航空公司：您预订的 09:00 航班已起飞。祝您旅途愉快。
@@ -854,16 +963,25 @@ export default String.raw`
 阿云：我看见了。它从我上头……从那边上头过去的。小小的。
 !wait 1.1
 !show luyiming @hut_path
+!call lu_pot 1
 !move luyiming @hut_yard walk
+!turn luyiming zhouyi
+!turn zhouyi luyiming
+!turn ayun luyiming
 > 陆一鸣深一脚浅一脚地上来了，端着一个保温桶。
 陆一鸣：没什么事。
 !wait 0.8
 陆一鸣：我就是给你送碗面。
+!call lu_pot 0
 > 面上卧着一个鸡蛋。陆一鸣放下桶，在雪里站了一会儿，没有总结什么，就下去了。
-!hide luyiming
+!move luyiming @hut_path walk nowait
+!call vista_sit
+!move ayun @story_yun walk nowait
 !move zhouyi @sill walk direct
 !anim zhouyi sit loop
 !wait 1.1
+!hide luyiming
+!call hand zhouyi bowl 14 eat
 > 周逸坐在门槛上吃面。阿云看着那个鸡蛋。
 周逸：分你一半？
 阿云：……我今日没什么胃口。
@@ -924,8 +1042,8 @@ export default String.raw`
 !call story_end
 !wait 1
 !sfx phone_buzz
+!anim zhouyi phone loop
 > 妈妈：吃饭了吗
-!anim zhouyi phone
 > 周逸拍了一张雪，发过去。
 > 妈妈：哎呀！！！
 > 妈妈：秋裤穿了没有
@@ -951,6 +1069,7 @@ export default String.raw`
 店主婶婶：暖和吧？
 周逸：……膝盖一直是凉的，我现在才知道。
 !wait 1.5
+!anim zhouyi phone
 > 他拍了张照片，发出去。
 > 妈妈：红的好！！！
 > 妈妈：你爸说怎么像年画

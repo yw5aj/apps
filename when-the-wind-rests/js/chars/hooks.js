@@ -19,7 +19,7 @@ export const HOOKS = {
 };
 // 阿坤的吉他：平时斜背身后，strum/sing/attack 时转到身前
 const bq = (dx, dy, nz) => { const x = new THREE.Vector3(dx, dy, 0).normalize(), z = new THREE.Vector3(0, 0, nz), y = new THREE.Vector3().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
-const a0 = 24 * D, qF = bq(Math.cos(a0), Math.sin(a0), 1), qB = bq(-.42, .9, -1).multiply(qF.clone().invert()), pB = new THREE.Vector3(.030, -.045, -.150), qI = new THREE.Quaternion();
+const a0 = 24 * D, qF = bq(Math.cos(a0), Math.sin(a0), 1), qB = bq(-.74, .67, -1).multiply(qF.clone().invert()), pB = new THREE.Vector3(.035, -.085, -.152), qI = new THREE.Quaternion();
 HOOKS.akun = {
   post(c, P, dt, cl) { const b = c.rig.i.guitar; if (!b) return; const ch = c.rig.i.chest, on = cl.guitar || cl.name === 'attack' || cl.name === 'battle' ? 1 : 0; c._gt = c._gt === undefined || dt === 0 ? on : mix(c._gt, on, 1 - Math.exp(-dt * 11)); const k = c._gt; v.copy(b.off).lerp(pB, 1 - k); v.x -= Math.sin(k * Math.PI) * .16; q.copy(qB).slerp(qI, k); b.mp.copy(v).applyQuaternion(ch.mq).add(ch.mp); b.mq.copy(ch.mq).multiply(q); },
 };

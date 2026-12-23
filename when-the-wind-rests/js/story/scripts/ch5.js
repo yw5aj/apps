@@ -14,9 +14,11 @@ export default String.raw`
 大鹏(大笑)：哥！我炉子飞了！
 周逸：什么？！
 大鹏：炉子！飞！了！
+!turn luyiming 0.35
 !cam focus luyiming 9 1.2
 陆一鸣：（他抱着一只布偶猫，头发全竖着）我带客人下来看看！他们说想看点没有评分的！
 !wait 1
+!turn luyiming n
 > 湖中间，一朵云压得很低，白得发亮。云底下，水在往两边退。
 !cam focus @sea_gate 20 3
 !call sea_opens
@@ -40,6 +42,7 @@ export default String.raw`
 !turn zhouyi anai
 > 人让开了一条道。阿奶走过来。
 > 她穿着一件很旧的邮差绿制服，扣子扣到最上面一颗，左边挎着那只小木匣，右边胳膊底下夹着一个小马扎。
+> 胸口的铝牌磨得发亮，还认得出三个字：董秀英。
 小满：阿奶？！你回去！这么大的风！
 阿奶：这封我自己送。
 小满：你七十六了！
@@ -62,19 +65,27 @@ export default String.raw`
 !quest q5_walk 开始 沿着海底的路，往里走 @seabed#deep
 
 @scene ch5_luo_edge
+!cam focus @edge_c 9.5 1.6 nowait
+!move zhouyi @edge_zy walk nowait
+!move xiaoman @edge_xm walk nowait direct
+!move anai @edge_anai walk nowait
 > 路口的泥地上坐着一个人。新中式褂子，裤脚卷着，鞋整整齐齐地放在旁边。
+!turn zhouyi luozong
+!turn xiaoman luozong
 罗总：我就到这儿了。
 罗总：再往前，他不愿意见我。
 !wait 1.5
 周逸：您怎么知道？
 罗总：……没问过。
 !wait 1.5
+!turn anai luozong
 阿奶：（她耳朵上还戴着耳机，声音很大）他说哪样？
 小满：他说不去！
 阿奶：不去就帮我看着点！潮回来了喊一声！
 !wait 1
 > 罗总把腰坐直了。
 罗总：……哎。
+!cam release 1.2
 !set c5_luo_edge 1
 
 @scene ch5_walk1
@@ -552,13 +563,14 @@ export default String.raw`
 周逸：底下不知道有没有吃的。
 !wait 1.5
 !call ep_shot anai
-!anim anai give
+!call ep_pour
 !sfx pour
 > 阿奶看了他一眼，伸手，给他添满了。
 阿奶：四样，齐了。
 !wait 1.5
 !call ep_env table
 !call ep_shot letter
+!call ep_env held
 > 周逸把信拿起来。十个戳，一个叠一个。
 周逸：这十回，都是怎么退的？
 !call ep_shot anai
@@ -613,6 +625,7 @@ export default String.raw`
 !hush on
 > 院子里有鸟叫。一只，后来是两只。
 !wait 3
+!call ep_env held
 > 周逸翻到信封正面。右下角那块油渍，圆的，透亮。
 !wait 2
 周逸：吃了两个。
@@ -788,7 +801,8 @@ export default String.raw`
 !call fe_bowl
 > 桌子当中空着一个位子，放着碗筷，一直没有人问是给谁的。雨落进那只碗里，叮，叮，叮。
 !wait 1.9
-!call fe_shot dapeng
+!call fe_shot bowl 1.6
+!call fe_put
 大鹏：（他往那只碗里放了一串乳扇）四十二。
 !wait 1.9
 !call fe_pair
@@ -1043,7 +1057,7 @@ export default String.raw`
 老K：……你去趟大理，回来搞我是吧。
 !wait 1.1
 !call rv_shot slow
-周逸：老K，你点的那单酸菜鱼，前年九月，台风那天。后来没送到。
+周逸：老K，你点的那单酸菜鱼，大前年九月，台风那天。后来没送到。
 老K：……什么酸菜鱼？
 周逸：我给你讲讲。
 !fade out 1.5

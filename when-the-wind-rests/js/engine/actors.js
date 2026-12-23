@@ -107,6 +107,8 @@ export class Actor {
     if (this.char && dt) { if (this.char.setLod && (this._lt = (this._lt ?? (Math.random() * 12 | 0)) + 1) % 12 === 0) this._lodPick()
       // 画面外的路人：骨骼、头发每 4 帧算一次（动作时长不变）；主角、队友、正在演戏的照常
       if (this._far && !this.hold && !this.self) { this._acc = (this._acc || 0) + dt; if (++this._skip % 4) return this._mark(); dt = Math.min(this._acc, 0.1); this._acc = 0 }
+      // 画面里但很小、只是站着的路人：隔一帧算一次，错开着来
+      if (this._lv > 0 && !this.hold && !this.self && !this.follow && this.vel < .05 && !this.path && dt < .02) { this._ac2 = (this._ac2 || 0) + dt; if (++this._skip % 2) return this._mark(); dt = Math.min(this._ac2, .1); this._ac2 = 0 }
       this.char.update?.(dt)
     }
     this._mark()

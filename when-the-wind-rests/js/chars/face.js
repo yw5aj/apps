@@ -23,27 +23,40 @@ export const EXPR = {
 const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
 export const exprName = n => EXPR[n] ? n : NAMES_CN[n] || 'normal';
 const KEYS = Object.keys(BASE);
+const QN = Object.fromEntries(KEYS.map(n => [n, { gx: 5, gy: 4, mo: 5, open: 9, mw: 2, by: 5 }[n] || 14]));   // 参数取整的格子：细到看不出台阶，粗到能重复用
 const shadeHex = (h, k) => { const n = parseInt(h.slice(1), 16), f = x => Math.max(0, Math.min(255, Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
 
+export const faces = new Set();
 export class Face {
   constructor(spec, minor = false) {
     const k = this.k = minor && phone ? 0.5 : 1;
     this.s = { ex: 24.5, ey: -6, ew: 10.2, eh: 13.6, iris: '#4a3428', brow: '#2a2220', browW: 1, browY: 0, lash: '#241b1c', mouthY: -36, bags: 0, fem: 0, old: 0, eyeW: 1, eyeH: 1, restSmile: 0, lip: '#9c4a3e', ...spec };
     this.cv = document.createElement('canvas'); this.cv.width = W * k; this.cv.height = H * k; this.g = this.cv.getContext('2d');
-    const t = this.tex = new THREE.CanvasTexture(this.cv); t.premultiplyAlpha = true; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    this.cur = { ...BASE, ...EXPR.normal }; this.tgt = { ...this.cur }; this.expr = 'normal'; this.blinkT = 1 + Math.random() * 3; this.blink = 0; this.talk = 0; this.mouth = 0; this.t = Math.random() * 10; this.gaze = [0, 0]; this.sig = ''; this.forceClose = 0;
+    this.pool = new Map(); this.max = k < 1 ? 6 : phone ? 12 : 18; this.tex = this._new();
+    this.cur = { ...BASE, ...EXPR.normal }; this.tgt = { ...this.cur }; this.expr = 'normal'; this.blinkT = 1 + Math.random() * 3; this.blink = 0; this.talk = 0; this.mouth = 0; this.t = Math.random() * 10; this.gaze = [0, 0]; this.sig = ''; this.forceClose = 0; this.tr = 1; faces.add(this);
     this.draw(this.cur);
   }
-  set(n, snap) { this.expr = exprName(n); this.tgt = { ...BASE, ...(this.s.base || {}), ...EXPR[this.expr] }; if (this.expr === 'normal') this.tgt.mc += this.s.restSmile; if (snap) this.cur = { ...this.tgt }; }
+  _new() { const t = new THREE.CanvasTexture(this.cv); t.premultiplyAlpha = true; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.onUpdate = () => { t.userData.up = 1; }; return t; }
+  /** 画过的样子留着：眨眼、说话来回就那十来张，换个指针就行，不用每次重画重传（传一张要好几毫秒） */
+  show(sig, d) {
+    const P = this.pool; let t = P.get(sig); if (t?.userData.up) { P.delete(sig); P.set(sig, t); this.use(t); return; }
+    if (t) P.delete(sig); else for (const [k, x] of P) if (!x.userData.up && x !== this.tex) { P.delete(k); t = x; break; } // 画了没来得及上屏的，回收
+    if (!t && P.size >= this.max) for (const [k, x] of P) if (x !== this.tex) { P.delete(k); t = x; break; }
+    if (!t && this.tex && !P.size) t = this.tex; if (!t) t = this._new(); t.userData.up = 0; P.set(sig, t); this.use(t); this.draw(d);
+  }
+  /** 显卡重置过：池里的图都会变成画布上最后那张，全扔了重画 */
+  forget() { for (const t of this.pool.values()) t.dispose(); this.pool.clear(); this.sig = ''; this.use(this._new()); this.draw(this.cur); }
+  use(t) { if (this.tex === t) return; this.tex = t; this.onTex?.(t); }
+  set(n, snap) { this.expr = exprName(n); this.tgt = { ...BASE, ...(this.s.base || {}), ...EXPR[this.expr] }; if (this.expr === 'normal') this.tgt.mc += this.s.restSmile; if (snap) { this.cur = { ...this.tgt }; this.tr = 1; } else { this.from = { ...this.cur }; this.tr = 0; } }
   update(dt) {
-    this.t += dt; const k = 1 - Math.exp(-dt * 16), c = this.cur; for (const n of KEYS) c[n] += (this.tgt[n] - c[n]) * k;
+    this.t += dt; const c = this.cur; if (this.tr < 1) { this.tr = Math.min(1, this.tr + dt / .16); const k = this.tr < .3 ? .3 : this.tr < .62 ? .66 : this.tr < 1 ? .9 : 1; for (const n of KEYS) c[n] = this.from[n] + (this.tgt[n] - this.from[n]) * k; } // 换表情分三格画，像定格动画，同一对表情下回直接用
     // 眨眼：偶尔连眨两下
     this.blinkT -= dt; if (this.blinkT < 0) { this.blinkT = Math.random() < .18 ? .24 : 2 + Math.random() * 3.6; this.blink = 1; }
-    let bl = 1; if (this.blink > 0) { this.blink = Math.max(0, this.blink - dt / .17); const x = 1 - this.blink; bl = x < .35 ? 1 - x / .35 : (x - .35) / .65; bl = bl * bl * (3 - 2 * bl); }
+    let bl = 1; if (this.blink > 0) { this.blink = Math.max(0, this.blink - dt / .17); const x = 1 - this.blink; bl = x < .35 ? 1 - x / .35 : (x - .35) / .65; bl = Math.round(bl * bl * (3 - 2 * bl) * 3) / 3; }
     let m = 0; if (this.talk) { const v = this.t * 9.5; m = Math.max(0, Math.sin(v) * .6 + Math.sin(v * 1.73 + 1) * .5) * (Math.sin(v * .31) > -.75 ? 1 : 0); } this.mouth += (m - this.mouth) * Math.min(1, dt * 30);
     const d = { ...c }; d.open *= bl * (1 - this.forceClose); d.gx += this.gaze[0]; d.gy += this.gaze[1]; if (this.mouth > .02) { d.mo = Math.max(d.mo * .5, this.mouth * .75); d.mw *= 1 - .18 * this.mouth; }
     // 只有变化够大才重画，省上传
-    const sig = KEYS.map(n => Math.round(d[n] * 24)).join() + (c.tear > .3 ? Math.floor(this.t * 12) : ''); if (sig !== this.sig) { this.sig = sig; this.draw(d); }
+    let sig = ''; for (const n of KEYS) { const q = Math.round(d[n] * QN[n]); sig += q + ','; d[n] = q / QN[n]; } if (c.tear > .3) sig += Math.floor(this.t * 12); if (sig !== this.sig) { this.sig = sig; this.show(sig, d); }
   }
   draw(p) {
     const g = this.g, s = this.s, AZ = s.AZ, E0 = s.E0, E1 = s.E1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
@@ -108,5 +121,7 @@ export class Face {
     if (s.old > .7) { L(-13, 24, 0, 26.5, 13, 24); L(-10, 28.5, 0, 30.5, 10, 28.5); } g.globalAlpha = 1;
   }
   stache(g, s, p) { g.fillStyle = s.moustache; const y = s.mouthY + 5.6; for (const m of [-1, 1]) { g.beginPath(); g.moveTo(0, y + 2.4); g.bezierCurveTo(m * 5, y + 4, m * 12, y + 1, m * 15, y - 4.5); g.bezierCurveTo(m * 10, y - 3.4, m * 5, y - 2.6, 0, y - 1.4); g.fill(); } if (s.goatee) { g.beginPath(); g.moveTo(-6, s.mouthY - 9); g.quadraticCurveTo(0, s.mouthY - 7, 6, s.mouthY - 9); g.quadraticCurveTo(4, s.mouthY - 19, 0, s.mouthY - 20); g.quadraticCurveTo(-4, s.mouthY - 19, -6, s.mouthY - 9); g.fill(); } }
-  dispose() { this.tex.dispose(); }
+  dispose() { faces.delete(this); this.tex.dispose(); for (const t of this.pool.values()) t.dispose(); this.pool.clear(); }
 }
+
+export const restoreFaces = () => { for (const f of faces) f.forget(); };

@@ -28,6 +28,8 @@ export class Rig {
     this.head = head; this.B = head.bones.map((b, i) => ({ ...b, i, pos: new V3(...b.o), mp: new V3(...b.o), mq: new Q4(), off: b.p >= 0 ? new V3(...b.o).sub(new V3(...head.bones[b.p].o)) : new V3(...b.o), show: 1 }));
     this.i = {}; this.bones = this.B.map(b => { const k = new THREE.Bone(); k.name = b.n; k.position.copy(b.pos); root.add(k); this.i[b.n] = b; b.node = k; return k; });
     this.skeleton = new THREE.Skeleton(this.bones, this.B.map(b => new THREE.Matrix4().makeTranslation(-b.pos.x, -b.pos.y, -b.pos.z)));
+    // 姿势没变、人也没挪窝，就不重算骨骼矩阵、不重传骨骼贴图（画面外的路人四帧才动一次）
+    this.ver = 0; const sk = this.skeleton, up = sk.update.bind(sk), self = this; let seen = -1; sk.update = () => { if (seen === self.wver) return; seen = self.wver; up(); }; this.wver = 0;
     this.spr = this.B.filter(b => b.d).map(b => { const t = new V3(...b.t).sub(b.pos), len = t.length(); return { b, d: b.d, par: this.B[b.p], dir: t.clone().normalize(), len, cur: new V3(), prev: new V3(), init: false }; });
     this.human = !!this.i.thighL;
     if (this.human) for (const s of 'LR') { const g = n => this.i[n + s]; const A = g('arm'), F = g('fore'), H = g('hand'), T = g('thigh'), S = g('shin'), K = g('foot');
@@ -91,5 +93,5 @@ export class Rig {
     }
   }
   reset() { for (const s of this.spr) s.init = false; }
-  commit() { for (const b of this.B) { const n = b.node; n.position.copy(b.mp); n.quaternion.copy(b.mq); if (b.prop) n.scale.setScalar(Math.max(b.show, 1e-4)); } }
+  commit() { this.ver++; for (const b of this.B) { const n = b.node; n.position.copy(b.mp); n.quaternion.copy(b.mq); if (b.prop) n.scale.setScalar(Math.max(b.show, 1e-4)); } }
 }

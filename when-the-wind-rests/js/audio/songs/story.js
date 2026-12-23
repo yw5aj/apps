@@ -79,17 +79,17 @@ const akun = {
   id: 'game_akun', title: '没写完的那首（阿坤）', bpm: 88, key: 67, space: 'alley', once: true,
   tracks: { gtr: { inst: 'steel', vol: -6, pan: -0.22, send: 0.14, voicing: 'gtr' }, lead: { inst: 'nylon', vol: 1.5, pan: 0.1, send: 0.2 }, har: { inst: 'harmonica', vol: -4.5, pan: 0.05, send: 0.3 }, bass: { inst: 'bass', vol: -6, send: 0.03 }, str: { inst: 'strings', vol: -14, send: 0.4, voicing: 'pad' }, drums: { kit: 1, vol: -8, send: 0.12 }, hum: { inst: 'hum', vol: -11, send: 0.42 } },
   sections: {
-    I: { bars: 4, dyn: 0.72, chords: '1add9 | 5/7 | 6m7 | 4add9', gtr: { pick: 'B.321232' }, drums: { perc: { tap: '....|....|o.o.o.o.|o.o.o.oo' } } },
-    V: { bars: 8, dyn: 0.78, chords: '1add9 | 5/7 | 6m7 | 4add9 | 1/3 | 2m7 | 4add9 | 5s4 5', gtr: { pick: 'B.321232|B.3212b3' }, bass: { bass: '1.....5.|1.....a.' }, lead: `${V1} 2h. 0q |`, drums: { perc: { tap: '..o...o.', dum: 'x....o..' } } },
+    I: { bars: 4, dyn: 0.72, chords: '1add9 | 5/7 | 6m7 | 4add9', gtr: { pick: 'B.321232' }, drums: { perc: { tap: '........|........|o.o.X.o.|o.o.X.oo', dum: '........|........|x.......|x.......' } } },
+    V: { bars: 8, dyn: 0.78, chords: '1add9 | 5/7 | 6m7 | 4add9 | 1/3 | 2m7 | 4add9 | 5s4 5', gtr: { pick: 'B.321232|B.3212b3' }, bass: { bass: '1.....5.|1.....a.' }, lead: `${V1} 2h. 0q |`, drums: { perc: { tap: '..o.X.o.', dum: 'X.......' } } },
     V2: { bars: 8, dyn: 0.82, chords: '1add9 | 5/7 | 6m7 | 4add9 | 1/3 | 2m7 | 4add9 | 5s4 5', gtr: { pick: 'B.321232|B.3212b3' }, bass: { bass: '1..1..5.|1..1..a.' }, lead: `${V1} 2h 0e 5,e 1 2 |`, har: `0w | 0h 0e 5e 6 5 | 0w | 0h 0e 3e 5 6 | 0w | 0w | 0w | 0w |`, drums: { perc: { tap: '..x...x.', dum: 'x..x....', shaker: 'o,o,o,o,' }, fill: { dum: 'x..x.xxx' } } },
     // 鼓手寄来的鼓点从这里进来：咚　咚哒　咚咚哒　（空）　咚哒。空的那拍旋律也正好歇着
     // 小节数/速度/鼓点与 ui/mini/akun.js 的谱面一一对应，改这里要一起改
     C: { bars: 8, dyn: 0.94, chords: '4add9 | 5 | 3m7 | 6m7 | 2m7 | 5s4 5 | 1 | 1/7', gtr: { pick: 'D.uUD.uU' }, bass: { bass: '1..1.15.|1..1.1a.' }, har: `${CH} 0h 0e 5,e 1 2 |`, lead: { mel: `${CH} 0h 0e 5,e 1 2 |`, dyn: 0.8 }, str: { hold: 1 }, drums: { perc: { kick: 'X...x...|Xx....x.', dum: 'X...X...|XX....X.', slap: '.....X..|..X....X', shaker: 'xoxoxoxo|xoxo..xo' }, fill: { kick: 'Xx......', dum: 'XX......', slap: '..X.....', shaker: 'xoxo....' } } },
     C2: { bars: 8, dyn: 0.98, chords: '4add9 | 5 | 3m7 | 6m7 | 2m7 | 5s4 5 | 1 | 1', gtr: { pick: 'D.uUD.uU' }, bass: { bass: '1..1.15.|1..1.1a.' }, har: `${CH} ~h. 0q |`, lead: { mel: `${CH} ~h. 0q |`, dyn: 0.8 }, hum: `6h. 5e 3 | 2h. 0q | 5h. 3e 2 | 1h. 0q | 3h 5 | 5h 2 | 3w | ~h. 0q |`, str: { hold: 1 }, drums: { perc: { kick: 'X...x...|Xx....x.', tamb: '......o.|........', dum: 'X...X...|XX....X.', slap: '.....X..|..X....X', shaker: 'xoxoxoxo|xoxo..xo' }, fill: { kick: 'Xx......', dum: 'XX......', slap: '..X.....', shaker: 'xoxo....' } } },
-    B: { bars: 4, dyn: 0.7, chords: '4^9 | 4m6 | 1/3 | 5s4', gtr: { pick: 'B.321232' }, lead: `1'q. 6e 5q 3 | 1'q. b6e 5q 4 | 3q. 5e 3q 1 | 2h 0e 5,e 1 2 |`, drums: { perc: { tap: '..o...o.' }, fill: { dum: 'x.x.xxxx' } } },
+    B: { bars: 4, dyn: 0.7, chords: '4^9 | 4m6 | 1/3 | 5s4', gtr: { pick: 'B.321232' }, lead: `1'q. 6e 5q 3 | 1'q. b6e 5q 4 | 3q. 5e 3q 1 | 2h 0e 5,e 1 2 |`, drums: { perc: { tap: '..o.X.o.', dum: 'x.......' }, fill: { dum: 'x.x.xxxx' } } },
     O: { bars: 3, dyn: 0.72, rit: 0.75, chords: '4add9 | 5s4 | 1add9', gtr: { pick: 'B.321232|B...3.2.|D.......' }, har: `0e 3e 5 6 5q 3 | 2q. 3e 2h | 1w |`, bass: { bass: '1.......' } },
   },
-  form: ['I', 'V', 'V2', 'C', 'B', 'C', 'C2', 'O'],
+  form: ['I', 'V', 'C', 'B', 'C2', 'O'],   // 原来还有 V2 和一段 C，两分多钟打到后来手酸，收短了
 };
 
 /** 短句：只放一次 */

@@ -9,6 +9,7 @@ export default String.raw`
 !music erhai
 !amb lake
 !show driver @car
+!turn zhouyi driver
 !call erhai_open
 !fade in 0.1
 !title 第一章 风|下关风
@@ -21,6 +22,7 @@ export default String.raw`
 周逸：……
 周逸：我们家。
 师傅(大笑)：那你自己修修。古城往西，看见塔，左转。
+!move driver @car_door walk
 !hide driver
 !sfx car_leave
 !wait 0.6
@@ -67,7 +69,11 @@ export default String.raw`
 !wait 0.8
 撑伞的姑娘：这位相公。
 !emote zhouyi ?
+!turn zhouyi w
+!wait 0.45
+!turn zhouyi 1.2
 > 他左右看了看。左边是湖，右边也是湖。
+!turn zhouyi ayun
 周逸：……叫我？
 撑伞的姑娘：今天，海底看得清么？
 周逸：您先把脚下那张纸给我。
@@ -136,6 +142,8 @@ export default String.raw`
 周逸：没下雨，您打什么伞？
 阿云：不打就下了。
 周逸：什么？
+!move ayun -1.85 -25.35 walk direct
+!turn ayun zhouyi
 阿云：（她把伞往自己这边收了收，很有分寸地离他远了半步）怕滴着你。
 （周逸）：……景区的保密话术？
 周逸：您在这儿等人？等多久了？
@@ -177,21 +185,24 @@ export default String.raw`
 > 行李箱的轮子压在石板上，哐啷哐啷，半条街都在回头。
 !anim zhouyi idle
 !wait 0.5
+!anim zhouyi listen
 > 他戴上了降噪耳机。
 !sfx headphone_on
 !muffle 0.85 1
 !wait 1
+!anim zhouyi idle
 （周逸）：好了。
 大鹏(大笑)：哥！来个乳扇！玫瑰的！刚烤的！
 （周逸）：嘴在动。估计是卖东西的。
 大鹏：哥？
 大鹏：……哥戴耳机呢。
-!move dapeng @dp_near walk nowait
+!call hand dapeng rushan 60 keep
 !cam focus @dp_cam 11 1.2 nowait
-> 大鹏从摊子后面绕出来。他走路微微有点瘸，不耽误快。他把一片乳扇举到周逸鼻子底下。
+!move dapeng @dp_near walk
 !turn dapeng zhouyi
 !turn zhouyi dapeng
-!anim dapeng give
+!anim dapeng point
+> 大鹏从摊子后面绕出来。他走路微微有点瘸，不耽误快。他把一片乳扇举到周逸鼻子底下。
 周逸：（他摘下一边耳机）不用，谢谢。有信慢递怎么走？
 大鹏：直走，第二个巷口，闻见米线味右拐，闻见墨味就到了。
 周逸：有没有不用鼻子的版本？
@@ -202,6 +213,7 @@ export default String.raw`
 * 尝一口 -> eat
 * 真赶时间 -> no
 #eat
+!call hand_off dapeng
 !anim zhouyi eat
 !wait 0.8
 大鹏：咋样？
@@ -215,6 +227,7 @@ export default String.raw`
 大鹏：行！回来再吃，我一天都在。
 !goto end
 #end
+!call hand_off dapeng
 !cam release 1.2
 !move dapeng @dp_home walk nowait
 !muffle 0.85 0.5
@@ -242,6 +255,8 @@ export default String.raw`
 > 周逸把行李箱放下，蹲在门口等。
 !anim zhouyi sitGround loop
 !wait 1.5
+!call xm_stop
+!turn xiaoman zhouyi
 > 柜台后面有人在修一把凳子，扳手停了。
 小满：你跨过来嘛。
 周逸：它在睡。
@@ -253,7 +268,9 @@ export default String.raw`
 !call cat_yield
 > 猫站起来，走了。走之前在他鞋上踩了一脚。
 !cam release 1
-!move zhouyi @counter walk
+!move zhouyi @counter_w walk
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
 !anim xiaoman idle
 > 小满的目光落在他胸口的工牌上，停住了。
 !cam focus xiaoman 9 1
@@ -265,19 +282,26 @@ export default String.raw`
 周逸：什么叫真来了？
 !anim xiaoman shake
 小满：没什么。
-!sfx wrench
+!call stool_break
 > 她拿扳手往凳子腿上敲了一下。凳子腿断了。
 小满(微笑)：欢迎。
 !cam release 1
 周逸：我来处理一个异常件。订单号七个零带个一，寄件人和收件人都写的我。应该是脏数据，麻烦帮我点个签收，我拍张照就走。
+!turn xiaoman @backdoor
 小满：阿奶！你的十年来了！
 !show anai @backdoor
-!move anai @counter_in walk
+!move anai @shelf_in walk
+!anim anai wave
 > 一个老太太掀帘子出来，手上全是墨。她先去擦了擦架子最高处的一只小木匣，擦完才看他。
+!move anai @counter_in walk
+!turn anai zhouyi
+!turn zhouyi anai
+!turn xiaoman zhouyi
 阿奶：来了？
 周逸：您好，我是——
 阿奶：不慌。
 !wait 1
+!anim anai give
 > 她拉开一个抽屉，摸出一封信，搁在柜台上。
 !cam focus @letter 7 1.5
 !call env_show zhouyi
@@ -295,8 +319,10 @@ export default String.raw`
 !call env_hide
 !cam release 1
 周逸：行。那就是真件。我签。
-!anim zhouyi give
+!anim zhouyi point
+!anim anai work
 > 阿奶的手按在信上。
+!anim anai idle
 阿奶：收件要本人签收。
 周逸：我就是本人。身份证、工牌、人脸，您挑一个。
 阿奶：签收要本人在场。
@@ -313,7 +339,9 @@ export default String.raw`
 小满：十一月。
 !goto q
 #q2
+!turn zhouyi xiaoman
 小满：你行李箱现在就靠着它。
+!turn zhouyi anai
 !goto q
 #q3
 阿奶：要人。
@@ -325,14 +353,22 @@ export default String.raw`
 > 阿奶看了他一会儿。
 阿奶：猫倒是看见了。
 阿奶：算你一条腿进来了。你人是来了，魂还在路上，不算在场。
+!anim anai pickup
 > 她把信收回抽屉。
 周逸：阿姨，我们聊一下流程。能不能先签收，后补在场？
 阿奶：哪样？
 小满：他说先上车后买票。
 阿奶：憨包。
 周逸：或者我出个授权书，委托我自己……
+!turn anai xiaoman
 阿奶：小满，拿信。
+!turn xiaoman n
+!anim xiaoman wave
+!wait 1
+!turn xiaoman zhouyi
 !anim xiaoman give
+!turn anai zhouyi
+!anim anai shake
 > 小满从架子上抽出三封信，又看了看架子最高处的木匣。阿奶摇了一下头。
 阿奶：我这铺子有四封信，跟你那封一样，退了十回了。人都在，就是送不到。
 阿奶：你把这四封送到，你那封，我给你。
@@ -341,19 +377,23 @@ export default String.raw`
 !wait 1
 > 周逸张了张嘴。
 周逸：……四单，同城。平均一单四十五分钟，三小时。
+!turn zhouyi xiaoman
 小满：哈。
 周逸：我明早九点的飞机，来得及。
 小满(大笑)：哈哈哈哈。
 周逸：你笑什么？
 小满：没有，我爱笑。
-!anim anai give
+!turn zhouyi anai
+!call hand anai bag 3
 阿奶：把你那个箱子放下，穿这个。
+!call hand_off anai
 !call zhouyi_postbag
 !sfx cloth
 > 一只邮差绿的斜挎包，带子磨得发白。背上去，正好。
 !toast 换上了邮包
 （周逸）：电脑包还在背上。现在是两份工。
 阿奶：这个是小满。她跑腿，你跟着她跑腿。
+!turn zhouyi xiaoman
 小满：你好呀，周、一。
 周逸：你怎么知道他们叫我周一？
 !wait 0.6
@@ -397,6 +437,7 @@ export default String.raw`
 !anim zhouyi work loop
 !sfx drip
 > 他吃完了，站起来，把自己的碗洗了。顺手把另外两只也洗了，扣好，擦了台面。
+!call bowls_off
 > 小满看着他，嘴张了一下，又闭上了。
 小满：（小声）……烦死了。
 周逸：什么？
@@ -419,6 +460,10 @@ export default String.raw`
 @scene ch1_print
 !tod noon 0.5
 !music shop
+!cam focus @pr_cam 12.5 1.2 nowait
+!move zhouyi @pr_zy walk
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
 小满：甲马，认得吧？
 周逸：打游戏的那个装备？
 小满：差不多。木头版子，刷墨，盖纸，刮。印出来烧了，神仙就收到了。
@@ -430,12 +475,13 @@ export default String.raw`
 小满：今天礼拜六。
 周逸：对啊。
 !wait 0.8
+!call hand xiaoman brush 2.6
 小满：（她把刷子塞给他）刷。
 ? 
 * 有操作手册吗 -> h
 * 烧了真的有用？ -> u
 #h
-小满：有。手，册在你手上。
+小满：有手就行，不用册。
 !goto go
 #u
 小满：你们发出去的那些消息真的有用？
@@ -453,6 +499,7 @@ export default String.raw`
 周逸：第三条腿错版了。
 小满：错了才好认。印得一模一样的，神仙分不清是谁寄的。
 !wait 0.6
+!anim xiaoman work loop
 > 她把信、面单、回执理成一摞，在本子上飞快地记。
 小满：一号件阿坤，人民路，自提点没有，敲门无应答算C17，打电话不接满三次才能报异常……
 周逸：C17？
@@ -461,6 +508,7 @@ export default String.raw`
 周逸：拒收无应答，C17。那是我们家的内部码。
 小满：……谁没点过外卖。
 周逸：用户端看不见这个。
+!anim xiaoman idle
 小满：（她把本子合上了）走不走？天都要黑了。
 （周逸）：现在下午两点。
 !join xiaoman
@@ -480,9 +528,13 @@ export default String.raw`
 !move xiaoman @wk1 walk nowait
 !move zhouyi @wk2 walk nowait
 > 周逸戴着耳机，走在正中间。
+!turn xiaoman zhouyi
+!turn zhouyi xiaoman
 小满：你把那个摘了。
 周逸：我听得见。它有通透模式。
 小满：我刚才说你头发上有只虫。
+!turn xiaoman zhouyi
+!turn zhouyi xiaoman
 周逸：听见了。
 !wait 1
 周逸：……有虫？
@@ -501,18 +553,22 @@ export default String.raw`
 !move xiaoman @dj1 walk nowait
 !move zhouyi @dj2 walk
 !turn npc_dajie xiaoman
+!call hand npc_dajie erkuai
 > 路边有个大姐在烤饵块，拿竹片抹酱，抹得很厚。小满走过去，还没开口，大姐已经夹了一个给她。
+!anim xiaoman eat
 大姐：小满，这个是谁？
 小满：收件人。
 大姐：噢——瘦的嘛。
 !turn npc_dajie zhouyi
-!anim npc_dajie give
+!call hand npc_dajie erkuai
 > 大姐又抹了一层酱，塞给周逸。
 !anim zhouyi eat
 大姐：送到哪一步了？
 小满：人到了。
 大姐：那还早。
 !wait 0.8
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
 周逸：你们这儿，都知道"在场"这回事？
 小满：我阿奶在这条街上念了半辈子，狗都知道。
 !set c1_walk 1
@@ -525,7 +581,7 @@ export default String.raw`
 !cam focus @ak_cam 11.5 1.4 nowait
 !turn akun s
 > 人民路中段。一把吉他，一个音箱，一张塑封的歌单：三首歌，三个价钱，都是三十。
-阿坤：点歌扫码，三十一首。
+阿坤：点歌扫码，三十块一首。
 周逸：阿坤？你的信。
 阿坤：三十一首。
 周逸：不点歌，送信。有信慢递。
@@ -559,6 +615,8 @@ export default String.raw`
 !wait 1
 周逸：那就是地址错了。
 小满：地址没错。人不在。
+!turn xiaoman zhouyi
+!anim xiaoman give
 > 她从包里抽出那张印歪了的小马。
 小满：走，找个没人的巷子。
 !set c1_akun 1
@@ -567,6 +625,7 @@ export default String.raw`
 !fade out 0.8
 !show zhouyi @alley1
 !show xiaoman @alley2
+!cam focus @alley_cam 12 0.01
 !tod dusk 0
 !fade in 1
 > 背街的小巷。墙头挂着一盏灯笼。
@@ -602,7 +661,13 @@ export default String.raw`
 !fade in 1.2
 !title 纸境|循环巷
 > 还是那条巷子。灯笼是画的，墙是画的，月亮是一个圆圆的戳。
+!move xiaoman -20.1 51.3 walk nowait
+!move zhouyi @wall_in walk
+!anim zhouyi point
+!wait 0.4
 周逸：（他摸了摸墙）纸。
+!turn zhouyi xiaoman
+!turn xiaoman zhouyi
 周逸：我是不是还在飞机上？
 小满：你掐自己一下。
 周逸：（掐了）……
@@ -762,6 +827,7 @@ export default String.raw`
 纸片阿坤：词就差一点了。快了快了。
 纸片阿木：你先哼着，我把鼓垫上。
 纸片阿坤：哼的不算。写完再说。
+纸片阿木：……那等你词写完，我再打。
 !wait 0.6
 纸片阿木：那我回楚雄了。
 纸片阿坤：再等我两天。
@@ -816,6 +882,7 @@ export default String.raw`
 > 点歌单一张一张往下掉。最底下压着一张手写的，墨都淡了。
 > "副歌那里可以不唱词。哼就行。"
 !wait 1.5
+!cam focus @boss 14 1.6 nowait
 > 喇叭里，阿坤抬起头。他好像听见了什么，侧过耳朵。
 阿坤：……谁在外面？
 周逸：送信的。
@@ -835,34 +902,41 @@ export default String.raw`
 !anim akun sit loop
 !show xiaoman @akun_xm
 !cam focus @akun_cam 12.5 0
+!call hand akun letter 600 keep
 !fade in 1.5
 > 人民路。人少了，摊子收了一半。阿坤坐在音箱上，信在他手里。
 !wait 1
-阿坤：是阿木的字。
+阿坤：是阿木的字。以前给我打鼓的。
 阿坤：他肯定骂我。
 小满：你拆嘛。
-阿坤：五年。我把棚费赔了，跟他说等我两天。
+阿坤：棚费我自己赔的，没让他出。
+阿坤：就跟他说，等我两天。五年了。
 阿坤：你们说他会写几页？
 周逸：一页。很薄，超不过二十克。
 !wait 1
 > 阿坤拆开了。
 !letter akun
 !wait 1.5
+!call hand_off akun
+!anim akun typing loop
 > 阿坤的手指在琴箱上敲起来。敲到第三下，空了一下。
 > 又敲了一遍，还是空那一下。
+!anim akun sit loop
 阿坤：（他笑了一声）瓷砖七折。
 !anim akun cry
 !wait 2
 小满：坤哥……
 阿坤：他打鼓从来不等人。就这一下，他每回都等我。我一直以为是他打慢了。
 !wait 1.5
+!anim akun sit loop
+!turn akun zhouyi
 阿坤：（他抬起头，看周逸）你。会打鼓吗？
 周逸：不会。
 阿坤：会数数吧？
 周逸：……会。
-!anim akun give
-> 一只手鼓塞进他怀里。
+!call hand akun none
 !call drum_on
+> 一只手鼓塞进他怀里。
 阿坤：我敲一遍给你。
 !call akun_demo
 阿坤：空的那下，千万别填。
@@ -898,12 +972,17 @@ export default String.raw`
 （周逸）：……
 （周逸）：一直这么吵吗。
 !wait 1.5
+!turn xiaoman zhouyi
+!turn zhouyi xiaoman
 小满：你怎么了？
 周逸：没事。
 周逸：你刚才说话，尾音是往上走的。
 小满：……我一直这样啊。
 周逸：我不知道。
 !wait 1
+!turn zhouyi akun
+!turn xiaoman akun
+!turn akun zhouyi
 阿坤：哥们儿，鼓打得可以。漏了两下，不过漏得挺诚恳。
 阿坤：你帮我想个名字吧，这歌。
 ? 给这首歌起个名字
@@ -932,6 +1011,7 @@ export default String.raw`
 !call drum_off
 !anim akun idle
 !wait 0.6
+!anim xiaoman give
 小满：坤哥，签个字。写"收到"。
 > 阿坤接过笔，写了两个字，又在后面画了一个休止符。
 !receipt akun
@@ -966,8 +1046,10 @@ export default String.raw`
 > 罐子里嗞啦一声。墙外有人骑车过去，铃响了两下，第二下轻一点。
 周逸：……听见了。
 阿奶：喝茶。
-!anim anai give
+!turn anai zhouyi
+!call hand anai cup
 > 一只牛眼那么大的盅子，浅浅一口，黑的。
+!turn anai s
 小满：阿奶以前送信，一天三道，走到山顶还能骂人，靠的就是这个。
 阿奶：走到山顶哪个骂人。没有力气。下山才骂。
 !wait 1
@@ -996,6 +1078,7 @@ export default String.raw`
 周逸：……
 周逸：剩下的能不能并行处理？
 阿奶：憨包。
+!move anai @shelf_in walk nowait
 !wait 0.8
 > 她起身，又去擦架子最高处那只小木匣。
 （周逸）：一单，用时九小时十一分。还剩三单。
@@ -1017,7 +1100,9 @@ export default String.raw`
 !quest q1_night 开始 睡不着。去才村码头走走 @pier
 !goto bed
 #bed
-!wait 0.6
+!move anai @tea_back walk
+!turn anai zhouyi
+!turn zhouyi anai
 阿奶：阁楼给你铺好了。
 周逸：谢谢阿奶。
 !wait 0.8
@@ -1068,8 +1153,12 @@ export default String.raw`
 阿云：水开。
 周逸：……不是，我在等一个工单关掉。你烧水了？
 !wait 1
+!anim ayun point
 阿云：吹开。（她朝湖面抬了抬下巴）只差一点了。前几日，那边，开了这样宽一条缝。
+!turn ayun -0.8
+!call hand ayun none
 > 她比了一下，两根手指的宽度。
+!turn ayun n
 周逸：那离湖底还有多少？
 阿云：很多。
 !wait 1.2
@@ -1114,8 +1203,11 @@ export default String.raw`
 !cam focus @nt1 10 1.6 nowait
 阿云：你今天那个鼓，我听见了。
 周逸：你在街上？
+!turn ayun -0.8
 阿云：我在上头。
+!anim ayun wave
 > 她指了指天，又觉得不妥，改指了指屋顶。
+!turn ayun n
 阿云：中间空一下，那里最好。
 周逸：阿坤说那是换气的。
 阿云：换气。
@@ -1149,18 +1241,12 @@ export default String.raw`
 > 6 吹翻谁家晾着的蓝
 > 8 你说等等　等风停了就走
 > 10 我说好啊　反正也不急
-> 12 苍山顶上谁还没睡
-> 14 灯也不关　窗也不关
-> 16 你说快了快了　就差一点
-> 18 我说嗯　我给你留着门
-> 20 啦——
-> 24 啦——啦——
-> 28 米线坨了　你还没来
-> 30 那我先坐下　你慢慢来
-> 32 啦——
-> 36 啦——啦——
-> 40 啦——
-> 44 啦——啦——
+> 12 啦——
+> 16 啦——啦——
+> 20 米线坨了　你还没来
+> 22 那我先坐下　你慢慢来
+> 24 啦——
+> 28 啦——啦——
 
 @scene lyric_song
 // 主题曲完整歌词（片尾字幕用）。副歌第二行后面"（空）"= 换气那一下

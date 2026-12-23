@@ -35,9 +35,9 @@ export class BattleUI {
     this.cards.set(u.uid, c); this.party.append(c)
   }
   _plate(e) {
-    const p = h('div.bt-plate' + (e.boss ? '.boss' : ''), h('div.q-int'), h('div.q-pre'), h('div.q-foot', h('div.q-nm', e.id === 'zaishidianjin' ? null : elSeal(weakOf(e.el)), h('span', e.name), h('span.q-bdg')), h('div.q-hp', h('u'), h('i'), (e.boss && e.def.phases || []).map(x => h('s', { style: { left: x * 100 + '%' } }))), h('div.q-kn'), h('div.q-gauge', h('i'), h('span')), h('div.q-sts')))
+    const p = h('div.bt-plate' + (e.boss ? '.boss' : ''), h('div.q-int'), h('div.q-pre'), h('div.q-foot', h('div.q-nm', e.id === 'zaishidianjin' ? null : h('small.q-pa', '怕'), e.id === 'zaishidianjin' ? null : elSeal(weakOf(e.el)), h('span', e.name), h('span.q-bdg')), h('div.q-hp', h('u'), h('i'), (e.boss && e.def.phases || []).map(x => h('s', { style: { left: x * 100 + '%' } }))), h('div.q-kn'), h('div.q-gauge', h('i'), h('span')), h('div.q-sts')))
     this.pl.append(p); this.plates.set(e.uid, p); p.children[2]._ay = '0'; p.children[1]._ay = '-50%'; if (e.id === 'zaishidianjin') p.querySelector('.q-hp').style.display = 'none'
-    p.children[2].addEventListener('pointerdown', ev => { if (this._ringOn) return; ev.stopPropagation(); this.peek(e) }); return p
+    p.children[2].addEventListener('pointerdown', ev => { if (this._ringOn || this._skip) return; ev.stopPropagation(); this.peek(e) }); return p
   }
   sts(box, u) {
     const l = Object.entries(u.st).filter(([k]) => STATUS[k]), key = l.map(([k, s]) => k + s.n + (s.v || '')).join(); if (box.dataset.k === key) return; box.dataset.k = key
@@ -82,7 +82,7 @@ export class BattleUI {
     for (const [uid, p] of this.plates) { // 签和名牌都不许出画，也不许钻到队员卡底下
       const on = v.actors.has(uid); if (p._on !== on) { p._on = on; p.style.visibility = on ? '' : 'hidden' } if (!on) continue; const [I, R, F] = p.children, a = v.actors.get(uid), t = v.screen(uid, 1), f = v.screen(uid, 0), D = this._dk
       if (!p._w || p._k !== I.dataset.k || !(this._fr % 24)) { p._k = I.dataset.k; p._w = I.offsetWidth / 2 + 5; p._f = [F.offsetWidth / 2 + 3, F.offsetHeight] }
-      if (a.boss && !v.tall && this.plates.size === 1) this._put(I, Math.min(t.x + a.foe.w * v.px * .5 + 34, v.w * .56), Math.max(t.y + 62, top - 10)); else this._put(I, clamp(t.x, p._w, v.w - p._w), Math.max(t.y - 6, top))
+      if (a.boss && !v.tall && this.plates.size === 1) this._put(I, Math.min(t.x + a.foe.w * v.px * .5 + 34, v.w * .56), Math.max(t.y + 26, 66)); else this._put(I, clamp(t.x, p._w, v.w - p._w), Math.max(t.y - 6, top))
       this._put(R, t.x, t.y * .3 + f.y * .7); let x = clamp(f.x, p._f[0], v.w - p._f[0]), y = f.y + 2; if (y + p._f[1] > D.top && (v.tall || f.x - p._f[0] < D.right + 6)) { if (v.tall || (this.plates.size > 1 && f.x - p._f[0] < D.right)) y = D.top - p._f[1]; else x = Math.max(x, D.right + p._f[0] + 6) } this._put(F, x, y)
     }
     for (const n of this.pins) { const s = v.screen(n.uid, n.k); this._put(n.e, clamp(s.x + (n.dx || 0), n.pad || 60, v.w - (n.pad || 60)), Math.max(s.y + (n.dy || 0), n.min || 60)) }
@@ -137,14 +137,21 @@ export class BattleUI {
   // ───── 指令 ─────
   /** 等玩家下指令；自动战斗打开时返回 null */
   command(u) {
-    if (this.auto) return Promise.resolve(null); this.u = u; this.view.rush = false; this.sfx('turn', { vol: .4 }); this.sync(); this.banner.classList.remove('show'); this.floats.querySelectorAll('.bt-say.foe').forEach(x => x.remove())
-    return new Promise(res => { this._cmd = a => { this._cmd = null; this._pre = null; this.closePanel(); this.cmd.replaceChildren(); this.E.classList.remove('aiming'); this.E.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); this.showOrder(); this.clearPre(); this.coach(null); res(a) }; this.main(); const f = this.later; this.later = null; f?.() })
+    if (this.auto) return Promise.resolve(null); this.u = u; this.view.rush = false; this.sfx('turn', { vol: .4 }); this.sync(); this.whose(u); this.banner.classList.remove('show'); this.floats.querySelectorAll('.bt-say.foe').forEach(x => x.remove())
+    return new Promise(res => { this._cmd = a => { this._cmd = null; this._pre = null; this.whose(null); this.closePanel(); this.cmd.replaceChildren(); this.E.classList.remove('aiming'); this.E.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); this.showOrder(); this.clearPre(); this.coach(null); res(a) }; this.main(); const f = this.later; this.later = null; f?.() })
+  }
+  /** 轮到谁：头顶一块牌子、按钮上方一条名签，都写着他打什么属性 */
+  whose(u) {
+    this.whoPin && (this.pins.delete(this.whoPin), this.whoPin.e.remove()); this.whoPin = null; this.whoBar?.remove(); this.whoBar = null; this.E.classList.toggle('mine', !!u); if (!u) return
+    const el = SKILLS[u.skills[0]]?.el
+    this.whoPin = this._pin(h('div.bt-who', h('b', u.name)), u.uid, 1.02, 9e8, { ay: '-100%' })
+    this.whoBar = h('div.bt-turn', headEl(u.id, 44, 44), h('span', h('small', '轮到'), h('b', u.name)), el ? h('span.q-tw', '出手', elSeal(el)) : null); this.cmd.parentNode.append(this.whoBar)
   }
   main() {
     const u = this.u, b = this.b, basic = u.skills[0], cs = b.combosOf(u), jm = b.cardsOf(u), ok = cs.some(id => !b.cannot(u, { kind: 'combo', id })); this.E.classList.remove('aiming'); this.closePanel(); this.level = 'main'; const left = jm.filter(id => !b.burnt.includes(b.burntKey(u, id))).length
     const B = (key, ch, sub, fn, o = {}) => h('button.bt-b.' + key + (o.glow ? '.glow' : '') + (o.off ? '.off' : ''), { onclick: () => { if (o.off) { this.sfx('ui_error'); return this.note(o.why) } this._lastK = key; fn() }, onpointerenter: e => e.pointerType === 'mouse' && this.hover(o.pre), onfocus: () => kbd() && this.hover(o.pre), 'data-k': key }, h('span.q-ch', ch), h('span.q-sub', sub), o.n ? h('span.q-cnt', o.n) : null)
     this.cmd.replaceChildren(
-      B('atk', '打', SKILLS[basic].name, () => this.aim({ kind: 'skill', id: basic }), { pre: { kind: 'skill', id: basic } }),
+      B('atk', '打', [elSeal(SKILLS[basic].el), SKILLS[basic].name], () => this.aim({ kind: 'skill', id: basic }), { pre: { kind: 'skill', id: basic } }),
       B('skill', '招', u.st.jing ? '被静音了' : '招式', () => this.list('skill'), { off: u.st.jing || u.skills.length < 2, why: u.st.jing ? '嘘——' : '还没学会别的' }),
       B('rest', '歇', '降绷 攒闲', () => this.go({ kind: 'rest' }), { pre: { kind: 'rest' }, glow: u.bang >= 65 || this.restHint }),
       B('combo', '合', '合击', () => this.list('combo'), { off: !cs.length || u.st.jing, why: u.st.jing ? '嘘——' : b.party.length < 2 ? '一个人，合什么' : '还没这个默契', glow: ok && !this.restHint }),
@@ -179,7 +186,7 @@ export class BattleUI {
     const rows = {
       skill: () => u.skills.slice(1).map(id => sk({ kind, id }, SKILLS[id])), combo: () => b.combosOf(u).map(id => sk({ kind, id }, COMBOS[id])),
       item: () => b.items().sort((x, y) => (TEA.indexOf(ITEMS[x].taste) + 9) % 9 - (TEA.indexOf(ITEMS[y].taste) + 9) % 9).map(id => { const it = ITEMS[id], nx = b.tea.length && TEA[b.tea.length] === it.taste; return row({ kind, id }, { n: it.name, d: it.desc, f: it.flavor, ic: h('span.q-im', itemEl(id, 34)), r: [it.taste ? h('i.q-ts.' + it.taste + (nx ? '.nx' : ''), TASTE[it.taste]) : it.el ? elSeal(it.el) : null, b.snack(u, id) ? h('i.q-qk', '顺手') : null, h('em', it.key ? '' : '×' + b.count(id))] }) }),
-      burn: () => b.cardsOf(u).map(id => { const j = JIAMA[id]; return row({ kind, id }, { n: '焚·' + j.name, d: j.bdesc, f: j.flavor, ic: h('span.q-im', jiamaEl(id, 28, 40)), r: h('i.q-qk', '不占回合') }) }),
+      burn: () => b.cardsOf(u).map(id => { const j = JIAMA[id]; return row({ kind, id }, { n: '焚·' + j.name, d: j.bdesc, f: j.flavor, ic: h('span.q-im', jiamaEl(id, 28, 40, true)), r: h('i.q-qk', '不占回合') }) }),
     }[kind]()
     const hint = { item: b.troop.boss ? '苦、甜、回味，按顺序吃下去试试' : u.mem.snack ? '苦、甜、回味凑齐，掉落翻倍' : '顺手吃一口，不占回合', burn: '每张每场只能焚一次', combo: '队友得站着', skill: u.name + '会的' }[kind]
     this.panel.replaceChildren(h('div.q-ph', h('b', { skill: '招式', combo: '合击', item: '吃喝', burn: '甲马' }[kind]), h('span', hint), h('button.bt-x', { onclick: () => this.back() }, '返回')), h('div.q-pl', rows), this.det = h('div.q-pd')); this.panel.classList.add('show'); this.E.classList.add('listing'); this.level = 'list'; this.kind = kind
@@ -194,9 +201,17 @@ export class BattleUI {
   aim(a) {
     const b = this.b, to = b.toOf(a), pool = to === 'enemy' ? b.foes(this.u) : to === 'ally' ? (a.kind === 'item' && ITEMS[a.id].revive ? b.party : b.allies(this.u)) : null; if (!pool || pool.length < 2) return this.go({ ...a, target: pool?.[0]?.uid })
     this.sfx('ui_ok'); this._from = this.level; this.level = 'aim'; this.closePanel(); this.E.classList.add('aiming'); this.hover(a); const foe = to === 'enemy', score = foe ? e => { if (b.masked(e)) return 0; const q = b.preview(this.u, { ...a, target: e.uid }).hits[e.uid]; return q ? (q.kill ? 9e3 : 0) + (q.breaks ? 5e3 : 0) + (q.weak ? 1e3 : 0) + q.n : 0 } : p => -(p.hp / p.maxHp + (100 - p.bang) / 400), s = pool.map(score)
-    this._aim = { a, pool, i: s.indexOf(Math.max(...s)), foe }; this.cmd.replaceChildren(h('div.bt-aim', h('b', foe ? '冲谁？' : '给谁？'), h('span', '点一下就出手'), h('button.bt-x', { onclick: () => this.back() }, '返回'))); this._mark()
+    this._aim = { a, pool, i: s.indexOf(Math.max(...s)), foe }; const left = p => foe ? this.view.screen(p.uid, .5).x : b.party.indexOf(p)   // 从左到右，和画面上站的顺序一样
+    this.cmd.replaceChildren(h('div.bt-aim', h('b', foe ? '冲谁？' : '给谁？'), h('span', '点下面，或直接点人'), h('button.bt-x', { onclick: () => this.back() }, '返回')), h('div.bt-tgs' + (pool.length > 3 ? '.many' : ''), [...pool].sort((p, q) => left(p) - left(q)).map(p => this._tgt(a, p, foe)))); this._mark()
   }
-  _mark() { const { a, pool, i, foe } = this._aim; this._unsel(); (foe ? this.plates : this.cards).get(pool[i].uid)?.classList.add('sel'); if (foe && kbd()) { const p = this.b.preview(this.u, { ...a, target: pool[i].uid }); this.showOrder({ time: p.time, delay: p.delay }) } }
+  /** 选目标的按钮，放在拇指够得着的地方：名字、怕什么、这一下多疼 */
+  _tgt(a, p, foe) {
+    const q = foe && !this.b.masked(p) ? this.b.preview(this.u, { ...a, target: p.uid }).hits[p.uid] : null
+    const fear = foe && p.id !== 'zaishidianjin' && !this.b.masked(p)
+    const sub = foe ? q ? ['−' + q.n, q.kill ? h('em', '能解开') : q.breaks ? h('em', '能打松') : q.weak ? h('em', '打对了') : q.res ? h('em.q-r', '不太怕') : null] : '？' : `心力 ${p.hp}/${p.maxHp}`
+    return h('button.bt-tg', { onclick: () => this._shoot(p.uid), 'data-uid': p.uid }, h('span.q-n', h('span', p.name)), h('span.q-s', fear ? ['怕', elSeal(weakOf(p.el))] : null, sub))
+  }
+  _mark() { const { a, pool, i, foe } = this._aim; this._unsel(); this.cmd.querySelector(`.bt-tg[data-uid="${pool[i].uid}"]`)?.classList.add('sel'); (foe ? this.plates : this.cards).get(pool[i].uid)?.classList.add('sel'); if (foe && kbd()) { const p = this.b.preview(this.u, { ...a, target: pool[i].uid }); this.showOrder({ time: p.time, delay: p.delay }) } }
   _shoot(uid) { this.go({ ...this._aim.a, target: uid }) }
   _pickHero(uid) { if (this._cmd && this.level === 'aim' && !this._aim.foe) { if (this._aim.pool.some(p => p.uid === uid)) this._shoot(uid) } else this.peek(this.b.unit(uid)) }
   _tap(e) {
@@ -208,7 +223,7 @@ export class BattleUI {
   /** 看看这家伙：怕什么、有什么毛病、身上挂着什么 */
   peek(u) {
     if (this._cmd && this.level === 'aim' && u.side === 'e' && this._aim.foe) return this._shoot(u.uid); this.sfx('page', { vol: .5 }); const foe = u.side === 'e'
-    this.tip.replaceChildren(h('div.q-th', h('b', u.name), foe ? h('span', '怕', elSeal(weakOf(u.el)), '　扛得住', elSeal(EL[u.el].beats)) : h('span', `心力 ${u.hp}/${u.maxHp}`)), h('div.q-tb', foe ? u.def.tip : '绷越高，出手越重（满了加六成）。到一百就崩：躺两回合，挨打更疼。'), Object.keys(u.st).filter(k => STATUS[k]).map(k => h('div.q-ts2', h('i' + (STATUS[k].bad ? '.bad' : ''), STATUS[k].ch), h('b', STATUS[k].name), STATUS[k].desc))); this.tip.classList.add('show')
+    this.tip.replaceChildren(h('div.q-th', h('b', u.name), foe ? h('span', '怕', elSeal(weakOf(u.el)), '　扛得住', elSeal(EL[u.el].beats)) : h('span', `心力 ${u.hp}/${u.maxHp}`)), h('div.q-tb', foe ? u.def.tip : '绷越高，出手越重（满了加六成）。到一百就崩：躺两回合，挨打更疼。'), ...Object.keys(u.st).filter(k => STATUS[k]).map(k => h('div.q-ts2', h('i' + (STATUS[k].bad ? '.bad' : ''), STATUS[k].ch), h('b', STATUS[k].name), STATUS[k].desc))); this.tip.classList.add('show')
   }
   key(k) {
     if (this._ringOn) { if (k === 'ok') this._press?.(window.event); return true } if (this._skip && (k === 'ok' || k === 'back')) return this._skip(), true; if (this._result) return this._result(k); if (this.tip.classList.contains('show')) { this.tip.classList.remove('show'); if (k === 'back' || k === 'ok') return true }

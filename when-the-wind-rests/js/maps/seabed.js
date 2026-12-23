@@ -3,6 +3,7 @@
 import { S, addItem, collect } from '../state.js'
 import * as art from '../art/index.js'
 import { THREE, lerp, clamp, ss, ease, addTod, stagecraft, hold, tagAlong, shader, mesh, lump, G, stool, dressAnai, foldUmbrella, rainBody, glowDot, textTex, FONT, rngOf } from './_lake.js'
+import { hand } from './_hand.js'
 import { POOL, moonShaft, ottelias, seats } from './_seafloor.js'
 
 addTod('seabed', {
@@ -148,15 +149,15 @@ const def = {
     const seat = this.seats = seats(total / 2), lerpA = (a, b, k) => a + (((b - a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI) * k; this.gather = 0; const aK = geo.attributes.aK
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), whale = this.big = F[0]; whale.s = total * .12; whale.dir = 1; whale.vis = 0
     // 大鱼：默认陪主角走；whale.mode='away' 游开，'near' 贴着墙停住
-    const sOf = z => { let b = 0, bd = 1e9; for (const p of line) if (p.x < cx(p.z)) { const d = Math.abs(p.z - z); if (d < bd && p.s < total * .5) { bd = d; b = p.s } } return b }; this.sOf = sOf
+    const sOf = z => { let b = 0, bd = 1e9; for (const p of line) if (p.x < cx(p.z)) { const d = Math.abs(p.z - z); if (d < bd && p.s < total * .5) { bd = d; b = p.s } } return b }; this.sOf = sOf; whale.s = sOf(startZ() - 9)
     this._upFish = dt => {
       const t = eng.clock.t; dt = Math.min(dt, .05); if (this.gather) this.gt = (this.gt || 0) + dt
       F.forEach((f, i) => {
         let dir = Math.sign(f.sp)
-        if (f.big) { const want = this.gather ? total * .5 - 5.2 : f.mode === 'away' ? total * .47 : sOf(eng.player.z - 6.5), d = want - f.s, sp = clamp(d * .5, -2.6, 2.6); f.s += sp * dt; if (Math.abs(sp) > .25) f.dir = Math.sign(sp); dir = f.dir; f.face = lerp(f.face ?? dir, dir, 1 - Math.exp(-dt * 1.6)); f.y = lerp(f.y, floorY(0, line[0].z) * 0 + ctx.heightAt(0, eng.player.z) + (this.gather ? 2.0 : f.mode === 'near' ? 1.9 : 3 + Math.sin(t * .3)), 1 - Math.exp(-dt * .8)); f.d = lerp(f.d, f.mode === 'near' ? .75 : 1.7, 1 - Math.exp(-dt)) }
+        if (f.big) { const want = this.gather ? total * .5 - 5.2 : f.mode === 'away' ? total * .47 : sOf(eng.player.z - (f.mode === 'near' ? 12 : 9)), d = want - f.s, sp = clamp(d * .5, -2.6, 2.6); f.s += sp * dt; if (Math.abs(sp) > .25) f.dir = Math.sign(sp); dir = f.dir; f.face = lerp(f.face ?? dir, dir, 1 - Math.exp(-dt * 1.6)); f.y = lerp(f.y, floorY(0, line[0].z) * 0 + ctx.heightAt(0, eng.player.z) + (this.gather ? 2.0 : f.mode === 'near' ? 1.9 : 3 + Math.sin(t * .3)), 1 - Math.exp(-dt * .8)); f.d = lerp(f.d, f.mode === 'near' ? 1.5 : 1.7, 1 - Math.exp(-dt)); f.tn = lerp(f.tn || 0, f.mode === 'near' && Math.abs(d) < 5 ? 1 : 0, 1 - Math.exp(-dt * 1.3)) }   /* 停下来的时候侧过身，头朝着他们 */
         else if (this.gather && seat.has(i)) { const w = seat.get(i), d = w.s - f.s, t2 = (this.gt || 0) - w.late; if (t2 > 0) { const sp = clamp(d * .55, -3.4, 3.4); f.s += sp * dt; dir = Math.abs(sp) > .12 ? Math.sign(sp) : f.dir || dir; f.dir = dir; f.d = lerp(f.d, w.d, 1 - Math.exp(-dt * .7)); f.y = lerp(f.y, w.y, 1 - Math.exp(-dt * .8)); f.at = lerp(f.at || 0, Math.abs(d) < 1.1 ? 1 : 0, 1 - Math.exp(-dt * 1.6)) } else f.s += f.sp * dt; if (Math.abs(f.kd - f.d) > .1) { f.kd = f.d; aK.setY(i, clamp((f.d - .8) / 6)); aK.needsUpdate = true } }
         else { f.s += f.sp * dt; if (f.s < 0) f.s += total; if (f.s > total) f.s -= total }
-        const p = at(f.s), a = at(f.s + .8 * dir), y = f.y + Math.sin(t * .5 + f.ph) * .25, dd = f.d + Math.sin(t * .23 + f.ph) * .4, yaw = Math.atan2(-(a.z - p.z), a.x - p.x) + (f.big && Math.abs(f.face) < .98 ? (1 - Math.abs(f.face)) * 1.4 : 0), face2 = f.at > .01 ? Math.atan2(p.z - POOL.z, POOL.x - p.x) + (i % 2 ? .62 : -.62) + Math.sin(t * .3 + f.ph) * .12 : 0
+        const p = at(f.s), a = at(f.s + .8 * dir), y = f.y + Math.sin(t * .5 + f.ph) * .25, dd = f.d + Math.sin(t * .23 + f.ph) * .4, yaw = Math.atan2(-(a.z - p.z), a.x - p.x) + (f.big && Math.abs(f.face) < .98 ? (1 - Math.abs(f.face)) * 1.4 : 0) - (f.tn || 0) * .95, face2 = f.at > .01 ? Math.atan2(p.z - POOL.z, POOL.x - p.x) + (i % 2 ? .62 : -.62) + Math.sin(t * .3 + f.ph) * .12 : 0
         v.set(p.x + p.nx * dd, Math.min(LAKE - .5, Math.max(y, ctx.heightAt(p.x, p.z) + f.L * .35)), p.z + p.nz * dd); q.setFromEuler(e.set(0, f.at > .01 ? lerpA(yaw, face2, f.at) : yaw, Math.sin(t * .6 + f.ph) * .08)); im.setMatrixAt(i, M.compose(v, q, sc.setScalar(f.L * (1 + .35 * (f.at || 0)))))
       }); im.instanceMatrix.needsUpdate = true
     }
@@ -265,13 +266,13 @@ const def = {
     // —— 走 ——
     async big_fish(g) { // 大鱼跟着走一段，看清楚了是谁，又游开了
       const T = stagecraft(g), p = T.eng.player; def.big.mode = 'near'
-      T.cam({ x: cx(p.z) - 2.2, y: floorY(0, p.z) + .2, z: p.z - 2.6 }, { dist: 13.5, pitch: 33, time: 2.2 }); T.find('xiaoman')?.lookAt({ x: -9, z: p.z - 2 }); p.lookAt({ x: -9, z: p.z - 2.5 })
+      T.cam({ x: cx(p.z) - 3.1, y: floorY(0, p.z) + .8, z: p.z - 6.5 }, { dist: fit(9.6, 15), pitch: 24, time: 2.2 }); T.find('xiaoman')?.lookAt({ x: -9, z: p.z - 2 }); p.lookAt({ x: -9, z: p.z - 2.5 })
       await T.wait(3.4); def.big.mode = 'away'; await T.wait(1.6)
     },
     async touch_wall(g) { // 小满把手指头伸进墙里
-      const T = stagecraft(g), z = T.eng.player.z - 2.6, x = cx(z) - hw(z) + 1.15, a = hold(g, 'xiaoman'); T.eng.cam.release(1.6); if (!a) return
+      const T = stagecraft(g), z = T.eng.player.z - 2.6, x = cx(z) - hw(z) + 1.15, a = hold(g, 'xiaoman'); if (!a) return void T.eng.cam.release(1.6); T.cam({ x: x + 1.5, y: floorY(0, z) + .4, z: z + .5 }, { dist: 9.5, pitch: 26, time: 2 })
       await walk(g, 'xiaoman', x, z); a.face('w'); if (T.fast) return
-      a.play('give', {}); await T.wait(.55); T.sfx('drip'); for (let i = 0; i < 3; i++) { T.eng.fx.burst('splash', { x: x - .75, y: a.pos.y + .95, z }, { n: 5, scale: .8 }); await T.wait(.28) } await T.wait(.5)
+      hand(g, 'xiaoman'); await T.wait(.55); T.sfx('drip'); for (let i = 0; i < 3; i++) { T.eng.fx.burst('splash', { x: x - .75, y: a.pos.y + .95, z }, { n: 5, scale: .8 }); await T.wait(.28) } await T.wait(.5)
     },
     async hats_show(g) { const T = stagecraft(g), z = T.eng.player.z - 6.5; T.cam({ x: cx(z), z }, { dist: 13, time: 2.6 }); await T.wait(1.6) },
     async duck_hat(g) { // 她低着头一路找过去
@@ -280,7 +281,7 @@ const def = {
       p.moveTo(cx(23.4), 23.4, { speed: 2.2 }); await go; a.char?.look?.(null); a.lookAt(d.position)
       if (!T.fast) { a.play('pickup', {}); await T.wait(.75) } T.sfx('item'); d.parent.remove(d); d.position.set(0, .02, -.05); d.rotation.set(-1.45, 0, 0); d.scale.setScalar(.95); a.char?.attach?.('back', d); if (!T.fast) { T.eng.fx.burst('star', { x: a.x, y: a.pos.y + 1.2, z: a.z }, { n: 6 }); a.play('cheer', {}) } await T.wait(.5); a.lookAt(p)
     },
-    async phones_look(g, i = 0) { const T = stagecraft(g), p = def.phones[+i], a = T.eng.player; a.moveTo(p.x - .75, p.z + .75).then(() => { a.lookAt(p.o.position); +i === 0 && a.play('kneel', { loop: true }) }); T.cam({ x: p.x + .1, y: ctxY(p), z: p.z + .2 }, { dist: 7.6, pitch: 34, time: 1.8 }); await T.wait(1.9) },
+    async phones_look(g, i = 0) { const T = stagecraft(g), p = def.phones[+i], a = T.eng.player; +i === 0 && hold(g, 'xiaoman')?.moveTo(p.x + 1, p.z + .55).then(() => T.find('xiaoman')?.lookAt(p.o.position)); a.moveTo(p.x - .75, p.z + .75).then(() => { a.lookAt(p.o.position); +i === 0 && a.play('kneel', { loop: true }) }); T.cam({ x: p.x + .1, y: ctxY(p), z: p.z + .2 }, { dist: 7.6, pitch: 34, time: 1.8 }); await T.wait(1.9) },
     async phones_wave(g) { // 一部接一部，亮了一地
       const T = stagecraft(g); T.eng.player.unhold(); T.eng.cam.release(2); T.eng.fx.weather('ash', .25, 3)
       for (const p of [...def.phones].sort((a, b) => b.z - a.z)) { p.to = 1; if (!T.fast) T.sfx('phone_buzz', { vol: .5, rate: .9 + Math.random() * .3 }); await T.wait(.17) } await T.wait(.4)
@@ -297,7 +298,7 @@ const def = {
     async stone_gather(g) {
       const T = stagecraft(g); g.audio.setMuffle(.12, 2); hold(g, 'xiaoman'); T.eng.player.moveTo(-1.7, -32.4, { speed: 1.9 }).then(() => T.eng.player.lookAt(STONE)); def.anai.moveTo(-2.5, -31.5, { speed: 1.7 }).then(() => def.anai.lookAt(STONE))
       T.wait(.8).then(() => shot(T, -.2, -33.1, 3.9, { min: 7, time: 3.2, pitch: 27, horizon: .17 }))
-      await walk(g, 'xiaoman', -.62, -33.2); const a = T.find('xiaoman'); a?.lookAt({ x: STONE.x - .3, z: STONE.z + .4 }); await T.wait(.5); if (!T.fast) a?.play('give', {}); def.stone?.glow?.(.5, 1.6); T.sfx('rest', { vol: .3 }); await T.wait(1.5); def.stone?.glow?.(.12, 3)
+      await walk(g, 'xiaoman', -.62, -33.2); const a = T.find('xiaoman'); a?.lookAt({ x: STONE.x - .3, z: STONE.z + .4 }); await T.wait(.5); if (!T.fast) hand(g, 'xiaoman'); def.stone?.glow?.(.5, 1.6); T.sfx('rest', { vol: .3 }); await T.wait(1.5); def.stone?.glow?.(.12, 3)
     },
     async look_up(g) { // 抬头：镜头顺着水墙升上去，看见那个圆口子
       const T = stagecraft(g), up = { x: 0, y: 16, z: -38 }; for (const id of ['zhouyi', 'xiaoman', 'anai']) { const a = T.find(id); a?.unhold?.(); a?.face('n'); a?.char?.look?.(up) }
@@ -341,7 +342,7 @@ const def = {
     async stool_over(g) { // 阿奶起来，把小马扎往她那边挪了挪，拍两下
       const T = stagecraft(g), a = def.anai, x1 = .82, z1 = -32.32; a.char?.look?.(null); a.play('idle', { loop: true, fade: .5 }); shot(T, .1, -32.1, 3.3, { min: 5.6, time: 2.6, pitch: 21 }); await T.wait(.7); const x0 = def.st.position.x, z0 = def.st.position.z
       a.moveTo(.16, -32.62, { direct: true, speed: .8 }); await T.tween(1.5, k => { def.st.position.set(lerp(x0, x1, k), 0, lerp(z0, z1, k)); def.st.rotation.y = lerp(.1, -.1, k) }); T.sfx('step_wood'); await T.wait(.25); a.lookAt(def.st.position); T.find('ayun')?.char?.look?.({ x: x1, y: .2, z: z1 }); await T.wait(.3)
-      for (let i = 0; i < 2; i++) { if (!T.fast) a.play('give', { speed: 1.6 }); await T.wait(.3); T.sfx('cloth', { vol: .5 }); await T.wait(.42) } a.play('idle', { loop: true })
+      hand(g, 'anai', 'none', 3, 'keep'); for (let i = 0; i < 2; i++) { if (!T.fast) a.play('give', { speed: 1.6 }); await T.wait(.3); T.sfx('cloth', { vol: .5 }); await T.wait(.42) } a.play('idle', { loop: true })
     },
     async ayun_sits(g) { // 一千二百年，头一回坐下。先回头看一眼上面，再慢慢坐下去
       const T = stagecraft(g), a = T.find('ayun'); if (!a) return; const c = a.char; if (!T.fast) { c.look?.({ x: 1.4, y: 14, z: -28 }); await T.wait(1.6); c.look?.({ x: .82, y: .1, z: -32.3 }); await T.wait(1) } c.look?.(null); a.lookAt({ x: .2, z: -29 })

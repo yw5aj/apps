@@ -108,6 +108,7 @@ const def = {
     duan_place(g) { // 黑场里站好：五个人挤在码头头上，主任站正中
       const T = stagecraft(g), put = (id, x, z, f) => { const a = hold(g, id); if (!a) return; a.teleport(x, z, f); a._keep = true; a.char?.look?.(null) }
       put('zhouyi', 2.2, -11.55, 1.2); put('xiaoman', 2.35, -12.55, .75); put('duansanye', 3.8, -11.6, -.5); put('cormorant', 3.02, -12.0, .1); put('ayun', 3.5, -12.95, -.2)
+      { const d = g.stage.find('duansanye'), st = def.sanyeSt = def.ctx.kit.strawStool({}); st.position.set(3.8, T.eng.nav.heightAt(3.8, -11.6), -11.6); def.ctx.scene.add(st); d?.play('sit', { loop: true, fade: 0, seat: .3 }) }   // 老头是坐着的
       T.cut({ x: 3, z: -11 }, { dist: fitDist(T.eng, 7, 12), pitch: 27, horizon: .26 }); T.cam({ x: 3.0, z: -11.9 }, { dist: fitDist(T.eng, 3, 5.8), pitch: 21, horizon: .24, time: 5 })
     },
     zhuren(g, what = 'look') { // 主任的特写：看他一眼 / 把头转开 / 点头
@@ -117,6 +118,7 @@ const def = {
     },
     duan_all(g) { const T = stagecraft(g); T.cam({ x: 3.0, z: -11.9 }, { dist: fitDist(T.eng, 3, 5.8), pitch: 21, horizon: .24, time: 1.3 }) },
     dinner_place(g) { // 天擦黑，围着一口锅
+      def.sanyeSt?.removeFromParent(); def.sanyeSt = null
       const T = stagecraft(g), k = def.ctx.kit, put = (id, x, z, f, sit = true) => { const a = hold(g, id); if (!a) return; a.teleport(x, z, f); a._keep = true; a.char?.look?.(null); if (sit) { const st = k.strawStool({}); st.position.set(x, T.eng.nav.heightAt(x, z), z); def.ctx.scene.add(st); a.play('sit', { loop: true, fade: 0, seat: .3 }) } else a.play(id === 'ayun' ? 'umbrella' : 'idle', { loop: true }) }
       put('zhouyi', 7.55, -.15, 1.15); put('xiaoman', 7.75, -1.15, .7); put('duansanye', 9.3, -1.05, -.6); put('cormorant', 9.45, .05, -1.3, false); put('ayun', 8.5, -1.75, 0, false); T.cut({ x: 8.5, z: -.5 }, { dist: fitDist(T.eng, 3.6, 6.4), pitch: 25, horizon: .2 })
     },
@@ -125,28 +127,28 @@ const def = {
     },
     dinner_end(g) { for (const id of ['zhouyi', 'xiaoman', 'duansanye', 'cormorant', 'ayun']) { const a = g.stage.find(id); if (a) { a._keep = false; a.char?.look?.(null); a.unhold() } } const T = stagecraft(g); T.find('duansanye')?.teleport(3.75, -11.5, 0); T.find('cormorant')?.teleport(3.6, -13.5, .5); T.eng.player.teleport(3.75, -10.5, Math.PI); T.eng.cam.release(.01) },
     async boat_ride(g) { // 镜湖夜航：人上船，桨碎月亮，月亮又合上；对岸慢慢大起来。返回后船继续滑，对话在船上说
-      const T = stagecraft(g), e = T.eng, b = def.boat, p = e.player, ctx = def.ctx; if (T.fast) return
+      const T = stagecraft(g), e = T.eng, b = def.boat, p = e.player, ctx = def.ctx, R = Math.PI - .8, cR = Math.cos(R), sR = Math.sin(R); if (T.fast) return   // 船身斜着走，五个人才不会叠成一摞
       await g.ui.fade('out', .6)
       e.cam.setBounds(null); e.fx.weather('fireflies', 0, .1); e.setWind(0, 0, 0, 0); def.water.userData.set({ swell: .3, foam: .2 }); g.audio.music('erhai_night', { fade: 3 }); g.audio.ambience(['night'])
       const map = e.mapRoot, seat = [['duansanye', 0, .22, -1.72, 0, 'work'], ['zhouyi', -.18, .28, .35, 2.7, 'sit'], ['xiaoman', .26, .28, 1.05, 3.6, 'sit'], ['ayun', .02, .22, 1.62, Math.PI, 'umbrella'], ['cormorant', 0, .52, 2.12, Math.PI, 'idle']]
-      const A = seat.map(([id, x, y, z, f, an]) => { const a = hold(g, id); if (!a) return; a.stop(); a.solid = a.on = false; a._keep = true; a.play(an, { loop: true, seat: .26 }); return { a, x, y, z, f } }).filter(Boolean)
+      const A = seat.map(([id, x, y, z, f, an]) => { const a = hold(g, id); if (!a) return; a.stop(); const was = [a.solid, a.on, a.yOff]; a.solid = a.on = false; a._keep = true; a.play(an, { loop: true, seat: .26 }); return { a, x, y, z, f, was } }).filter(Boolean)
       for (const id of ['cat_yueliang']) { const c = T.find(id); if (c) c.visible = c.obj.visible = false }
-      const st = { x: 6.4, z: -17, t: 0, v: 1.25 }; b.rotation.y = Math.PI; b.traverse(o => { if (o.name === 'canopy') o.visible = false })
+      const st = { x: 6.4, z: -17, t: 0, v: 1.25 }; b.rotation.y = R; b.traverse(o => { if (o.name === 'canopy') o.visible = false })
       const oar = lump([[G.cyl(.022, .026, 2.4, 6), '#a5804f'], [G.box(.16, .5, .03), '#a5804f', { p: [0, -1.35, 0] }]]); b.add(oar)
       const isle0 = def.isle.position.clone(); let lastRing = 0, glide = 0
       const step = dt => { // 每一桨 2.6 秒：入水、划、出水
-        st.t += dt; const ph = st.t % 2.6 / 2.6, row = glide < 1 ? 1 : 0; st.v = lerp(st.v, row ? 1.15 + .5 * Math.max(0, Math.sin(ph * 6.283)) : .5, 1 - Math.exp(-dt * .7)); st.z -= st.v * dt * .55; st.x += st.v * dt * .06
+        st.t += dt; const ph = st.t % 2.6 / 2.6, row = glide < 1 ? 1 : 0; st.v = lerp(st.v, row ? 1.15 + .5 * Math.max(0, Math.sin(ph * 6.283)) : .5, 1 - Math.exp(-dt * .7)); st.z -= st.v * dt * .55; st.x += st.v * dt * .2
         def.isle.position.z = isle0.z + Math.min(58, st.t * 1.1); def.isle.position.x = isle0.x - Math.min(16, st.t * .3)
-        const y = Y0 + .05 + Math.sin(st.t * 1.1) * .012; b.position.set(st.x, y, st.z); b.rotation.set(Math.sin(st.t * .9) * .008, Math.PI, Math.sin(st.t * 1.3) * .016 * (1 + row))
+        const y = Y0 + .05 + Math.sin(st.t * 1.1) * .012; b.position.set(st.x, y, st.z); b.rotation.set(Math.sin(st.t * .9) * .008, R, Math.sin(st.t * 1.3) * .016 * (1 + row))
         oar.position.set(.72, .55, 1.0); oar.rotation.set(Math.sin(ph * 6.283) * .55 * row, 0, .55 + Math.max(0, -Math.cos(ph * 6.283)) * .28 * row + (1 - row) * .5)
-        for (const q of A) { const c = -1, x = st.x + q.x * c, z = st.z + q.z * c; q.a.x = x; q.a.z = z; q.a.stop(); q.a.want = q.a.angle = q.f + Math.PI; q.a.yOff = 0; const o = q.a.obj.position; q.a.yOff = y + q.y - e.nav.heightAt(x, z); o.set(x, y + q.y, z) }
-        if (row && st.t - lastRing > 1.3) { lastRing = st.t; const rx = st.x - .95 * (Math.floor(st.t / 1.3) % 2 ? 1 : 1), rz = st.z - .9; for (let i = 0; i < 3; i++) e.fx.burst('ring', { x: rx, y: Y0 + .03, z: rz + i * .1 }, { n: 1, scale: .7 + i * .5, life: 2 }); e.fx.burst('splash', { x: rx, y: Y0 + .05, z: rz }, { n: 5, scale: .7 }); T.sfx('oar', { vol: .6 }); def.water.userData.set({ swell: .9 }); T.tween(1.2, k => def.water.userData.set({ swell: lerp(.9, .3, k) })) }  // 桨下去，月亮碎；桨起来，又合上
+        for (const q of A) { const x = st.x + q.x * cR + q.z * sR, z = st.z - q.x * sR + q.z * cR; q.a.x = x; q.a.z = z; q.a.stop(); q.a.want = q.a.angle = q.f + R; q.a.yOff = 0; const o = q.a.obj.position; q.a.yOff = y + q.y - e.nav.heightAt(x, z); o.set(x, y + q.y, z) }
+        if (row && st.t - lastRing > 1.3) { lastRing = st.t; const rx = st.x + 1.5 * cR + .9 * sR, rz = st.z - 1.5 * sR + .9 * cR; for (let i = 0; i < 3; i++) e.fx.burst('ring', { x: rx, y: Y0 + .03, z: rz + i * .1 }, { n: 1, scale: .7 + i * .5, life: 2 }); e.fx.burst('splash', { x: rx, y: Y0 + .05, z: rz }, { n: 5, scale: .7 }); T.sfx('oar', { vol: .6 }); def.water.userData.set({ swell: .9 }); T.tween(1.2, k => def.water.userData.set({ swell: lerp(.9, .3, k) })) }  // 桨下去，月亮碎；桨起来，又合上
       }
       step(.01); for (const q of A) q.a.sync(0, true); const off = e.onUpdate(dt => { if (e.mapRoot !== map) { off(); return } step(dt) })
       const foc = { x: st.x, y: Y0 + .5, z: st.z }; e.cam.foc = null; e.cam.follow({ position: { get x() { return st.x + .3 }, get y() { return Y0 + .25 }, get z() { return st.z + .5 } } }, true); e.cam.snap(); void foc
       e.cam.config({ dist: 12.5, pitch: 27, horizon: .34 }); await g.ui.fade('in', 1.2); await T.wait(6.5)
       T.wait(16).then(() => { glide = 1 })                            // 过一会儿把桨收了，让船自己滑
-      e.on?.('unmap', () => { e.cam.follow(p.obj, true) })
+      const un = e.on?.('unmap', () => { e.cam.follow(p.obj, true); for (const { a, was } of A) { [a.solid, a.on, a.yOff] = was; a._keep = false; a.unhold() }; un?.() })   // 下船：船上抬高的那一截还回去，不然到了静音楼周逸还浮在半空
     },
   },
 }

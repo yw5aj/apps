@@ -9,9 +9,10 @@ import { makeCabinet, cabinetOpen, colorDrain, colorReturns, veilOff, datesOff }
 import { paintCloth } from './dye/cloth.js'
 import { touchCalls, touchOff } from './dye/touch.js'
 import workshop, { gallery } from './dye/workshop.js'
-import { stagecraft } from './_lake.js'
+import { stagecraft, lump, G as GEO, THREE } from './_lake.js'
 import { burnJiama, tuneTod } from './_ch3.js'
 import { registerMinigame } from '../game/minigames.js'
+import { handCalls } from './_hand.js'
 import { S } from '../state.js'
 
 registerMinigame('zharan', workshop)
@@ -19,10 +20,10 @@ registerMinigame('zharan', workshop)
 const HX = 17, HZ = -14.8, FY = .3                                    // 堂屋中心、台基高
 const RIDGE = [-6.6, -5]                                              // 田埂
 const P = { gate: { x: 9, z: 1.5, face: 's' }, gate_in: { x: 9, z: -2.4, face: 'n' }, yard: { x: 15.6, z: -5.6, face: 'n' }, cabinet: { x: HX - .5, z: HZ - .25, face: 'n' }, inroom: { x: HX + .9, z: HZ - .3, face: 'n' }, hall_door: { x: HX - 2.6, z: HZ + 1.2, face: 'n' }, threshold: { x: HX, z: HZ + 2.62, face: 's' }, vat: { x: 13.5, z: -7.1, face: 'n' }, rope: { x: 17.4, z: -6.9, face: 'n' }, rope2: { x: 16.1, z: -6.2, face: 'e' }, bench: { x: -2.9, z: .72, face: 2.75 }, bench2: { x: -1.95, z: .72, face: -2.75 }, field: { x: -5.8, z: -6.4, face: 'n' }, stall: { x: -28.4, z: 2.6, face: 'n' },
-  ay_door: { x: HX - 1.2, z: HZ + 1.95, face: 'n' }, tie_vat: { x: 16.2, z: -7.3 }, tie_sit: { x: 17.2, z: -7.35, face: 'w' }, tie_cat: { x: 12.2, z: -6.6 }, hall_in: { x: HX + .3, z: HZ - .3, face: 'n' }, hall_c: { x: HX - .6, z: HZ + 1.6 }, cab_day: { x: HX - .1, y: 1.15, z: HZ - .8 }, hall_mid: { x: HX - .9, z: HZ + .3 }, rope_c: { x: 16.4, z: -6.6 },
+  ay_door: { x: HX - 1.2, z: HZ + 1.95, face: 'n' }, tie_vat: { x: 14.6, z: -7.7 }, tie_dip: { x: 14.98, z: -8.55, face: -2.2 }, tie_xm: { x: 13.0, z: -7.5, face: 'e' }, tie_ay: { x: 16.2, z: -7.5, face: 'w' }, tie_sit: { x: 13.75, z: -8.35, face: .4 }, tie_cat: { x: 12.2, z: -6.6 }, hall_in: { x: HX + .3, z: HZ - .3, face: 'n' }, hall_c: { x: HX - .6, z: HZ + 1.6 }, cab_day: { x: HX - .1, y: 1.15, z: HZ - .8 }, hall_mid: { x: HX - .9, z: HZ + .3 }, rope_c: { x: 16.4, z: -6.6 },
   // 第一次进院那场戏的站位和机位
-  yard_far: { x: 13, z: -5 }, yard_mid: { x: 15.4, z: -6.8 }, desk_c: { x: 19.2, z: -8.4 }, desk_l: { x: 18.4, z: -8.5, face: 'e' }, desk_r: { x: 20.3, z: -8.4, face: 'n' }, by_vat: { x: 15.9, z: -7.5, face: 'n' }, kitchen: { x: 25.2, z: -12, face: 'n' }, kitchen_c: { x: 22.4, z: -9.6 }, behind: { x: 23, z: -4, face: 'n' }, chair_side: { x: 17.6, z: -5.9, face: 'w' }, chair_c: { x: 17.6, z: -5.8 } }
-let cab = null, roof = null, line = null, ducks = null, swap = null, cur = 'default', wet = null, extra = []
+  xz_sign: { x: -22.4, z: 2.4 }, xz_mid: { x: -26.9, z: 3.5 }, yard_far: { x: 13, z: -5 }, yard_mid: { x: 15.4, z: -6.8 }, desk_c: { x: 19.2, z: -8.4 }, desk_l: { x: 18.4, z: -8.5, face: 'e' }, desk_r: { x: 20.3, z: -8.4, face: 'n' }, by_vat: { x: 15.9, z: -7.5, face: 'n' }, kitchen: { x: 25.2, z: -12, face: 'n' }, kitchen_c: { x: 22.4, z: -9.6 }, ay_look: { x: 21.2, z: -5.4, face: 'w' }, ay_look_c: { x: 19.9, z: -6.2 }, behind: { x: 23, z: -4, face: 'n' }, chair_side: { x: 17.6, z: -5.9, face: 'w' }, chair_c: { x: 17.6, z: -5.8 } }
+let cab = null, roof = null, line = null, ducks = null, swap = null, cur = 'default', wet = null, extra = [], deskBits = null, bchair = null
 
 const after = () => !!S.flags.c2_letter, dusk = () => !!S.flags.c2_boss && !S.flags.c2_done
 const height = (x, z) => { let y = 0; const nz = Math.sin(x * .3) * .03 + Math.sin(z * .4 + x * .1) * .03; if (x < 1.6 && z < 1.2 && z > -21) { const r = Math.min(1, Math.max(0, (Math.abs(x - (RIDGE[0] + RIDGE[1]) / 2) - .8) / .35)), c = Math.min(1, Math.max(0, (Math.abs(z + 6.3) - .65) / .35)); y -= .16 * Math.min(1, (1.2 - z) / .8) * (x > -14.5 && x < 1 ? Math.min(r, c) : r) } if (z < -21) { const k = Math.min(1, (-21 - z) / 16); y -= 1.75 * k * k * (3 - 2 * k) + (z < -37 ? Math.min(1.5, (-37 - z) * .15) : 0) } return y + nz * (z > 1.2 && z < 7 || x > 3.5 && z > -18 ? 0 : 1) }
@@ -64,8 +65,8 @@ const def = {
     // 晒台：上得去
     add(terrace(kit), 28.7, -6.6)
     // 缸、桌、盆
-    for (const [x, z, s] of [[12.1, -8.5, 1.05], [14.2, -9.1, 1.12], [17, -8.6, 1.05]]) add(kit.dyeVat({ s, seed: x | 0, color: '#1b3a66', cloth: false }), x, z); add(kit.dyeVat({ wood: false, s: .8, color: '#2c6a8a', cloth: false }), 10.4, -7.7); for (const [x, z, k] of [[7, -11.7, 'camellia'], [9.7, -11.7, 'orchid'], [13.2, -12, 'camellia'], [21, -12, 'camellia'], [22.6, -12.6, 'bamboo'], [30.8, -12, 'herb'], [5, -1.2, 'camellia'], [7, -1, 'succulent'], [11.6, -1, 'orchid']]) add(kit.pot({ kind: k, seed: x | 0, s: 1.25 }), x, z)
-    add(kit.table({ w: 1.5, d: .8, props: 'letters' }), 19.7, -9.4); add(kit.stoneTable({ chess: false }), 20.8, -5.8); add(kit.teaSet({}), 20.8, -5.8, 0, .74); for (const [x, z] of [[19.6, -5.7], [22, -5.7], [20.8, -4.7]]) add(kit.strawStool({ seed: x | 0 }), x, z); add(kit.brazier({}), 22.4, -4.5); add(kit.basket({ fill: 'cloth' }), 18.4, -10.6); add(kit.basket({ fill: 'cloth', seed: 3 }), 11, -10.4); add(kit.well({}), 6.6, -5.6); add(kit.yardJunk({}), 30.4, -13); add(kit.bougainvillea({ h: 3.4, w: 2.6 }), 30.9, -1.1); add(kit.stoneLantern({}), 12.2, -12.6)
+    for (const [x, z, s] of [[12.1, -8.5, 1.05], [14.2, -9.1, .68], [17, -8.6, 1.05]]) add(kit.dyeVat({ s, seed: x | 0, color: '#1b3a66', cloth: false }), x, z); add(new kit.Clay(5).box(.42, .16, .74, { c: '#8d8a80', l: 'rock', bev: .03 }).build('step'), 14.86, -9.1); /* 素芬垫脚的石头，不然手够不进缸 */ add(kit.dyeVat({ wood: false, s: .8, color: '#2c6a8a', cloth: false }), 10.4, -7.7); for (const [x, z, k] of [[7, -11.7, 'camellia'], [9.7, -11.7, 'orchid'], [13.2, -12, 'camellia'], [21, -12, 'camellia'], [22.6, -12.6, 'bamboo'], [30.8, -12, 'herb'], [5, -1.2, 'camellia'], [7, -1, 'succulent'], [11.6, -1, 'orchid']]) add(kit.pot({ kind: k, seed: x | 0, s: 1.25 }), x, z)
+    add(kit.table({ w: 1.5, d: .8, props: 'letters' }), 19.7, -9.4); deskBits = deskThings(ctx); bchair = ctx.add(bambooChair(), ...CHAIR0, 1, { collide: false }); add(kit.stoneTable({ chess: false }), 20.8, -5.8); add(kit.teaSet({}), 20.8, -5.8, 0, .74); for (const [x, z] of [[19.6, -5.7], [22, -5.7], [20.8, -4.7]]) add(kit.strawStool({ seed: x | 0 }), x, z); add(kit.brazier({}), 22.4, -4.5); add(kit.basket({ fill: 'cloth' }), 18.4, -10.6); add(kit.basket({ fill: 'cloth', seed: 3 }), 11, -10.4); add(kit.well({}), 6.6, -5.6); add(kit.yardJunk({}), 30.4, -13); add(kit.bougainvillea({ h: 3.4, w: 2.6 }), 30.9, -1.1); add(kit.stoneLantern({}), 12.2, -12.6)
     add(kit.camelliaTree({ s: .9 }), 22.7, -11.6); add(kit.camelliaTree({ s: .7, seed: 4 }), 6, -9.4)
     const M = kit.mergeStatic(L, { chunk: 22 }); ctx.add(M, 0, 0, 0, 1, { y: 0 }); kit.addPlatforms(ctx, M)
     const gate = kit.gateHouse({ w: 4.2, h: 4, text: '杨家染坊' }); ctx.add(gate, 9, 0, 0, 1, { occluder: true })
@@ -92,7 +93,7 @@ const def = {
     if (S.cloths?.length) ctx.interact({ id: 'mycloth', x: 18.6, z: -6.7, r: 1.4, label: '看看', name: '晾着的布' })
     // ── 人 ──
     const N = o => ctx.npc(o)
-    if (cur !== 'ranfang_dusk' || after()) { const s = N({ id: 'sufen', char: 'sufen', name: '素芬', ...(after() ? { x: 18.3, z: -7.3, face: 's' } : { x: 15.45, z: -9, face: 'w' }) }); if (!after()) s.setIdle('work') } else { const s = N({ id: 'sufen', char: 'sufen', name: '素芬', ...P.threshold, solid: false }); s.play('sit', { loop: true, seat: .3 }) }
+    if (cur !== 'ranfang_dusk' || after()) { const s = N({ id: 'sufen', char: 'sufen', name: '素芬', ...(after() ? { x: 18.3, z: -7.3, face: 's' } : { x: 14.75, z: -9.1, y: .16, face: 'w', solid: false }) }); if (!after()) { s.setIdle('vat'); const u = ctx.onUpdate(() => { if (Math.hypot(s.x - 14.75, s.z + 9.1) > .12) { s.yOff = 0; s.setIdle('work'); u?.() } }) } }   /* 离开缸边就不再伸着手 */ else { const s = N({ id: 'sufen', char: 'sufen', name: '素芬', ...P.threshold, solid: false }); s.play('sit', { loop: true, seat: .3 }) }
     N({ id: '二叔', char: 'duansanye', name: '二叔', x: -20, z: 2, face: 's' }); const cook = N({ id: 'cook', char: 'villager2', x: -27.6, z: .55, face: 's', talk: false }); cook.setIdle('work')
     const q1 = N({ id: 'q1', char: 'tourist2', x: -26.3, z: 2.1, face: 'w', talk: false }), q2 = N({ id: 'q2', char: 'tourist4', x: -25.4, z: 2.3, face: 'w', talk: false }), v1 = N({ id: 'v1', char: 'villager4', x: -10, z: 4.6, talk: false }), v2 = N({ id: 'v2', char: 'villager1', x: 20, z: 4.4, talk: false }); q2.setIdle('phone')
     stroll(ctx, v1, [[-22, 4.6, .5], [3, 4.8, 1]]); stroll(ctx, v2, [[31, 4.5, 1], [12.4, 3.2, 2, 'n']], { speed: .9 }); murmurs(ctx, 'bark_xizhou', [q1, q2, v1]); murmurs(ctx, 'bark_zhoucheng', [v2])
@@ -129,20 +130,27 @@ const def = {
   },
 
   calls: {
-    ...touchCalls,
-    xizhou_cast: g => { g.eng.npcs.get('q1')?.teleport(-25.6, 1.9, 'w'); g.eng.npcs.get('q2')?.teleport(-24.7, 2.1, 'w'); place(g, { zhouyi: [-27.2, 3.5, 'w'], xiaoman: [-28.5, 3.3, 'e'], ayun: [-25.8, 3.7, 'w'] }, { x: -26.9, z: 3.5, dist: 14.5 }) },
+    ...handCalls, ...touchCalls,
+    xizhou_cast: g => { g.eng.npcs.get('q1')?.teleport(-25.6, 1.9, 'w'); g.eng.npcs.get('q2')?.teleport(-24.7, 2.1, 'w'); place(g, { zhouyi: [-27.2, 3.5, 'w'], xiaoman: [-28.5, 3.3, 'e'], ayun: [-25.8, 3.7, 'w'] }, { x: -26.9, z: 3.5, dist: 14.5 }); pocketLetter(g, true) },
+    /** 往「那儿」又放了一样：pear 半个梨 / bowl 一碗饭 */
+    desk_add: (g, what) => { if (deskBits?.[what]) deskBits[what].visible = true },
+    /** 信从围裙口袋里拿出来了 */
+    pocket_out: g => pocketLetter(g, false),
     ducks: g => { g.eng.npcs.get('v1')?.teleport(-19, 4.8, 'w'); place(g, { zhouyi: [-9.6, 4.5, 's'], xiaoman: [-8.3, 4.4, 's'], ayun: [-6.6, 4.3, 's'] }, { x: -8.6, z: 4.4, dist: 13 }) },
     yard_cast: async g => { await g.ui.fade('out', .4); place(g, { zhouyi: [13.2, -6.5, 'n'], xiaoman: [15.2, -6.9, 'n'], ayun: [17.6, -6.3, 'w'] }, { x: 15.2, z: -7.4, dist: 15 }) },
-    chair: async g => { const T = stagecraft(g), a = g.stage.find('luozong'), c = g.eng.ctx.kit.chair({}); if (a && !T.fast) { await Promise.race([a.moveTo(19.7, -4.4), T.wait(3)]) } g.eng.ctx.add(c, 18.9, -5.0, -.3, 1, { collide: false }); T.sfx('step_wood', { vol: .6 }); a?.play('bow', {}); await T.wait(.6) },
+    chair: g => carryChair(g),
     burn_jiama: g => burnJiama(g, { x: 15.2, z: -7.6 }),
     dusk_cast: g => { roof.userData.force = true; place(g, { zhouyi: [14.9, -11.1, 'e'], xiaoman: [15.9, -11.0, 'e'], ayun: [19.6, -11, 'w'] }, { x: HX, z: HZ + 2.6, dist: 12.5 }) },
     sufen_in: async g => { const s = g.stage.find('sufen'); if (!s) return; s.unhold(); s.yOff = 0; await g.stage.move('sufen', ['@inroom', 'walk']); s.play('work', { loop: true }) },
     cabinet_open: async g => { g.stage.move('zhouyi', [String(HX - 3.1), String(HZ + .4), 'walk']); g.stage.find('sufen')?.unhold(); await cabinetOpen(g, cab, { x: HX - .2, z: HZ - .9 }) },
     color_drain: async g => { datesOff(); const T = stagecraft(g); wet?.removeFromParent(); g.stage.move('zhouyi', ['@vat', 'walk']); colorDrain(g); T.cam({ x: 14.6, z: -8.4 }, { dist: 14, time: 3.2 }); await T.wait(2.4) },
     /** 素芬把今天的布头挂上绳子 */
-    hang_wet: async g => { const T = stagecraft(g); await Promise.all([g.stage.move('sufen', ['@rope', 'walk']), g.stage.move('xiaoman', ['@rope2', 'walk']), g.stage.move('ayun', ['20', '-7.4', 'walk'])]); const a = g.stage.find('sufen'); a?.play('give', {}); await T.wait(.7); wet = rag(g.eng.ctx, { base: '#3f97e2', plain: true, s: 20 }, .85); g.eng.ctx.add(wet, 17.4, -7.75, 0, 1, { y: 1.98, collide: false }); T.sfx('cloth'); roof.userData.force = false },
+    hang_wet: async g => { const T = stagecraft(g); await Promise.all([g.stage.move('sufen', ['@rope', 'walk']), g.stage.move('xiaoman', ['@rope2', 'walk']), g.stage.move('ayun', ['20', '-7.4', 'walk'])]); const a = g.stage.find('sufen'); handCalls.hand(g, 'sufen', 'cloth', 1.3); await T.wait(.7); wet = rag(g.eng.ctx, { base: '#3f97e2', plain: true, s: 20 }, .85); g.eng.ctx.add(wet, 17.4, -7.75, 0, 1, { y: 1.98, collide: false }); T.sfx('cloth'); roof.userData.force = false },
     color_returns: g => { setTimeout(() => swap?.(), g.opts.fast ? 0 : 5200); return colorReturns(g, { x: 17.4, y: 1.6, z: -7.75 }, [{ x: 22.7, y: 2.4, z: -11.2, c: '#e0433a' }, { x: 13.2, y: 1, z: -12, c: '#e0433a' }, { x: 21, y: 1, z: -12, c: '#f2b8c6' }, { x: 6, y: 2, z: -9, c: '#e0433a' }, { x: 9, y: 2.6, z: -.5, c: '#e85f96' }]) },
     tie_cast: async g => { await g.ui.fade('out', .4); place(g, { zhouyi: [15.7, -6.9, 'e'], xiaoman: [11.7, -6.3, 'w'], ayun: [19.4, -6.2, 'w'], sufen: [17, -7.0, 'w'] }, { x: 15.4, z: -7.2, dist: 13.5 }); await g.ui.fade('in', .6) },
+    /** 素芬在小缸的缸沿上坐下 / 站起来 */
+    vat_sit: g => { const s = g.stage.find('sufen'); if (!s) return; s.teleport(14.02, -8.72, .5); s.play('sit', { loop: true, seat: .6 }) },
+    vat_up: g => { const s = g.stage.find('sufen'); if (!s) return; s.unhold(); s.teleport(13.75, -8.3, .5) },
     /** 他扎的那块布，举在大家眼前 */
     tie_show: g => { tieOff(); const c = S.cloths?.at(-1); if (!c || g.opts.fast) return; const cv = paintCloth(c, 384), w = Math.min(innerWidth * .62, innerHeight * .4); cv.style.cssText = `position:absolute;left:50%;top:calc(8vh + var(--st,0px));width:${w}px;height:${w}px;margin-left:${-w / 2}px;z-index:13;pointer-events:none;transform:rotate(-2deg);box-shadow:0 12px 26px rgba(20,10,4,.5);transition:opacity .6s,transform .8s`; g.ui.root.append(cv); shown = cv },
     tie_hide: g => { tieOff(); reline(g) },
@@ -157,6 +165,67 @@ const def = {
 export default def
 
 // ───────── 演出小工具 ─────────
+/** 竹椅：座高 .42，面朝 +z。平时靠在南墙根 */
+const CHAIR0 = [17.6, -.95, Math.PI], CHAIR1 = [19.06, -4.72]
+function bambooChair() {
+  const A = '#b7b05a', B = '#7d7a38', C = '#d2cb86', L = [], rod = (r, h, p, rot, c = A) => L.push([GEO.cyl(r, r, h, 8), c, { p, r: rot }]), knot = (r, p, rot) => L.push([GEO.cyl(r * 1.18, r * 1.18, .014, 8), B, { p, r: rot }]), X = [0, 0, Math.PI / 2], Z = [Math.PI / 2, 0, 0]
+  for (const s of [-1, 1]) {
+    rod(.021, .43, [s * .19, .215, .18]); rod(.021, .92, [s * .19, .458, -.205], [-.06, 0, 0]); for (const y of [.13, .3]) { knot(.021, [s * .19, y, .18]); knot(.021, [s * .19, y, -.186], [-.06, 0, 0]) } knot(.021, [s * .19, .66, -.217], [-.06, 0, 0])
+    rod(.017, .4, [s * .19, .405, -.005], Z); rod(.012, .38, [s * .19, .17, -.005], Z)
+  }
+  for (const z of [.18, -.19]) { rod(.019, .42, [0, .405, z], X); rod(.012, .38, [0, z > 0 ? .19 : .15, z], X) }
+  for (let i = 0; i < 11; i++) rod(.0165, .39, [0, .424, .165 - i * .033], X, i % 3 ? C : '#c2ba6c')                        // 竹条椅面
+  rod(.021, .44, [0, .905, -.232], X); rod(.014, .38, [0, .6, -.213], X); for (let i = -3; i <= 3; i++) rod(.0105, .3, [i * .046, .755, -.222], [-.06, 0, 0], i % 2 ? C : A)
+  return lump(L, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55 }))
+}
+/** 罗总走到墙边，端起竹椅走回来放下，掏手帕擦一遍椅面，再把椅子转向阿云 */
+async function carryChair(g) {
+  const T = stagecraft(g), a = g.stage.find('luozong'), c = bchair; if (!c) return
+  const map = g.eng.mapRoot, root = c.parent, y1 = g.eng.nav.heightAt(CHAIR1[0], CHAIR1[1]), rest = () => { if (c.parent !== root) root.attach(c); c.position.set(CHAIR1[0], y1, CHAIR1[1]); c.rotation.set(0, -.45, 0) }
+  if (!a?.char || T.fast) return rest()
+  const ch = a.char, old = ch.hook, go = async (x, z, o, sec) => { if (await Promise.race([a.moveTo(x, z, o), T.wait(sec).then(() => 0)]) !== true && g.eng.mapRoot === map) a.teleport(x, z) }
+  c.rotation.reorder('YXZ')
+  let grip = 0, lean = 0, wipe = 0, t = 0
+  // 只管上半身：grip 两手端着椅子；lean 弯腰；wipe 右手攥着手帕在椅面上来回
+  ch.hook = (P, dt, cl) => { old?.(P, dt, cl); t += dt; const L = (k, v, w) => { P[k] += (v - P[k]) * w }
+    P.hrx += (9 + 9 * wipe) * lean; P.sx += (15 + 8 * wipe) * lean; P.cx += (13 + 6 * wipe) * lean; P.nx += (6 - 10 * wipe) * lean; P.hz -= .03 * lean; P.hy -= .045 * wipe
+    for (const s of 'LR') { L('k' + s, 1, grip); L('t' + s + 'x', .165, grip); L('t' + s + 'y', -.035 - .05 * lean, grip); L('t' + s + 'z', .215, grip); L('p' + s + 'x', .8, grip); L('p' + s + 'y', -.7, grip); L('p' + s + 'z', -.3, grip); L('g' + s, 50, grip) }
+    if (wipe) { L('kR', 1, wipe); L('tRx', -.015 + .055 * Math.sin(t * 9), wipe); L('tRy', .005 + .02 * Math.cos(t * 4.5), wipe); L('tRz', .262, wipe); L('pRx', .9, wipe); L('pRy', -.3, wipe); L('pRz', -.4, wipe); L('gR', 24, wipe) } }
+  try {
+    T.cam({ x: 17.7, z: -3.9 }, { dist: 12, time: 1.3 })
+    await go(CHAIR0[0], CHAIR0[1] - .56, { speed: 2.9 }, 4); a.face('s'); a.play('idle', { loop: true })
+    await T.tween(.35, k => { lean = k; grip = k }); T.sfx('step_wood', { vol: .35 })
+    a.obj.attach(c); const p0 = c.position.clone(), r0 = c.rotation.y, turn = Math.atan2(Math.sin(Math.PI - r0), Math.cos(Math.PI - r0))
+    await T.tween(.4, k => { lean = 1 - k; c.position.set(p0.x * (1 - k), p0.y + (.36 - p0.y) * k, p0.z + (.43 - p0.z) * k); c.rotation.set(.12 * k, r0 + turn * k, 0) })
+    a.unhold(); T.cam({ x: 18, z: -5.4 }, { dist: 11, time: 1.8 })
+    await go(CHAIR1[0] + .46, CHAIR1[1], { speed: 2.3 }, 5); a.face('w'); a.play('idle', { loop: true }); await T.wait(.35)
+    root.attach(c); const q = c.position.clone(), ry = c.rotation.y, rx = c.rotation.x
+    await T.tween(.4, k => { lean = k; c.position.set(q.x + (CHAIR1[0] - q.x) * k, q.y + (y1 - q.y) * k, q.z + (CHAIR1[1] - q.z) * k); c.rotation.set(rx * (1 - k), ry, 0) }); T.sfx('step_wood', { vol: .6 })
+    await T.tween(.3, k => { grip = 1 - k; lean = 1 - .7 * k })
+    handCalls.hand(g, 'luozong', 'white', 2.6, 'keep'); await T.tween(.3, k => { wipe = k; lean = .3 + .7 * k }); T.sfx('cloth', { vol: .35 })
+    await T.wait(.8); T.sfx('cloth', { vol: .25 }); await T.wait(.7); await T.tween(.35, k => { wipe = 1 - k; lean = 1 - k }); handCalls.hand_off(g, 'luozong')
+    const r1 = c.rotation.y, d = Math.atan2(Math.sin(-.45 - r1), Math.cos(-.45 - r1)); await T.tween(.35, k => { c.rotation.y = r1 + d * k }); T.sfx('step_wood', { vol: .35 })
+  } finally { ch.hook = old; a.unhold(); rest() }
+}
+/** 「那儿」桌上的东西：半个馒头、一盒没拆的护手霜、手机、去年的日历；梨和饭是后来放上去的 */
+function deskThings(ctx) {
+  const X = 19.7, Z = -9.4, Y = .745, at = (parts, dx, dz, r = 0) => { const m = lump(parts); ctx.add(m, X + dx, Z + dz, r, 1, { y: Y, collide: false }); return m }
+  at([[GEO.ball(.075, 12), '#fbf5e6', { p: [0, .035, 0], s: [1, .72, .8] }], [GEO.cyl(.1, .07, .018, 16), '#dfe6e8', { p: [0, .006, 0] }]], -.56, .2)
+  at([[GEO.box(.17, .07, .07), '#7fb58a', { p: [0, .035, 0] }], [GEO.box(.1, .072, .072), '#f6f3ea', { p: [0, .035, 0] }]], -.52, -.16, .3)
+  at([[GEO.box(.1, .014, .19), '#23262c', { p: [0, .02, 0] }], [GEO.box(.086, .004, .17), '#8fd0ff', { p: [0, .029, 0] }]], .28, .24, -.25)
+  at([[GEO.box(.24, .2, .02), '#f7f1e2', { p: [0, .11, 0], r: [-.28, 0, 0] }], [GEO.box(.24, .05, .024), '#c8402f', { p: [0, .195, -.025], r: [-.28, 0, 0] }]], .6, -.2, -.2)
+  const on = !!S.flags.c2_sufen && !after()
+  const pear = at([[GEO.ball(.055, 10), '#d9c25a', { p: [0, .035, 0], s: [1, .7, 1] }], [GEO.ball(.034, 8), '#d9c25a', { p: [.055, .028, 0], s: [1, .8, 1] }], [GEO.cyl(.04, .04, .006, 12), '#f8f1d2', { p: [0, .068, 0] }]], -.3, .28)
+  const bowl = at([[GEO.cyl(.11, .06, .085, 16), '#e9e2cf', { p: [0, .045, 0] }], [GEO.ball(.098, 12), '#fdfaf0', { p: [0, .085, 0], s: [1, .55, 1] }], [GEO.box(.09, .03, .05), '#6f9a4a', { p: [.02, .135, .01] }], [GEO.cyl(.005, .005, .26, 5), '#8a5a34', { p: [.06, .12, .05], r: [0, .4, 1.35] }]], .52, .2)
+  pear.visible = bowl.visible = on; return { pear, bowl }
+}
+/** 小满围裙口袋里露出来的信封角（这场戏完了自己收走） */
+let corner = null
+function pocketLetter(g, on) {
+  corner?.off(); corner = null; const c = on && g.stage.find('xiaoman')?.char; if (!c) return
+  const m = lump([[GEO.box(.1, .085, .008), '#e9dcc0', { r: [-.12, .1, .3] }]]); m.position.set(.06, .03, .125); c.attach?.('hips', m)
+  const un = g.eng.onUpdate(() => { if (!g.story.running) corner?.off() }); corner = { off() { un(); m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); corner = null } }
+}
 /** 一次摆好几个人；cam 给了就把镜头也放过去 */
 function place(g, who, cam) {
   const e = g.eng; if (who.zhouyi) { const [x, z, f] = who.zhouyi; e.player.unhold?.(); e.player.yOff = 0; e.player.teleport(x, z, f) }
