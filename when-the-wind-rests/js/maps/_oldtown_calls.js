@@ -64,7 +64,7 @@ let tiny = []
 async function tinyPeople(game) {
   const eng = game.eng, x0 = 22.6, z0 = .1, y0 = eng.nav.heightAt(x0, z0) + .47; tiny = []
   eng.setGrade({ saturation: 1.5, warmth: .1 }, 1); cam({ x: x0, z: z0 + .2, y: y0 - .45 }, { dist: 5.2, time: 1.6, horizon: 0 })
-  for (let i = 0; i < 7; i++) { const c = createChar(i % 3 ? 'zhouyi' : 'xiaolin', { variant: 'work' }), g = new THREE.Group(); g.add(c.obj); g.scale.setScalar(.001); g.position.set(x0 + (i - 3) * .115, y0, z0 + .2 - Math.abs(i - 3) * .035); eng.mapRoot.add(g); tiny.push({ c, g }) }
+  for (let i = 0; i < 7; i++) { const c = createChar('worker' + (i % 4 + 1), { palette: i >> 2 }), g = new THREE.Group(); g.add(c.obj); g.scale.setScalar(.001); g.position.set(x0 + (i - 3) * .115, y0, z0 + .2 - Math.abs(i - 3) * .035); eng.mapRoot.add(g); tiny.push({ c, g }) }
   const off = eng.onUpdate(dt => tiny.forEach(t => t.c.update(dt))); tiny.off = off; eng.on && void 0
   for (const [i, t] of tiny.entries()) { sfx('ui_move', { rate: 1.5 + i * .06 }); tween(.35, k => t.g.scale.setScalar(.17 * (k + Math.sin(k * 3.14) * .3))); await tween(.12, null) }
   await tween(.5, null); tiny.forEach((t, i) => t.c.play(i === 3 ? 'talk' : 'nod', { loop: true }))

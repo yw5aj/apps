@@ -52,7 +52,7 @@ const def = {
     // 停着的车
     if (!first() && cur !== 'leave') { ctx.interact({ id: 'trike', x: X1, z: roadZ(X1) - 1.2, r: 2.1, h: .9, y: 1.7, label: '上车', name: '风火轮' }); ctx.collider(X1, roadZ(X1) - 1.2, 2.8, 1.25) }
     // 人
-    ctx.npc({ id: '李大爷', char: 'villager1', x: -10.7, z: -5.1, face: 'e', name: '李大爷', solid: false }).play('sit', { loop: true, seat: .42 }); ctx.npc({ id: '张大爷', char: 'villager3', x: -8.5, z: -5.3, face: 'w', name: '张大爷', solid: false }).play('sit', { loop: true, seat: .42 }); for (const n of ['李大爷', '张大爷']) eng.npcs.get(n)._keep = true
+    ctx.npc({ id: '李大爷', char: 'villager4', x: -10.7, z: -5.1, face: 'e', name: '李大爷', solid: false }).play('sit', { loop: true, seat: .42 }); ctx.npc({ id: '张大爷', char: 'villager3', x: -8.5, z: -5.3, face: 'w', name: '张大爷', solid: false }).play('sit', { loop: true, seat: .42 }); for (const n of ['李大爷', '张大爷']) eng.npcs.get(n)._keep = true
     if (cur !== 'leave') { const a = ctx.npc({ id: 'yk1', char: 'tourist2', x: 13, z: 1.3, talk: false }), b = ctx.npc({ id: 'yk2', char: 'tourist4', x: 3, z: -8, face: 'n', talk: false }); stroll(ctx, a, [[-18, 1.5, .2], [22, 1.2, 1]], { speed: 1.5 }); b.setIdle('phone'); murmurs(ctx, 'bark_pier', [a, b]) }
     if (S.flags.side_chess_b) ctx.add(kit.strawStool({}), -9.5, -4.1)
     ctx.bench({ id: 'dashu', x: 9.4, z: -7.5, face: 'n', view: { pull: 1, x: 7, z: -8.5, dist: 17 } })

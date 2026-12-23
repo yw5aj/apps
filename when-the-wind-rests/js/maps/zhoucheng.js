@@ -98,7 +98,7 @@ const def = {
     const q1 = N({ id: 'q1', char: 'tourist2', x: -26.3, z: 2.1, face: 'w', talk: false }), q2 = N({ id: 'q2', char: 'tourist4', x: -25.4, z: 2.3, face: 'w', talk: false }), v1 = N({ id: 'v1', char: 'villager4', x: -10, z: 4.6, talk: false }), v2 = N({ id: 'v2', char: 'villager1', x: 20, z: 4.4, talk: false }); q2.setIdle('phone')
     stroll(ctx, v1, [[-22, 4.6, .5], [3, 4.8, 1]]); stroll(ctx, v2, [[31, 4.5, 1], [12.4, 3.2, 2, 'n']], { speed: .9 }); murmurs(ctx, 'bark_xizhou', [q1, q2, v1]); murmurs(ctx, 'bark_zhoucheng', [v2])
     if (S.flags.c2_xizhou && !dusk() || S.flags.c2_done) { // 婚纱照
-      N({ id: '摄影师', char: 'tourist3', name: '摄影师', x: -12.2, z: 2.4, face: 'n' }).setIdle('phone'); N({ id: '新郎', char: 'tourist4', name: '新郎', x: -12.9, z: .9, face: 'e', talk: false }); const b = N({ id: '新娘', char: 'tourist1', name: '新娘', x: -11.7, z: .9, face: 'w', talk: false }); b.char.attach('head', veil(kit)) }
+      N({ id: '摄影师', char: 'tourist3', name: '摄影师', x: -12.2, z: 2.4, face: 'n' }).setIdle('phone'); N({ id: '新郎', char: 'tourist2', opts: { palette: 3 }, name: '新郎', x: -12.9, z: .9, face: 'e', talk: false }); const b = N({ id: '新娘', char: 'tourist1', name: '新娘', x: -11.7, z: .9, face: 'w', talk: false }); b.char.attach('head', veil(kit)) }
     N({ id: 'cat_landian', char: 'cat', opts: { color: 'blue' }, x: 10.9, z: -6.5, face: 's' }); N({ id: 'cat_daoshu', char: 'cat', opts: { color: 'tortie' }, x: -11.6, z: -6.3, face: 'n' })
     if (S.ch === 2) skit(ctx, 'skit_name', 'xiaoman', -14, 4, 2.4, 'c2_xizhou && !c2_sufen')
     // 鸭子：路边的小水塘

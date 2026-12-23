@@ -89,10 +89,10 @@ export function populate(ctx, { m, night, put, Y }) {
   if (m === 'noon' || m === 'dusk' || m === 'after') {
     walker('tourist1', [[24, 4], [14, 3.4], [2, 3.6], [10, 4.2]]); walker('tourist2', [[-13, 3], [-3, 3.4], [6, 2.9], [-6, 3.8]], { speed: 1.35 }); walker('tourist3', [[20, 5], [27, 5.4], [31, 1]]); walker('villager1', [[-20, 3.8], [-28, 2.5], [-14, 3.9]], { opts: { palette: 0 } })
     walker('child1', [[9, 4.2], [18.6, 3.2], [22, 5.6]], { speed: 2, pause: 1 }); walker('villager3', [[-23, -13.4], [-14, -13.2], [-3, -13.6]])
-    extra('tourist2', 5.4, 1.4, 'n', { idle: 'listen' }); extra('tourist4', .9, 1.5, 'n', { idle: 'phone' })
+    extra('tourist2', 5.4, 1.4, 'n', { idle: 'listen', opts: { palette: 2 } }); extra('tourist4', .9, 1.5, 'n', { idle: 'phone', opts: { palette: 3 } })
   } else if (busy) {
     walker('villager1', [[-25, 1], [-29.5, .8], [-32, -2.6], [-29, -3.2]], { speed: 1 }); walker('villager2', [[-32, 3], [-26, 2.6], [-23.4, -6]]); walker('villager4', [[-28.6, 3.4], [-24.4, 3], [-19, 3.4]]); walker('tourist2', [[-18, 2.8], [-26, 3.6], [-31, 1.2]])
-    extra('villager3', -28.4, -.7, 'n', { idle: 'point' }); extra('villager1', -31.3, .4, 'n', { idle: 'think' }); extra('villager2', -32.2, -3.1, 'n', { idle: 'pickup' }); walker('tourist1', [[10, 3.4], [24, 3], [18, 5]])
+    extra('villager3', -28.4, -.7, 'n', { idle: 'point' }); extra('villager1', -31.3, .4, 'n', { idle: 'think', opts: { palette: 3 } }); extra('villager2', -32.2, -3.1, 'n', { idle: 'pickup', opts: { palette: 0 } }); walker('tourist1', [[10, 3.4], [24, 3], [18, 5]])
   } else if (still) {
     walker('tourist1', [[13, 3.2], [2, 3.6], [8, 4.2]], { speed: .85 }); walker('tourist3', [[-12, 3.4], [-3, 3.8], [-18, 3.2]], { speed: .85 }); extra('tourist2', 20, 3.6, 'w', { idle: 'phone' }); extra('tourist4', 24, 4.4, 'w', { idle: 'idle' })
   } else if (m === 'leave') { walker('villager1', [[20, 4.6], [6, 3.4]]); walker('villager4', [[31, 5], [22, 6]]) }

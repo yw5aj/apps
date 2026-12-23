@@ -8,7 +8,7 @@ import { CLIPS } from './clips.js';
 import { Cat, Cormorant, Shiluozi, CAT_COLORS, CAT_COLOR_IDS, BEAST_CLIPS } from './beasts.js';
 
 const SPECIAL = { cat: (id, o) => new Cat(o), cormorant: (id, o) => new Cormorant(o), shiluozi: (id, o) => new Shiluozi(o) }; 
-export const CHAR_IDS = ['zhouyi', 'xiaoman', 'ayun', 'anai', 'luozong', 'duansanye', 'sufen', 'akun', 'luyiming', 'dapeng', 'xiaolin', 'monk', 'tourist1', 'tourist2', 'tourist3', 'tourist4', 'villager1', 'villager2', 'villager3', 'villager4', 'child1', 'child2', 'shiluozi', 'cormorant', 'cat'];
+export const CHAR_IDS = ['zhouyi', 'xiaoman', 'ayun', 'anai', 'luozong', 'duansanye', 'sufen', 'akun', 'luyiming', 'dapeng', 'xiaolin', 'monk', 'tourist1', 'tourist2', 'tourist3', 'tourist4', 'villager1', 'villager2', 'villager3', 'villager4', 'child1', 'child2', 'worker1', 'worker2', 'worker3', 'worker4', 'rider', 'rider2', 'shiluozi', 'cormorant', 'cat'];
 export function createChar(id, opts = {}) { return SPECIAL[id] ? SPECIAL[id](id, opts) : new Human(id, opts); }
 export const preload = ids => Promise.all((ids || CHAR_IDS).map(id => load(id)));
 /** 引擎每帧调一次：全局风（影响头发、裙摆、飘带）。不调则保持微风 */

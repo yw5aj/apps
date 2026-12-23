@@ -28,7 +28,7 @@ export class CharBase {
   fileOf(id) { return id; }
   makeMesh(d, recolor, hide) {
     const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aCol', 'aMat', 'skinIndex', 'skinWeight']) g.setAttribute(k, d.attr[k]); g.setIndex(d.indexFor(hide)); g.boundingSphere = new THREE.Sphere(new V3(0, .75, 0), 1.5);
-    let ft = null; if (d.face) { this.faceCv = new (this.FaceCls || Face)({ ...d.head.face, ...(this.faceOver || {}) }, /^(tourist|villager|child|monk)/.test(this.id)); ft = this.faceCv.tex; }
+    let ft = null; if (d.face) { this.faceCv = new (this.FaceCls || Face)({ ...d.head.face, ...(this.faceOver || {}) }, /^(tourist|villager|child|monk|worker|rider)/.test(this.id)); ft = this.faceCv.tex; }
     const M = this.mats = makeMaterials(d.head, ft, recolor); if (this.faceCv && M.face) this.faceCv.onTex = t => { M.face.map = t; }; const m = this.mesh = new THREE.SkinnedMesh(g, M.body); m.castShadow = m.receiveShadow = true; m.boundingSphere = g.boundingSphere.clone(); m.bind(this.rig.skeleton, new THREE.Matrix4()); this.inner.add(m);
     // 精简版：geos[1] 远看时换上；geos[2] 给影子和倒影的替身（engine/lod.js 的图层约定：4=只进主画面，2/3=只进影子/倒影）
     this.geos = [g]; for (let i = 1; i < (d.levels || 1); i++) { const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(d.indexFor(hide, i)); q.boundingSphere = g.boundingSphere; this.geos.push(q); }

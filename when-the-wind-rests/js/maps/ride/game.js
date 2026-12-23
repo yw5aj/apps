@@ -68,9 +68,9 @@ export function createRide(ctx) {
   /** 路人第一次开跑才造，省内存 */
   function folks() {
     if (people) return people
-    const mk = (id, char) => { const a = ctx.npc({ id: 'ride_' + id, char, x: X0, z: -3, talk: false, solid: false }); a.visible = false; a.blob = .4; return a }
+    const mk = (id, char, palette = 0) => { const a = ctx.npc({ id: 'ride_' + id, char, opts: { palette }, x: X0, z: -3, talk: false, solid: false }); a.visible = false; a.blob = .4; return a }
     const selves = ['tourist1', 'tourist3'].map((c, i) => { const a = mk('self' + i, c); a.char.attach('handR', K.selfie(kit)); return a })
-    const stu = ['tourist2', 'child1', 'tourist4', 'child2', 'tourist2'].map((c, i) => { const a = mk('stu' + i, c), b = kit.bicycle({ seed: i, color: ['#c8402f', '#3f86b8', '#e0a83a', '#5d7a52', '#7a5a9a'][i] }); b.visible = false; root.add(b); return { a, b } })
+    const stu = ['tourist2', 'child1', 'tourist4', 'child2', 'tourist2'].map((c, i) => { const a = mk('stu' + i, c, i > 3 ? 1 : 0), b = kit.bicycle({ seed: i, color: ['#c8402f', '#3f86b8', '#e0a83a', '#5d7a52', '#7a5a9a'][i] }); b.visible = false; root.add(b); return { a, b } })
     return people = { selves, stu }
   }
 
