@@ -142,7 +142,7 @@ const def = {
     burn_jiama: g => burnJiama(g, { x: 15.2, z: -7.6 }),
     dusk_cast: g => { roof.userData.force = true; place(g, { zhouyi: [14.9, -11.1, 'e'], xiaoman: [15.9, -11.0, 'e'], ayun: [19.6, -11, 'w'] }, { x: HX, z: HZ + 2.6, dist: 12.5 }) },
     sufen_in: async g => { const s = g.stage.find('sufen'); if (!s) return; s.unhold(); s.yOff = 0; await g.stage.move('sufen', ['@inroom', 'walk']); s.play('work', { loop: true }) },
-    cabinet_open: async g => { g.stage.move('zhouyi', [String(HX - 3.1), String(HZ + .4), 'walk']); g.stage.find('sufen')?.unhold(); await cabinetOpen(g, cab, { x: HX - .2, z: HZ - .9 }) },
+    cabinet_open: async g => { g.stage.move('zhouyi', [String(HX + 2), String(HZ + .7), 'walk']).then(() => g.stage.find('zhouyi')?.face(-2.6)); g.stage.find('sufen')?.unhold(); await cabinetOpen(g, cab, { x: HX - .2, z: HZ - .9 }) },
     color_drain: async g => { datesOff(); const T = stagecraft(g); wet?.removeFromParent(); g.stage.move('zhouyi', ['@vat', 'walk']); colorDrain(g); T.cam({ x: 14.6, z: -8.4 }, { dist: 14, time: 3.2 }); await T.wait(2.4) },
     /** 素芬把今天的布头挂上绳子 */
     hang_wet: async g => { const T = stagecraft(g); await Promise.all([g.stage.move('sufen', ['@rope', 'walk']), g.stage.move('xiaoman', ['@rope2', 'walk']), g.stage.move('ayun', ['20', '-7.4', 'walk'])]); const a = g.stage.find('sufen'); handCalls.hand(g, 'sufen', 'cloth', 1.3); await T.wait(.7); wet = rag(g.eng.ctx, { base: '#3f97e2', plain: true, s: 20 }, .85); g.eng.ctx.add(wet, 17.4, -7.75, 0, 1, { y: 1.98, collide: false }); T.sfx('cloth'); roof.userData.force = false },
@@ -248,6 +248,7 @@ function hall(ctx) {
   for (const x of [-W / 2 + .25, -1.85, 1.85, W / 2 - .25]) { kit.columnP(c, x, D / 2 - .1, H, { y: FY, color: '#7a3b26', r: .12 }); c.hit('circle', x, D / 2 - .1, .16) }
   // 两边的格子门折到柱子旁，中间敞着
   for (const s of [-1, 1]) for (const k of [0, 1]) c.at([s * (2.1 + k * .62), FY, D / 2 - .2 - k * .02], [0, s * (.25 + k * .1), 0], () => { c.box(.58, 2.3, .06, { c: '#7d4a2e', l: 'wood', bev: .01 }); for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) c.box(.12, .2, .07, { p: [(i - 1) * .16, 1 + j * .24, 0], c: '#f0e2bf', g: .7, e: .05, bev: 0 }) })
+  for (const s of [-1, 1]) c.hit('box', s * 2.42, D / 2 - .21, 1.2, .24)                                   // 折起来的格子门也是实的，人得从中间走
   c.box(.5, .42, .5, { p: [3.7, FY, .9], c: '#8a5c38', l: 'wood' }); c.box(1.1, .75, .5, { p: [-3.7, FY, 1], c: '#7d4a2e', l: 'wood' }); kit.potP(c, { p: [-3.7, FY + .75, 1], s: .8, kind: 'orchid' }); c.light(0, 2.7, .6, '#ffb765', 1.5, 7); kit.lanternP(c, { p: [-3, H + .1, .7], s: .8, drop: .3, color: '#f0c46a' })
   const b = c.build('hall'); ctx.add(b, HX, HZ, 0, 1, { y: 0 }); kit.addPlatforms(ctx, b)
   const r = new kit.Clay(32); r.box(W, .3, .2, { p: [0, FY + H - .55, D / 2 - .1], c: '#7a3b26', l: 'wood' }); for (let i = 0; i < 22; i++) r.box(.03, .34, .05, { p: [(i / 21 - .5) * (W - .4), FY + H - .9, D / 2 - .1], c: '#8a5c38', bev: 0 }); r.box(W, .05, .08, { p: [0, FY + H - .92, D / 2 - .1], c: '#8a5c38', l: 'wood' }); kit.gableRoofP(r, { w: W, d: D, y: FY + H, rise: 1.6 }); kit.boardP(r, '染', { p: [0, FY + H - .35, D / 2 + .1], w: .8, h: .62, style: 'dark' })

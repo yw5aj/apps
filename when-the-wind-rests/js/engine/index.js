@@ -1,4 +1,5 @@
 // 引擎入口。用法见 docs/TECH.md 第 1 节。
+import { addSolids } from '../maps/_solids.js'
 import { grab } from '../net.js'
 import * as THREE from 'three'
 import { ENV, E, bend, unbend, clamp, lerp, damp, smooth, rngOf } from './globals.js'
@@ -196,7 +197,7 @@ class Engine extends Emitter {
     this.cam.config({ ...map.camera, ...(map.indoor && map.camera?.vista === undefined ? { vista: 0 } : {}) })
     if (map.bounds !== null) { const b = map.bounds || { x0: this.nav.x0 + 6, x1: this.nav.x1 - 6, z0: this.nav.z0 + 3, z1: this.nav.z1 - 4 }; this.cam.setBounds(b) } else this.cam.setBounds(null)
     const ctx = this.ctx = this._ctx(map, root)
-    log.pre = performance.now() - t0; await map.build?.(ctx); log.build = performance.now() - t0 - log.pre
+    log.pre = performance.now() - t0; await map.build?.(ctx); addSolids(this.nav, map.id); log.build = performance.now() - t0 - log.pre
     if (token !== this._tok) { this._disposeTree(root); root.removeFromParent(); return }
     // 人物网格是异步到的：等齐再亮屏，免得开场时路人一个个蹦出来（最多等 5 秒）
     await Promise.race([Promise.all([...this.npcs.values()].map(n => n.char?.ready)), new Promise(r => setTimeout(r, 5000))]).catch(() => { })
