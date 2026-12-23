@@ -1,0 +1,105 @@
+// 演出层：把剧本里的 !move !turn !anim !emote !show !cam 翻译成引擎调用。角色用 char id 找。
+const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d }
+const DIRS = new Set(['n', 's', 'e', 'w'])
+
+export function createStage(game) {
+  const eng = () => game.eng
+  const touched = new Set()                                      // 演出里动过的跟随者，结束后还给引擎
+  const extras = new Map()                                       // !show 临时叫出来的人
+  let lift = 0, liftTo = 0
+
+  /** 角色 id -> Actor。周逸=主角；先找地图 NPC，再找跟随的队友，再找 char 相同的 NPC（如 akun_night） */
+  function find(id) {
+    const e = eng(); if (!e) return null
+    if (id === 'zhouyi') return e.player
+    const n = e.npcs?.get?.(id); if (n) return n
+    const f = e.followers?.list?.find(f => f.id === id); if (f) return f
+    for (const [k, a] of e.npcs || []) if (k.startsWith(id + '_') || a.charId === id) return a
+    return null
+  }
+  const pointOf = p => {                                         // @点名：地图 points 或 spawns
+    const d = game.mapDef, q = d?.points?.[p] || d?.spawns?.[p]
+    if (!q) console.warn(`[stage] ${d?.id} 没有点 @${p}`)
+    return q ? Array.isArray(q) ? { x: q[0], z: q[1], face: q[2] } : q : null
+  }
+  /** 解析 "x z ..." 或 "@点 ..."，返回 [{x,z,face}, 剩余参数] */
+  function where(a) { return a[0]?.startsWith('@') ? [pointOf(a[0].slice(1)), a.slice(1)] : [{ x: num(a[0], 0), z: num(a[1], 0) }, a.slice(2)] }
+  const take = a => { if (eng().followers?.list?.includes(a)) { a.free = true; touched.add(a) } return a }
+
+  const st = {
+    find, pointOf,
+    async move(id, args) {
+      const a = find(id); if (!a) return console.warn('[stage] 走不了，没这个人', id)
+      const [p, rest] = where(args); if (!p) return
+      take(a)
+      if (rest.includes('tp') || game.skipping()) { a.teleport(p.x, p.z, p.face); return }
+      const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct') }).then(() => { if (p.face !== undefined) a.face(p.face) })
+      if (rest.includes('nowait')) return
+      // 被卡住也不能让剧情停在这儿：最多等 9 秒，然后直接放到位
+      await game.hold(9, { tap: false, until: go })                // 长按快进时直接到位
+      if (Math.hypot(a.x - p.x, a.z - p.z) > 0.8) a.teleport(p.x, p.z, p.face)
+    },
+    turn(id, to) {
+      const a = find(id); if (!a) return
+      if (DIRS.has(to)) return a.face(to)
+      if (/^-?[\d.]+$/.test(to)) return a.face(+to)               // 直接给弧度（0=朝镜头，1.57=朝右）
+      if (to?.startsWith('@')) { const p = pointOf(to.slice(1)); if (p) a.lookAt(p); return }
+      const b = find(to); if (b) a.lookAt(b)
+    },
+    anim(id, name, loop, wait) {
+      const a = find(id); if (!a) return
+      if (name === 'idle') { a.unhold(); return }
+      take(a); const p = a.play(name, { loop })
+      return wait && !loop ? game.hold(4, { until: p }) : undefined
+    },
+    face(id, expr) { find(id)?.char?.face?.(expr) },
+    emote(id, kind) {
+      const a = find(id); if (!a) return
+      return game.ui.emote(kind, () => { const p = a.obj.position; return eng().project({ x: p.x, y: p.y + (a.char?.height || 1.55) + .12, z: p.z }) })
+    },
+    show(id, args) {
+      const [p] = where(args); if (!p) return
+      let a = find(id)
+      if (a) { a.visible = true; if (a.obj) a.obj.visible = true; if (a.it) a.it.on = true; take(a); a.teleport(p.x, p.z, p.face); return }
+      a = eng().addNpc?.({ id, char: id, x: p.x, z: p.z, face: p.face ?? 's', talk: false }); if (a) extras.set(id, a)
+    },
+    hide(id) {
+      const a = find(id); if (!a) return
+      if (extras.has(id)) { a.remove(); extras.delete(id); return }
+      a.visible = false; if (a.obj) a.obj.visible = false; if (a.it) a.it.on = false; take(a)
+    },
+    cam(kind, r) {
+      const c = eng().cam; if (!c) return
+      if (kind === 'focus') {
+        const t = r[0]?.startsWith('@') ? pointOf(r[0].slice(1)) : find(game.charId(r[0])); if (!t) return
+        const time = game.skipping() ? 0.01 : num(r[2], 1), q = t.obj ? { x: t.x, z: t.z } : t
+        c.focus(q, { dist: r[1] !== undefined ? num(r[1]) : undefined, time })
+        return r.includes('nowait') ? undefined : game.hold(Math.min(time, 1.2))
+      }
+      if (kind === 'release') { c.release(game.skipping() ? 0.01 : num(r[0], 1)); return }
+      if (kind === 'pull') { c.pullBack(num(r[0], .5), game.opts.fast ? 0.01 : num(r[1], 3)); return }
+    },
+    /** 说话时：头像下面的真人也有反应 */
+    speak(id, expr, inner) {
+      const a = find(id); if (!a) return
+      a.char?.face?.(expr)
+      if (!inner && !a.hold && !a.path && id !== 'zhouyi') { a.char?.play?.('talk', { loop: true, fade: .2 }); a._talking = true; a.anim = 'talk'; a.hold = true }
+    },
+    hush(id) { const a = find(id); if (a?._talking) { a._talking = false; if (a.anim === 'talk') a.unhold() } },
+
+    /** 对话框占了下半屏：把画面整体往上抬一点，别压住主角 */
+    setLift(on, k) { liftTo = on ? k ?? (innerHeight > innerWidth ? .24 : innerHeight < 520 ? .12 : .1) : 0 },
+    update(dt) {
+      if (lift === liftTo && !lift) return
+      lift += (liftTo - lift) * (1 - Math.exp(-dt * 5)); if (Math.abs(lift - liftTo) < .0015) lift = liftTo
+      const c = eng().camera; if (!c?.setViewOffset) return
+      const w = eng().w || innerWidth, hh = eng().h || innerHeight   // 必须用真实宽高：setViewOffset 会改 camera.aspect
+      lift ? c.setViewOffset(w, hh, 0, lift * hh, w, hh) : c.clearViewOffset()
+    },
+    /** 一段戏演完：队友还给跟随系统 */
+    release() { for (const a of touched) { a.free = false; if (a.hold && !a._keep) a.unhold() } for (const f of eng()?.followers?.list || []) if (f.free) { f.free = false; f.yOff = 0; if (f.hold && !f._keep) f.unhold() } touched.clear() },
+    /** 换地图：临时演员作废 */
+    clear() { touched.clear(); extras.clear() },
+  }
+  return st
+}

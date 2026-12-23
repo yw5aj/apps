@@ -1,0 +1,138 @@
+/* 卡片：章节、机票、得到物品、信、回执、地名戳 */
+.card { inset: 0; z-index: 40; pointer-events: auto; display: grid; place-items: center }
+.card > .dim { animation: appear .3s }
+.card .hint { position: absolute; bottom: calc(16px + var(--sb)); left: 0; right: 0; text-align: center; color: var(--cream); opacity: .7; font-size: .78em; letter-spacing: .2em; pointer-events: none; animation: appear 1s 1.2s both; text-shadow: 0 1px 3px #000 }
+.card.bye { opacity: 0; transition: opacity .35s; pointer-events: none }
+
+/* ---- 章节：一块刻好的版，压在纸上 ---- */
+.chap { background: var(--tx-paper), linear-gradient(160deg, #f6eedd, #e8dcc2); animation: appear .5s; z-index: 45; overflow: hidden }
+.chap .bx { display: flex; align-items: center; gap: clamp(20px, 5vw, 64px); position: relative }
+.chap .blk { width: min(46vh, 46vw, 380px); aspect-ratio: .82; background: var(--c); color: #f5eedd; display: grid; place-items: center; position: relative; animation: inkroll 1.1s .25s cubic-bezier(.6, 0, .3, 1) both }
+.chap .blk b { font-size: min(38vh, 37vw, 310px); line-height: 1; margin-top: -.06em }
+.chap .blk::before { content: ''; position: absolute; inset: 9px; border: 9px solid transparent; border-image: var(--bd-cream) 14 / 12px / 0 round }
+.chap .blk::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(94deg, transparent 0 11px, rgba(245, 238, 221, .13) 11px 12px, transparent 12px 29px) }
+.chap .blk.long b { font-size: min(15vh, 15vw, 124px); writing-mode: vertical-rl; letter-spacing: .1em; margin: 0 }
+.chap .blk.long.three b { font-size: min(12vh, 12vw, 100px); letter-spacing: .02em }
+@keyframes inkroll { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
+.chap .tt { writing-mode: vertical-rl; display: flex; gap: .7em; animation: appear .8s 1s both; max-height: 70vh }
+.chap .tt .n { font-size: clamp(27px, 5.4vh, 46px); font-weight: 700; letter-spacing: .22em }
+.chap .tt .s { font-size: clamp(18px, 3vh, 27px); letter-spacing: .24em; color: #5b5143; padding-top: 3.2em; border-right: 2px solid var(--c); padding-right: .7em }
+@media (max-height: 520px) and (orientation: landscape) { .chap .tt { flex-direction: column; max-height: 84vh } .chap .tt .s { padding-top: 0 } }   /* 矮屏：章次、副题各站一列 */
+.chap .postmark { position: absolute; left: -46px; bottom: -44px; opacity: .8; animation: stampin .34s 1.55s cubic-bezier(.3, .1, .3, 1) both }
+@keyframes stampin { from { opacity: 0; scale: 1.9 } 70% { scale: .95 } }
+
+/* ---- 机票 ---- */
+.tkt { width: min(620px, 94vw); display: grid; grid-template-columns: 1fr 27%; animation: rise .4s cubic-bezier(.2, 1, .3, 1) both; position: relative }
+.tkt .m, .tkt .s { padding: 0 24px 16px; position: relative; overflow: hidden }
+.tkt .m { clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%) }
+.tkt .s { padding: 0 14px 14px; clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); border-left: 3px dotted rgba(28, 26, 26, .45) }
+.tkt .hd { margin: 0 -24px 14px; padding: 7px 24px 8px; background: var(--indigo); color: var(--cream); font-weight: 700; letter-spacing: .3em; display: flex; justify-content: space-between; font-size: .86em }
+.tkt .s .hd { margin: 0 -14px 14px; padding: 7px 14px 8px; background: var(--red) }
+.tkt .rt { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: clamp(25px, 6.4vw, 38px); line-height: 1.2 }
+.tkt .rt .ln { flex: 1; margin: 0 14px; height: 24px }
+.tkt small { display: block; font-size: 13px; color: var(--fade); letter-spacing: .1em; font-weight: 400; line-height: 1.5 }
+.tkt .tm { margin-top: 12px; min-height: 92px }
+.tkt .old { position: relative; display: inline-block; color: #8c806c; margin-right: 16px; font-size: .95em }
+.tkt .old::after { content: ''; position: absolute; left: -4px; right: -6px; top: 45%; height: 6px; background: var(--br-red) center / 100% 100%; animation: strike .3s both; transform: rotate(-2deg) }
+.tkt .old.last::after { animation-delay: .55s }
+@keyframes strike { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+.tkt .new { font-size: clamp(27px, 7vw, 40px); font-weight: 700; line-height: 1.3; animation: appear .3s .95s both; color: var(--indigo) }
+.tkt .st { position: absolute; right: 30%; top: 46%; --t: rotate(-14deg); transform: var(--t); color: var(--red); border: 4px solid; padding: 0 .4em .04em; font-size: clamp(25px, 6vw, 38px); font-weight: 700; letter-spacing: .1em; line-height: 1.4; animation: thump .36s 1.35s both; mix-blend-mode: multiply }
+.tkt .new.missed { position: relative; width: max-content; color: #8c806c } .tkt .new.missed::after { content: ''; position: absolute; left: -4px; right: -6px; top: 45%; height: 7px; background: var(--br-red) center / 100% 100%; animation: strike .3s 1.2s both; transform: rotate(-2deg) }
+@media (orientation: portrait) { div.tkt .s { padding-bottom: 66px } .tkt .st { right: 1.5%; top: auto; bottom: 11px } }   /* 窄屏：章挪到副联条码底下，不压起飞时间 */
+.tkt .bars { height: 46px; margin-top: 10px; background: repeating-linear-gradient(90deg, #1c1a1a 0 2px, transparent 2px 5px, #1c1a1a 5px 9px, transparent 9px 11px, #1c1a1a 11px 12px, transparent 12px 17px) }
+.tkt .note2 { font-size: .8em; color: #5b5143; margin-top: 4px }
+
+/* ---- 得到物品：系着麻绳的货签 ---- */
+.got { width: min(430px, 88vw); display: flex; align-items: center; gap: 18px; padding: 20px 26px 20px 46px; position: relative; animation: swing .5s cubic-bezier(.2, 1.3, .4, 1) both; clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 calc(100% - 28px), 0 28px) }
+.got::before { content: ''; position: absolute; left: 15px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #1d1611; box-shadow: 0 0 0 5px #b06f3a }
+@keyframes swing { from { opacity: 0; transform: translateX(-60px) rotate(-7deg) } }
+.got .n { font-weight: 700; font-size: 1.24em; line-height: 1.35 } .got .n em { font-style: normal; color: var(--red); margin-left: .5em }
+.got .d { font-size: .84em; line-height: 1.55; color: #4e4537 } .got .k { font-size: .7em; letter-spacing: .3em; color: var(--red); font-weight: 700 }
+.gotj { display: flex; align-items: center; gap: 26px; max-width: 94vw; position: relative }
+.gotj .pr { animation: jprint .9s cubic-bezier(.5, 0, .2, 1) both; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)); transform: rotate(-3deg) }
+@keyframes jprint { from { clip-path: inset(0 0 100% 0); transform: rotate(-3deg) translateY(-16px) } to { clip-path: inset(-20px) } }
+.gotj .tx { color: var(--cream); max-width: 300px; animation: appear .5s .7s both } .gotj h3 { margin: 0 0 .2em; font-size: 1.6em; letter-spacing: .1em; line-height: 1.3 }
+.gotj p { margin: .3em 0; font-size: .92em; line-height: 1.65 } .gotj .k { color: var(--gold); letter-spacing: .3em; font-size: .78em; font-weight: 700 }
+.joined { display: flex; align-items: flex-end; position: relative; animation: rise .45s cubic-bezier(.2, 1, .3, 1) both }
+.joined .bar { position: absolute; left: -100vw; right: -100vw; bottom: 34px; height: 132px; background: var(--tx-paper), var(--c) }
+.joined .pt { position: relative; margin-bottom: 34px } .joined .t { position: relative; color: var(--cream); padding: 0 0 58px 12px }
+.joined .t b { display: block; font-size: 2.1em; letter-spacing: .16em; line-height: 1.2 } .joined .t span { letter-spacing: .3em; opacity: .85; font-size: .9em }
+
+/* ---- 信 ---- */
+.ltr { overflow: hidden } .ltr.deep > .dim { background: radial-gradient(ellipse at 50% 40%, rgba(12, 40, 50, .5), rgba(3, 14, 22, .86)) !important } .ltr > .dim { background: radial-gradient(ellipse at 50% 40%, rgba(58, 40, 24, .78), rgba(14, 9, 5, .93)) }
+.env { width: min(560px, 92vw); aspect-ratio: 1.62; position: relative; cursor: pointer; transition: transform .5s, opacity .5s; animation: envin .7s cubic-bezier(.2, .9, .3, 1) backwards }
+@keyframes envin { from { opacity: 0; transform: translateY(60px) rotate(5deg) } }
+.env .bd { position: absolute; inset: 0; background: var(--tx-paper2), linear-gradient(165deg, #d8bc8e, #c4a271); box-shadow: 0 16px 40px rgba(0, 0, 0, .5), inset 0 0 40px rgba(90, 55, 20, .28) }
+.env .bd::before { content: ''; position: absolute; inset: 12px; border: 9px solid transparent; border-image: var(--bd-red1) 14 / 10px / 0 round; opacity: .55 }
+.env .boxes { position: absolute; left: 7%; top: 11%; display: flex; gap: 5px }
+.env .boxes i { width: 19px; height: 22px; border: 2px solid var(--red); font-style: normal; font-size: 14px; display: grid; place-items: center; color: #57402a; line-height: 1 }
+.env .to { position: absolute; left: 13%; top: 34%; font-size: clamp(16px, 3.9vw, 22px); line-height: 1.5 } .env .to b { font-size: 1.62em; letter-spacing: .24em; display: block; margin-top: .1em }
+.env .to .worn { color: transparent; text-shadow: 0 0 9px rgba(60, 40, 20, .5) }
+.env .fr { position: absolute; right: 8%; bottom: 10%; font-size: clamp(14px, 3.1vw, 17px); text-align: right; color: #57402a }
+.env .stp { position: absolute; right: 6.5%; top: 9% } .env .postmark { position: absolute; right: 9%; top: 1%; opacity: .82; transform-origin: 100% 0 } @media (max-width: 560px) { .env .postmark { scale: .74 } }
+.env .ret { position: absolute; color: var(--red); border: 2.5px solid; padding: 1px 5px 2px; font-size: clamp(10px, 2.3vw, 13px); line-height: 1.35; font-weight: 700; white-space: nowrap; mix-blend-mode: multiply; opacity: .78 }
+.env .stain { position: absolute; right: 0; bottom: 0; width: 21%; aspect-ratio: 1; background: radial-gradient(circle at 72% 72%, rgba(110, 66, 14, .38) 0 34%, rgba(110, 66, 14, .5) 38%, transparent 42%) }
+.env.open { transform: translateY(46vh) scale(.92); opacity: 0 }
+
+.lp { width: min(600px, calc(100vw - 24px)); max-height: calc(100vh - 110px - var(--sb)); display: flex; flex-direction: column; animation: slide .7s cubic-bezier(.2, .9, .3, 1) both; position: relative; margin-bottom: 58px }
+@keyframes slide { from { transform: translateY(70vh) rotate(3deg) } }
+.lp .in { margin: 24px 26px 22px; padding: 8px 14px 4px; overflow-y: auto; touch-action: pan-y; scrollbar-width: none } .lp .in::-webkit-scrollbar { display: none }
+.lp .bod { font-size: clamp(19px, calc(1.3vh + 10px), 24px); line-height: 2; --lh: 2em; white-space: pre-wrap } .lp .bod p { margin: 0; min-height: 2em }
+.lp .bod nobr { white-space: nowrap } .lp .bod span { display: inline-block; opacity: 0; clip-path: inset(-10% 100% -10% -10%) } .lp .bod span.v { opacity: 1; clip-path: inset(-10%); transition: clip-path .16s linear, opacity .05s }
+.lp .sg { text-align: right; margin-top: .6em; font-size: 1.05em; line-height: 1.7; color: #3e362b; opacity: 0; transition: opacity .8s } .lp .sg.v { opacity: 1 }
+.lp .foot { position: absolute; left: 0; right: 0; bottom: -62px; display: flex; justify-content: center; opacity: 0; transition: opacity .5s; pointer-events: none } .lp.done .foot { opacity: 1; pointer-events: auto }
+.pp-line { background: var(--tx-paper), #f6efdd }
+.pp-line .bod { background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1.5px), rgba(200, 64, 47, .32) calc(var(--lh) - 1.5px) var(--lh)) }
+.pp-line::before { content: ''; position: absolute; inset: 11px; border: 9px solid transparent; border-image: var(--bd-red) 20 / 15px / 0 round; opacity: .55; pointer-events: none }
+.pp-graph { background: var(--tx-paper), #f4f0e2 }
+.pp-graph .bod { background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), rgba(31, 90, 70, .4) calc(var(--lh) - 1px) var(--lh)), repeating-linear-gradient(90deg, rgba(31, 90, 70, .22) 0 1px, transparent 1px 1em) }
+.pp-blue { background: var(--tx-paper), linear-gradient(170deg, #dfe6e8, #c9d5da) } .pp-blue .bod { color: #22304a }
+.pp-kraft { background: var(--tx-paper2), linear-gradient(170deg, #d6ba8d, #c5a475) }
+.pp-stone { background: var(--tx-paper2), radial-gradient(ellipse at 30% 20%, #c3c9c3, #93a09f 70%, #7f8e90); clip-path: polygon(1% 3%, 14% 0, 33% 2%, 52% 0, 76% 2%, 97% 0, 100% 18%, 98.6% 39%, 100% 62%, 98.4% 83%, 100% 97%, 82% 100%, 60% 98.4%, 37% 100%, 16% 98.6%, 0 100%, 1.4% 74%, 0 51%, 1.6% 27%) }
+.pp-stone .bod { color: #26343a; font-weight: 700; letter-spacing: .06em }
+.lp .stain { position: absolute; right: 12px; bottom: 22px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, rgba(140, 90, 20, .2) 0 58%, rgba(120, 72, 14, .3) 64%, transparent 68%); pointer-events: none }
+
+/* ---- 回执 ---- */
+.rcp { width: min(500px, 93vw); padding: 20px 30px 18px; background: var(--tx-paper), linear-gradient(170deg, #eef0ea, #dfe5e2); color: var(--indigo); animation: rise .45s cubic-bezier(.2, 1, .3, 1) both; position: relative }
+.rcp::before { content: ''; position: absolute; inset: 8px; border: 9px solid transparent; border-image: var(--bd-blue) 20 / 15px / 0 round; opacity: .8; pointer-events: none }
+.rcp h3 { margin: 4px 0 8px; text-align: center; letter-spacing: .5em; text-indent: .5em; font-size: 1.3em; line-height: 1.4 }
+.rcp dl { margin: 0; display: grid; grid-template-columns: 4.6em 1fr; font-size: .92em } .rcp dt, .rcp dd { margin: 0; padding: 5px 4px 4px; border-bottom: 1.5px solid rgba(31, 58, 95, .38) }
+.rcp dt { letter-spacing: .12em } .rcp dd { color: var(--ink) }
+.rcp .sig { height: 172px; position: relative; display: grid; place-items: center } .rcp .sig small { position: absolute; left: 4px; top: 6px; font-size: .78em; letter-spacing: .1em } .rcp .sig canvas { transform: rotate(-3deg) }
+.rcp .fin { position: absolute; right: 12px; bottom: 8px; opacity: 0 } .rcp.done .fin { opacity: .82; animation: stampin .34s both }
+.rcp .hold { position: absolute; inset: 26px 0 0; display: grid; place-items: center; color: var(--red); font-size: .9em; letter-spacing: .14em; pointer-events: none; transition: opacity .3s } .rcp .hold.off { opacity: 0 }
+
+/* ---- 进地图时的地名戳 ---- */
+.place { left: calc(26px + var(--sl)); bottom: calc(30px + var(--sb)); z-index: 18; color: var(--cream); display: flex; align-items: center; gap: 14px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); animation: appear .5s .3s both }
+.place b { font-size: 1.9em; letter-spacing: .2em; line-height: 1.2; display: block } .place span { font-size: .84em; letter-spacing: .3em; opacity: .9 } .place.bye { opacity: 0; transition: opacity .8s }
+.place .postmark { animation: stampin .34s .5s both }
+
+@media (orientation: portrait) {
+  .place { left: 0; right: 0; bottom: auto; top: 17%; justify-content: center }
+  .gotj { flex-direction: column; text-align: center }
+  .lp .in { margin: 24px 24px 20px; padding: 6px 6px 4px }
+  .chap .blk { width: 50vw } .chap .blk b { font-size: 40vw }
+  .tkt .s { padding: 0 10px 14px } .tkt .s .hd { margin: 0 -10px 14px; padding: 7px 10px 8px; letter-spacing: .1em }
+  .tkt .m { padding: 0 18px 16px } .tkt .m .hd { margin: 0 -18px 14px; padding: 7px 18px 8px }
+}
+@media (max-height: 520px) {
+  .lp { max-height: calc(100vh - 76px); margin-bottom: 52px } .lp .foot { bottom: -56px }
+  .lp .in { margin: 22px 26px 20px; padding: 0 14px } .lp .bod { font-size: 18px; line-height: 1.8; --lh: 1.8em } .lp .bod p { min-height: 1.8em }
+  .rcp { padding: 22px 30px 8px; width: 560px } .rcp h3 { margin: 0; font-size: 1.05em } .rcp dl { grid-template-columns: 4.4em 1fr 4.4em 1fr } .rcp .sig { height: 130px }
+  .env { width: min(480px, 70vw) }
+  .place { left: 0; right: 0; justify-content: center; bottom: auto; top: 14% }
+}
+
+/* 剧情盖层：红绿灯油纸、片尾 */
+.redmap { inset: 0 0 26% 0; z-index: 14; display: grid; place-items: center; pointer-events: none; transition: opacity .6s, transform .6s; animation: rise .7s cubic-bezier(.2, 1, .3, 1) } .redmap.bye { opacity: 0; transform: translateY(20px) } .redmap svg { width: min(94vw, 78vh, 620px); display: block; transform: rotate(-1.4deg) } .redmap .way { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s } .redmap .pop1 { animation: appear .4s }
+.cred { background: #14161c } .cred .roll { position: absolute; left: 0; right: 0; top: 0; color: var(--cream); text-align: center; will-change: transform } .cred .ct canvas { margin: 0 auto 12vh } .cred h4 { margin: 0 0 1em; color: var(--gold); letter-spacing: .5em; text-indent: .5em; font-size: 1em } .cred .cs { margin: 0 auto 13vh; padding: 0 24px; max-width: 640px } .cred .cr { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; line-height: 2.3 } .cred .cr span { text-align: right; opacity: .72 } .cred .cr b { text-align: left; letter-spacing: .16em; font-size: 1.12em } .cred p { line-height: 2.2; margin: 0; letter-spacing: .1em } .cred .cp canvas { margin: 0 auto 13vh } .cred .last p { margin-top: 2em; font-size: 1.2em } .cred .last svg { margin: 0 auto; display: block }
+
+/* 第一章：搁在眼前的那封信 */
+.envpeek { position: absolute; left: 0; right: 0; top: calc(9vh + var(--st)); z-index: 12; display: grid; place-items: center; pointer-events: none; transition: opacity .4s, transform .4s } .envpeek .env { width: min(520px, 90vw, 74vh); rotate: -2deg; cursor: default } .envpeek.bye { opacity: 0; transform: translateY(26px) }
+@media (max-height: 520px) { .envpeek { top: 3vh } .envpeek .env { width: 78vh } }
+/* 序章：P0 工单，一张冷冰冰的后台弹窗 */
+.card.p0 .p0b { width: min(400px, 88vw); background: #101a24; color: #cfe0ea; border: 1.5px solid #ff5a48; box-shadow: 0 0 60px rgba(255, 70, 50, .35), 0 18px 40px rgba(0, 0, 0, .6); animation: p0in .22s steps(3) both } .p0b .hd { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #c8372a; color: #fff } .p0b .hd b { font-size: 1.5em; letter-spacing: .06em; animation: p0blink 1s steps(2) infinite }
+.p0b .bd { padding: 12px 16px 8px } .p0b .r { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid rgba(160, 200, 220, .14); font-size: .94em } .p0b .r span { width: 5em; flex: none; color: #7fa0b4 } .p0b .r b { font-weight: 400 } .p0b .r:first-child b { color: #ff8a78 }
+.p0b .ft { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 16px 14px } .p0b .ft i { font-style: normal; font-size: .84em; padding: .25em 1.1em; border: 1px solid #3f5a6b; color: #59707f }
+@keyframes p0in { from { opacity: 0; transform: scale(1.06) } } @keyframes p0blink { 50% { opacity: .35 } }

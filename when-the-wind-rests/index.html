@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2632">
+<meta name="app-version" content="1.1">
+<meta name="app-date" content="2026-12-22">
+<title>等风停 · When the Wind Rests</title>
+<meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
+<meta property="og:title" content="等风停">
+<meta property="og:description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
+<meta property="og:image" content="https://yw5aj.github.io/apps/when-the-wind-rests/cover.jpg">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="claude:search" content="《等风停》：现代大理背景的剧情 RPG，仙剑式固定斜俯视角，3D 微缩景观加木刻版画立绘。玩家扮演从深圳来的外卖算法产品经理，在古城的慢递铺帮忙送四封信，走迷宫、打回合制战斗、收集猫和邮票，沿洱海骑电三轮。桌面键盘和手机触屏都能玩，可存档。">
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/dialog.css">
+<link rel="stylesheet" href="./css/cards.css">
+<link rel="stylesheet" href="./css/hud.css">
+<link rel="stylesheet" href="./css/menu.css">
+<link rel="stylesheet" href="./css/title.css">
+<link rel="stylesheet" href="./css/mini.css">
+<link rel="stylesheet" href="./css/battle.css">
+<link rel="stylesheet" href="./css/shell.css">
+<link rel="preload" href="./fonts/wenkai.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<!--preload-->
+<link rel="modulepreload" href="./lib/three.module.js">
+<link rel="modulepreload" href="./js/ui/index.js">
+<link rel="modulepreload" href="./js/ui/input.js">
+<link rel="modulepreload" href="./js/ui/dom.js">
+<link rel="modulepreload" href="./js/ui/artkit.js">
+<link rel="modulepreload" href="./js/state.js">
+<link rel="modulepreload" href="./js/ui/ff.js">
+<link rel="modulepreload" href="./js/story/letters.js">
+<link rel="modulepreload" href="./js/story/engine.js">
+<link rel="modulepreload" href="./js/ui/shell.js">
+<link rel="modulepreload" href="./js/game/stage.js">
+<link rel="modulepreload" href="./js/game/world.js">
+<link rel="modulepreload" href="./js/game/stubs.js">
+<link rel="modulepreload" href="./js/game/minigames.js">
+<link rel="modulepreload" href="./js/engine/index.js">
+<link rel="modulepreload" href="./js/chars/index.js">
+<link rel="modulepreload" href="./js/kit/index.js">
+<link rel="modulepreload" href="./js/art/index.js">
+<link rel="modulepreload" href="./js/audio/index.js">
+<link rel="modulepreload" href="./js/ui/sounds.js">
+<link rel="modulepreload" href="./js/ui/titleScene.js">
+<link rel="modulepreload" href="./js/game/calls.js">
+<link rel="modulepreload" href="./js/story/scripts/letters.js">
+<link rel="modulepreload" href="./js/data/items.js">
+<link rel="modulepreload" href="./js/data/jiama.js">
+<link rel="modulepreload" href="./js/data/skills.js">
+<link rel="modulepreload" href="./js/data/levels.js">
+<link rel="modulepreload" href="./js/story/scripts/ch0.js">
+<link rel="modulepreload" href="./js/story/scripts/ch1.js">
+<link rel="modulepreload" href="./js/story/scripts/ch2.js">
+<link rel="modulepreload" href="./js/story/scripts/ch3.js">
+<link rel="modulepreload" href="./js/story/scripts/ch4.js">
+<link rel="modulepreload" href="./js/story/scripts/ch5.js">
+<link rel="modulepreload" href="./js/story/scripts/side.js">
+<link rel="modulepreload" href="./js/story/scripts/barks.js">
+<link rel="modulepreload" href="./js/ui/textures.js">
+<link rel="modulepreload" href="./js/ui/dialog.js">
+<link rel="modulepreload" href="./js/ui/handprint.js">
+<link rel="modulepreload" href="./js/ui/icons.js">
+<link rel="modulepreload" href="./js/ui/cards.js">
+<link rel="modulepreload" href="./js/ui/codex.js">
+<link rel="modulepreload" href="./js/ui/stamps.js">
+<link rel="modulepreload" href="./js/ui/hud.js">
+<link rel="modulepreload" href="./js/ui/menu.js">
+<link rel="modulepreload" href="./js/ui/title.js">
+<link rel="modulepreload" href="./js/engine/globals.js">
+<link rel="modulepreload" href="./js/engine/lighting.js">
+<link rel="modulepreload" href="./js/engine/post.js">
+<link rel="modulepreload" href="./js/engine/camera.js">
+<link rel="modulepreload" href="./js/engine/nav.js">
+<link rel="modulepreload" href="./js/engine/input.js">
+<link rel="modulepreload" href="./js/engine/emitter.js">
+<link rel="modulepreload" href="./js/engine/actors.js">
+<link rel="modulepreload" href="./js/engine/fx.js">
+<link rel="modulepreload" href="./js/engine/env.js">
+<link rel="modulepreload" href="./js/engine/groundtex.js">
+<link rel="modulepreload" href="./js/engine/pace.js">
+<link rel="modulepreload" href="./js/engine/lod.js">
+<link rel="modulepreload" href="./js/chars/human.js">
+<link rel="modulepreload" href="./js/chars/rig.js">
+<link rel="modulepreload" href="./js/chars/clips.js">
+<link rel="modulepreload" href="./js/chars/material.js">
+<link rel="modulepreload" href="./js/chars/load.js">
+<link rel="modulepreload" href="./js/chars/beasts.js">
+<link rel="modulepreload" href="./js/kit/core.js">
+<link rel="modulepreload" href="./js/kit/textures.js">
+<link rel="modulepreload" href="./js/kit/signs.js">
+<link rel="modulepreload" href="./js/kit/parts.js">
+<link rel="modulepreload" href="./js/kit/dali.js">
+<link rel="modulepreload" href="./js/kit/dali2.js">
+<link rel="modulepreload" href="./js/kit/nature.js">
+<link rel="modulepreload" href="./js/kit/props.js">
+<link rel="modulepreload" href="./js/kit/vehicles.js">
+<link rel="modulepreload" href="./js/kit/interior.js">
+<link rel="modulepreload" href="./js/kit/modern.js">
+<link rel="modulepreload" href="./js/kit/paper.js">
+<link rel="modulepreload" href="./js/kit/undersea.js">
+<link rel="modulepreload" href="./js/art/draw.js">
+<link rel="modulepreload" href="./js/art/press.js">
+<link rel="modulepreload" href="./js/audio/dsp.js">
+<link rel="modulepreload" href="./js/audio/player.js">
+<link rel="modulepreload" href="./js/audio/songs/index.js">
+<link rel="modulepreload" href="./js/audio/sfx.js">
+<link rel="modulepreload" href="./js/audio/ambience.js">
+<link rel="modulepreload" href="./js/ui/handwrite.js">
+<link rel="modulepreload" href="./js/ui/pages/collect.js">
+<link rel="modulepreload" href="./js/ui/pages/bag.js">
+<link rel="modulepreload" href="./js/ui/pages/map.js">
+<link rel="modulepreload" href="./js/ui/pages/system.js">
+<link rel="modulepreload" href="./js/chars/face.js">
+<link rel="modulepreload" href="./js/chars/hooks.js">
+<link rel="modulepreload" href="./js/chars/palettes.js">
+<link rel="modulepreload" href="./js/kit/dye.js">
+<link rel="modulepreload" href="./js/art/glyphs.js">
+<link rel="modulepreload" href="./js/art/face.js">
+<link rel="modulepreload" href="./js/art/portraits/xiaoman.js">
+<link rel="modulepreload" href="./js/art/portraits/zhouyi.js">
+<link rel="modulepreload" href="./js/art/portraits/ayun.js">
+<link rel="modulepreload" href="./js/art/portraits/anai.js">
+<link rel="modulepreload" href="./js/art/portraits/luozong.js">
+<link rel="modulepreload" href="./js/art/portraits/akun.js">
+<link rel="modulepreload" href="./js/art/portraits/sufen.js">
+<link rel="modulepreload" href="./js/art/portraits/luyiming.js">
+<link rel="modulepreload" href="./js/art/portraits/duansanye.js">
+<link rel="modulepreload" href="./js/art/portraits/dapeng.js">
+<link rel="modulepreload" href="./js/art/portraits/xiaolin.js">
+<link rel="modulepreload" href="./js/art/portraits/beasts.js">
+<link rel="modulepreload" href="./js/art/enemies/ch1.js">
+<link rel="modulepreload" href="./js/art/enemies/kit.js">
+<link rel="modulepreload" href="./js/art/enemies/ch2.js">
+<link rel="modulepreload" href="./js/art/enemies/ch3.js">
+<link rel="modulepreload" href="./js/art/enemies/ch45.js">
+<link rel="modulepreload" href="./js/art/jiama.js">
+<link rel="modulepreload" href="./js/art/icons.js">
+<link rel="modulepreload" href="./js/art/ornaments.js">
+<link rel="modulepreload" href="./js/audio/instruments.js">
+<link rel="modulepreload" href="./js/audio/loudness.js">
+<link rel="modulepreload" href="./js/audio/songs/title.js">
+<link rel="modulepreload" href="./js/audio/songs/world.js">
+<link rel="modulepreload" href="./js/audio/songs/maze.js">
+<link rel="modulepreload" href="./js/audio/songs/battle.js">
+<link rel="modulepreload" href="./js/audio/songs/story.js">
+<link rel="modulepreload" href="./js/audio/songs/scenes.js">
+<link rel="modulepreload" href="./js/audio/compose.js">
+<link rel="modulepreload" href="./js/art/hands.js">
+<link rel="modulepreload" href="./js/art/portraits/parts.js">
+<link rel="modulepreload" href="./js/audio/songs/motifs.js">
+<!--/preload-->
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui"></div>
+<div id="boot"><div class="bx"><div class="lbl">有信慢递</div><div class="bar"><i></i></div><div class="st"><span>在找墨水</span><b></b></div></div></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

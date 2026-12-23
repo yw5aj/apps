@@ -1,0 +1,18 @@
+/* 载图小邮票、画面丢失提示、性能面板。动画只动 transform/opacity（合成线程跑，主线程堵着也不停） */
+.ldr { inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; opacity: 0; animation: ldin .3s .35s forwards; color: #cbbd9d; font-size: 16px; letter-spacing: .3em; text-indent: .3em }
+.ldr.bye { animation: none; opacity: 0; transition: opacity .2s }
+@keyframes ldin { to { opacity: 1 } }
+.lds { position: relative; width: 58px; height: 70px; animation: ldbob 1.5s ease-in-out infinite; will-change: transform }
+/* 邮票：齿孔用径向渐变打 */
+.lds i { position: absolute; inset: 0; background: radial-gradient(circle at 4px 4px, transparent 2.6px, #f1e8d4 3px) -4px -4px / 8.3px 8.75px; -webkit-mask: linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) }
+.lds b { position: absolute; inset: 7px; background: linear-gradient(#e0a83a 0 30%, #5b86a6 30% 52%, #1f3a5f 52%); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) }
+.lds b::after { content: ''; position: absolute; left: 0; right: 0; top: 34%; height: 26%; background: #2c5a44; clip-path: polygon(0 100%, 18% 30%, 34% 70%, 56% 0, 78% 60%, 100% 24%, 100% 100%) }
+/* 邮戳：一下一下地盖 */
+.lds u { position: absolute; left: 24px; top: 30px; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #c8402f; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5.5px #c8402f; animation: ldhit 1.5s cubic-bezier(.3, 1.4, .5, 1) infinite; will-change: transform, opacity }
+@keyframes ldbob { 50% { transform: translateY(-5px) rotate(-1.5deg) } }
+@keyframes ldhit { 0%, 20% { transform: scale(1.7) rotate(-20deg); opacity: 0 } 34% { transform: scale(.94) rotate(-14deg); opacity: .95 } 42%, 82% { transform: scale(1) rotate(-14deg); opacity: .9 } 100% { transform: scale(1) rotate(-14deg); opacity: 0 } }
+.gone { inset: 0; z-index: 95; display: grid; place-items: center; background: #15120f; pointer-events: auto } .gone .bx { padding: 26px 34px; text-align: center } .gone p { margin: 0 0 6px }
+.perf { position: fixed; z-index: 200; left: calc(6px + var(--sl)); bottom: calc(6px + var(--sb)); margin: 0; padding: 6px 9px; background: rgba(0, 0, 0, .66); color: #d8f3c8; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; pointer-events: none; border-radius: 4px }
+.ver-row { font-size: 13px; color: var(--fade); padding: 12px 8px; letter-spacing: .12em }
+.kbd .ver-row:focus { outline: 2px solid var(--gold) }
+#boot .bx::before { content: ''; display: block; width: 46px; height: 46px; margin: 0 auto 20px; border-radius: 50%; border: 3px solid var(--red); box-shadow: inset 0 0 0 4px #efe6d2, inset 0 0 0 5.5px var(--red); animation: ldhit 1.5s cubic-bezier(.3, 1.4, .5, 1) infinite; will-change: transform, opacity }
