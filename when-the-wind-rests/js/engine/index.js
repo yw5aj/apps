@@ -8,7 +8,7 @@ import { Post } from './post.js'
 import { CamRig } from './camera.js'
 import { Nav } from './nav.js'
 import { Input } from './input.js'
-import { Player, Actor, Enemy, Followers, placeholderChar, faceAngle, markActor } from './actors.js'
+import { Player, Actor, Enemy, Followers, placeholderChar, faceAngle, markActor, offSeat } from './actors.js'
 import { Fx, FX_KINDS } from './fx.js'
 import { Emitter } from './emitter.js'
 import * as env from './env.js'
@@ -348,13 +348,17 @@ class Engine extends Emitter {
   /** 世界点 → 画布 CSS 坐标 */
   project(p) { const v = bend(new THREE.Vector3(p.x, p.y ?? 0, p.z)).project(this.camera); return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h, visible: v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 } }
 
+  /** 这个点是不是一张椅子（发呆点、歇脚凳） */
+  seatNear(x, z, r = .75) { for (const i of this.interactables) if (i.kind === 'bench' || i.id === 'sit') { const q = i.pos(); if (Math.hypot(q.x - x, q.z - z) < r && i.anim !== 'sitGround' && !i.open) return { x, z, face: i.face ?? 'n' } } return null }
+
   pauseWorld(b) { this.paused = !!b; if (b) this.player.stop() }
   /** 发呆点：走过去坐下，镜头慢慢拉远。返回 stand()（站起来） */
   async sit(b, { time = 6 } = {}) {
     const p = this.player; p.enabled = false
-    await p.moveTo(b.x, b.z, { direct: Math.hypot(p.x - b.x, p.z - b.z) < 2 }); p.x = b.x; p.z = b.z; p.yOff = b.y || 0; p.face(b.face ?? 'n'); p.play(b.anim || 'sit', { loop: true })
+    const flat = b.anim === 'sitGround' || b.open; if (flat) await p.moveTo(b.x, b.z, { direct: Math.hypot(p.x - b.x, p.z - b.z) < 2 }); else await p.seatAt(b); p.x = b.x; p.z = b.z; p.yOff = b.y || 0; p.face(b.face ?? 'n'); p.play(b.anim || 'sit', { loop: true })
     if (b.view?.x !== undefined) this.cam.focus(b.view, { dist: b.view.dist, pitch: b.view.pitch, horizon: b.view.horizon, time }); this.cam.pullBack(b.view?.pull ?? 1, time)
-    return async () => { p.unhold(); p.yOff = 0; p.enabled = true; await this.cam.release(1.6) }
+    return async () => { const L = flat ? [] : offSeat(this.nav, b); p.unhold(); p.yOff = 0; const cam = this.cam.release(1.6); p._seat = null
+      for (const q of L) await Promise.race([p.moveTo(q.x, q.z, { direct: true, speed: 1.9 }), new Promise(r => setTimeout(r, 2500))]); p.stop(); p.enabled = true; await cam }
   }
 
   /** 战斗舞台：藏起地图，给一块干净场地。setBattleStage(true,{tod}) → THREE.Group（往里加东西）；setBattleStage(false) 恢复 */

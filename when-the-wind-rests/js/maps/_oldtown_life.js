@@ -56,7 +56,7 @@ export function populate(ctx, { m, night, put, Y }) {
   if (!night) {
     put(T.trinketTable({ kind: 'comb' }), .55, -2.2, .08); put(T.trinketTable({ kind: 'fan', color: '#a8432a' }), 14.3, .2, -.2); npc('comb', 'villager1', .5, -2.75, 's', { idle: still ? 'cheer' : 'idle' }); who.push(npc('fan', 'villager2', 15.25, .1, 's', { opts: { palette: 1 } }))
   }
-  ctx.bench({ id: 'renmin', x: 3.5, z: 5.5, y: -.04, face: 'n', view: { pull: 1, tod: night || still ? undefined : 'golden' } })
+  ctx.bench({ id: 'renmin', x: 3.5, z: 5.5, y: -.04, face: 'n', open: true, view: { pull: 1, tod: night || still ? undefined : 'golden' } })
 
   // ───── 人民路中下段：茶馆、咖啡鲜花饼、客栈 ─────
   put(kit.parasolSet({ color2: '#24446f' }), -5.3, .5, .4); ctx.interact({ id: 'stall_tea', x: -3.8, z: .35, r: 1, h: 1.3, label: '买点', name: '三道茶' }); if (!dawn && !night) extra('tourist4', -4.55, .55, 'w', { idle: 'sit' })

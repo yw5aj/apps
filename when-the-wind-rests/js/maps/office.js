@@ -119,7 +119,7 @@ function script() {
   if (M.spawn === 'day') cue(g, [
     [/他点开一条语音/, () => { M.cross.rate = 1 }], [/从头听到了尾/, () => { M.cross.rate = 26; M.cross.floor = 3 }], [/三，二，一/, () => { M.cross.floor = 0; M.cross.rate = 2.4 }],
     [/小林端着水壶/, () => { const a = eng.npcs.get('xiaolin'); a.setIdle('give') }], [/倒在纸巾上/, () => { M.wiped = 1; M.wipe?.() }],
-    [/^你坐。我站惯了/, () => { }], [/轮流坐/, () => { const a = eng.npcs.get('xiaolin'), p = eng.player; a.hold = false; a.setIdle('idle'); a.moveTo(1.35, 1.0, { direct: true }).then(() => a.face('n')); setTimeout(() => { p.moveTo(.5, 1.05, { direct: true }).then(() => { p.face('n'); p.play('sit', { loop: true, seat: .25 }) }) }, 900) }],
+    [/^你坐。我站惯了/, () => { }], [/轮流坐/, () => { const a = eng.npcs.get('xiaolin'), p = eng.player; a.hold = false; a.setIdle('idle'); a.moveTo(1.35, 1.0, { direct: true }).then(() => a.face('n')); setTimeout(() => { p.moveTo(.5, 1.05, { seat: { x: .5, z: 1.05, face: 'n', half: .3 } }).then(() => { p.face('n'); p.play('sit', { loop: true, seat: .25 }) }) }, 900) }],
   ])
   if (M.spawn === 'rain') cue(g, [[/楼下有你的信/, () => { spinChair(); eng.player.teleport(9.4, -4.9, 'e'); eng.cam.focus({ x: SEAT.x, y: .4, z: SEAT.z }, { dist: 8.6, time: .01 }) }]])
 }

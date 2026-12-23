@@ -22,7 +22,7 @@ const RIDGE = [-6.6, -5]                                              // 田埂
 const P = { gate: { x: 9, z: 1.5, face: 's' }, gate_in: { x: 9, z: -2.4, face: 'n' }, yard: { x: 15.6, z: -5.6, face: 'n' }, cabinet: { x: HX - .5, z: HZ - .25, face: 'n' }, inroom: { x: HX + .9, z: HZ - .3, face: 'n' }, hall_door: { x: HX - 2.6, z: HZ + 1.2, face: 'n' }, threshold: { x: HX, z: HZ + 2.62, face: 's' }, vat: { x: 13.5, z: -7.1, face: 'n' }, rope: { x: 17.4, z: -6.9, face: 'n' }, rope2: { x: 16.1, z: -6.2, face: 'e' }, bench: { x: -2.9, z: .72, face: 2.75 }, bench2: { x: -1.95, z: .72, face: -2.75 }, field: { x: -5.8, z: -6.4, face: 'n' }, stall: { x: -28.4, z: 2.6, face: 'n' },
   ay_door: { x: HX - 1.2, z: HZ + 1.95, face: 'n' }, tie_vat: { x: 14.6, z: -7.7 }, tie_dip: { x: 14.98, z: -8.55, face: -2.2 }, tie_xm: { x: 13.0, z: -7.5, face: 'e' }, tie_ay: { x: 16.2, z: -7.5, face: 'w' }, tie_sit: { x: 13.75, z: -8.35, face: .4 }, tie_cat: { x: 12.2, z: -6.6 }, hall_in: { x: HX + .3, z: HZ - .3, face: 'n' }, hall_c: { x: HX - .6, z: HZ + 1.6 }, cab_day: { x: HX - .1, y: 1.15, z: HZ - .8 }, hall_mid: { x: HX - .9, z: HZ + .3 }, rope_c: { x: 16.4, z: -6.6 },
   // 第一次进院那场戏的站位和机位
-  xz_sign: { x: -22.4, z: 2.4 }, xz_mid: { x: -26.9, z: 3.5 }, yard_far: { x: 13, z: -5 }, yard_mid: { x: 15.4, z: -6.8 }, desk_c: { x: 19.2, z: -8.4 }, desk_l: { x: 18.4, z: -8.5, face: 'e' }, desk_r: { x: 20.3, z: -8.4, face: 'n' }, by_vat: { x: 15.9, z: -7.5, face: 'n' }, kitchen: { x: 25.2, z: -12, face: 'n' }, kitchen_c: { x: 22.4, z: -9.6 }, ay_look: { x: 21.2, z: -5.4, face: 'w' }, ay_look_c: { x: 19.9, z: -6.2 }, behind: { x: 23, z: -4, face: 'n' }, chair_side: { x: 17.6, z: -5.9, face: 'w' }, chair_c: { x: 17.6, z: -5.8 } }
+  xz_sign: { x: -22.4, z: 2.4 }, xz_mid: { x: -26.9, z: 3.5 }, yard_far: { x: 13, z: -5 }, yard_mid: { x: 15.4, z: -6.8 }, desk_c: { x: 19.2, z: -8.4 }, desk_f: { x: 19.55, z: -8.6, face: 'n' }, desk_l: { x: 18.4, z: -8.5, face: 'e' }, desk_r: { x: 20.3, z: -8.4, face: 'n' }, by_vat: { x: 15.9, z: -7.5, face: 'n' }, kitchen: { x: 25.2, z: -12, face: 'n' }, kitchen_c: { x: 22.4, z: -9.6 }, ay_look: { x: 21.2, z: -5.4, face: 'w' }, ay_look_c: { x: 19.9, z: -6.2 }, behind: { x: 23, z: -4, face: 'n' }, chair_side: { x: 17.6, z: -5.9, face: 'w' }, chair_c: { x: 17.6, z: -5.8 } }
 let cab = null, roof = null, line = null, ducks = null, swap = null, cur = 'default', wet = null, extra = [], deskBits = null, bchair = null
 
 const after = () => !!S.flags.c2_letter, dusk = () => !!S.flags.c2_boss && !S.flags.c2_done
@@ -31,7 +31,7 @@ const height = (x, z) => { let y = 0; const nz = Math.sin(x * .3) * .03 + Math.s
 const def = {
   id: 'zhoucheng', place: 'zhoucheng', size: [72, 40], bounds: { x0: -29, x1: 27, z0: -13, z1: 4 }, camera: { dist: 16.5, pitch: 37, horizon: .255 }, wind: [1, 0, .45],
   name: (S, sp) => sp === 'ranfang_dusk' || S.flags.c2_xizhou && !S.flags.c2_done ? '周城' : '喜洲', sub: '稻田　染坊', points: P,
-  tod: (S, sp) => { cur = sp; return S.ch >= 3 ? 'golden' : S.flags.c2_tea && !S.flags.c2_done ? 'dusk' : dusk() ? 'golden' : 'noon' },
+  tod: (S, sp) => { cur = sp; return S.ch >= 3 ? 'golden' : S.flags.c2_tie && !S.flags.c2_done ? 'dusk' : dusk() ? 'golden' : 'noon' },
   music: S => S.flags.c2_tea && !S.flags.c2_done ? 'ranfang_night' : S.flags.c2_xizhou && !S.flags.c2_done ? 'ranfang' : 'xizhou', amb: S => S.flags.c2_xizhou && !S.flags.c2_done ? 'yard' : 'field',
   spawns: { default: { x: 9, z: 3.6, face: 'n' }, xizhou: { x: -27.4, z: 3.4, face: 'n' }, road: { x: -31.5, z: 4, face: 'e' }, ranfang_dusk: { x: 15.2, z: -10.6, face: 'e' } },
 
@@ -58,7 +58,7 @@ const def = {
     const L = [], add = (...a) => L.push(PL(...a))
     // 喜洲西头
     add(kit.shopFront({ sign: '喜洲粑粑', kind: 'noodle', w: 5.6, signStyle: 'red', banner: '粑粑' }), -29.4, -1.6); add(oven(kit), -27.6, 1.5); add(kit.longBench ? kit.longBench({}) : kit.stoneStool({}), -31.2, 1.7); add(kit.house({ w: 6, floors: 2, seed: 5, bougain: true }), -35.6, -2.4); add(kit.hackberry({ autumn: 1, s: .8 }), -25.6, -4.6)
-    add(kit.standSign({ text: '本田不收割|供拍照', sub: '十块|躺下另算', style: 'paper' }), -21.2, 1.75, .15); add(kit.bicycle({ color: '#3f86b8' }), -24.2, 1.7, .4); add(kit.basket({ fill: 'rice', flat: true }), -17.4, 1.75); add(kit.basket({ fill: 'rice', flat: true, seed: 3 }), -16.3, 1.6); add(kit.bench({ len: 2.3 }), -2.45, .62, Math.PI); add(kit.pot({ kind: 'camellia' }), -.7, .8); add(kit.signpost({ texts: [['周城　染坊', 'r'], ['环海路', 'l']] }), 2.4, 1.6)
+    add(kit.standSign({ text: '本田不收割|供拍照', sub: '十块|躺下另算', style: 'paper' }), -21.2, 1.75, .15); add(kit.bicycle({ color: '#3f86b8' }), -24.2, 1.7, .4); add(kit.basket({ fill: 'rice', flat: true }), -17.4, 1.75); add(kit.basket({ fill: 'rice', flat: true, seed: 3 }), -16.3, 1.6); add(kit.bench({ len: 2.3 }), -2.45, .62, Math.PI); add(kit.pot({ kind: 'camellia' }), .1, .8); add(kit.signpost({ texts: [['周城　染坊', 'r'], ['环海路', 'l']] }), 2.4, 1.6)
     // 院墙、门楼、照壁
     for (const [x, w] of [[5.3, 3.4], [14.6, 8.2], [22.9, 8.2], [29.6, 5]]) add(kit.wall({ len: w, h: 1.35, seed: x | 0 }), x, 0); for (const z of [-4.2, -8.6, -13]) { add(kit.wall({ len: 4.4, h: 1.9, seed: -z | 0 }), 4, z + 2, Math.PI / 2); add(kit.wall({ len: 4.4, h: 2.2, seed: -z | 0 }), 32.2, z + 2, Math.PI / 2) } add(kit.wall({ len: 4.2, h: 2.2 }), 32.2, -15.2, Math.PI / 2)
     add(kit.zhaobi({ w: 6.6, h: 3.7, text: '清白传家' }), 8.3, -14.9); add(kit.house({ w: 6.2, seed: 8, old: true, couplet: '蓝出一缸水|花开千层布|耕读传家' }), 26.4, -15.6); add(kit.house({ w: 6, floors: 2, seed: 14 }), 33.5, -19.6); add(kit.house({ w: 5.4, seed: 21 }), 4, -21.6); add(kit.house({ w: 6, seed: 22, floors: 2 }), 11, -23.6); add(kit.house({ w: 5.6, seed: 24 }), 21, -23)
@@ -85,7 +85,7 @@ const def = {
     ctx.bench({ id: 'daotian', x: -2.45, z: .72, face: 'n', view: { pull: .9, x: -5, z: -2, dist: 16 } }); ctx.bench({ id: 'shaibu', x: 28.7, z: -5.2, y: 0, face: 'w', anim: 'sitGround', view: { pull: .9, x: 19, z: -8, dist: 19 } })
     // ── 能看的 ──
     ctx.interact({ id: 'look_zhaobi', x: 8.3, z: -13.6, r: 1.7, label: '看看', name: '照壁' }); ctx.interact({ id: 'look_rangang', x: 14.2, z: -8, r: 1.35, label: '看看', name: '染缸' })
-    ctx.interact({ id: 'well', x: 6.6, z: -5.6, r: 1.6, label: '照照', name: '井', text: '井里有一小片天，一张脸，和一只漂着的蓝线头。' }); const desk = ctx.interact({ id: 'desk', x: 19.7, z: -8.8, r: 1.4, label: '看看', name: '那儿', text: '' }), deskText = () => after() ? '桌子空出来一大块。护手霜拆了，挤得很小心，只有一个小坑。' : '账单、半个馒头、一盒没拆的护手霜、去年的日历。放在最上头的，是阿云的半个梨。'
+    ctx.interact({ id: 'well', x: 6.6, z: -5.6, r: 1.6, label: '照照', name: '井', text: '井里有一小片天，一张脸，和一只漂着的蓝线头。' }); const desk = ctx.interact({ id: 'desk', x: 19.7, z: -8.8, r: 1.4, label: '看看', name: '那儿', text: '' }), deskText = () => after() ? '桌子空出来一大块。护手霜拆了，挤得很小心，只有一个小坑。' + (S.flags.c2_tea ? '边上倒扣着四只茶碗，碗底朝天，对得整整齐齐。' : '') : '账单、半个馒头、一盒没拆的护手霜、去年的日历。放在最上头的，是阿云的半个梨。'
     ctx.interact({ id: 'sign', x: -21.2, z: 1.75, r: 1.4, label: '看看', name: '牌子', text: '本田不收割，供拍照，十块。底下拿粉笔补了一行：麻雀免票。' }); ctx.interact({ id: 'oven', x: -27.6, z: 1.5, r: 1.6, label: '看看', name: '粑粑炉子', text: '上头一盘炭，下头一盘炭，饼在中间。烤粑粑的人说，急的是火，不是饼。' })
     // 这几样要等剧情走到才有；同一次进图里旗标会变，所以每帧看一眼，不能只在 build 里定
     const later = [[ctx.interact({ id: 'zharan', x: 12.1, z: -7.5, r: 1.6, label: '拿起', name: '白布' }), () => S.flags.c2_tie || S.flags.c2_done], [ctx.interact({ id: 'cabinet', x: HX, z: HZ - .6, r: 1.8, label: '打开', name: '柜子' }), after], [ctx.interact({ id: 'tea', x: 20.8, z: -5.5, r: 2.3, label: '坐下', name: '茶桌' }), () => S.flags.c2_tie && !S.flags.c2_tea]]
@@ -156,8 +156,12 @@ const def = {
     tie_hide: g => { tieOff(); reline(g) },
     tea_cast: async g => { await g.ui.fade('out', .5); g.eng.setTimeOfDay('dusk', 0); place(g, { zhouyi: [19.6, -5.7, 'e'], xiaoman: [22, -5.7, 'w'], ayun: [18.5, -7.1, 'e'], sufen: [20.6, -7.2, 's'] }, { x: 20.4, z: -7, dist: 12.4 }); for (const i of ['zhouyi', 'xiaoman']) sit(g, i, .33); await g.ui.fade('in', .8) },
     /** 田边夜里：两张背影，一把伞，月亮在湖上 */
-    night_cast: g => { place(g, { zhouyi: [-1.4, 3.2, 'w'], xiaoman: [P.bench2.x, P.bench2.z, P.bench2.face], ayun: [P.field.x, P.field.z, 'n'] }, null); const e = g.eng; e.fx.weather('fireflies', .16, 3); e.cam.focus({ x: -3.4, z: -.6 }, { dist: 15.4, pitch: 32, horizon: .36, time: .01 }); g.eng.npcs.get('sufen')?.teleport(12, -3, 's'); for (const id of ['摄影师', '新郎', '新娘', '二叔', 'v1', 'v2']) { const a = e.npcs.get(id); if (a) a.visible = false } },
-    /** 她先坐着，他走过来坐下；镜头慢慢放远，像多看了一会儿 */
+    night_cast: g => { place(g, { zhouyi: [-5.4, 3.3, 'e'], xiaoman: [.3, 2.7, 'w'], ayun: [P.field.x, P.field.z, 'n'] }, null); const e = g.eng; e.fx.weather('fireflies', .16, 3); e.cam.focus({ x: -3.4, z: -.6 }, { dist: 15.4, pitch: 32, horizon: .36, time: .01 }); g.eng.npcs.get('sufen')?.teleport(12, -3, 's'); for (const id of ['摄影师', '新郎', '新娘', '二叔', 'v1', 'v2']) { const a = e.npcs.get(id); if (a) a.visible = false } },
+    /** 两个人一人绕椅子一头，走到正面坐下 */
+    night_walk: async g => { if (g.opts.fast) return; const T = stagecraft(g), go = (id, p, w) => T.wait(w).then(() => g.stage.find(id)?.seatAt({ x: p.x, z: p.z, face: 'n' }, { speed: 1.9 })).then(() => sit(g, id, .43, p)); await Promise.race([Promise.all([go('xiaoman', P.bench2, 0), go('zhouyi', P.bench, .7)]), T.wait(9)]) },
+    /** 她站起来，从自己那头绕出去 */
+    night_up: g => { const a = g.stage.find('xiaoman'); if (!a) return; a.unhold(); a._seat = { x: a.x, z: a.z, face: 'n' } },
+    /** 镜头慢慢放远，像多看了一会儿 */
     night_sit: g => { sit(g, 'zhouyi', .43, P.bench); sit(g, 'xiaoman', .43, P.bench2); g.eng.cam.focus({ x: -3.2, z: -1.6 }, { dist: 14.4, pitch: 30, horizon: .37, time: g.opts.fast ? .01 : 9 }) },
     night_gust: g => { g.eng.setWind(.35, -1, 1.35, 1.2); g.audio.sfx('gust', { vol: .5 }); setTimeout(() => g.eng.setWind(1, -.2, .35, 4), g.opts.fast ? 0 : 2600) },
   },
@@ -217,7 +221,10 @@ function deskThings(ctx) {
   const on = !!S.flags.c2_sufen && !after()
   const pear = at([[GEO.ball(.055, 10), '#d9c25a', { p: [0, .035, 0], s: [1, .7, 1] }], [GEO.ball(.034, 8), '#d9c25a', { p: [.055, .028, 0], s: [1, .8, 1] }], [GEO.cyl(.04, .04, .006, 12), '#f8f1d2', { p: [0, .068, 0] }]], -.3, .28)
   const bowl = at([[GEO.cyl(.11, .06, .085, 16), '#e9e2cf', { p: [0, .045, 0] }], [GEO.ball(.098, 12), '#fdfaf0', { p: [0, .085, 0], s: [1, .55, 1] }], [GEO.box(.09, .03, .05), '#6f9a4a', { p: [.02, .135, .01] }], [GEO.cyl(.005, .005, .26, 5), '#8a5a34', { p: [.06, .12, .05], r: [0, .4, 1.35] }]], .52, .2)
-  pear.visible = bowl.visible = on; return { pear, bowl }
+  // 周逸洗好的几只茶碗，倒扣成一摞
+  const cup = (y, x = 0) => [[GEO.cyl(.05, .088, .062, 18), '#e6dfcb', { p: [x, y + .031, 0] }], [GEO.cyl(.034, .034, .014, 14), '#cfc6ad', { p: [x, y + .067, 0] }], [GEO.cyl(.089, .089, .008, 18), '#3f6fa3', { p: [x, y + .008, 0] }]]
+  const cups = at([...cup(0), ...cup(.045), ...cup(.09), ...cup(0, .2)], -.12, .24, .2); cups.visible = !!S.flags.c2_tea
+  pear.visible = bowl.visible = on; return { pear, bowl, cups }
 }
 /** 小满围裙口袋里露出来的信封角（这场戏完了自己收走） */
 let corner = null

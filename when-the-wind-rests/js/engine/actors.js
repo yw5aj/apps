@@ -1,6 +1,7 @@
 // 会走路的东西：Actor（通用）、Player（主角操控）、Followers（队友跟随）、Enemy（明雷）
 import * as THREE from 'three'
 import { damp, clamp, ENV, E } from './globals.js'
+import { overlap } from './nav.js'
 
 export const FACE = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2, down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 }
 export const faceAngle = f => f === undefined || f === null ? 0 : typeof f === 'number' ? f : FACE[f] ?? 0
@@ -38,6 +39,39 @@ export function markActor(o) {
   }); return n
 }
 
+// ───── 坐下、起身：椅子有背，得从椅子头上绕到正面 ─────
+// 椅子 s = {x, z, face, half?}。算出椅子两头（优先用它的碰撞体），给出绕行点；返回的点 d=true 表示这一小段不走寻路（离椅子太近，寻路会嫌挤）
+const GAP = .44
+export function seatFrame(nav, s) {
+  const a = faceAngle(s.face ?? 'n'), F = [Math.sin(a), Math.cos(a)], R = [F[1], -F[0]], own = []; let lo = -(s.half ?? .85), hi = -lo
+  if (s.half === undefined) for (const o of nav._near(s.x, s.z) || []) {
+    const dx = o.x - s.x, dz = o.z - s.z
+    if (o.type === 'circle') { if (Math.hypot(dx, dz) < o.r + .1 && o.r < .8) { const c = dx * R[0] + dz * R[1]; lo = c - o.r; hi = c + o.r; own.push(o) } continue }
+    const lx = -dx * o.c + dz * o.s, lz = -dx * o.s - dz * o.c; if (Math.abs(lx) > o.w / 2 + .1 || Math.abs(lz) > o.d / 2 + .1 || Math.max(o.w, o.d) > 3.2) continue
+    own.push(o); const c = dx * R[0] + dz * R[1], e = Math.abs(o.c * R[0] - o.s * R[1]) * o.w / 2 + Math.abs(o.s * R[0] + o.c * R[1]) * o.d / 2; lo = c - e; hi = c + e
+  }
+  const at = (f, r) => ({ x: s.x + F[0] * f + R[0] * r, z: s.z + F[1] * f + R[1] * r }), y0 = nav.heightAt(s.x, s.z)
+  const ok = p => { if (Math.abs(nav.heightAt(p.x, p.z) - y0) > .5 || !(nav.platformAt(p.x, p.z) || nav.base(p.x, p.z) > nav.waterLevel - nav.wade)) return false; for (const o of nav._near(p.x, p.z) || []) if (!own.includes(o) && overlap(o, p.x, p.z, .2)) return false; return true }
+  const clear = (p, q) => { const n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z) / .15) || 1; for (let i = 0; i <= n; i++) if (!ok({ x: p.x + (q.x - p.x) * i / n, z: p.z + (q.z - p.z) * i / n })) return false; return true }
+  const rel = p => [(p.x - s.x) * F[0] + (p.z - s.z) * F[1], (p.x - s.x) * R[0] + (p.z - s.z) * R[1]]
+  const ends = [lo - GAP, hi + GAP].map(e => ({ B: at(-.42, e), Q: at(.44, e), e })), front = at(.44, 0)
+  return { rel, ok, clear, front, sides: ends.filter(k => ok(k.B) && ok(k.Q) && clear(k.B, k.Q) && clear(k.Q, front)) }
+}
+const D = p => ({ ...p, d: true }), seg = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) }
+/** 从 from 去坐 s：[寻路要去的点, 之后直走的点…] */
+export function toSeat(nav, from, s, me) {
+  const K = seatFrame(nav, s), sit = D({ x: s.x, z: s.z }), [f] = K.rel(from)
+  if (f > .3 && K.ok(K.front) && (nav.walkable(K.front.x, K.front.z) || Math.hypot(from.x - K.front.x, from.z - K.front.z) < 1.2)) return [K.front, D(K.front), sit]
+  let best = null, bc = 1e9; for (const k of K.sides) { let c = Math.hypot(from.x - k.B.x, from.z - k.B.z); if (!nav.walkable(k.B.x, k.B.z)) c += 2; for (const o of nav.dyn) if (o !== me && o.on !== false && seg(o, k.Q, K.front) < .4) c += 4; if (c < bc) { bc = c; best = k } }
+  return best ? [best.B, D(best.B), D(best.Q), D(K.front), sit] : [K.front, sit]
+}
+/** 从椅子上起来：先到正面；要去的地方在椅子背后（或正面站不住）就从头上绕出去 */
+export function offSeat(nav, s, to) {
+  const K = seatFrame(nav, s), stand = nav.walkable(K.front.x, K.front.z); if (stand && !(to && K.rel(to)[0] < .1)) return [D(K.front)]
+  let best = null, bc = 1e9; for (const k of K.sides) { const c = (to ? Math.hypot(to.x - k.B.x, to.z - k.B.z) : 0) + (nav.walkable(k.B.x, k.B.z) ? 0 : 9); if (c < bc) { bc = c; best = k } }
+  return best ? [D(K.front), D(best.Q), D(best.B)] : stand ? [D(K.front)] : []
+}
+
 export class Actor {
   constructor(eng, char, o = {}) {
     this.eng = eng; this.id = o.id; this.obj = new THREE.Group(); this.obj.name = 'actor:' + (o.id || '')
@@ -57,20 +91,25 @@ export class Actor {
   }
   unhold() { this.hold = false; this.anim = ''; this._loop = null }
   setIdle(n) { this.idle = n; this.anim = '' }
-  teleport(x, z, face) { this.stop(); this.x = x; this.z = z; if (face !== undefined) this.angle = this.want = faceAngle(face); this.vel = 0; this.sync(0, true) }
+  teleport(x, z, face) { this.stop(); this._seat = null; this.x = x; this.z = z; if (face !== undefined) this.angle = this.want = faceAngle(face); this.vel = 0; this.sync(0, true) }
   face(f) { this.want = faceAngle(f) }
   lookAt(o) { const p = o.position || (typeof o.pos === 'object' && o.pos) || o; this.want = Math.atan2(p.x - this.x, p.z - this.z) }
   stop() { const r = this._res; this.path = null; this._res = null; r?.(false) }
   /** 走到某处；到了 resolve(true)，被打断 resolve(false) */
-  moveTo(x, z, { run = false, direct = false, speed } = {}) {
+  moveTo(x, z, { run = false, direct = false, speed, seat } = {}) {
     this.stop(); this.unholdIfIdle()
-    const p = direct ? [{ x, z }] : this.eng.nav.path(this, { x, z }); if (!p) return Promise.resolve(false)
+    const nav = this.eng.nav, off = !direct && this._seat && Math.hypot(this._seat.x - this.x, this._seat.z - this.z) < .35 ? offSeat(nav, this._seat, seat || { x, z }) : []; this._seat = null
+    const from = off.length ? off[off.length - 1] : this, on = seat && !direct ? toSeat(nav, from, seat, this) : null, to = on ? on[0] : { x, z }
+    let p = direct ? [{ x, z }] : nav.path(from, to); if (!p) { if (!on && !off.length) return Promise.resolve(false); p = [] }
+    p = [...off, ...p, ...(on ? on.slice(1) : [])]; this._to = seat && !direct ? seat : null
     this.path = p; this.pathRun = run; this.pathSpeed = speed; this.stuck = 0; this.direct = direct
     return new Promise(r => { this._res = r })
   }
   walkTo(x, z, o) { return this.moveTo(x, z, o) }
   unholdIfIdle() { if (this.hold) this.unhold() }
-  _arrive() { const r = this._res; this.path = null; this._res = null; r?.(true) }
+  /** 走过去坐：绕开椅背。到不了也不耽误——直接就位 */
+  async seatAt(s, o) { await Promise.race([this.moveTo(s.x, s.z, { ...o, seat: s }), new Promise(r => setTimeout(r, 9000))]); this.stop(); this.x = s.x; this.z = s.z; this._seat = s; this.face(s.face ?? 'n') }
+  _arrive() { if (this._to) { const s = this._seat = this._to; this._to = null; this.x = s.x; this.z = s.z; this.vel = 0 } const r = this._res; this.path = null; this._res = null; r?.(true) }
   /** 沿路径给出期望速度方向 */
   _steer() {
     if (!this.path) return null
@@ -80,7 +119,7 @@ export class Actor {
   }
   step(dt, dir, speed) { // 沿 dir 以 speed 推进；返回实际速度
     const mv = Math.min(speed * dt, dir.d ?? 9)
-    if (this.direct && this.path) { this.x += dir.x * mv; this.z += dir.z * mv; return mv / dt }
+    if ((this.direct || this.path?.[0]?.d) && this.path) { this.x += dir.x * mv; this.z += dir.z * mv; return mv / dt }
     const got = this.eng.nav.move(this, dir.x * mv, dir.z * mv, this.r > 0.28 ? 0.28 : this.r, this)
     return got / Math.max(dt, 1e-4)
   }

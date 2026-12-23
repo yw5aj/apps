@@ -33,7 +33,7 @@ export function portraitSrc(id, expr = 'normal', o) {
 export function portraitEl(id, expr, h, lazy) {
   if (lazy && art?.portraitLater && hasPortrait(id)) { const s = art.portraitLater(id, expr, outfitOf(id)); if (s?.then) { const [c, g] = canvas2d(Math.round(h * .75), h); fadeIn(c, s.then(() => { const e = portraitEl(id, expr, h); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(e, 0, 0, c.width, c.height) })); return c } }
   const src = portraitSrc(id, expr), w = Math.round(h * src.width / src.height), [c, g] = canvas2d(w, h)
-  g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); if (id === 'xiaoman' && S.flags.xm_prints) stampPrints(g, w, h); return c
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); if (id === 'xiaoman' && S.flags.xm_prints) stampPrints(g, w, h, src, expr); return c
 }
 /** 只要头像：上半部裁成 w×h */
 export function headEl(id, w, h, expr = 'normal', zoom = 1.75) {

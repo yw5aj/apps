@@ -393,6 +393,9 @@ export default String.raw`
 !toast 换上了邮包
 （周逸）：电脑包还在背上。现在是两份工。
 阿奶：这个是小满。她跑腿，你跟着她跑腿。
+周逸：您孙女？
+小满：她想得美。我是来上班的。
+阿奶：上了一年半，修坏我五把凳子。
 !turn zhouyi xiaoman
 小满：你好呀，周、一。
 周逸：你怎么知道他们叫我周一？
@@ -566,6 +569,7 @@ export default String.raw`
 大姐：送到哪一步了？
 小满：人到了。
 大姐：那还早。
+!tod golden 40
 !wait 0.8
 !turn zhouyi xiaoman
 !turn xiaoman zhouyi
@@ -574,7 +578,7 @@ export default String.raw`
 !set c1_walk 1
 
 @scene ch1_akun
-!tod golden 1
+!tod golden 10
 !music none
 !move xiaoman @ak_xm walk nowait
 !move zhouyi @ak_zy walk nowait

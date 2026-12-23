@@ -53,9 +53,28 @@ export default String.raw`
 !turn xiaoman zhouyi
 小满：（她忽然笑了一声，又收住了）走吧。三号件在上头。
 !set c3_up 1
-!quest q3_inn 开始 沿石阶上山，找"半山松弛"民宿的陆一鸣 @cangshan#inn_door
+!quest q3_inn 开始 沿石阶上山。半路有个土豆棚，先歇口气 @cangshan#stall
+
+@scene ch3_early
+!turn zhouyi luyiming
+周逸：你好，请问——
+!turn luyiming zhouyi
+陆一鸣(闭眼)：来早了。三点才开始发呆。
+周逸：发呆还分场次？
+陆一鸣：早到不加分。
+!wait 0.8
+!turn xiaoman zhouyi
+小满：走，后头有个棚子，烤土豆的。我饿了。
+!fade out 0.6
+!show zhouyi @stall_in
+!show xiaoman @stall_in2
+!show ayun @stall_in3
+!cam focus @stall 13.5 0.01 nowait
+!fade in 0.8
+!goto ch3_stall
 
 @scene ch3_stall
+!tod noon 40
 !amb forest_wind
 !move xiaoman @stall_xm walk nowait direct
 !move ayun @stall_yun walk nowait
@@ -114,9 +133,10 @@ export default String.raw`
 !move 土豆奶奶 @nai_home walk nowait
 !cam release 1.5
 !set c3_stall 1
+!quest q3_inn 更新 去前头那家"半山松弛"，找民宿的陆一鸣 @cangshan#inn_door
 
 @scene ch3_inn
-!tod noon 1
+!tod noon 10
 !music inn
 !move xiaoman @gate_xm walk nowait
 !move ayun @gate_yun walk nowait

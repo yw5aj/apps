@@ -112,7 +112,7 @@ export default String.raw`
 !goto ch4_map
 
 @scene ch4_map
-!tod golden 2
+!tod golden 14
 !turn dapeng zhouyi
 !call redlight_map_open
 > 一张包乳扇的油纸，铺在两张板凳中间。大鹏讲，周逸画。

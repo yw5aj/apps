@@ -46,7 +46,7 @@ export default {
   amb: () => ({ night: ['lake_night'], still: ['still'], gale: ['gale'], rain: ['rain'] })[M.mode] || ['lake', 'birds'],
   spawns: {
     default: { x: 4, z: 7.4, face: 'n' }, arrive: { x: 13.4, z: 8.2, face: 'w' }, night: { x: -3, z: -20.4, face: 'n' },
-    gale: { x: -7.6, z: 5.6, face: 'n' }, rain: { x: -7.2, z: 5.4, face: 'n' }, after: { x: -5.2, z: -24.3, face: 'n' }, town: { x: -25.4, z: 13, face: 'n' },
+    gale: { x: -7.6, z: 5.6, face: 'n' }, rain: { x: -7.2, z: 5.4, face: 'n' }, after: { x: -3.7, z: -23.1, face: 'n' }, town: { x: -25.4, z: 13, face: 'n' },
   },
   points: {
     car: [15.3, 8.75, 'w'], car_door: [17.9, 9.2, 's'], water: [-.7, -32], side: [-4.1, -24.7, 'n'], wrist: [-3.2, -25], nt1: [-3.9, -24.6], moonw: [-3.4, -31], pier_end: [-2.3, -25.3, 'n'], bench: [-5.2, -24.3, 'n'], sea_gate: [RX, 1.2], edge_c: [RX - .1, 1.9], edge_zy: [RX - .1, 1.15, -1.9], edge_xm: [RX + .85, 1.5, -1.7], edge_anai: [RX + 1.75, 2.35, -1.6],
@@ -141,7 +141,7 @@ export default {
     ctx.interact({ id: 'scope', x: -5.7, z: -21.9, r: 1.1, label: '看看', name: '望远镜' })
     ctx.interact({ id: 'tea', x: 16.2, z: 6.6, r: 1.4, label: '看看', name: '奶茶摊' })
     ctx.add(telescope(kit), -5.9, -22.2, Math.PI + .5, 1, { y: DECK })
-    ctx.add(kit.bench({}), -5.2, -24.35, Math.PI, 1, { y: DECK, collide: false }); if (mode !== 'gale') ctx.bench({ id: 'caicun', x: -5.2, z: -24.3, y: .05, face: 'n', view: { pull: 1.15 } })
+    ctx.add(kit.bench({}), -5.2, -24.35, Math.PI, 1, { y: DECK }); if (mode !== 'gale') ctx.bench({ id: 'caicun', x: -5.2, z: -24.3, y: .05, face: 'n', view: { pull: 1.15 } })
     if (!S.flags.pier_money && !gale) { ctx.add(coin(kit), 19.0, 5.7, 0, 1); ctx.interact({ id: 'coin', x: 19, z: 5.8, r: 1, label: '捡起来', name: '石凳底下' }) }
     ctx.trigger({ id: 'chase1', x: 6, z: 1.7, w: 3, d: 1.6 }); ctx.trigger({ id: 'chase2', x: 6, z: -6.6, w: 3, d: 1.4 }); ctx.trigger({ id: 'ayun', x: -3, z: -20.7, w: 3, d: 1.4 })
     ctx.trigger({ id: 'town', x: -25.8, z: 22.2, w: 6, d: 3 })

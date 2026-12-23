@@ -182,7 +182,7 @@ export function createWorld(game) {
   async function sitBench(it, on) {
     busy++; lock(true); ui.hud.hide('bench')
     const id = it.id.replace(/^bench_/, ''), fresh = collectState('benches', id), info = ui.codex.bench(id)
-    if (it.view?.tod) eng.setTimeOfDay(it.view.tod, 8)
+    const back = it.view?.tod && eng.lights?.hold?.(); if (it.view?.tod) eng.setTimeOfDay(it.view.tod, 8)
     const stand = await eng.sit(it, { time: 7 })
     const cap = h('div.caption'); ui.root.append(cap)
     const r = pick(on.bench?.[id] ?? on.bench?.[it.id] ?? (game.story.has('bench_' + id) ? 'bench_' + id : null), true)
@@ -196,7 +196,7 @@ export function createWorld(game) {
       const pop = ui.layer('bench', { key: k => { if (k === 'ok' || k === 'back') done() } }), done = () => { pop(); b.remove(); res() }
       if (game.opts.autoplay) setTimeout(done, game.opts.fast ? 10 : 1500)
     })
-    cap.remove(); if (it.view?.tod) eng.setTimeOfDay(game.mapDef.tod || 'noon', 2)
+    cap.remove(); back?.(4)   // 回到坐下之前的天色，不是进图时的
     await stand(); busy--; ui.hud.show('bench'); ui.hud.party(); lock(false); doSave()
   }
 

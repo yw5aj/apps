@@ -158,6 +158,8 @@ export class LightRig {
     const to = resolveTod(p)
     if (sec <= 0) { this.cur = to; this.to = null } else { this.from = this.cur; this.to = to; this.t = 0; this.dur = sec }
   }
+  /** 记下现在的天色；调用返回的函数就慢慢变回去（含某张图自己微调过的） */
+  hold() { const name = this.name, to = this.to || this.cur; return (sec = 2) => { this.name = name; this.from = this.cur; this.to = to; this.t = 0; this.dur = Math.max(sec, .01) } }
   /** 登记一盏灯（世界坐标跟随 obj）。返回移除函数。 */
   addLamp(l, obj) {
     const e = { x: 0, y: 2, z: 0, color: '#ffc878', intensity: 1, range: 7, halo: 1, ...l, obj, c: new THREE.Color(l.color || '#ffc878'), p: new THREE.Vector3(), ph: Math.random() * 9 }

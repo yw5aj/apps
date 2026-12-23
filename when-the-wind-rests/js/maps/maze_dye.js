@@ -205,7 +205,7 @@ export default {
     scene.add(ctx.add(kit.mergeStatic(items, { name: 'dye', chunk: 30 }), 0, 0))
 
     // ── 触发区 ──
-    const T = (id, c, r, w, d) => ctx.trigger({ id, x: CX(c), z: CZ(r), w: w * C, d: d * C }); T('same', 3.4, 25, 2.6, .9); T('chain', 6, 19, 5, 1); T('baby', 8.4, 14.6, 4, 1.4); T('wash', 7, 11, 1.6, 1); T('boss_pre', 6, 3, 5, .8)
+    const T = (id, c, r, w, d) => ctx.trigger({ id, x: CX(c), z: CZ(r), w: w * C, d: d * C }); T('same', 3.4, 25, 2.6, .9); T('chain', 6, 19, 5, 1); T('baby', 8.9, 14.6, 5.4, 1.4); T('wash', 7, 11, 1.6, 1); T('boss_pre', 6, 3, 5, .8)
 
     // ── 手里的布 ──
     my.hud = clothHud(); my.setCloth = (snap) => { const c = cloth(); my.hud.set(c, snap) }
@@ -240,7 +240,7 @@ export default {
     trigger: {
       same: { if: '!c2_maze_same', once: false, do: async g => { await g.startScene('ch2_maze_same'); sideStep() } },
       chain: { scene: 'ch2_maze_chain' }, baby: { scene: 'ch2_maze_baby' }, wash: { scene: 'ch2_maze_wash' },
-      boss_pre: { scene: 'ch2_boss_pre', if: 'c2_maze_baby && !c2_boss', once: false },
+      boss_pre: [{ scene: 'ch2_boss_pre', if: 'c2_maze_baby && !c2_boss', once: false }, { scene: 'ch2_maze_baby', if: '!c2_maze_baby && !c2_boss', once: false }],
     },
     interact: {
       ...chestRules(['a', 'b', 's1', 's2']),

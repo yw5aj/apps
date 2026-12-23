@@ -965,7 +965,10 @@ export default String.raw`
 素芬：等。
 周逸：等多久？
 素芬：它不催你，你也莫催它。
+!tod dusk 38
 !wait 2
+> 墙头的光一点一点往上收。
+!wait 1.5
 !cam focus @tie_cat 10 2.6 nowait
 !anim xiaoman sitGround loop
 !sfx cat_happy
@@ -977,6 +980,7 @@ export default String.raw`
 !anim xiaoman idle
 !move xiaoman @tie_xm walk nowait
 !move ayun @tie_ay walk nowait
+!tod dusk 14
 !minigame zharan open
 !call tie_show
 > 布拎出来，拆线，抖开。一团歪歪扭扭的白，边上毛毛的，说不出来是什么。
@@ -1041,6 +1045,15 @@ export default String.raw`
 !wait 0.8
 小满：信号满格的。
 周逸：嗯。
+!wait 0.8
+!move zhouyi 17.5 -5.1 walk
+!fade out 0.5
+!sfx drip
+!show zhouyi @desk_f
+!call desk_add cups
+!fade in 0.7
+> 周逸把几只茶碗收到一起，拿去井边洗了。洗完没处放，倒扣在了"那儿"。
+!turn zhouyi xiaoman
 !ticket 下周六 09:00　大理 → 深圳（改签 2 次，手续费 460 元）
 !set c2_tea 1
 !quest q2_tea 完成
@@ -1056,7 +1069,7 @@ export default String.raw`
 !call night_cast
 !fade in 1.5
 > 稻田边。阿云一个人站在田埂上，伞在月光底下，像一朵蘑菇。
-!move zhouyi @bench walk
+!call night_walk
 !call night_sit
 !turn ayun s
 阿云：白天那个人。
@@ -1075,7 +1088,7 @@ export default String.raw`
 !wait 1.5
 小满：我妈让我谢谢你。
 周逸：谢什么？
-小满：她说你今天洗碗了。
+小满：她说你喝完茶，把碗洗了。
 周逸：她原话？
 小满：她原话是"那个人，把碗放那儿了"。
 !wait 1.5
@@ -1118,6 +1131,7 @@ export default String.raw`
 !wait 1.5
 周逸：怎么了？
 !wait 2
+!call night_up
 > 小满站起来，拍拍裤子后面的土。
 小满(疲惫)：没什么。困了。
 !cam pull .3 9

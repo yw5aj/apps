@@ -33,7 +33,8 @@ export function createStage(game) {
       const [p, rest] = where(args); if (!p) return
       take(a)
       if (rest.includes('tp') || game.skipping()) { a.teleport(p.x, p.z, p.face); return }
-      const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct') }).then(() => { if (p.face !== undefined) a.face(p.face) })
+      const seat = rest.includes('direct') ? null : eng().seatNear?.(p.x, p.z)   // 目的地是椅子：绕到正面再坐
+      const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct'), seat }).then(() => { if (p.face !== undefined) a.face(p.face) })
       if (rest.includes('nowait')) return
       // 被卡住也不能让剧情停在这儿：最多等 9 秒，然后直接放到位
       await game.hold(9, { tap: false, until: go })                // 长按快进时直接到位

@@ -30,7 +30,7 @@ const TUNE_SNOW = {
 
 const POINTS = {
   day: {
-    path_up: { x: 5.4, z: 7.4, face: 'w' }, fork_yun: { x: -25.3, z: 21.9, face: -1.9 }, stall_xm: { x: 12.7, z: 7.4, face: 'n' }, stall_zy: { x: 13.7, z: 7.65, face: 'n' }, stall_out: { x: 13.9, z: 8.6, face: 'n' }, nai_give: { x: 14.5, z: 7.35, face: -1.2 }, nai_home: { x: 14.3, z: 5.35, face: 's' }, stall_yun: { x: 15.6, z: 8.4, face: 'n' }, stall: { x: 14.2, z: 6.4 },
+    path_up: { x: 5.4, z: 7.4, face: 'w' }, fork_yun: { x: -25.3, z: 21.9, face: -1.9 }, stall_xm: { x: 12.7, z: 7.4, face: 'n' }, stall_zy: { x: 13.7, z: 7.65, face: 'n' }, stall_in: { x: 10.9, z: 8.8, face: 'e' }, stall_in2: { x: 11.9, z: 8, face: 'e' }, stall_in3: { x: 10.4, z: 9.7, face: 'e' }, stall_out: { x: 13.9, z: 8.6, face: 'n' }, nai_give: { x: 14.5, z: 7.35, face: -1.2 }, nai_home: { x: 14.3, z: 5.35, face: 's' }, stall_yun: { x: 15.6, z: 8.4, face: 'n' }, stall: { x: 14.2, z: 6.4 },
     gate_zy: { x: -7.6, z: 3.1, face: 'w' }, gate_xm: { x: -6.3, z: 2.6, face: 'w' }, gate_yun: { x: -5.6, z: .4, face: 'n' }, gate: { x: -7.4, z: 2.2 }, kpi: { x: -5.3, z: 3.6 }, kpi_zy: { x: -5.75, z: 4.75, face: 1.95 },
     fadai: { x: FAD.x - .1, z: FAD.z + .02, face: 'n' }, fadai_stand: { x: .9, z: -9.7, face: 'n' }, fadai_lu: { x: 1.1, z: FAD.z, face: 'n' }, fadai_xm: { x: -.6, z: -9.5, face: 'n' }, fadai_yun: { x: 6, z: -11.7, face: 'n' }, fadai_sj: { x: 2.95, z: -10.4, face: -2.65 }, sj_yun: { x: 4.75, z: -11, face: 2.05 }, xm_letter: { x: .55, z: -10.35, face: 2.5 }, shenji: { x: -4.6, z: -3.4 }, fadai_san: { x: 2.3, z: FAD.z, face: 'n' }, fadai_cam: { x: .8, z: -12.6, y: LEVEL }, burn: { x: .3, z: -9 }, box: { x: 16.6, z: 7.2 },
   },
@@ -74,14 +74,14 @@ const def = {
     trigger: {
       rail: { scene: 'ch3_dingfeng', if: 'c3_letter && !c3_dingfeng && !c3_tanpai', once: false },   // 读完信让玩家自己走到栏杆边，再起戏
       stall: { scene: 'ch3_stall', if: 'c3_up && !c3_stall' },
-      inn_door: [{ scene: 'ch3_inn', if: 'c3_stall && !c3_inn' }, { do: g => g.gotoMap('maze_fog', 'start'), if: 'c3_kailu && !c3_boss', once: false }],
+      inn_door: [{ scene: 'ch3_early', if: 'c3_up && !c3_stall', once: false }, { scene: 'ch3_inn', if: 'c3_stall && !c3_inn', once: false }, { do: g => g.gotoMap('maze_fog', 'start'), if: 'c3_kailu && !c3_boss', once: false }],
       hut: [{ do: enterHut, if: 'c3_snow && !c3_hut', once: false }],
       down: { do: async g => { if (S.flags.c3_done) return g.gotoMap('oldtown', 'default'); g.ui.toast(S.flags.c3_stall ? '信还在包里。先把它送到' : '往回走就是古城。信还没送到'); await g.eng.player.moveTo(-31, 24.2) }, once: false },
       to_hut: { do: g => { setFlag('cs_hut', 1); return g.gotoMap('cangshan', 'hut_visit') }, once: false }, leave_hut: { do: g => { setFlag('cs_hut', 0); return g.gotoMap('cangshan', 'from_hut') }, once: false },
     },
     talk: {
-      luyiming: [{ scene: 'npc_luyiming_5', if: 'ch>=5' }, 'npc_luyiming_3'], 审计员: 'npc_shenji_3', 三号客人: 'npc_sanhao_3',
-      土豆奶奶: g => sayN(g, '土豆奶奶', S.flags.c3_done ? '那个姑娘后来自己上来吃了一个。付了三个的钱。' : S.flags.c3_kailu ? '还没吵完？' : '慢点走。山又不会下班。'),
+      luyiming: [{ scene: 'npc_luyiming_5', if: 'ch>=5' }, { scene: 'ch3_early', if: 'c3_up && !c3_stall', once: false }, { scene: 'ch3_inn', if: 'c3_stall && !c3_inn', once: false }, { do: g => g.gotoMap('maze_fog', 'start'), if: 'c3_kailu && !c3_boss', once: false }, 'npc_luyiming_3'], 审计员: 'npc_shenji_3', 三号客人: 'npc_sanhao_3',
+      土豆奶奶: [{ scene: 'ch3_stall', if: 'c3_up && !c3_stall', once: false }, g => sayN(g, '土豆奶奶', S.flags.c3_done ? '那个姑娘后来自己上来吃了一个。付了三个的钱。' : S.flags.c3_kailu ? '还没吵完？' : '慢点走。山又不会下班。')],
     },
     interact: {
       ...pickRules(['cs1', 'cs2', 'cs3', 'cs4', 'cs5']),

@@ -136,7 +136,6 @@ export function buildDay(ctx, mode) {
   // ── 触发 ──
   if (story && !golden) {
     ctx.trigger({ id: 'stall', x: 12.6, z: 8.6, w: 4.6, d: 4.6 }); ctx.trigger({ id: 'inn_door', x: -8, z: 5.9, w: 2.6, d: 2.2 })
-    if (!S.flags.c3_stall) { const wall = ctx.collider({ type: 'box', x: 1, z: 7.2, w: .6, d: 6 }); let hint = 0; ctx.onUpdate(dt => { hint -= dt; if (S.flags.c3_stall) { wall(); return void (hint = 1e9) } if (hint <= 0 && Math.hypot(eng.player.x - 1, eng.player.z - 7) < 1.6 && !G().story.running) { hint = 9; G().ui.toast('小满往土豆棚那边看了一眼：先歇一脚？') } }) }
   }
   ctx.trigger({ id: 'down', x: -33.6, z: 24.6, w: 2, d: 5 }); if (after) { ctx.trigger({ id: 'to_hut', x: 18.4, z: 9.6, w: 2.4, d: 3 }); scene.add(env.makePath({ points: [[13, 8.6], [16, 9.6], [20.5, 9.8]], width: 1.6, mat: 'slab', edge: .5, order: -1 })) }
   ctx.bench({ id: 'banshan', x: 1.2, z: 11.05, face: 'n', y: 0, view: { pull: .9, x: 1.2, z: 6, horizon: .3 } })

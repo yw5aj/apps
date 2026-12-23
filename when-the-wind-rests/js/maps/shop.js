@@ -132,7 +132,7 @@ const def = {
     trigger: { out: { do: g => g.gotoMap('oldtown', 'shop'), once: false }, yard: { scene: 'ch4_xiaoman', if: 'c4_map && !c4_xiaoman' } },
     talk: {
       xiaoman: [{ scene: 'ch1_print', if: 'c1_eat && !c1_print' }, { scene: 'ch4_xiaoman', if: 'c4_map && !c4_xiaoman' }, { scene: 'cats_all', if: 'allcats && ch>=3 && !seen:cats_all' }, { scene: 'npc_xiaoman_5', if: 'ch>=5' }, { scene: 'npc_xiaoman_2', if: 'ch>=2' }, 'npc_xiaoman_1'],
-      anai: [{ scene: 'npc_anai_5', if: 'ch>=5' }, { scene: 'npc_anai_4', if: 'ch>=4' }, { scene: 'npc_anai_2', if: 'ch>=2' }, 'npc_anai_1'],
+      anai: [{ scene: 'ch4_letter4', if: 'c4_xiaoman && !c4_letter4', once: false }, { scene: 'npc_anai_5', if: 'ch>=5' }, { scene: 'npc_anai_4', if: 'ch>=4' }, { scene: 'npc_anai_2', if: 'ch>=2' }, 'npc_anai_1'],
     },
     interact: {
       out: g => g.gotoMap('oldtown', 'shop'), print_desk: [{ scene: 'ch1_print', if: 'c1_eat && !c1_print' }, { do: g => { setTimeout(() => g.openMenu('jiama'), 80) }, if: 'c1_print' }, g => g.ui.toast('墨还没干')],

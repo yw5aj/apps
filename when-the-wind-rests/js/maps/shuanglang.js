@@ -51,7 +51,7 @@ const def = {
     ctx.interact({ id: 'fishpot', x: 8.5, z: -.35, r: 1.4, label: '尝尝', name: '酸辣鱼' })
     ctx.interact({ id: 'jar', x: -4.9, z: -2.4, r: 1.1, label: '翻翻', name: '空鱼篓', if: 0 })
     // 发呆：石埠边
-    ctx.add(kit.bench({ style: 'stone' }), 6.2, -5, Math.PI); ctx.bench({ id: 'yucun', x: 6.2, z: -5, face: 'n', view: { pull: 1 } }); ctx.platform({ x: 6.2, z: -4.9, w: 2.4, d: 1.8, y: .02, surface: 'stone' })
+    ctx.add(kit.bench({ style: 'stone' }), 6.2, -5, Math.PI); ctx.bench({ id: 'yucun', x: 6.2, z: -5, face: 'n', open: true, view: { pull: 1 } }); ctx.platform({ x: 6.2, z: -4.9, w: 2.4, d: 1.8, y: .02, surface: 'stone' })
     // 村里人
     ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' })
     // ── 湖、山、对岸 ──

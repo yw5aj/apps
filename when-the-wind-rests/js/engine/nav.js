@@ -172,7 +172,7 @@ function platY(p, x, z) {
   if (Math.abs(lx) > p.w / 2 || Math.abs(lz) > p.d / 2) return null
   return p.y2 === undefined ? p.y : p.y + (p.y2 - p.y) * (lz / p.d + 0.5)
 }
-function overlap(o, x, z, r) {
+export function overlap(o, x, z, r) {
   const dx = x - o.x, dz = z - o.z
   if (o.type === 'circle') return dx * dx + dz * dz < (o.r + r) ** 2
   const lx = Math.abs(dx * o.c - dz * o.s) - o.w / 2, lz = Math.abs(dx * o.s + dz * o.c) - o.d / 2

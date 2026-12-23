@@ -200,9 +200,11 @@ function sheepRoad(ctx) {
   ctx.onUpdate((dt, t) => { for (const [i, q] of M.flock.entries()) { const y = q.hop ? Math.abs(Math.sin(t * 5)) * .4 : Math.sin(t * 2 + i) * .02; q.s.position.y = Math.max(0, y); q.b.obj.position.y = 1.15 + Math.max(0, y); q.s.rotation.z = Math.sin(t * 1.4 + i * 2) * .03 } })
   EX.forEach(([x, z], i) => { const e = [[-7, -1.3], [0, -4], [7, -1.3]][i]; ctx.trigger({ id: 'ex' + i, x: e[0], z: e[1], w: i === 1 ? 3.4 : 2.2, d: i === 1 ? 1.4 : 3 }); ctx.collider({ type: 'circle', x: x + (i === 1 ? .95 : 0), z: z - (i === 1 ? .3 : .75), r: .3 }) }); M.flock[1].s.position.x += .95; M.flock[1].b.obj.position.x += .95
   const m = kit.mergeStatic(st); m.userData.colliders = []; ctx.add(m, 0, 0, 0, 1, { y: 0 })
+  let told = f('c3f_sheep') > 0; ctx.onUpdate(() => { const p = eng.player; if (told || p.z > 6 || p.z < -4 || !G().world?.free?.()) return; told = true; say('周逸：上一只是四千零二十二。', 4600) })
   ctx.trigger({ id: 'sheep', x: 0, z: 14, w: 7, d: 2.4 }); ctx.interact({ id: 'sign2', x: -2.6, z: 11, r: 1.1, h: 1.6, label: '看看', name: '轮休表' })
 }
 let busyPick = false
+const CN = '零一二三四五六七八九', cnNum = n => { const b = n % 1000 / 100 | 0, t = n % 100 / 10 | 0, o = n % 10; return '四千' + (b ? CN[b] + '百' : '零') + (t ? CN[t] + '十' : b && o ? '零' : '') + (o ? CN[o] : '') }   // 羊都是四千来号
 async function pickSheep(g, i) {
   if (busyPick) return; busyPick = true; const r = Math.min(2, f('c3f_sheep')), ok = i === sheepRight(r)
   M.flock[i].hop = 1; sfx(ok ? 'timing_good' : 'timing_miss', { vol: .5 })
@@ -210,7 +212,7 @@ async function pickSheep(g, i) {
     if (ok) setFlag('c3f_sheep', r + 1)
     if (f('c3f_sheep') >= 3) { g.eng.player.teleport(0, -8.8, 'n'); return } M.flock.forEach(q => { q.hop = 0; q.b.redraw() }); g.eng.player.teleport(0, 5.4, 'n')
   }); M.flock[i].hop = 0; busyPick = false
-  if (f('c3f_sheep') >= 3) { cp(2); say('第四千零二十五只点了点头，去打卡了') } else say(ok ? ['下一只在哪儿？', '再下一只。'][r] || '下一只在哪儿？' : '绕了一圈，又回来了。羊看着你，好像想说数错了')
+  if (f('c3f_sheep') >= 3) { cp(2); say('第四千零二十五只点了点头，去打卡了') } else say(ok ? `第${cnNum(4023 + r)}只，没数漏。` : `纸羊：我是${cnNum(SHEEP[r][i])}。刚才数到${cnNum(4022 + r)}了。`, 4600)
 }
 
 // ───────── 星石 ─────────
@@ -248,9 +250,9 @@ function starStones(ctx) {
 
 // ───────── 歇脚处 ─────────
 function restStop(ctx) {
-  const { kit } = ctx, K = kit.place, st = [K(kit.brazier({ teapot: true, s: 1.15 }), 1.7, -26.4, 0), K(kit.paperLantern({ y: 1.7, text: '歇', color: 'red' }), 3, -27.6), K(kit.standSign({ text: '歇脚处|不排名', style: 'paper' }), -2.9, -25.4, .3), K(kit.paperLantern({ y: 1.7, text: '歇', color: 'red' }), -3, -27.2), K(kit.bench({ len: 1.8 }), -1.1, -26.1, Math.PI * .5 + .9)]
+  const { kit } = ctx, K = kit.place, st = [K(kit.brazier({ teapot: true, s: 1.15 }), 1.7, -26.4, 0), K(kit.paperLantern({ y: 1.7, text: '歇', color: 'red' }), 3, -27.6), K(kit.standSign({ text: '歇脚处|不排名', style: 'paper' }), -2.9, -25.4, .3), K(kit.paperLantern({ y: 1.7, text: '歇', color: 'red' }), -3, -27.2), K(kit.bench({ len: 1.8 }), -1.1, -26.1, 1.65)]
   const m = kit.mergeStatic(st); ctx.add(m, 0, 0, 0, 1, { y: 0 }); ctx.lamp({ x: 1.7, y: .9, z: -26.2, color: '#ff9a4a', intensity: .8, range: 5, always: .9 })
-  M.seat = { id: 'fire', x: -1.1, z: -26.1, face: .9, view: { pull: .8 } }; ctx.interact({ id: 'fire', x: .9, z: -26.2, r: 1.5, h: .9, label: '歇歇', name: '火炉' })
+  M.seat = { id: 'fire', x: -1.1, z: -26.1, face: 1.65, view: { pull: .8 } }; ctx.interact({ id: 'fire', x: .9, z: -26.2, r: 1.5, h: .9, label: '歇歇', name: '火炉' })
   chest(ctx, { id: 'f3', x: 2.9, z: -24.2, items: { fengmi: 1, erkuai: 1 } })
   // 三十分钟长椅
   if (!f('c3_maze_bench')) { const b = kit.bench({ len: 2.6 }), g = new THREE.Group(); g.add(b); const p = panel(1.9, .52, 420, (c, w, h) => { c.fillStyle = '#f3ecdc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1c1a1a'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); text(c, '请在此放空三十分钟', w / 2, h / 2 + 3, h * .36, '#c8402f') }, { frame: null, foot: 1.15 }); p.obj.position.z = -.25; g.add(p.obj); const c2 = card(paperEyes(), .5, 0); c2.position.set(0, .82, -.12); g.add(c2); ctx.add(g, 0, -31.8, 0); M.benchObj = g; M.benchRm = ctx.collider({ type: 'box', x: 0, z: -31.95, w: 6.4, d: .5 }); ctx.trigger({ id: 'bench', x: 0, z: -29.8, w: 6, d: 1.6 }) }
