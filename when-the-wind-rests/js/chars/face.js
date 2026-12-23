@@ -16,11 +16,12 @@ export const EXPR = {
   content: { open: 0, smile: .85, mc: 1.05, mw: 8, by: 1.2, blush: .6, bc: .5 },   // 闭着眼、笑、松下来
   closed: { open: 0, smile: 0, mc: .3, mw: 6, by: -.4 },
   cry: { open: .62, smile: .32, ba: -1.25, by: 1.2, mc: -1, mw: 8.5, mo: .4, tear: 1, blush: .5 },
+  teary: { open: .7, smile: .7, ba: -1.1, by: 1.4, mc: 1.05, mw: 10, mo: .45, mt: 1, tear: 1, blush: .6 },   // 又哭又笑
   blush: { smile: .25, mc: .75, mw: 5.5, blush: 1.15, by: 1, ba: -.4, gx: .45, gy: -.35 },
   smug: { open: .72, lid: .42, bs: 1, mc: .8, mw: 9, ms: 1, by: .3 },
   deadpan: { open: .60, lid: .85, by: -1.2, bc: -.7, mc: 0, mw: 7.5, bs: .0 },
 };
-const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
+const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 又哭又笑: 'teary', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
 export const exprName = n => EXPR[n] ? n : NAMES_CN[n] || 'normal';
 const KEYS = Object.keys(BASE);
 const QN = Object.fromEntries(KEYS.map(n => [n, { gx: 5, gy: 4, mo: 5, open: 9, mw: 2, by: 5 }[n] || 14]));   // 参数取整的格子：细到看不出台阶，粗到能重复用

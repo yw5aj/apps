@@ -2,6 +2,18 @@
 import * as THREE from 'three';
 const D = Math.PI / 180, E = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3();
 const mix = (a, b, t) => a + (b - a) * t;
+// 伞面不许穿过头：头发外缘取几十个点，量它们离伞面内侧还有多远，不够就把伞顺着伞柄往外推
+const CAN = [[0, .150], [.10, .142], [.30, .112], [.55, .066], [.80, .020], [.94, -.006], [1, -.018]], RR = .47, u = new THREE.Vector3(), iq = new THREE.Quaternion();
+const canopyAt = r => { for (let i = 1; i < CAN.length; i++) if (r <= CAN[i][0]) { const a = CAN[i - 1], b = CAN[i]; return a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]); } return 9; };
+function headHull(c) {
+  const h = c.rig.i.head, g = c.geos[0].attributes, P = g.position, I = g.skinIndex, W = g.skinWeight, L = []; for (let k = 0; k < P.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (I.getComponent(k, j) === h.i) w += W.getComponent(k, j); if (w > .8) L.push([P.getX(k) - h.pos.x, P.getY(k) - h.pos.y, P.getZ(k) - h.pos.z]); }
+  const out = new Set(); for (let i = 0; i < 140; i++) { const y = 1 - i / 69.5 * .5 - .0, a = i * 2.39996, r = Math.sqrt(Math.max(0, 1 - y * y)), x = Math.cos(a) * r, z = Math.sin(a) * r; let b = null, m = -9; for (const p of L) { const d = p[0] * x + p[1] * y + p[2] * z; if (d > m) { m = d; b = p; } } if (b) out.add(b); } return [...out];
+}
+function clearHead(c, b, dt) {
+  if (c._hullG !== c.geos?.[0]) { c._hullG = c.geos?.[0]; c._hull = c._hullG ? headHull(c) : []; } const h = c.rig.i.head; let need = 0; iq.copy(b.mq).invert();
+  for (const p of c._hull) { u.set(p[0], p[1], p[2]).applyQuaternion(h.mq).add(h.mp).sub(b.mp).applyQuaternion(iq); const r = Math.hypot(u.x, u.z) / RR; if (r < 1.02) need = Math.max(need, u.y - (.59 + canopyAt(Math.min(r, 1)) - .012) + .012); }
+  need = Math.min(need, .14); c._ul = dt === 0 || c._ul === undefined || need > c._ul ? need : mix(c._ul, need, 1 - Math.exp(-dt * 5)); b.mp.addScaledVector(u.set(0, 1, 0).applyQuaternion(b.mq), c._ul);
+}
 export const HOOKS = {
   ayun: {
     mirror: new Set(['wave', 'point', 'give', 'think', 'listen', 'phone', 'pickup', 'cry', 'laugh', 'eat']),
@@ -13,7 +25,7 @@ export const HOOKS = {
       const b = c.rig.i.umbrella; if (!b || b.show < .02) return; const w = c._um ?? 1, sw = c._sw ||= { x: 0, z: 0, vx: 0, vz: 0 }, s = Math.sin(c.t * .9), g = cl.gait ? Math.cos((c.ph || 0) * Math.PI * 4) : 0;
       let tx = -33 + s * 1.2 + g * 1.6, tz = 8 + Math.sin(c.t * .7 + 1) * 1.2; if (cl.name === 'attack') { const h = c.rig.i.handR; b.mq.copy(h.mq); q.setFromAxisAngle(v.set(1, 0, 0), 70 * D); b.mq.multiply(q); return; } if (cl.name === 'cast' || cl.name === 'cheer') { tx = -8; tz = 4; } if (cl.name === 'guard') { tx = 52; tz = 0; } if (cl.name === 'victory') { b._sp = (b._sp || 0) + dt * 3; } else b._sp = (b._sp || 0) + dt * .12;
       const st = Math.min(dt, .033); sw.vx += ((tx - sw.x) * 60 - sw.vx * 9) * st; sw.x += sw.vx * st; sw.vz += ((tz - sw.z) * 60 - sw.vz * 9) * st; sw.z += sw.vz * st; if (dt === 0 || !sw.i) { sw.x = tx; sw.z = tz; sw.i = 1; }
-      E.set(sw.x * D, 0, sw.z * D, 'YXZ'); b.mq.setFromEuler(E); q.setFromAxisAngle(v.set(0, 1, 0), b._sp); b.mq.multiply(q);
+      E.set(sw.x * D, 0, sw.z * D, 'YXZ'); b.mq.setFromEuler(E); q.setFromAxisAngle(v.set(0, 1, 0), b._sp); b.mq.multiply(q); clearHead(c, b, dt);
     },
   },
 };

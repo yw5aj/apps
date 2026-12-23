@@ -15,6 +15,7 @@ export const EXPR = {
   tired:     { eye: 'open', open: 0.52, g: [0.05, 0.28], brow: [-4, 5, -3], mouth: 'sigh', tilt: 0.06, bag: 1 },
   closed:    { eye: 'closed', brow: [-2, 1, 0], mouth: 'flat', tilt: 0.03 },
   cry:       { eye: 'open', open: 0.7, g: [0.05, 0.1], brow: [-14, 8, -3], mouth: 'sob', tilt: 0.03, tear: 1, blush: 0.5 },
+  teary:     { eye: 'open', open: 0.72, g: [0.05, 0], brow: [-14, 5, -1], mouth: 'grin', tilt: -0.03, cheek: 1, tear: 1, blush: 0.4 },   // 又哭又笑
   blush:     { eye: 'open', open: 0.8, g: [-0.55, 0.22], brow: [-8, 1, 0], mouth: 'pout', tilt: 0.05, blush: 1 },
   smug:      { eye: 'open', open: 0.6, g: [0.35, -0.05], brow: [5, -9, 4], brow2: [-6, -14, 5], mouth: 'smirk', tilt: -0.05 },
   deadpan:   { eye: 'open', open: 0.5, g: [0.1, -0.06], brow: [2, 1, -5], mouth: 'line', tilt: 0, sweat: 1, flatlid: 1 },

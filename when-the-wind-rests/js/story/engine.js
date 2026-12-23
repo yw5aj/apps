@@ -14,7 +14,7 @@ export const charId = n => NAMES[n] || n
 
 export const EXPR = {
   平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired',
-  闭眼: 'closed', 哭: 'cry', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan',
+  闭眼: 'closed', 哭: 'cry', 又哭又笑: 'teary', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan',
 }
 
 // ---------- 解析 ----------

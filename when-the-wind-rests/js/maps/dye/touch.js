@@ -29,15 +29,15 @@ function build(game) {
   const [bg, b] = cv(); for (let y = 0; y < VH; y += 44) for (let x = 0; x < VW; x += 52) { b.fillStyle = '#2a1a12'; b.fillRect(x, y, 52, 44); for (let i = 0; i < 3; i++) { b.fillStyle = BLUES[(x / 52 * 5 + y / 44 * 3 + i * 7) % 8]; b.fillRect(x + 5, y + 9 + i * 11, 42, 9) } b.fillStyle = 'rgba(243,236,220,.8)'; b.fillRect(x + 16 + (y / 44 % 3) * 5, y + 18, 12, 9) }
   b.fillStyle = 'rgba(24,14,8,.55)'; b.fillRect(0, 0, VW, VH)
   const face = expr => { const [c, g] = cv(), s = portraitSrc('xiaoman', expr), q = s.width / 768; clip(g); g.imageSmoothingQuality = 'high'; g.drawImage(s, OX * q, OY * q, VW * q, VH * q, 0, 0, VW, VH); return [c, g] }
-  const [f1] = face('sad'), [f2, fg] = face('cry'), wet = cv(); f2.style.opacity = 0; wet[0].style.opacity = 0
-  { const g = wet[1], s = portraitSrc('xiaoman', 'cry'), t = document.createElement('canvas'); t.width = 768; t.height = 1024; const x = t.getContext('2d'); x.drawImage(s, 0, 0, 768, 1024); stampPrints(x, 768, 1024); clip(g); g.drawImage(t, OX, OY, VW, VH, 0, 0, VW, VH) }
+  const [f1] = face('sad'), [f2] = face('cry'), [f3] = face('teary'), wet = cv(); f2.style.opacity = f3.style.opacity = 0; wet[0].style.opacity = 0
+  { const g = wet[1], s = portraitSrc('xiaoman', 'teary'), t = document.createElement('canvas'); t.width = 768; t.height = 1024; const x = t.getContext('2d'); x.drawImage(s, 0, 0, 768, 1024); stampPrints(x, 768, 1024); clip(g); g.drawImage(t, OX, OY, VW, VH, 0, 0, VW, VH) }
   const mk = (c, z) => { c.style.cssText = `position:absolute;left:0;top:0;width:${300 * k}px;height:${420 * k}px;transform-origin:50% 40%;z-index:${z};filter:drop-shadow(0 ${5 * k}px ${6 * k}px rgba(20,10,4,.45))`; return c }
-  const L = mk(hand({}, true, true), 3), R = mk(hand({}, false, true), 3), X = mk(hand({ skin: '#f5d8b6', shade: '#e0a680' }, true, false), 4)
-  const box = h('div', { style: { position: 'absolute', left: '50%', top: tall ? 'calc(7.5vh + var(--st,0px))' : '5vh', width: w + 'px', height: H + 'px', marginLeft: -w / 2 + 'px', overflow: 'hidden', boxShadow: '0 0 0 3px #1c1a1a,0 0 0 11px #f3ecdc,0 14px 40px rgba(10,5,2,.6)', transform: 'rotate(-.6deg)' } }, bg, f1, f2, wet[0], L, R, X)
+  const L = mk(hand({}, true, true), 3), R = mk(hand({}, false, true), 3), own = { skin: '#f5d8b6', shade: '#e0a680' }, X = mk(hand(own, true, false), 4), Y = mk(hand(own, false, false), 4)
+  const box = h('div', { style: { position: 'absolute', left: '50%', top: tall ? 'calc(7.5vh + var(--st,0px))' : '5vh', width: w + 'px', height: H + 'px', marginLeft: -w / 2 + 'px', overflow: 'hidden', boxShadow: '0 0 0 3px #1c1a1a,0 0 0 11px #f3ecdc,0 14px 40px rgba(10,5,2,.6)', transform: 'rotate(-.6deg)' } }, bg, f1, f2, f3, wet[0], L, R, X, Y)
   const el = h('div', { style: { position: 'absolute', inset: 0, zIndex: 14, pointerEvents: 'none', opacity: 0, background: 'radial-gradient(circle at 50% 35%,rgba(20,10,4,.25),rgba(20,10,4,.72))' } }, box); game.ui.root.append(el)
   const at = (c, x, y, r, o = 1) => { c._p = [x, y, r, o]; c.style.transform = `translate(${(x - 150) * k}px,${(y - 170) * k}px) rotate(${r}deg)`; c.style.opacity = o }
-  at(L, 40, 620, 24); at(R, 480, 640, -22); at(X, -60, 640, 60)
-  return P = { el, f2, wet: wet[0], L, R, X, at, map: game.eng.mapRoot }
+  at(L, 40, 620, 24); at(R, 480, 640, -22); at(X, -60, 640, 60); at(Y, 580, 660, -60)
+  return P = { el, box, f2, f3, wet: wet[0], L, R, X, Y, at, map: game.eng.mapRoot }
 }
 const drop = () => { P?.el.remove(); P = null }
 const glide = (T, c, to, sec, e) => { const a = c._p; return T.tween(sec, t => P?.at(c, ...a.map((v, i) => v + ((to[i] ?? a[i]) - v) * t)), e) }
@@ -50,14 +50,21 @@ export const touchCalls = {
   /** 她抓住那只手，按在自己脸上 */
   touch_hold: async g => {
     if (!P) return; const T = stagecraft(g), { L, X, f2 } = P
-    await glide(T, X, [38, 500, 34], .45); T.sfx('pat', { vol: .5 }); await Promise.all([glide(T, L, [150, 330, 9], .75), glide(T, X, [112, 398, 24], .75), T.tween(.75, t => { f2.style.opacity = t })]); T.sfx('cloth', { vol: .35 })
+    await glide(T, X, [38, 500, 34], .45); T.sfx('pat', { vol: .5 }); await Promise.all([glide(T, L, [132, 392, 6], .75), glide(T, X, [92, 452, 22], .75), T.tween(.75, t => { f2.style.opacity = t })]); T.sfx('cloth', { vol: .35 })
   },
-  /** 另一只手也上来了 */
-  touch_both: async g => { if (!P) return; const T = stagecraft(g); await glide(T, P.R, [398, 342, -8], 1.6); await T.wait(.8) },
+  /** 眼泪还挂着，先笑出来了 */
+  touch_grin: async g => { if (!P) return; const { f3 } = P; await stagecraft(g).tween(.45, t => { f3.style.opacity = t }) },
+  /** 小满自己把另一只手也拉过来，啪，拍在这边脸上。两个人都没绷住 */
+  touch_both: async g => {
+    if (!P) return; const T = stagecraft(g), { R, Y, f3, box } = P; f3.style.opacity = 1
+    await Promise.all([glide(T, Y, [500, 560, -34], .5), glide(T, R, [470, 500, -16], .5)])
+    await Promise.all([glide(T, R, [424, 396, -5], .34, t => t * t), glide(T, Y, [466, 456, -22], .34, t => t * t)]); T.sfx('pat', { vol: .7 })
+    await T.tween(.9, t => { const k = Math.sin(t * Math.PI * 6) * (1 - t); if (P) box.style.transform = `translate(${k * 3}px,${Math.abs(k) * -4}px) rotate(${-.6 + k * .7}deg)` }, t => t); await T.wait(.5)
+  },
   /** 手拿开，一边一个蓝手印 */
   touch_out: async g => {
-    S.flags.xm_prints = 1; if (!P) return; const T = stagecraft(g), { L, R, X, wet, el } = P; wet.style.opacity = 1
-    await Promise.all([glide(T, L, [30, 640, 26], 1.3), glide(T, X, [-40, 660, 40], 1.2), glide(T, R, [500, 650, -24], 1.4)]); await T.wait(1.2); await T.tween(1, t => { el.style.opacity = 1 - t }); drop()
+    S.flags.xm_prints = 1; if (!P) return; const T = stagecraft(g), { L, R, X, Y, wet, el } = P; wet.style.opacity = 1
+    await Promise.all([glide(T, L, [30, 640, 26], 1.3), glide(T, X, [-40, 660, 40], 1.2), glide(T, R, [500, 650, -24], 1.4), glide(T, Y, [560, 680, -40], 1.2)]); await T.wait(1.2); await T.tween(1, t => { el.style.opacity = 1 - t }); drop()
   },
 }
 export const touchOff = drop

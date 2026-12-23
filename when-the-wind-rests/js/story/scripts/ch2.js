@@ -849,11 +849,16 @@ export default String.raw`
 !wait 1.5
 !call touch_hold
 > 小满抓住那只手，按在自己脸上。
-!wait 3
-!music tender
-素芬(难过)：我不会写信。
-!wait 1.2
+!wait 2
+素芬：这个不好洗。
+!call touch_grin
+小满(又哭又笑)：这边也来一个。
 !call touch_both
+!wait 0.6
+!anim xiaoman idle
+!face xiaoman 又哭又笑
+!music tender
+素芬：我不会写信。
 !wait 1.5
 !call touch_out
 !call color_drain
