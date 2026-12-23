@@ -6,17 +6,17 @@ import { headAt, ear, wrinkles } from './parts.js';
 
 export const luozong = {
   seed: 45, colors: { skin: '#f3d8ba', shade: '#cf9f7c', main: '#b99b66', grey: '#c3c3b4', dark: '#6b4a34', accent: '#b03a2c' },
-  head: [380, 348, 1.16], neck: [380, 505], tiltK: 0.6,
+  head: [380, 348, 1.16], neck: [380, 505], tiltK: 0.35,
   F: {
-    contour: 'M-90 -140 L-98 -100 R-107 -40 -104 12 -103 54 -92 94 -62 128 -18 150 R14 154 45 143 71 114 86 76 93 40 89 15 84 -8 91 -34 93 -76 84 -140 Z',
+    contour: 'M-88 -140 L-96 -100 R-102 -40 -101 8 -97 52 -83 92 -52 126 -14 147 10 151 32 146 60 126 82 92 93 52 94 8 96 -40 92 -100 86 -140 Z',
     shade: 'M-112 -118L-112 170 0 170 R-42 144 -74 108 -84 66 -84 20 -92 -30 -86 -80 L-84 -118Z',
     under(p) { p.blend('M-104 40 R-96 86 -60 122', 'M-82 70 R-72 96 -46 120', 5, { w: 3.4, vary: 0.4 }); },
-    cheekTone: 0.5, mouth: { x: 21, y: 96, w: 66 }, nose: { style: 'man', y: 57, len: 0.85, big: 1 },
+    mid: 10, cheekTone: 0.5, mouth: { sym: 1, x: 10, y: 96, w: 63 }, nose: { x: -15, style: 'man', y: 57, len: 0.85, big: 1 },
     mouthMap: { flat: 'smile', line: 'smile', frown: 'smile', shout: 'grin' },
-    eye: { near: [-49, 0, 62], far: [50, 0, 49], h: 14.5, ir: 10.5, tilt: 0.09, th: 7.5, lash: 0.5, open: 0.68, low: 0.8, crease: 1.2, flat: 0.5, dark: 0.35, bag: 0.35 },
-    brow: { th: 8, arch: 8, y: -36, nw: 72, fw: 52, slope: 0.03 },
+    eye: { near: [-44, 0, 62], far: [54, 0, 53], h: 14.5, ir: 10.5, tilt: 0.09, th: 7.5, lash: 0.5, open: 0.68, low: 0.8, crease: 1.2, flat: 0.5, dark: 0.35, bag: 0.35 },
+    brow: { th: 8, arch: 8, y: -36, nw: 72, fw: 62, slope: 0.03 },
     expr: { normal: { cheek: 1, brow: [-3, 0, 2] }, smile: { eye: 'arc' }, laugh: { eye: 'arc', mouth: 'grin' }, sad: { mouth: 'flat' }, angry: { mouth: 'smile', open: 1.25, small: 0.72, brow: [7, -4, 0], knit: 1, flatlid: 0 }, surprised: { mouth: 'o' }, tired: { mouth: 'sigh' }, cry: { mouth: 'wavy' }, deadpan: { sweat: 0, open: 0.8, mouth: 'line' }, closed: {}, smug: { mouth: 'smirk' } },
-    marks(p) { wrinkles(p, [['M-22 54 R-34 68 -34 88', 3.6], ['M60 50 R68 64 64 80', 3.4], ['M-88 -4 R-96 -4 -102 -8', 2.6], ['M-86 6 R-94 10 -100 10', 2.6], ['M-30 -76 R6 -82 44 -76', 2.8]]); },
+    marks(p) { wrinkles(p, [['M-33 54 R-45 68 -45 88', 3.6], ['M49 50 R57 64 53 80', 3.4], ['M-85 -4 R-93 -4 -99 -8', 2.6], ['M-83 6 R-91 10 -97 10', 2.6], ['M-24 -76 R12 -82 50 -76', 2.8]]); },
   },
   draw(p, E, S) {
     // angry/surprised 时 mouthMap 会把嘴型换成微笑——他生气也在笑；真正破功的表情里直接用原嘴型

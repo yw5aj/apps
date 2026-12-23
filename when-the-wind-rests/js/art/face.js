@@ -252,7 +252,7 @@ export function face(p, F0, E, extra = {}) {
   if (F.marks) F.marks(p, E);
   if (E.tear) {
     const drop = (x, y, k) => { const d = `M${x} ${y - 17 * k}R${x + 8 * k} ${y} ${x + 6 * k} ${y + 9 * k} ${x} ${y + 12 * k} ${x - 6 * k} ${y + 9 * k} ${x - 8 * k} ${y} ${x} ${y - 17 * k}Z`; p.cut('all', d); p.fill('shade', d, 0.12); p.ink(d, { w: 3, chip: 0 }); };
-    drop(nx - 16, 34, 1.05); drop(nx - 23, 76, 1.35); drop(fx + 12, 32, 0.9); if (E.tear > 1) drop(fx + 17, 70, 1.1);
+    drop(nx - 16, 34, 1.05); if (!F.oneTear) drop(nx - 23, 76, 1.35); drop(fx + 12, 32, 0.9); if (E.tear > 1) drop(fx + 17, 70, 1.1);
   }
   if (E.sweat) { const x = F.sweatAt ? F.sweatAt[0] : -86, y = F.sweatAt ? F.sweatAt[1] : -58, d = `M${x} ${y - 20}R${x + 11} ${y + 3} ${x} ${y + 13} ${x - 11} ${y + 3} ${x} ${y - 20}Z`; p.part(d, { ink: 3.6, margin: 0 }); p.ink(`M${x - 4} ${y + 2}Q${x - 3} ${y + 7} ${x + 2} ${y + 8}`, { w: 2.4, chip: 0 }); }
 }

@@ -8,20 +8,20 @@ import { headAt, ear, wrinkles, dyeFlower } from './parts.js';
 export const anai = {
   seed: 76, colors: { skin: '#eccaa2', shade: '#c98d66', main: '#4f7656', dian: '#2a4d78', grey: '#b9bfb6', accent: '#c8402f' },
   setup(o) { return o.variant === 'uniform' ? {} : { colors: { ...this.colors, main: '#7f9fc4', vest: '#5f4868', gold: '#e0a83a' } }; },
-  head: [384, 322, 1.14], neck: [384, 500], tiltK: 0.8,
+  head: [384, 322, 1.14], neck: [384, 500], tiltK: 0.35,
   F: {
-    contour: 'M-98 -100 R-108 -40 -106 12 -107 58 -100 98 -72 130 -24 148 R12 152 48 140 77 116 93 82 96 44 89 16 84 -8 92 -34 94 -70 86 -104 Z',
+    contour: 'M-97 -104 R-104 -40 -103 10 -102 56 -94 96 -66 128 -20 148 10 152 38 147 72 127 92 94 98 56 97 10 99 -40 95 -104 Z',
     shade: 'M-114 -114L-114 170 0 170 R-46 142 -80 108 -88 66 -86 20 -90 -24 -70 -72 0 -84 60 -80 97 -60 L97 -114Z',
     under(p) { p.blend('M-106 40 R-100 90 -62 124', 'M-84 66 R-76 96 -46 124', 6, { w: 3.8, vary: 0.4 }); },
-    cheekTone: 0.8, mouth: { x: 21, y: 98, w: 66, lw: 6 }, nose: { style: 'man', y: 60, len: 0.66, big: 1.02 },
+    mid: 10, sweatAt: [103, 4], cheekTone: 0.8, mouth: { sym: 1, x: 10, y: 98, w: 63, lw: 6 }, nose: { x: -15, style: 'man', y: 60, len: 0.66, big: 1.02 },
     mouthMap: { flat: 'frown', line: 'frown', smile: 'smile', pout: 'frown', o: 'sigh' },
-    eye: { near: [-50, 2, 58], far: [50, 2, 46], h: 14.5, ir: 10.5, tilt: 0.05, th: 8, lash: 0, bag: 0.9, open: 0.74, low: 0.9, crease: 1.7, flat: 0.9, dark: 0.5 },
-    brow: { th: 8.5, arch: 5, y: -30, nw: 66, fw: 50, slope: 0.17, hair: 5 },
+    eye: { near: [-44, 2, 58], far: [54, 2, 50], h: 14.5, ir: 10.5, tilt: 0.05, th: 8, lash: 0, bag: 0.9, open: 0.74, low: 0.9, crease: 1.7, flat: 0.9, dark: 0.5 },
+    brow: { th: 8.5, arch: 5, y: -30, nw: 66, fw: 57, slope: 0.17, hair: 5 },
     expr: { normal: { mouth: 'frown', knit: 1 }, smile: { brow: [-8, -2, 3] }, laugh: { brow: [-14, -4, 3] }, sad: { brow: [-18, 3, 0] }, surprised: { brow: [-22, -12, 3] }, cry: { brow: [-22, 4, 0] }, tired: { brow: [-12, 2, 0] }, blush: { brow: [-10, -4, 2], mouth: 'smirk' }, smug: { mouth: 'grin' }, deadpan: { open: 0.55, sweat: 0, brow: [0, -10, 0], brow2: [2, 0, 0] } },
     marks(p, E) {
       const up = E.mouth === 'laugh' || E.mouth === 'smirk' || E.mouth === 'grin' ? -5 : 4;
-      wrinkles(p, [['M-20 56 R-36 74 -38 ' + (104 + up), 5], ['M60 52 R70 68 66 ' + (96 + up), 4.6], ['M-60 -78 R-10 -90 56 -78', 4], ['M-46 -64 R0 -74 46 -66', 3.4], ['M-92 -8 R-100 -4 -106 4', 3], ['M-90 4 R-98 12 -102 22', 3], ['M-88 14 R-94 24 -96 34', 2.8], ['M-70 38 R-60 48 -44 50', 3], ['M2 126 R20 132 38 124', 3.6], ['M-8 72 R-12 80 -8 88', 2.6]]);
-      p.fill('shade', 'M-20 56 R-36 74 -38 104 -30 100 -28 76 -20 56Z');
+      wrinkles(p, [['M-31 56 R-47 74 -49 ' + (104 + up), 5], ['M49 52 R59 68 55 ' + (96 + up), 4.6], ['M-54 -78 R-4 -90 62 -78', 4], ['M-40 -64 R6 -74 52 -66', 3.4], ['M-89 -8 R-97 -4 -103 4', 3], ['M-87 4 R-95 12 -99 22', 3], ['M-85 14 R-91 24 -93 34', 2.8], ['M-67 38 R-57 48 -41 50', 3], ['M-9 126 R9 132 27 124', 3.6], ['M-19 72 R-23 80 -19 88', 2.6]]);
+      p.fill('shade', 'M-31 56 R-47 74 -49 104 -41 100 -39 76 -31 56Z');
     },
   },
   draw(p, E, S, o = {}) {

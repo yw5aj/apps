@@ -6,22 +6,22 @@ import { headAt, ear, wrinkles } from './parts.js';
 
 export const luyiming = {
   seed: 38, colors: { skin: '#f1d5b8', shade: '#cb9c7e', main: '#9fae97', grey: '#c6c7ba', wood: '#c08a4c', accent: '#c8402f' },
-  head: [378, 344, 1.12], neck: [378, 500],
+  head: [378, 344, 1.12], neck: [378, 500], tiltK: 0.35,
   F: {
-    contour: 'M-80 -146 L-94 -104 R-103 -40 -100 10 -96 52 -84 96 -56 132 -14 156 R14 160 41 148 65 116 79 76 87 40 85 15 80 -8 87 -34 89 -72 80 -146 Z',
+    contour: 'M-82 -146 L-93 -104 R-98 -40 -97 8 -91 50 -76 94 -48 130 -14 154 10 159 30 153 54 130 74 94 86 50 89 8 92 -40 88 -104 82 -146 Z',
     shade: 'M-112 -112L-112 170 0 170 R-38 146 -68 110 -78 66 -80 20 -88 -30 -80 -76 L-84 -112Z',
     under(p) { p.blend('M-100 36 R-92 84 -54 126', 'M-78 66 R-68 98 -40 126', 6, { w: 3.4, vary: 0.4 }); },
-    mouth: { x: 20, y: 101, w: 54 }, nose: { style: 'man', y: 61, len: 1, big: 0.98 },
-    eye: { near: [-47, 1, 56], far: [48, 1, 45], h: 15.5, ir: 10.5, tilt: 0.02, th: 7, lash: 0, bag: 0.7, open: 0.85, crease: 1.2, flat: 0.5 },
-    brow: { th: 9, arch: 5, y: -40, nw: 66, fw: 50, slope: 0.06 },
+    mid: 10, mouth: { sym: 1, x: 10, y: 101, w: 51 }, nose: { x: -15, style: 'man', y: 61, len: 1, big: 0.98 },
+    eye: { near: [-44, 1, 56], far: [54, 1, 48], h: 15.5, ir: 10.5, tilt: 0.02, th: 7, lash: 0, bag: 0.7, open: 0.85, crease: 1.2, flat: 0.5 },
+    brow: { th: 9, arch: 5, y: -40, nw: 66, fw: 57, slope: 0.06 },
     expr: { normal: { eye: 'open', open: 0.8, mouth: 'flat', brow: [2, -2, 1] }, smile: { eye: 'arc' }, tired: { open: 0.6 }, closed: { mouth: 'line' } },
     sweatAt: [-72, -66],
     marks(p) {
       // 短须
-      p.blend('M-92 60 R-80 104 -46 136 0 154', 'M-76 84 R-62 112 -34 134 6 144', 7, { w: 4, vary: 0.4 }); p.blend('M10 82 R-4 86 -14 98', 'M18 81 R12 85 6 90', 3, { w: 4, vary: 0.1 }); p.blend('M26 81 R40 86 46 96', 'M22 81 R28 86 32 90', 3, { w: 4, vary: 0.1 }); p.blend('M-6 122 R0 144 10 156', 'M44 120 R40 140 26 156', 7, { w: 4.4, vary: 0.25 });
+      p.blend('M-92 60 R-80 104 -46 136 0 154', 'M-76 84 R-62 112 -34 134 6 144', 7, { w: 4, vary: 0.4 }); p.at(-10, 0, 0, 1, () => { p.blend('M10 82 R-4 86 -14 98', 'M18 81 R12 85 6 90', 3, { w: 4, vary: 0.1 }); p.blend('M26 81 R40 86 46 96', 'M22 81 R28 86 32 90', 3, { w: 4, vary: 0.1 }); p.blend('M-6 122 R0 144 10 156', 'M44 120 R40 140 26 156', 7, { w: 4.4, vary: 0.25 }); });
       // 圆眼镜
-      for (const [x, rx] of [[-47, 41], [49, 34]]) { p.ink(ell(x, 3, rx, 38), { w: 5.6, nib: 0.2 }); p.ink(`M${x - rx * 0.6} -14L${x - rx * 0.3} -22`, { w: 4, cut: true, plate: 'all' }); }
-      p.ink('M-7 -2 R4 -10 15 -3', { w: 5 }); p.ink('M-88 -2L-104 -8', { w: 5 });
+      for (const [x, rx] of [[-44, 41], [54, 36]]) { p.ink(ell(x, 3, rx, 38), { w: 5.6, nib: 0.2 }); p.ink(`M${x - rx * 0.6} -14L${x - rx * 0.3} -22`, { w: 4, cut: true, plate: 'all' }); }
+      p.ink('M-4 -2 R7 -10 19 -3', { w: 5 }); p.ink('M-85 -2L-100 -8', { w: 5 });
     },
   },
   draw(p, E, S) {

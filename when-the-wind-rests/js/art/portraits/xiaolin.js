@@ -6,16 +6,16 @@ import { headAt, ear } from './parts.js';
 
 export const xiaolin = {
   seed: 24, colors: { skin: '#f5dbc0', shade: '#dba588', main: '#6fa39b', grey: '#bcc6c6', blue: '#2a5583', accent: '#d2583c' },
-  head: [382, 332, 1.14], neck: [380, 488],
+  head: [382, 332, 1.14], neck: [380, 488], tiltK: 0.35,
   F: {
-    contour: 'M-95 -100 R-104 -40 -101 10 -99 48 -84 88 -50 122 -8 142 R18 144 44 132 68 102 83 66 90 34 87 14 82 -8 88 -34 89 -70 80 -104 Z',
+    contour: 'M-95 -100 R-101 -40 -100 6 -96 46 -78 86 -48 119 -12 138 10 142 30 137 54 118 76 86 89 46 91 6 94 -40 88 -100 Z',
     shade: 'M-110 -110L-110 160 0 160 R-38 136 -68 100 -78 60 -82 20 -88 -24 -60 -50 0 -56 60 -54 95 -38 L95 -110Z',
     under(p) { p.blend('M-100 32 R-92 76 -56 112', 'M-76 60 R-66 84 -44 110', 4, { w: 3.4, vary: 0.4 }); },
-    cheekTone: 0.8, mouth: { x: 21, y: 94, w: 46 }, nose: { y: 56, big: 0.96 },
-    eye: { near: [-49, 0, 61], far: [51, 0, 49], h: 27, ir: 15, tilt: 0.0, th: 8, lash: 0.6 },
-    brow: { th: 8.5, arch: 6, y: -46, nw: 62, fw: 46, slope: -0.06 },
-    marks(p) { for (const [x, rx] of [[-48, 45], [52, 37]]) { p.ink(`M${x - rx} -20 R${x - rx + 6} -34 ${x} -37 ${x + rx - 6} -34 ${x + rx} -20 ${x + rx - 2} 20 ${x + rx * 0.5} 34 ${x} 36 ${x - rx * 0.6} 33 ${x - rx + 2} 18 ${x - rx} -20`, { w: 5.4, taper: [0, 0] }); p.ink(`M${x + rx * 0.45} 24L${x + rx * 0.7} 10`, { w: 4, cut: true, plate: 'all' }); } p.ink('M-3 -8 R6 -15 15 -8', { w: 5.4 }); p.ink('M-93 -14L-108 -20', { w: 5.4 }); },
-    sweatAt: [-70, -64],
+    mid: 10, cheekTone: 0.8, mouth: { sym: 1, x: 10, y: 94, w: 44 }, nose: { x: -13, y: 56, big: 0.96 },
+    eye: { near: [-44, 0, 61], far: [54, 0, 52], h: 27, ir: 15, tilt: 0.0, th: 8, lash: 0.6 },
+    brow: { th: 8.5, arch: 6, y: -46, nw: 62, fw: 53, slope: -0.06 },
+    marks(p) { for (const [x, rx] of [[-44, 44], [55, 39]]) { p.ink(`M${x - rx} -20 R${x - rx + 6} -34 ${x} -37 ${x + rx - 6} -34 ${x + rx} -20 ${x + rx - 2} 20 ${x + rx * 0.5} 34 ${x} 36 ${x - rx * 0.6} 33 ${x - rx + 2} 18 ${x - rx} -20`, { w: 5.4, taper: [0, 0] }); p.ink(`M${x + rx * 0.45} 24L${x + rx * 0.7} 10`, { w: 4, cut: true, plate: 'all' }); } p.ink('M0 -8 R8 -15 17 -8', { w: 5.4 }); p.ink('M-88 -14L-104 -20', { w: 5.4 }); },
+    sweatAt: [101, 8], expr: { surprised: { open: 1.1 } },
   },
   draw(p, E, S) {
     const h = headAt(p, E, S);

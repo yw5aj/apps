@@ -6,19 +6,19 @@ import { headAt, wrinkles } from './parts.js';
 
 export const akun = {
   seed: 35, colors: { skin: '#eccba6', shade: '#c78f6c', main: '#5b7f98', grey: '#c5c3b2', wood: '#d79a4e', accent: '#b9472f' },
-  head: [372, 334, 1.14], neck: [374, 490],
+  head: [372, 334, 1.14], neck: [374, 490], tiltK: 0.35,
   F: {
-    contour: 'M-98 -100 R-107 -40 -104 10 -101 52 -89 94 -60 130 -18 154 R14 158 44 146 69 116 84 76 91 40 89 15 84 -8 91 -34 93 -70 85 -104 Z',
+    contour: 'M-96 -104 R-102 -40 -101 8 -96 50 -81 92 -52 128 -14 152 10 156 32 151 60 128 80 92 91 50 93 8 96 -40 92 -104 Z',
     shade: 'M-112 -112L-112 170 0 170 R-42 144 -72 110 -82 66 -84 20 -88 -24 -70 -56 0 -66 60 -64 95 -44 L95 -112Z',
     under(p) { p.blend('M-104 36 R-96 84 -60 124', 'M-80 66 R-70 96 -44 124', 6, { w: 3.6, vary: 0.4 }); },
-    mouth: { x: 21, y: 99, w: 60 }, nose: { style: 'man', y: 60, len: 0.95, big: 1.04 },
-    eye: { near: [-49, 0, 60], far: [49, 0, 48], h: 17, ir: 11.5, tilt: -0.03, th: 8, lash: 0.5, bag: 0.5, open: 0.76, crease: 1.3, flat: 0.4 },
-    brow: { th: 11.5, arch: 4, y: -34, nw: 74, fw: 54, slope: -0.05, hair: 3 },
+    mid: 10, sweatAt: [-76, 26], mouth: { sym: 1, x: 10, y: 99, w: 57 }, nose: { x: -15, style: 'man', y: 60, len: 0.95, big: 1.04 },
+    eye: { near: [-44, 0, 60], far: [54, 0, 52], h: 17, ir: 11.5, tilt: -0.03, th: 8, lash: 0.5, bag: 0.5, open: 0.76, crease: 1.3, flat: 0.4 },
+    brow: { th: 11.5, arch: 4, y: -34, nw: 74, fw: 64, slope: -0.05, hair: 3 },
     expr: { normal: { open: 0.86, g: [0.2, 0.1] } },
     marks(p, E) {   // 上唇胡、下巴胡
       const lo = { laugh: 26, o: 16, shout: 16, grin: 12, sob: 6, sigh: 4 }[E.mouth] || 0;
-      p.blend('M8 78 R-6 84 -16 96', 'M20 78 R14 84 8 88', 4, { w: 4.6, vary: 0.1 }); p.blend('M28 78 R42 84 48 94', 'M22 78 R28 84 32 88', 3, { w: 4.6, vary: 0.1 });
-      p.blend(`M-14 ${116 + lo} R-10 ${136 + lo * 0.5} 4 156`, `M48 ${114 + lo} R44 ${134 + lo * 0.5} 26 156`, 10, { w: 4.8, vary: 0.2 });
+      p.at(-11, 0, 0, 1, () => { p.blend('M8 78 R-6 84 -16 96', 'M20 78 R14 84 8 88', 4, { w: 4.6, vary: 0.1 }); p.blend('M28 78 R42 84 48 94', 'M22 78 R28 84 32 88', 3, { w: 4.6, vary: 0.1 });
+      p.blend(`M-14 ${116 + lo} R-10 ${136 + lo * 0.5} 4 156`, `M48 ${114 + lo} R44 ${134 + lo * 0.5} 26 156`, 10, { w: 4.8, vary: 0.2 }); });
       for (let i = 0; i < 26; i++) { const t = p.r(), x = -88 + t * 60 + p.r() * 10, y = 62 + t * 66 + p.r() * 10; p.ink(`M${x} ${y}L${x + 3} ${y + 6}`, { w: 2.4, chip: 0 }); }
     },
   },

@@ -6,14 +6,14 @@ import { headAt, ear, wrinkles } from './parts.js';
 
 export const dapeng = {
   seed: 29, colors: { skin: '#ecc198', shade: '#c5865e', main: '#e3ac3c', grey: '#c6cbc6', blue: '#2f5c86', cream: '#f3e2b2', accent: '#c8402f' },
-  head: [374, 338, 1.18], neck: [376, 498],
+  head: [374, 338, 1.18], neck: [376, 498], tiltK: 0.35,
   F: {
-    contour: 'M-90 -146 L-100 -104 R-114 -40 -113 12 -118 56 -108 100 -74 134 -22 150 R14 154 54 143 84 114 102 76 103 40 94 16 88 -8 96 -34 97 -74 88 -146 Z',
+    contour: 'M-92 -146 L-100 -104 R-108 -40 -109 10 -112 54 -100 98 -68 132 -20 150 10 153 38 149 76 130 99 96 108 54 102 10 101 -40 96 -104 90 -146 Z',
     shade: 'M-124 -118L-124 170 0 170 R-50 144 -86 110 -96 66 -92 20 -96 -30 -88 -80 L-88 -118Z',
     under(p) { p.blend('M-116 44 R-108 92 -66 128', 'M-92 72 R-80 100 -50 126', 5, { w: 3.6, vary: 0.4 }); },
-    cheekTone: 1.2, mouth: { x: 22, y: 94, w: 72 }, nose: { style: 'man', y: 56, len: 0.5, big: 1.05 }, mouthMap: { flat: 'smile', smile: 'grin' },
-    eye: { near: [-50, 0, 56], far: [51, 0, 45], h: 17, ir: 11.5, tilt: -0.02, th: 8.5, lash: 0, open: 0.95, crease: 1, dark: 0.4 },
-    brow: { th: 14, arch: 5, y: -36, nw: 66, fw: 50, slope: -0.02 },
+    mid: 10, oneTear: 1, sweatAt: [-68, -72], cheekTone: 1.2, mouth: { sym: 1, x: 10, y: 94, w: 68 }, nose: { x: -15, style: 'man', y: 56, len: 0.5, big: 1.05 }, mouthMap: { flat: 'smile', smile: 'grin' },
+    eye: { near: [-44, 0, 56], far: [54, 0, 48], h: 17, ir: 11.5, tilt: -0.02, th: 8.5, lash: 0, open: 0.95, crease: 1, dark: 0.4 },
+    brow: { th: 14, arch: 5, y: -36, nw: 66, fw: 57, slope: -0.02 },
     expr: { normal: { cheek: 1 }, smile: { eye: 'arc' } },
     marks(p) { p.at(-74, 78, 0.5, 1, () => { p.part(rrect(-20, -8, 40, 16, 6), { ink: 3.6, margin: 0 }); p.fill('grey', rrect(-7, -6, 14, 12, 1)); }); },
   },
