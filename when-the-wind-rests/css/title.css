@@ -19,3 +19,6 @@
 @media (orientation: portrait) { .logo { left: 50%; top: calc(8% + var(--st)); transform: translateX(-50%) } .logo .z { font-size: min(15.5vh, 34vw) } .titl .veil { background: linear-gradient(0deg, rgba(14, 18, 24, .62), transparent 46%), linear-gradient(180deg, rgba(20, 30, 42, .4), transparent 52%) } .tmenu { right: 50%; transform: translateX(50%); animation-name: appear; width: min(290px, 78vw); bottom: calc(7% + var(--sb)) } .titl .post { right: 16px; top: auto; bottom: calc(7% + 268px + var(--sb)); transform: scale(.8); transform-origin: 100% 100% } .titl .ver { left: 0; right: 0; text-align: center } }
 @media (max-height: 520px) { .tmenu { gap: 8px; bottom: calc(7% + var(--sb)) } .tmenu button { min-height: 48px } .titl .post { right: 38%; top: 6% } }
 .logo .z.art canvas { display: block; animation: brushin 1.5s both cubic-bezier(.5, 0, .2, 1) }
+
+.tcode { align-self: center; margin-top: -3px; padding: 6px 12px; font-size: .86em; letter-spacing: .06em; color: #f4ecd9; text-shadow: 0 1px 4px rgba(10, 14, 20, .85); text-decoration: underline; text-decoration-color: rgba(244, 236, 217, .45); text-underline-offset: 4px; cursor: pointer }
+@media (max-height: 520px) { .tcode { padding: 0 12px } }

@@ -10,7 +10,7 @@ import { createMenu } from './menu.js'
 import { createTitle } from './title.js'
 import { codex } from './codex.js'
 import { stampEl } from './stamps.js'
-import { S, onState, putFuture } from '../state.js'
+import { S, onState, putFuture, storage } from '../state.js'
 
 export function createUI(root, opts = {}) {
   installTextures()
@@ -62,7 +62,9 @@ export function createUI(root, opts = {}) {
   ui.frame = project => { for (const r of live) track(r); ui.hud.frame(project) }
 
   // ---------- 自动存档提示 ----------
-  ui.savedMark = () => { root.querySelector('.savedot')?.remove(); const e = h('div.savedot', '自动存好了'); root.append(e); setTimeout(() => e.remove(), 1500) }
+  ui.savedMark = () => { root.querySelector('.savedot')?.remove(); const e = h('div.savedot', '自动存好了'); root.append(e); setTimeout(() => e.remove(), 1500)
+    if (S.ch >= 1 && storage.ok && !storage.get('codehint')) { storage.set('codehint', '1'); setTimeout(() => ui.toast('进度存在这个浏览器里。想换设备，去邮包的"存档"里抄存档码', 6500), 1600) }   // 只说一次
+  }
 
   // ---------- 给小游戏用：压一层键盘 ----------
   ui.layer = (name, l) => { ui.hud.hide('mini'); const pop = pushLayer({ name, ...l }); return () => { pop(); ui.hud.show('mini') } }

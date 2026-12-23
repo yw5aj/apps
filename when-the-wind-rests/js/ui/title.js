@@ -23,7 +23,7 @@ export function createTitle(root, ui) {
         ui.unlockAudio(); ui.game?.audio.music('title', { fade: 2 }); el.querySelector('.tap')?.remove(); pop?.()
         const slot = latestSlot(), d = slot && peek(slot), b = (cls, t, fn, sub) => h('button.nav' + cls, { onclick: () => { ui.snd('stamp'); fn() } }, h('span', t, sub ? h('small', sub) : null))
         const sub = async page => { const r = await ui.menu.open(page, { only: [page] }); if (r?.act) done(r); ui.hud.hide('title') }
-        const menu = h('div.tmenu', d ? b('.pri', '继续', () => done({ act: 'load', slot }), describe(d) + '　' + fmtDate(d.savedAt)) : null, b(d ? '' : '.pri', '开始', () => done({ act: 'new' })), h('div.two', b('', '读取', () => sub('saves')), b('', '设置', () => sub('settings'))))
+        const menu = h('div.tmenu', d ? b('.pri', '继续', () => done({ act: 'load', slot }), describe(d) + '　' + fmtDate(d.savedAt)) : null, b(d ? '' : '.pri', '开始', () => done({ act: 'new' })), h('div.two', b('', '读取', () => sub('saves')), b('', '设置', () => sub('settings'))), h('div.tcode', { onclick: () => { ui.snd('stamp'); sub('saves') } }, '换了设备？点这里贴存档码'))
         el.append(menu); futurePost(el)
         const nav = spatial(el); pop = pushLayer({ name: 'title', key: k => { nav.key(k) } })
         if (document.documentElement.classList.contains('kbd')) nav.focusFirst()

@@ -4,7 +4,7 @@ import { S, saveSettings, save, peek, removeSave, SLOTS, exportCode, importCode,
 import { placeOf } from '../codex.js'
 import { canFullscreen, toggleFullscreen, togglePerf } from '../shell.js'
 
-export const VERSION_NAME = '1.3'
+export const VERSION_NAME = '1.4'
 let taps = 0, tapT = 0
 
 export const CHAPTERS = ['序章 收到', '第一章 风', '第二章 花', '第三章 雪', '第四章 月', '终章 签收', '尾声']
@@ -46,15 +46,15 @@ export function savesPage(main, ctx) {
   }
   // 存档码
   const ta = h('textarea.nav.selectable', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': '存档码', placeholder: '把存档码贴在这里，再按"读这份码"' }), msg = h('span.msg')
+  const copy = async good => {
+    ta.focus(); ta.select(); ta.setSelectionRange(0, 1e6); let ok = false
+    try { ok = document.execCommand('copy') } catch {}
+    if (!ok) try { await navigator.clipboard.writeText(ta.value); ok = true } catch {}
+    msg.textContent = ok ? good : '没抄成，长按全选复制吧'
+  }
   const code = h('div.code', h('div.h3', '存档码'), h('p', '换手机、换电脑、怕丢，就把这串字抄走。你写给一年后的信也在里头。'), ta,
-    h('div.acts', canSave ? h('button.btn.nav', { onclick: () => { ui.game?.syncPos?.(); S.savedAt = Date.now(); ta.value = exportCode(); ta.select(); msg.textContent = '' } }, '生成') : null,
-      h('button.btn.nav', { onclick: async () => {
-        if (!ta.value) return void (msg.textContent = '还没有码')
-        ta.focus(); ta.select(); ta.setSelectionRange(0, 1e6); let ok = false
-        try { ok = document.execCommand('copy') } catch {}
-        if (!ok) try { await navigator.clipboard.writeText(ta.value); ok = true } catch {}
-        msg.textContent = ok ? '抄好了' : '没抄成，长按全选复制吧'
-      } }, '复制'),
+    h('div.acts', canSave ? h('button.btn.nav', { onclick: () => { ui.game?.syncPos?.(); S.savedAt = Date.now(); ta.value = exportCode(); copy('抄好了，发给自己就行') } }, '生成') : null,
+      h('button.btn.nav', { onclick: () => ta.value ? copy('抄好了，发给自己就行') : void (msg.textContent = '还没有码') }, '复制'),
       h('button.btn.blue.nav', { onclick: () => { try { decodeCode(ta.value); importCode(ta.value); ui.snd('stamp'); ctx.close({ act: 'loaded' }) } catch (e) { msg.textContent = e.message } } }, '读这份码'), msg))
   if (!storage.ok) main.append(h('p', { style: { color: 'var(--red)', fontWeight: 700, margin: '0 0 12px' } }, '这个窗口不让存东西，关掉就没了。走之前记得抄存档码。'))
   main.append(list, code)
