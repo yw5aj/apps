@@ -1,4 +1,5 @@
 // 引擎入口。用法见 docs/TECH.md 第 1 节。
+import { grab } from '../net.js'
 import * as THREE from 'three'
 import { ENV, E, bend, unbend, clamp, lerp, damp, smooth, rngOf } from './globals.js'
 import { LightRig, TOD } from './lighting.js'
@@ -179,8 +180,8 @@ class Engine extends Emitter {
   async loadMap(mod, spawnId = 'default') {
     const map = mod.default || mod, t0 = performance.now(), log = this.loadLog = {}; this.unloadMap(); const tk = this._loading = {}; try { this._mods.kit?.resetSigns?.()
     const token = this._tok = {}
-    if (this.useKit && !this._mods.kit) this._mods.kit = await import('../kit/index.js').catch(e => (console.warn('[engine] kit 未就绪', e.message), {}))
-    if (this.useChars && !this._mods.chars) this._mods.chars = await import('../chars/index.js').catch(e => (console.warn('[engine] chars 未就绪', e.message), {}))
+    if (this.useKit && !this._mods.kit) this._mods.kit = await grab(new URL('../kit/index.js', import.meta.url).href, { must: true }).catch(e => (console.warn('[engine] kit 未就绪', e.message), {}))
+    if (this.useChars && !this._mods.chars) this._mods.chars = await grab(new URL('../chars/index.js', import.meta.url).href, { must: true }).catch(e => (console.warn('[engine] chars 未就绪', e.message), {}))
     if (token !== this._tok) return // 又切了别的图
     const K = this._mods.kit; if (K?.config) { K.config.detail = this.Q.detail; if (isPhone || this.quality === 'low') K.setTexSize?.(384)
       if (this._kq !== (this.quality === 'low')) { this._kq = this.quality === 'low'; K.setQuality?.(this.quality) } }
@@ -208,7 +209,7 @@ class Engine extends Emitter {
     } finally { if (this._loading === tk) this._loading = null }
   }
   /** 空闲时先把场景件的贴图画好、模块载好（标题页调用） */
-  async prepare() { const k = this._mods.kit ||= await import('../kit/index.js').catch(() => ({})); if (isPhone || this.quality === 'low') k.setTexSize?.(384); await k.prepare?.() }
+  async prepare() { const k = this._mods.kit ||= await grab(new URL('../kit/index.js', import.meta.url).href, { must: true }); if (isPhone || this.quality === 'low') k.setTexSize?.(384); await k.prepare?.() }
   /** 标题页空闲时把最常用的几种着色器先编了（场景件、实例化件、草、石板路、角色），进第一张图时少等一两秒。chars：已载好网格的角色 id */
   async prewarm(chars = []) {
     const k = this._mods.kit, C = this._mods.chars; if (this._warm || this.lost || !k?.Clay) return; const g = this._warm = new THREE.Group() // 留着别释放：材质一销毁程序也跟着没了

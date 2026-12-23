@@ -3,6 +3,7 @@ import { S, setFlag, collect as collectState, save, snapshot, restore } from '..
 import { test, charId } from '../story/engine.js'
 import { bindPlace } from '../ui/codex.js'
 import { stubMap } from './stubs.js'
+import { grab, fetchRest } from '../net.js'
 import { h } from '../ui/dom.js'
 import { ff, tapSkip } from '../ui/ff.js'
 import { pushLayer } from '../ui/input.js'
@@ -16,10 +17,10 @@ export function createWorld(game) {
   let last = { map: null, spawn: 'default' }, busy = 0, sceneStart = null
   let missed = null, endedAt = 0, pendingEnter = null, wantSave = false, escaped = false
 
-  async function mapDef(id) {
+  async function mapDef(id, must) {
     if (cache[id]) return cache[id]
     let d
-    try { d = (await import(`../maps/${id}.js`)).default } catch (e) { console.warn(`[map] ${id} 载入失败，用空地顶着：`, e.message); d = stubMap(id) }
+    try { d = (await grab(new URL(`../maps/${id}.js`, import.meta.url).href, { must })).default } catch (e) { if (!game.opts.stub) throw e; d = stubMap(id) }   // 空地只给 ?stub=1 用
     if (d.place) bindPlace(id, d.place)
     return (cache[id] = d)
   }
@@ -51,7 +52,7 @@ export function createWorld(game) {
   // ---------- 换地图 ----------
   async function gotoMap(id, spawn = 'default', { pos, fromStory, quiet } = {}) {
     busy++; lock(true)
-    const def = await mapDef(id)
+    const def = await mapDef(id, true)
     if (!ui.isBlack()) await ui.fade('out', quiet ? 0.2 : 0.45)
     await ui.dialog.close(); ui.hud.near(null); game.stage.clear()
     S.map = id; S.visited[id] = true; last = { map: id, spawn }
@@ -61,12 +62,12 @@ export function createWorld(game) {
     const early = pick(def.on?.enter, true); if (early?.scene) game.preloadScene(early.scene)   // 立绘在 worker 里刻，和造地图同时进行
     const loaded = game.opts.fast ? null : await stampLoader(ui.root, d.name || '')
     game.artBusy?.(true); try { await eng.loadMap(d, spawn) } finally { game.artBusy?.(false); loaded?.() }
-    if (pos) eng.player.teleport(pos.x, pos.z, pos.face)
+    if (pos) { const q = eng.nav?.nearest ? eng.nav.nearest(pos.x, pos.z) : pos; if (q) eng.player.teleport(q.x, q.z, pos.face) }   // 存下的位置要是落在墙里水里，挪到最近的空处
     game.onParty()
     for (const [eid, e] of [...eng.enemies]) if (S.flags[`won:${id}:${eid}`] && !def.respawn) e.remove()
     if (S.sat !== undefined) eng.setGrade?.({ saturation: S.sat })
     ui.hud.maze(!!def.maze); ui.hud.refresh()
-    game.mode = 'explore'
+    game.mode = 'explore'; fetchRest()
     syncPos(); if (!def.noSave && !fromStory) doSave()           // 在进场戏之前存：读档会重新演。戏里换图不存：这时存下的是演到一半的旗标，读回来接不上，等这段戏演完再存（storyEnd）
     const enter = pick(def.on?.enter, true), ops = enter?.scene ? game.story.scenes.get(enter.scene)?.ops.slice(0, 16) || [] : [], has = (n, a) => ops.some(o => o.t === 'cmd' && o.name === n && (!a || o.args[0] === a))
     if (enter?.scene) await game.preloadScene(enter.scene, 1500)  // 黑场里先刻好开头几张立绘

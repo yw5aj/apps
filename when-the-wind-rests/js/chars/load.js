@@ -1,8 +1,9 @@
 // 烘焙数据加载：data/<id>.js 是 deflate+base64 的 JS 模块（动态 import，不走 fetch，沙盒里也稳）
 import * as THREE from 'three';
+import { grab } from '../net.js';
 const cache = new Map(), jobs = new Map();
 export const cached = id => cache.get(id);
-export function load(id) { if (!jobs.has(id)) jobs.set(id, import(`./data/${id}.js`).then(decode).then(d => { cache.set(id, d); return d; })); return jobs.get(id); }
+export function load(id) { if (!jobs.has(id)) jobs.set(id, grab(new URL(`./data/${id}.js`, import.meta.url).href).then(decode).then(d => { cache.set(id, d); return d; }).catch(e => { jobs.delete(id); throw e; })); return jobs.get(id); }
 async function decode({ head, bin }) {
   const s = atob(bin), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   const buf = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), L = head.layout, A = (T, k) => new T(buf, L[k][0], L[k][1]);

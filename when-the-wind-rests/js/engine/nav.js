@@ -117,6 +117,11 @@ export class Nav {
     }
     return -1
   }
+  /** 站不住的点（墙里、水里、图外）→ 最近的可走处；本来就能站则原样返回 */
+  nearest(x, z) {
+    if (this.walkable(x, z, R - 0.06)) return { x, z }
+    this._build(); const k = this._snap(...this._cell(x, z)); return k < 0 ? null : { x: this.x0 + (k % this.gw + 0.5) * CELL, z: this.z0 + ((k / this.gw | 0) + 0.5) * CELL }
+  }
   /** 直线可走？ */
   los(a, b) {
     const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.14); let y = this.heightAt(a.x, a.z)

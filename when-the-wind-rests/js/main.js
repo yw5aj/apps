@@ -1,9 +1,10 @@
 // 《等风停》入口与总流程：boot → 标题 → 探索/剧情/战斗/菜单/小游戏
 // 调试网址参数见 docs/MAPS.md（?map= ?spawn= ?flags= ?ch= ?party= ?scene= ?shot=1 ?fast=1 ?autoplay=1 ?stub=1）
+import { grab } from './net.js'
 import { createUI } from './ui/index.js'
 import { onGlobalKey } from './ui/input.js'
 import { setArt } from './ui/artkit.js'
-import { S, resetState, load, latestSlot, peek, onState, setFlag, collect, join } from './state.js'
+import { S, resetState, load, save, latestSlot, peek, onState, setFlag, collect, join } from './state.js'
 import { createStory, registerCommand, registerCall, charId, EXPR } from './story/engine.js'
 import { LETTERS, mergeLetters } from './story/letters.js'
 import { createStage } from './game/stage.js'
@@ -19,7 +20,7 @@ const opts = { fast: on('fast'), autoplay: on('autoplay'), shot: on('shot'), stu
 const $ = s => document.querySelector(s)
 
 /** 可缺席的模块：没有就返回 null，不让整个游戏起不来 */
-async function soft(path) { try { return await import(path) } catch (e) { console.warn(`[boot] ${path} 不可用：${e.message}`); return null } }
+async function soft(path, must = true) { try { return await grab(new URL(path, import.meta.url).href, { must }) } catch (e) { console.warn(`[boot] ${path} 不可用：${e.message}`); return null } }
 
 const game = {
   eng: null, ui: null, audio: stubAudio(), S, story: null, stage: null, world: null, opts,
@@ -154,15 +155,16 @@ async function warmup() {
   const idle = () => new Promise(r => setTimeout(r, 60))
   try {
     await wait(700); await game.eng.prepare?.(); await idle()
-    const slot = latestSlot(), d = slot && peek(slot); game.world.mapDef(d?.map || 'office'); await idle()
+    const slot = latestSlot(), d = slot && peek(slot); game.world.mapDef(d?.map || 'office').catch(() => {}); await idle()
     for (const id of ['zhouyi', 'xiaoman', 'ayun']) { await charMod?.preload?.([id]); await idle() }
     if (game.mode === 'title') await game.eng.prewarm?.(['zhouyi']); await idle()
-    battleMod ??= await soft('./battle/index.js')
+    battleMod ??= await soft('./battle/index.js', false)
   } catch (e) { console.warn('[warmup]', e) }
 }
 async function newGame() { game.setOutfit('work'); await game.gotoMap('office', 'default') }
 async function enterSave(r) {
   if (r.slot) load(r.slot)
+  else if (r.act === 'loaded') save('auto')                      // 刚贴进来的存档码先落袋，地图没下完就刷新也不用再贴
   const { ui } = game; await ui.fade('out', .3); ui.hud.show('title')
   game.setOutfit(S.flags.outfit || (S.ch > 0 && S.flags.c1_print ? 'postbag' : 'work'))
   game.audio.setMuffle(S.muffle ?? (S.ch < 1 ? .5 : 0), .5)
@@ -187,7 +189,7 @@ async function boot() {
     ['调音', 2, async () => { const a = await soft('./audio/index.js'); const x = a?.audio || a?.default || (a?.music ? a : null); if (x) game.audio = x; const al = await soft('./ui/sounds.js'); if (al) Object.assign(game.ui.sfxAlias, al.default) }],
     ['铺洱海', 4, async () => {
       const cv = $('#gl')
-      if (!opts.stub) try { const m = await import('./engine/index.js'); game.eng = await m.createEngine({ canvas: cv, quality: Q.get('q') || S.settings.quality, preserve: opts.shot }); game.eng._q = Q.get('q') || S.settings.quality; charMod = await soft('./chars/index.js'); createChar = charMod?.createChar } catch (e) { console.warn('[boot] 引擎起不来，用替身', e) }
+      if (!opts.stub) try { const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }); game.eng = await m.createEngine({ canvas: cv, quality: Q.get('q') || S.settings.quality, preserve: opts.shot }); game.eng._q = Q.get('q') || S.settings.quality; charMod = await soft('./chars/index.js'); createChar = charMod?.createChar } catch (e) { console.warn('[boot] 引擎起不来，用替身', e) }
       if (!game.eng) game.eng = createStubEngine({ canvas: cv.getContext('2d') ? cv : (() => { const c = cv.cloneNode(); cv.replaceWith(c); return c })() })
     }],
     ['理剧本', 1, async () => {
