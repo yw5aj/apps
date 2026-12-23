@@ -1,13 +1,20 @@
 // 设置、存档
-import { h, fmtDate, fmtTime } from '../dom.js'
+import { h, kc, fmtDate, fmtTime } from '../dom.js'
 import { S, saveSettings, save, peek, removeSave, SLOTS, exportCode, importCode, decodeCode, storage } from '../../state.js'
 import { placeOf } from '../codex.js'
 import { canFullscreen, toggleFullscreen, togglePerf } from '../shell.js'
 
-export const VERSION_NAME = '1.8'
+export const VERSION_NAME = '1.9'
 let taps = 0, tapT = 0
 
 export const CHAPTERS = ['序章 收到', '第一章 风', '第二章 花', '第三章 雪', '第四章 月', '终章 签收', '尾声']
+
+const KEYS = [
+  ['走路', [['WASD', '方向键'], '走'], [['Shift'], '跑'], [['空格', 'E'], '说话、看看'], [['M', 'Tab'], '打开邮包'], [['1–8'], '直接翻到信件、甲马……地图、存档']],
+  ['对话', [['空格'], '下一句，按住快进'], [['T'], '自动播放'], [['F'], '一直快进'], [['H'], '回看'], [['1–6'], '选第几个']],
+  ['战斗', [['1–6'], '打、招、歇、合、吃、焚；列表里选第几个'], [['T'], '自动战斗'], [['R'], '换速度'], [['F'], '溜'], [['空格'], '按墨圈、跳过'], [['Esc'], '退一步']],
+]
+function showKeys(ctx) { ctx.pop([h('h3', '快捷键'), h('div.keys', KEYS.map(([t, ...rows]) => h('section', h('b', t), rows.map(([ks, what]) => h('div', h('span', ks.map(kc)), what)))))]) }
 
 export function settingsPage(main, ctx) {
   const { ui } = ctx, T = S.settings, set = (k, v) => { T[k] = v; saveSettings() }
@@ -24,6 +31,7 @@ export function settingsPage(main, ctx) {
     row('镜头抖动', seg('shake', onoff)), row('减少动态', seg('reduceMotion', onoff), '界面和镜头都安分些'),
     row('画质', seg('quality', [['auto', '自动'], ['low', '省电'], ['medium', '中'], ['high', '高']]), '有的要重进地图才生效'),
     row('帧率', seg('fps', [[60, '顺'], [30, '省电']]), '三十帧，手机凉快些'),
+    row('快捷键', h('button.btn.nav.keysb', { onclick: () => showKeys(ctx) }, '看看'), '用键盘玩的话'),
     canFullscreen() ? row('全屏', h('button.btn.nav', { onclick: toggleFullscreen }, '切换')) : null,
     ctx.S.map ? row('', h('button.btn.nav', { onclick: () => { const c = ctx.pop([h('h3', '回标题？'), h('p', '没存的部分会丢。自动存档还在。'), h('div.acts', h('button.btn.nav', { onclick: () => c() }, '再待会儿'), h('button.btn.pri.nav', { onclick: () => { c(); ctx.close({ act: 'title' }) } }, '回标题'))]) } }, '回标题')) : null,
     h('div.ver-row', { onclick: () => { const t = Date.now(); taps = t - tapT < 900 ? taps + 1 : 1; tapT = t; if (taps >= 5) { taps = 0; ui.toast(togglePerf(ui.game) ? '性能面板开了，截图发我就行' : '性能面板收起来了') } } }, `等风停 ${VERSION_NAME}`)))

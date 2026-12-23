@@ -1,5 +1,5 @@
 // 极简 HUD。show/hide 按"理由"计数：任何一个理由在隐藏，它就隐藏
-import { h } from './dom.js'
+import { h, kc } from './dom.js'
 import { ico, headEl } from './artkit.js'
 import { S } from '../state.js'
 
@@ -8,7 +8,7 @@ const ICON = { 说话: 'talk', 看看: 'look', 坐下: 'sit', 歇歇: 'sit', 打
 export function createHud(root, ui) {
   const reasons = new Set(['boot'])
   const goalT = h('div.tt'), goal = h('div.goal', { role: 'button', 'aria-label': '当前目标', onclick: () => { goal.classList.toggle('min'); ui.snd('page') } }, h('div.pinb', ico('pin')), goalT)
-  const menu = h('button.menub', { 'aria-label': '打开邮包', onclick: () => ui.game?.openMenu?.() }, ico('bag'))
+  const menu = h('button.menub', { 'aria-label': '打开邮包', onclick: () => ui.game?.openMenu?.() }, ico('bag'), kc('M'))
   const act = h('button.hudact', { onclick: () => ui.game?.interact?.() })
   const hp = h('div.hudhp'), el = h('div.hud.off', goal, menu, act, hp)
   const tag = h('div.tag', { style: { display: 'none' } }, h('div')), flag = h('div.gflag', { style: { display: 'none' } }, h('i'), h('b'))

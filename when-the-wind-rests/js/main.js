@@ -119,9 +119,11 @@ game.openMenu = async id => {
   game.world.quietSave()                                         // 换了甲马、印了一张、吃了东西，都算数
   game.world.lock(false)
 }
+const PAGE_KEYS = ['letters', 'jiama', 'food', 'people', 'codex', 'map', 'settings', 'saves']
 onGlobalKey(k => {
   if (game.mode !== 'explore' || !game.world?.free()) return false
   if (k === 'back' || k === 'menu' || k === 'tab') { game.openMenu(); return true }
+  const page = PAGE_KEYS[k - 1]; if (page) { game.openMenu(page); return true }   // 数字直达邮包里的那一页
   return false
 })
 

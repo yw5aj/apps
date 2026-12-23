@@ -1,5 +1,5 @@
 // 菜单外壳：一只打开的邮包，八张签。每页在 pages/ 里，签名 (ctx) => {name, icon, color, cls, render(main)}
-import { h } from './dom.js'
+import { h, kc } from './dom.js'
 import { pushLayer, spatial } from './input.js'
 import { ico } from './artkit.js'
 import { S } from '../state.js'
@@ -53,11 +53,11 @@ export function createMenu(root, ui) {
         cur.render(main, ctx)
         if (quiet) main.scrollTop = old; else { page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; ui.snd('page') }
       }
-      for (const p of list) tabs.append(h('button.nav', { role: 'tab', 'data-id': p.id, style: { '--c': p.c }, onclick: () => show(p.id) }, ico(p.icon), h('span', p.name)))
+      for (const p of list) tabs.append(h('button.nav', { role: 'tab', 'data-id': p.id, style: { '--c': p.c }, onclick: () => show(p.id) }, ico(p.icon), h('span', p.name), kc(list.indexOf(p) + 1)))
       root.append(el)
       const nav = spatial(el)
       const step = d => { const i = list.indexOf(cur); show(list[(i + d + list.length) % list.length].id); tabs.querySelector('.sel').focus() }
-      const pop = pushLayer({ name: 'menu', repeat: true, key(k, e) { if (k === 'back' || k === 'menu') close(); else if (k === 'prev') step(-1); else if (k === 'next') step(1); else if (k === 'tab') step(e.shiftKey ? -1 : 1); else if (!nav.key(k) && (k === 'down' || k === 'up')) page.querySelector('main').scrollBy({ top: k === 'down' ? 90 : -90 }) } })
+      const pop = pushLayer({ name: 'menu', repeat: true, key(k, e) { if (k === 'back' || k === 'menu') close(); else if (+k >= 1 && +k <= list.length) { show(list[k - 1].id); tabs.querySelector('.sel').focus() } else if (k === 'prev') step(-1); else if (k === 'next') step(1); else if (k === 'tab') step(e.shiftKey ? -1 : 1); else if (!nav.key(k) && (k === 'down' || k === 'up')) page.querySelector('main').scrollBy({ top: k === 'down' ? 90 : -90 }) } })
       show(id, true)
       if (document.documentElement.classList.contains('kbd')) tabs.querySelector('.sel')?.focus()
     })

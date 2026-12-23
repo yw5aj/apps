@@ -1,6 +1,6 @@
 // 战斗界面。DOM 覆盖在画布上；每帧用 view.screen() 把名牌、飘字、按准圈钉到人身上。
 // 输入：触屏点、鼠标、键盘（方向 + 回车/空格 + Esc，数字 1-6 直达，T 自动，R 倍速，F 逃）。
-import { h, svg, clamp } from '../ui/dom.js'
+import { h, kc, svg, clamp } from '../ui/dom.js'
 import { pushLayer } from '../ui/input.js'
 import { headEl, jiamaEl, itemEl, waxSeal, postmark } from '../ui/artkit.js'
 import { SKILLS, COMBOS, EL, STATUS, ITEMS, JIAMA, weakOf } from './core.js'
@@ -16,7 +16,7 @@ const TEA = ['ku', 'tian', 'wei']
 export class BattleUI {
   constructor(root, b, view, { sfx, settings, onSpeed, onAuto, speed = 1, auto = false }) {
     Object.assign(this, { b, view, sfx, settings, onSpeed, onAuto, speed, auto }); this.plates = new Map(); this.cards = new Map(); this.pins = new Set()
-    const tool = (t, title, fn) => h('button.bt-tool', { onclick: fn, title }, t)
+    const tool = (t, title, fn) => h('button.bt-tool', { onclick: fn, title }, h('span', t), kc(title.slice(-1)))
     this.E = h('div.bt', this.order = h('div.bt-order'), this.banner = h('div.bt-banner'), this.pl = h('div.bt-plates'), this.floats = h('div.bt-floats'),
       h('div.bt-tools', this.bAuto = tool('自动', '自动战斗 T', () => this.setAuto(!this.auto)), this.bSpeed = tool('1x', '速度 R', () => this.setSpeed()), this.bFlee = tool('溜', '走为上 F', () => this._cmd?.({ kind: 'flee' }))),
       h('div.bt-dock', this.party = h('div.bt-party'), h('div.bt-right', h('div.bt-meters', this.tea = h('div.bt-tea'), this.xian = h('div.bt-xian', '闲', h('span'))), this.cmd = h('div.bt-cmd'))),
@@ -26,7 +26,7 @@ export class BattleUI {
     if (b.troop.noFlee || b.enemies.some(e => e.boss)) this.bFlee.style.display = 'none'
   }
   dispose() { this.off(); this.popKey(); this.E.remove() }
-  setSpeed(v) { this.speed = v ?? ({ 1: 1.5, 1.5: 2, 2: 1 }[this.speed] || 1); this.bSpeed.textContent = this.speed + 'x'; this.bSpeed.classList.toggle('lit', this.speed > 1); this.view.speed = this.speed; this.onSpeed?.(this.speed) }
+  setSpeed(v) { this.speed = v ?? ({ 1: 1.5, 1.5: 2, 2: 1 }[this.speed] || 1); this.bSpeed.firstChild.textContent = this.speed + 'x'; this.bSpeed.classList.toggle('lit', this.speed > 1); this.view.speed = this.speed; this.onSpeed?.(this.speed) }
   setAuto(v, quiet) { this.auto = v; this.bAuto.classList.toggle('lit', v); if (!quiet) { this.sfx('ui_ok'); this.onAuto?.(v) } if (v) this._cmd?.(null) }
 
   // ───── 常驻：队员卡、名牌、行动条 ─────
@@ -149,14 +149,14 @@ export class BattleUI {
   }
   main() {
     const u = this.u, b = this.b, basic = u.skills[0], cs = b.combosOf(u), jm = b.cardsOf(u), ok = cs.some(id => !b.cannot(u, { kind: 'combo', id })); this.E.classList.remove('aiming'); this.closePanel(); this.level = 'main'; const left = jm.filter(id => !b.burnt.includes(b.burntKey(u, id))).length
-    const B = (key, ch, sub, fn, o = {}) => h('button.bt-b.' + key + (o.glow ? '.glow' : '') + (o.off ? '.off' : ''), { onclick: () => { if (o.off) { this.sfx('ui_error'); return this.note(o.why) } this._lastK = key; fn() }, onpointerenter: e => e.pointerType === 'mouse' && this.hover(o.pre), onfocus: () => kbd() && this.hover(o.pre), 'data-k': key }, h('span.q-ch', ch), h('span.q-sub', sub), o.n ? h('span.q-cnt', o.n) : null)
+    const B = (key, ch, sub, fn, o = {}) => h('button.bt-b.' + key + (o.glow ? '.glow' : '') + (o.off ? '.off' : ''), { onclick: () => { if (o.off) { this.sfx('ui_error'); return this.note(o.why) } this._lastK = key; fn() }, onpointerenter: e => e.pointerType === 'mouse' && this.hover(o.pre), onfocus: () => kbd() && this.hover(o.pre), 'data-k': key }, h('span.q-ch', ch), h('span.q-sub', sub), o.n ? h('span.q-cnt', o.n) : null, kc(o.k))
     this.cmd.replaceChildren(
-      B('atk', '打', [elSeal(SKILLS[basic].el), SKILLS[basic].name], () => this.aim({ kind: 'skill', id: basic }), { pre: { kind: 'skill', id: basic } }),
-      B('skill', '招', u.st.jing ? '被静音了' : '招式', () => this.list('skill'), { off: u.st.jing || u.skills.length < 2, why: u.st.jing ? '嘘——' : '还没学会别的' }),
-      B('rest', '歇', '降绷 攒闲', () => this.go({ kind: 'rest' }), { pre: { kind: 'rest' }, glow: u.bang >= 65 || this.restHint }),
-      B('combo', '合', '合击', () => this.list('combo'), { off: !cs.length || u.st.jing, why: u.st.jing ? '嘘——' : b.party.length < 2 ? '一个人，合什么' : '还没这个默契', glow: ok && !this.restHint }),
-      B('item', '吃', '吃喝', () => this.list('item'), { off: !b.items().length, why: '包里空空的' }),
-      B('burn', '焚', '甲马', () => this.list('burn'), { off: !jm.length, why: u.name + '没带甲马', n: left }))
+      B('atk', '打', [elSeal(SKILLS[basic].el), SKILLS[basic].name], () => this.aim({ kind: 'skill', id: basic }), { k: 1, pre: { kind: 'skill', id: basic } }),
+      B('skill', '招', u.st.jing ? '被静音了' : '招式', () => this.list('skill'), { k: 2, off: u.st.jing || u.skills.length < 2, why: u.st.jing ? '嘘——' : '还没学会别的' }),
+      B('rest', '歇', '降绷 攒闲', () => this.go({ kind: 'rest' }), { k: 3, pre: { kind: 'rest' }, glow: u.bang >= 65 || this.restHint }),
+      B('combo', '合', '合击', () => this.list('combo'), { k: 4, off: !cs.length || u.st.jing, why: u.st.jing ? '嘘——' : b.party.length < 2 ? '一个人，合什么' : '还没这个默契', glow: ok && !this.restHint }),
+      B('item', '吃', '吃喝', () => this.list('item'), { k: 5, off: !b.items().length, why: '包里空空的' }),
+      B('burn', '焚', '甲马', () => this.list('burn'), { k: 6, off: !jm.length, why: u.name + '没带甲马', n: left }))
     this.clearPre(); this._pre = null; this.showOrder(); if (kbd()) (this.cmd.querySelector(`[data-k="${this._lastK || 'atk'}"]`) || this.cmd.firstChild).focus({ preventScroll: true })
   }
   go(a) { this.sfx('ui_ok'); this._cmd?.(a) }
@@ -226,9 +226,10 @@ export class BattleUI {
     this.tip.replaceChildren(h('div.q-th', h('b', u.name), foe ? h('span', '怕', elSeal(weakOf(u.el)), '　扛得住', elSeal(EL[u.el].beats)) : h('span', `心力 ${u.hp}/${u.maxHp}`)), h('div.q-tb', foe ? u.def.tip : '绷越高，出手越重（满了加六成）。到一百就崩：躺两回合，挨打更疼。'), ...Object.keys(u.st).filter(k => STATUS[k]).map(k => h('div.q-ts2', h('i' + (STATUS[k].bad ? '.bad' : ''), STATUS[k].ch), h('b', STATUS[k].name), STATUS[k].desc))); this.tip.classList.add('show')
   }
   key(k) {
+    if ((k === 't' || k === 'T') && !this._result) return this.setAuto(!this.auto), true; if (k === 'next' && !this._result) return this.setSpeed(), true
     if (this._ringOn) { if (k === 'ok') this._press?.(window.event); return true } if (this._skip && (k === 'ok' || k === 'back')) return this._skip(), true; if (this._result) return this._result(k); if (this.tip.classList.contains('show')) { this.tip.classList.remove('show'); if (k === 'back' || k === 'ok') return true }
-    if (k === 't' || k === 'T') return this.setAuto(!this.auto), true; if (k === 'next') return this.setSpeed(), true; if (!this._cmd) { if (k === 'ok') this.view.rush = true; return true } if ((k === 'f' || k === 'F') && this.bFlee.style.display !== 'none') return this._cmd({ kind: 'flee' }), true
-    if (k === 'back') return this.back(), true; if (this.level === 'main' && +k >= 1 && +k <= 6) return this.cmd.children[k - 1]?.click(), true; const dir = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[k]
+    if (!this._cmd) { if (k === 'ok') this.view.rush = true; return true } if ((k === 'f' || k === 'F') && this.bFlee.style.display !== 'none') return this._cmd({ kind: 'flee' }), true
+    if (k === 'back') return this.back(), true; if (this.level === 'main' && +k >= 1 && +k <= 6) return this.cmd.children[k - 1]?.click(), true; if (this.level === 'list' && +k >= 1) return this.panel.querySelector('.q-pl')?.children[k - 1]?.click(), true; const dir = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[k]
     if (this.level === 'aim') { const A = this._aim; if (dir) { A.i = (A.i + (dir[0] || dir[1]) + A.pool.length) % A.pool.length; this._mark(); this.sfx('ui_move') } else if (k === 'ok') this._shoot(A.pool[A.i].uid); else if (k === 'tab') { const s = this.level; this.level = ''; this.peek(A.pool[A.i]); this.level = s } return true }
     const l = [...(this.level === 'list' ? this.panel.querySelector('.q-pl') : this.cmd).children], c = l.indexOf(document.activeElement); if (k === 'ok') { (c >= 0 ? l[c].click() : l[0]?.focus({ preventScroll: true })); return true } if (!dir) return true; if (c < 0) { l[0]?.focus({ preventScroll: true }); return true }
     const a = l[c].getBoundingClientRect(); let best = null, bs = 1e9; for (const q of l) { if (q === l[c]) continue; const r = q.getBoundingClientRect(), dx = r.x + r.width / 2 - a.x - a.width / 2, dy = r.y + r.height / 2 - a.y - a.height / 2, al = dx * dir[0] + dy * dir[1]; if (al < 6) continue; const s = al + Math.abs(dx * dir[1] + dy * dir[0]) * 2.5; if (s < bs) { bs = s; best = q } }

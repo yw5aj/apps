@@ -1,5 +1,5 @@
 // 对话框、旁白、选项、历史回看
-import { h, wait } from './dom.js'
+import { h, kc, wait } from './dom.js'
 import { pushLayer, spatial } from './input.js'
 import { portraitEl, hasPortrait, inkOf, ico, postmark } from './artkit.js'
 import { ff } from './ff.js'
@@ -11,10 +11,10 @@ const PAUSE = { '，': 90, '、': 70, '。': 240, '！': 220, '？': 240, '；':
 export function createDialog(root, ui) {
   const L = h('div.por.l'), R = h('div.por.r')
   const nm = h('div.nm.stampname.ink'), tx = h('div.tx'), nx = h('div.nx', ico('next')), pmBox = h('div.pm')
-  const tool = (icon, label, fn) => h('button', { 'aria-label': label, title: label, onclick: e => { e.stopPropagation(); fn() } }, ico(icon))
-  const bAuto = tool('auto', '自动播放', () => setAuto(!S.settings.autoPlay))
-  const bFast = tool('fast', '快进', () => { ff.sticky = !ff.sticky; bFast.classList.toggle('act', ff.sticky) })
-  const bLog = tool('log', '回看', () => api.openLog())
+  const tool = (icon, label, key, fn) => h('button', { 'aria-label': label, title: `${label} ${key}`, onclick: e => { e.stopPropagation(); fn() } }, ico(icon), kc(key))
+  const bAuto = tool('auto', '自动播放', 'T', () => setAuto(!S.settings.autoPlay))
+  const bFast = tool('fast', '快进', 'F', () => setFast())
+  const bLog = tool('log', '回看', 'H', () => api.openLog())
   const note = h('div.note.lift', h('div.pp.sheet', pmBox, h('div.rule'), tx, nx), nm)
   const catcher = h('div.catch')
   const el = h('div.dlg', catcher, L, R, note, h('div.tools', bAuto, bFast, bLog))
@@ -27,6 +27,7 @@ export function createDialog(root, ui) {
   const slots = { l: null, r: null }                            // {id, expr}
   const fast = () => ff.on || ui.opts.fast
 
+  function setFast() { ff.sticky = !ff.sticky; bFast.classList.toggle('act', ff.sticky) }
   function setAuto(v) { S.settings.autoPlay = v; bAuto.classList.toggle('act', v); saveSettings(); if (v && cur?.done) schedule() }
   bAuto.classList.toggle('act', S.settings.autoPlay)
 
@@ -39,7 +40,8 @@ export function createDialog(root, ui) {
       if (k === 'ok' || k === 'down' || k === 'right') { if (e.repeat) ff.key(true); else advance() }
       else if (k === 'skip') ff.key(true)
       else if (k === 'log' || k === 'up') api.openLog()
-      else if (k === 'q' || k === 'prev') setAuto(!S.settings.autoPlay)
+      else if (k === 't' || k === 'T' || k === 'prev') { if (!e.repeat) setAuto(!S.settings.autoPlay) }
+      else if (k === 'f' || k === 'F') { if (!e.repeat) setFast() }
       else return false
       return true
     }, keyup(k) { if (k === 'skip' || k === 'ok') ff.key(false) } })
@@ -208,7 +210,7 @@ export function createChoice(root, ui) {
       if (!noLog) ui.dialog.log.push({ pick: true, text: options[i] })
       await wait(ui.opts.fast ? 0 : 240); pop(); box.remove(); ui.hud.show('choice'); resolve(i)
     }
-    options.forEach((t, i) => box.append(h('button.op.nav', { style: { animationDelay: i * 60 + 'ms' }, onclick: e => pick(i, e.currentTarget) }, h('i', NUM[i] || i + 1), h('span', t))))
+    options.forEach((t, i) => box.append(h('button.op.nav', { style: { animationDelay: i * 60 + 'ms' }, onclick: e => pick(i, e.currentTarget) }, h('i', NUM[i] || i + 1), h('span', t), kc(i + 1))))
     root.append(box)
     const nav = spatial(box)
     const pop = pushLayer({ name: 'choice', key(k) { const n = +k; if (n >= 1 && n <= options.length) { box.querySelectorAll('.op')[n - 1].click(); return } nav.key(k) } })

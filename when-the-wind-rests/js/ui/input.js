@@ -5,6 +5,8 @@ const MAP = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
   Control: 'skip', Tab: 'tab', m: 'menu', M: 'menu', q: 'prev', Q: 'prev', r: 'next', R: 'next', h: 'log', H: 'log',
 }
+/** 中文输入法开着时 e.key 会变成 Process，改看物理键位 */
+const keyOf = e => { let k = e.key; if (k === 'Process' || k === 'Unidentified' || e.keyCode === 229) { const m = /^(?:Key|Digit|Numpad)(\w)$/.exec(e.code); k = m ? m[1].toLowerCase() : e.code === 'Space' ? ' ' : e.code } return MAP[k] || k }
 const stack = []
 export const layers = stack
 let globalKey = null
@@ -19,7 +21,7 @@ export function pushLayer(l) {
 const typing = e => /^(TEXTAREA|INPUT)$/.test(e.target?.tagName) && e.target.type !== 'range'
 window.addEventListener('keydown', e => {
   document.documentElement.classList.add('kbd')
-  const top = stack[stack.length - 1], k = MAP[e.key] || e.key
+  const top = stack[stack.length - 1], k = keyOf(e)
   if (!top) { if (globalKey?.(k, e)) { e.preventDefault(); e.stopImmediatePropagation() } return }
   if (top.passive) return
   if (typing(e)) { if (e.key === 'Escape') top.key?.('back', e); e.stopImmediatePropagation(); return }
@@ -30,7 +32,7 @@ window.addEventListener('keydown', e => {
 }, true)
 window.addEventListener('keyup', e => {
   const top = stack[stack.length - 1]
-  if (top && !top.passive) top.keyup?.(MAP[e.key] || e.key, e)
+  if (top && !top.passive) top.keyup?.(keyOf(e), e)
 }, true)
 window.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true)
 

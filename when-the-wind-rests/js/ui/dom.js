@@ -16,6 +16,8 @@ export function h(sel, attrs, ...kids) {
   return e
 }
 export const svg = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild }
+/** 按钮上的小键帽：只有用键盘鼠标的人看得见（css .kc） */
+export const kc = k => h('kbd.kc', { 'aria-hidden': 'true' }, k)
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 export const raf = () => new Promise(r => requestAnimationFrame(r))
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
