@@ -83,6 +83,8 @@ export function createWorld(game) {
   function syncPos() { const p = eng.player; if (S.map) S.pos = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), face: +(p.angle || 0).toFixed(2) } }
   /** 不出声地存：看完戏、买完东西、合上邮包之后 */
   function quietSave() { if (game.mode === 'explore' && S.map && !game.story.running && !game.mapDef?.noSave) doSave() }
+  const leave = () => { if (!busy) quietSave() }                   // 切去回消息、关页面：当场存一下，不等下一个存档点
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave() }); addEventListener('pagehide', leave)
   function doSave() { wantSave = false; syncPos(); save('auto') }
 
   // ---------- 剧本开始/结束 ----------
