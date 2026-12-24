@@ -18,11 +18,11 @@ export class Trike {
     const { THREE, kit } = ctx; this.ctx = ctx; this.root = new THREE.Group(); this.root.rotation.order = 'YXZ'
     this.car = kit.fenghuolun({ canopy: false, load: false }); this.root.add(this.car); this.root.userData.lights = this.car.userData.lights; this.root.userData.colliders = this.car.userData.colliders
     this.ride = []; this.x = X1; this.d = -1.2; this.yaw = Math.PI / 2; this.roll = 0; this.hop = 0; this.pitch = 0; this.box = null
-    this.SEAT = { driver: [0, .77, .2, 'ride'], near: [-.24, .77, -.4, 'sit'], stand: [.2, .55, -.98, 'umbrella'] }
+    this.SEAT = { driver: [0, .73, .37, 'ride', { foot: .37, bar: [.25, 1.085, .175] }], near: [-.24, .79, -.38, 'sit', { foot: .57, nofit: true }], stand: [.2, .55, -.98, 'umbrella'] }
     ctx.add(this.root, 0, 0, 0, 1, { collide: false, y: 0 }); this.sync(0)
   }
   /** 上车：actor 接管 */
-  board(a, seat) { if (!a) return; this.off(a); a.free0 = this.ctx.eng.followers.list.includes(a) ? false : a.free; const q = this.SEAT[seat]; a.stop?.(); a.free = true; a.blob0 ??= a.blob; a.blob = 0; const on = a.on; a.on = false; a.play(q[3], { loop: true, seat: q[1] - .02 }); this.ride.push({ a, q, on, seat }); this.sync(0) }
+  board(a, seat) { if (!a) return; this.off(a); a.free0 = this.ctx.eng.followers.list.includes(a) ? false : a.free; const q = this.SEAT[seat]; a.stop?.(); a.free = true; a.blob0 ??= a.blob; a.blob = 0; const on = a.on; a.on = false; a.play(q[3], { loop: true, seat: q[1] - .02, ...q[4] }); this.ride.push({ a, q, on, seat }); this.sync(0) }
   off(a) { const i = this.ride.findIndex(r => r.a === a); if (i < 0) return; const r = this.ride.splice(i, 1)[0]; a.on = r.on; a.blob = a.blob0 ?? .42; a.yOff = 0; a.free = a.free0; a.obj.rotation.set(0, a.angle, 0); a.unhold() }
   empty() { for (const r of [...this.ride]) this.off(r.a) }
   sync(dt) {

@@ -5,7 +5,7 @@ export const wind = { x: 1, z: .3, s: .25 }; // 全局风，由引擎或测试�
 
 // 姿势通道默认值。角度=度，位置=米（模型空间）
 export const REST = (() => {
-  const p = { hx: 0, hy: 0, hz: 0, hrx: 0, hry: 0, hrz: 0, sx: 0, sy: 0, sz: 0, cx: 0, cy: 0, cz: 0, nx: 0, ny: 0, nz: 0, dx: 0, dy: 0, dz: 0, legFK: 0, sq: 0, breath: 0 };
+  const p = { hx: 0, hy: 0, hz: 0, hrx: 0, hry: 0, hrz: 0, sx: 0, sy: 0, sz: 0, cx: 0, cy: 0, cz: 0, nx: 0, ny: 0, nz: 0, dx: 0, dy: 0, dz: 0, legFK: 0, kup: 0, sq: 0, breath: 0 };
   for (const s of 'LR') Object.assign(p, { ['sh' + s]: 0, ['a' + s + 'x']: 0, ['a' + s + 'z']: 9, ['a' + s + 'y']: 0, ['e' + s]: 14, ['w' + s + 'x']: 0, ['w' + s + 'y']: 0, ['w' + s + 'z']: 0, ['g' + s]: 12,
     ['k' + s]: 0, ['t' + s + 'x']: 0, ['t' + s + 'y']: 0, ['t' + s + 'z']: 0, ['p' + s + 'x']: .6, ['p' + s + 'y']: -.6, ['p' + s + 'z']: -.6,
     ['f' + s + 'x']: 0, ['f' + s + 'y']: 0, ['f' + s + 'z']: 0, ['f' + s + 'p']: 0, ['f' + s + 'w']: 6, ['ko' + s]: 6, ['l' + s + 'x']: 0, ['l' + s + 'z']: 0, ['l' + s + 'k']: 0 });
@@ -31,14 +31,14 @@ export class Rig {
     // 姿势没变、人也没挪窝，就不重算骨骼矩阵、不重传骨骼贴图（画面外的路人四帧才动一次）
     this.ver = 0; const sk = this.skeleton, up = sk.update.bind(sk), self = this; let seen = -1; sk.update = () => { if (seen === self.wver) return; seen = self.wver; up(); }; this.wver = 0;
     this.spr = this.B.filter(b => b.d).map(b => { const t = new V3(...b.t).sub(b.pos), len = t.length(); return { b, d: b.d, par: this.B[b.p], dir: t.clone().normalize(), len, cur: new V3(), prev: new V3(), init: false }; });
-    this.human = !!this.i.thighL;
+    this.human = !!this.i.thighL; const pan = this.B.filter(b => b.d && b.d.skirt !== undefined); this.shortSkirt = pan.length > 0 && !pan.some(b => b.d.lv);
     if (this.human) for (const s of 'LR') { const g = n => this.i[n + s]; const A = g('arm'), F = g('fore'), H = g('hand'), T = g('thigh'), S = g('shin'), K = g('foot');
       this['c' + s] = { A, F, H, G: g('fing'), T, S, K, aU: A.pos.distanceTo(F.pos), aF: F.pos.distanceTo(H.pos), lU: T.pos.distanceTo(S.pos), lF: S.pos.distanceTo(K.pos), rA: basis(new Q4(), v1.subVectors(F.pos, A.pos), v2.set(0, 0, -1)).invert(), rF: basis(new Q4(), v1.subVectors(H.pos, F.pos), v2.set(0, 0, -1)).invert(), rT: basis(new Q4(), v1.subVectors(S.pos, T.pos), v2.set(0, 0, 1)).invert(), rS: basis(new Q4(), v1.subVectors(K.pos, S.pos), v2.set(0, 0, 1)).invert(), m: s === 'L' ? 1 : -1 }; }
     this.gustT = Math.random() * 100;
   }
   child(b, x, y, z) { const p = this.B[b.p]; b.mp.copy(b.off).applyQuaternion(p.mq).add(p.mp); eul(q1, x, y, z); b.mq.copy(p.mq).multiply(q1); }
   solve(P) {
-    const I = this.i, h = I.hips; h.mp.set(h.pos.x + P.hx, h.pos.y + P.hy, h.pos.z + P.hz); eul(h.mq, P.hrx, P.hry, P.hrz);
+    this.sitK = Math.min(1, P.kup / .9);    const I = this.i, h = I.hips; h.mp.set(h.pos.x + P.hx, h.pos.y + P.hy, h.pos.z + P.hz); eul(h.mq, P.hrx, P.hry, P.hrz);
     this.child(I.spine, P.sx, P.sy, P.sz); this.child(I.chest, P.cx, P.cy, P.cz); this.child(I.neck, P.nx, P.ny, P.nz); this.child(I.head, P.dx, P.dy, P.dz);
     for (const s of 'LR') this.arm(P, s), this.leg(P, s);
     for (const b of this.B) if (b.prop) { const p = this.B[b.p]; b.mp.copy(b.off).applyQuaternion(p.mq).add(p.mp); b.mq.copy(p.mq); }
@@ -66,7 +66,7 @@ export class Rig {
     const fq = q2; let fkq = null;
     if (w < .999) { const t = v5.copy(c.T.mp).addScaledVector(up, c.lU).addScaledVector(lo, c.lF); v6.set(c.K.pos.x + m * P['f' + s + 'x'], c.K.pos.y + P['f' + s + 'y'], c.K.pos.z + P['f' + s + 'z']);
       const pit = P['f' + s + 'p'] * D, L = .065, Hl = .035; if (pit > 0) { v6.y += Math.sin(pit) * L; v6.z += (1 - Math.cos(pit)) * L; } else v6.y += Math.sin(-pit) * Hl; // 抬跟绕脚尖，抬尖绕脚跟
-      t.lerp(v6, 1 - w); v6.set(Math.sin((m * P['ko' + s] + P.hry * .5) * D), 0, Math.cos((m * P['ko' + s] + P.hry * .5) * D)); pole.lerp(v6, 1 - w).normalize(); this.ik(c.T.mp, t, c.lU, c.lF, pole, up, lo); }
+      t.lerp(v6, 1 - w); v6.set(Math.sin((m * P['ko' + s] + P.hry * .5) * D), P.kup, Math.cos((m * P['ko' + s] + P.hry * .5) * D)); pole.lerp(v6, 1 - w).normalize(); this.ik(c.T.mp, t, c.lU, c.lF, pole, up, lo); }
     basis(c.T.mq, up, pole).multiply(c.rT); c.S.mp.copy(c.T.mp).addScaledVector(up, c.lU); basis(c.S.mq, lo, pole).multiply(c.rS); c.K.mp.copy(c.S.mp).addScaledVector(lo, c.lF);
     eul(fq, P['f' + s + 'p'], m * P['f' + s + 'w'], 0); if (w > .001) { fkq = q1.copy(c.S.mq).multiply(eul(new Q4(), P['f' + s + 'p'], 0, 0)); fq.slerp(fkq, w); } c.K.mq.copy(fq);
   }
@@ -77,11 +77,13 @@ export class Rig {
     const gust = wind.s * (1 + .45 * Math.sin(g * 1.9) + .3 * Math.sin(g * 4.3 + 1)); const LU = this.human ? [this.cL, this.cR] : null;
     for (const s of this.spr) {
       const b = s.b, p = s.par; b.mp.copy(b.off).applyQuaternion(p.mq).add(p.mp); const O = v1.copy(b.mp).applyMatrix4(M); const len = s.len * scale;
-      const d = v2.copy(s.dir); let need = -1;
+      const d = v2.copy(s.dir); let need = -1, lift = null, sat = 0;
       if (s.d.skirt !== undefined && LU) { // 裙片被大腿/小腿顶开
-        const ox = Math.sin(s.d.skirt), oz = Math.cos(s.d.skirt); let push = 0; q2.copy(this.i.hips.mq).invert();
-        for (const c of LU) { v3.copy(s.d.lv ? c.K.mp : c.S.mp).sub(s.d.lv ? c.S.mp : c.T.mp).applyQuaternion(q2); const l = v3.length() || 1, near = .82 + .18 * Math.sign(c.T.off.x) * ox, o = (v3.x * ox + v3.z * oz) / l * near + (s.d.lv ? 0 : .10); push = Math.max(push, o); }
-        const base = d.x * ox + d.z * oz; need = Math.min(push * 1.08, .97); if (need > base) { const h = Math.sqrt(1 - need * need) * Math.sign(d.y || -1); d.set(ox * need, h, oz * need); } else need = -1; }
+        const ox = Math.sin(s.d.skirt), oz = Math.cos(s.d.skirt); let push = s.d.lv ? -9 : 0; q2.copy(this.i.hips.mq).invert();
+        for (const c of LU) { v3.copy(s.d.lv ? c.K.mp : c.S.mp).sub(s.d.lv ? c.S.mp : c.T.mp).applyQuaternion(q2); const l = v3.length() || 1, near = .82 + .18 * Math.sign(c.T.off.x) * ox, o = (v3.x * ox + v3.z * oz) / l * near + (s.d.lv ? 0 : .10); if (o > push) { push = o; lift = c; } }
+        const base = d.x * ox + d.z * oz; need = Math.min(Math.max(push, 0) * 1.08, .97); if (need > base) { const h = Math.sqrt(1 - need * need) * Math.sign(d.y || -1); d.set(ox * need, h, oz * need); } else need = -1;
+        // 坐着：前面的裙片搭在大腿上，下半截顺着小腿走（都按胯的坐标算，再换回父骨骼）
+        if (this.sitK > .01 && push > (s.d.lv ? -.2 : .45)) { v3.copy(s.d.lv ? lift.K.mp : lift.S.mp); v3.x = this.i.hips.mp.x + ox * .15; v3.sub(b.mp).applyQuaternion(q2); v3.y += s.d.lv ? .035 : .078; v3.normalize().applyQuaternion(this.i.hips.mq).applyQuaternion(q2.copy(p.mq).invert()); d.lerp(v3, this.sitK).normalize(); need = -1; sat = this.sitK; } }
       d.applyQuaternion(p.mq).applyQuaternion(oq); const R = v3.copy(O).addScaledVector(d, len);
       if (!s.init || s.cur.distanceToSquared(R) > 1.0) { s.cur.copy(R); s.prev.copy(R); s.init = true; }
       const w2 = (s.d.stiff * stiffK * 15) ** 2 + 30, dr = Math.exp(-s.d.drag * 22 * h), wv = gust * s.d.wind * 7, ph = g * 7 + O.x * 3 + b.i;
@@ -89,6 +91,7 @@ export class Rig {
         v5.subVectors(c, O).normalize(); const cs = v5.dot(d), mx = Math.cos(s.d.max * D); if (cs < mx) { v6.copy(v5).addScaledVector(d, -cs).normalize(); v5.copy(d).multiplyScalar(mx).addScaledVector(v6, Math.sin(s.d.max * D)); } c.copy(O).addScaledVector(v5, len); }
       v5.subVectors(s.cur, O).normalize().applyQuaternion(iq).applyQuaternion(q2.copy(p.mq).invert());
       if (need > 0) { const ox = Math.sin(s.d.skirt), oz = Math.cos(s.d.skirt), k = v5.x * ox + v5.z * oz, n9 = need * .94; if (k < n9) { v5.x += ox * (n9 - k); v5.z += oz * (n9 - k); v5.normalize(); } } // 腿顶布：弹簧滞后也不许穿
+      if (sat) { d.applyQuaternion(q2.copy(oq).invert()).applyQuaternion(q2.copy(p.mq).invert()); v5.lerp(d, sat * .8).normalize(); }
       q1.setFromUnitVectors(s.dir, v5); b.mq.copy(p.mq).multiply(q1);
     }
   }

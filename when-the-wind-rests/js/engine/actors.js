@@ -72,6 +72,7 @@ export function offSeat(nav, s, to) {
   return best ? [D(K.front), D(best.Q), D(best.B)] : stand ? [D(K.front)] : []
 }
 
+const SPH = new THREE.Sphere(), V = new THREE.Vector3(), D3 = new THREE.Vector3()
 export class Actor {
   constructor(eng, char, o = {}) {
     this.eng = eng; this.id = o.id; this.obj = new THREE.Group(); this.obj.name = 'actor:' + (o.id || '')
@@ -134,6 +135,20 @@ export class Actor {
     if (!this.hold) this.path ? this._play(this.pathRun ? 'run' : 'walk', this.vel / (this.pathRun ? 4.6 : 2.4)) : this._play(this.idle)
     this.sync(dt)
   }
+  /** 坐下时看座面前沿在哪，人往前挪到膝盖正好过沿：小腿在家具外面垂着，不陷进去 */
+  _seatFit() {
+    const c = this.char, n = c.clip?.name, o = c.playing?.o, on = n && !this.path && (n === 'sit' || n === 'sleepSit' || o?.base === 'sit') && !o?.nofit
+    if (!on) { this._fit = ''; return }
+    const y = this.eng.nav.heightAt(this.x, this.z) + this.yOff, k = `${this.x.toFixed(1)},${this.z.toFixed(1)},${this.want.toFixed(1)},${y.toFixed(1)}`; const now = performance.now(); if (k === this._fit && (c.seatFwd || this._fitN > 2 || now < this._fitT)) return; this._fitN = k === this._fit ? this._fitN + 1 : 0; this._fitT = now + 700; this._fit = k; c.seatFwd = c.seatUp = 0; this.eng.scene.updateMatrixWorld() // 家具可能晚一步才摆上，头几秒再看两回
+    const R = this._rc ??= new THREE.Raycaster(), fx = Math.sin(this.want), fz = Math.cos(this.want), L = []; R.layers.enableAll(); let f = 0
+    this.eng.scene.traverseVisible(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry.attributes.position || m.geometry.isInstancedBufferGeometry) return; const q = [].concat(m.material)[0]; if (q.transparent || q.isShaderMaterial) return
+      const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (m.isInstancedMesh) { L.push(m); return } SPH.copy(g.boundingSphere).applyMatrix4(m.matrixWorld); if (SPH.center.distanceTo(this.obj.position) < SPH.radius + .8) L.push(m) })
+    const cast = (x, h, z, dx, dy, dz, far) => { R.set(V.set(x, y + h, z), D3.set(dx, dy, dz)); R.far = far; return R.intersectObjects(L, false) }, seat = o.seat ?? .4
+    for (let h = .1; h < seat + .13; h += h > .3 ? .035 : .1) for (const q of cast(this.x + fx * .62, h, this.z + fz * .62, -fx, 0, -fz, .6)) { const e = .62 - q.distance; if (e > .5) continue; f = Math.max(f, e); break }
+    if (f > .02) c.seatFwd = Math.min(.36, Math.max(0, f - .11 * (c.scale || 1)))
+    // 座面真正的高度（道具有高有矮），差得不多就按真的来
+    const w = f > .02 ? f - .07 : 0, t = cast(this.x + fx * w, seat + .2, this.z + fz * w, 0, -1, 0, .5)[0], top = t ? seat + .2 - t.distance : seat; c.seatUp = Math.abs(top - seat) < .16 ? top - seat : 0
+  }
   /** 按画面里的像素高度选网格精度，带一点粘性 */
   _lodPick() {
     const e = this.eng, h = e.lod.px(this.char.height || 1.5, this.x, this.obj.position.y + .7, this.z), k = this._lv === 0 ? .88 : 1.05, t = e.Q.lodPx
@@ -149,6 +164,7 @@ export class Actor {
       if (this._far && !this.hold && !this.self) { this._acc = (this._acc || 0) + dt; if (++this._skip % 4) return this._mark(); dt = Math.min(this._acc, 0.1); this._acc = 0 }
       // 画面里但很小、只是站着的路人：隔一帧算一次，错开着来
       if (this._lv > 0 && !this.hold && !this.self && !this.follow && this.vel < .05 && !this.path && dt < .02) { this._ac2 = (this._ac2 || 0) + dt; if (++this._skip % 2) return this._mark(); dt = Math.min(this._ac2, .1); this._ac2 = 0 }
+      if (this.char.playing) this._seatFit()
       this.char.update?.(dt)
     }
     this._mark()
