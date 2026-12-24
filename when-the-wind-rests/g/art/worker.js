@@ -1,0 +1,1 @@
+import{P as l}from"../c/NMH5ZSQ6.js";import"../c/6FMDYJ52.js";self.onmessage=({data:{n:t,job:e}})=>{try{let s=e?l[e[0]](e[1],e[2],e[3]):null,a=s&&s.transferToImageBitmap();self.postMessage({n:t,b:a},a?[a]:[])}catch(s){self.postMessage({n:t,err:String(s&&s.message)})}};self.postMessage({hello:1});
