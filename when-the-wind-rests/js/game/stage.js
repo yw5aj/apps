@@ -26,19 +26,31 @@ export function createStage(game) {
   function where(a) { return a[0]?.startsWith('@') ? [pointOf(a[0].slice(1)), a.slice(1)] : [{ x: num(a[0], 0), z: num(a[1], 0) }, a.slice(2)] }
   const take = a => { if (eng().followers?.list?.includes(a)) { a.free = true; touched.add(a) } return a }
 
+  /** 镜头里、画面没黑时有人看得见他 */
+  const seen = a => { if (game.ui.isBlack() || a.visible === false || !a.obj?.parent) return false; const y = a.obj.position.y; return [.2, .9].some(k => { const q = eng().project({ x: a.x, y: y + k * 1.5, z: a.z }); return q.visible && q.x > -10 && q.x < eng().w + 10 && q.y > -10 && q.y < eng().h + 10 }) }
+  const opOf = a => a._op0 ?? a.char?.opacity ?? 1
+  const fadeIn = (a, sec = .4) => { const to = opOf(a); a._op0 = to; a.char?.setOpacity?.(0); a.char?.setOpacity?.(to, sec); setTimeout(() => { a._op0 = undefined; a.char?.setOpacity?.(to) }, sec * 1000 + 120) }
+  /** 不得不换位置：看得见就先淡掉，到了再淡回来，不当着人闪过去 */
+  async function ghost(a, p) {
+    const was = !game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)
+    if (was) { const to = opOf(a); a._op0 = to; a.char.setOpacity(0, .25); await game.wait(.28); a.teleport(p.x, p.z, p.face); fadeIn(a, .3) } else { a.teleport(p.x, p.z, p.face); if (!game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)) fadeIn(a, .3) }
+  }
+
+  const soft = a => !game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)
+
   const st = {
-    find, pointOf,
+    find, pointOf, ghost, seen, late: 0,                         // late：走不到、兜底就位的次数（测试看）
     async move(id, args) {
       const a = find(id); if (!a) return console.warn('[stage] 走不了，没这个人', id)
       const [p, rest] = where(args); if (!p) return
       take(a)
       if (rest.includes('tp') || game.skipping()) { a.teleport(p.x, p.z, p.face); return }
       const seat = rest.includes('direct') ? null : eng().seatNear?.(p.x, p.z)   // 目的地是椅子：绕到正面再坐
-      const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct'), seat }).then(() => { if (p.face !== undefined) a.face(p.face) })
+      const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct'), seat, speed: rest.includes('slow') ? 1.25 : undefined }).then(() => { if (p.face !== undefined) a.face(p.face) })
       if (rest.includes('nowait')) return
       // 被卡住也不能让剧情停在这儿：最多等 9 秒，然后直接放到位
       await game.hold(9, { tap: false, until: go })                // 长按快进时直接到位
-      if (Math.hypot(a.x - p.x, a.z - p.z) > 0.8) a.teleport(p.x, p.z, p.face)
+      if (Math.hypot(a.x - p.x, a.z - p.z) > 0.8) { st.late++; await ghost(a, p) }
     },
     turn(id, to) {
       const a = find(id); if (!a) return
@@ -61,8 +73,8 @@ export function createStage(game) {
     show(id, args) {
       const [p] = where(args); if (!p) return
       let a = find(id)
-      if (a) { a.visible = true; if (a.obj) a.obj.visible = true; if (a.it) a.it.on = true; take(a); a.teleport(p.x, p.z, p.face); return }
-      a = eng().addNpc?.({ id, char: id, x: p.x, z: p.z, face: p.face ?? 's', talk: false }); if (a) extras.set(id, a)
+      if (a) { a.visible = true; if (a.obj) a.obj.visible = true; if (a.it) a.it.on = true; take(a); a.teleport(p.x, p.z, p.face); if (soft(a)) fadeIn(a); return }
+      a = eng().addNpc?.({ id, char: id, x: p.x, z: p.z, face: p.face ?? 's', talk: false }); if (a) { extras.set(id, a); if (soft(a)) fadeIn(a) }
     },
     hide(id) {
       const a = find(id); if (!a) return

@@ -257,6 +257,17 @@ export default String.raw`
 周逸：……笔给我。
 !call hand zhouyi none 2.4
 > 他抓过她的手，重新写了一遍。写得很用力。
+!wait 1.2
+小满：那你怎么没忘？
+!wait 1
+!call hand zhouyi mobile 1.7
+!wait 1.5
+!anim zhouyi idle
+!anim xiaoman phone loop
+> 周逸把手机递给她。备忘录里置顶着一条，每天夜里改一次："阿云。白衣服。能吃。"
+!wait 1
+周逸：忘过两回。
+!wait 2.4
 !give erkuai 2
 !set c4_xiaoman 1
 !quest q4_xiaoman 完成

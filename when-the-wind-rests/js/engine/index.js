@@ -296,7 +296,7 @@ class Engine extends Emitter {
     const a = new Actor(this, char, { r: 0.32, ...o, id: o.id }); a.name = o.name; if (o.expr) char.face?.(o.expr)
     this.npcs.set(o.id, a); this.actorRoot.add(a.obj); this.nav.addDynamic(a)
     if (o.talk !== false) a.it = this.addInteract({ id: o.id, kind: 'npc', label: o.label || o.name || '', r: o.talkR || 1.35, npc: a })
-    a.remove = () => { a.stop(); a.obj.removeFromParent(); this.npcs.delete(o.id); this.nav.dyn.delete(a); if (a.it) a.it.remove() }
+    a.remove = () => { a.stop(); if (a.visible !== false && a.obj.parent) (this._gone ||= {})[o.id] = { x: a.x, z: a.z, a: a.angle }; a.obj.removeFromParent(); this.npcs.delete(o.id); this.nav.dyn.delete(a); if (a.it) a.it.remove() }
     return a
   }
   addEnemy(o) {

@@ -85,8 +85,9 @@ game.onParty = () => {
   const e = game.eng; if (!e?.followers) return
   const ids = game.mapDef?.solo ? [] : S.party.map(p => p.id).filter(id => id !== 'zhouyi' && !e.npcs?.has?.(id))   // 地图里已经站着本人时不重复
   const key = game.mapDef?.id + ids.join(); if (key === partyKey && e.followers.list.length === ids.length) return; partyKey = key
+  if (e._goneAt !== e.mapRoot) { e._goneAt = e.mapRoot; e._gone = {} }
   if (e.stub) return e.followers.set(ids.map(id => ({ id })))
-  if (createChar) e.followers.set(ids.map(id => ({ id, char: createChar(id) })))
+  if (createChar) e.followers.set(ids.map(id => ({ id, char: e.followers.list.find(f => f.id === id && f.obj.parent === e.actorRoot && f._map === game.mapDef?.id)?.char || createChar(id) }))).forEach(f => { f._map = game.mapDef?.id })
   const ay = e.followers.list.find(f => f.id === 'ayun'), op = S.flags.ayun_op          // 阿云变淡：换图、入队、读档都接得上（ayun_bright 设回 1）
   if (ay && op !== undefined && op < 1) { ay.char.setOpacity?.(op); ay.blob = .42 * op }
 }

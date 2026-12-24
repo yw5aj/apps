@@ -109,11 +109,11 @@ export function pagesDrop(g, p) {
 
 // ───── 碗盖上的半个鸡蛋 ─────
 let egg = null
-export function eggPut(g, p) {
+export function eggPut(g, p, onLid) {
   egg?.removeFromParent(); egg = new THREE.Group(); const M = (c, r = .6) => new THREE.MeshStandardMaterial({ color: c, roughness: r })
   const lid = new THREE.Mesh(new THREE.CylinderGeometry(.17, .12, .05, 20), M('#3f6f8f', .4)); lid.position.y = .025; const e = new THREE.Mesh(new THREE.SphereGeometry(.1, 18, 10, 0, 6.283, 0, 1.571).scale(1, .55, .8), M('#fffaf0', .4)); e.position.y = .05; const y = new THREE.Mesh(new THREE.SphereGeometry(.045, 14, 8), M('#f2a72e', .35)); y.scale.y = .5; y.position.set(0, .1, .01)
-  const yolk = new THREE.Group(); yolk.add(e, y); egg.add(lid, yolk); egg.userData.food = yolk; egg.traverse(q => { q.castShadow = true }); egg.position.set(p.x, g.eng.nav.heightAt(p.x, p.z) + .02, p.z); (g.eng.mapRoot || g.eng.scene).add(egg)
-  const x0 = p.fx ?? p.x - .5; return tween(1, k => { egg.position.x = x0 + (p.x - x0) * k })
+  const yolk = new THREE.Group(); yolk.add(e, y); if (onLid) yolk.scale.setScalar(.72); else egg.add(lid); egg.add(yolk); egg.userData.food = yolk; egg.traverse(q => { q.castShadow = true }); egg.position.set(p.x, g.eng.nav.heightAt(p.x, p.z) + .02, p.z); (g.eng.mapRoot || g.eng.scene).add(egg)
+  const x0 = p.fx ?? p.x - .5, y0 = egg.position.y; return tween(1, k => { egg.position.x = x0 + (p.x - x0) * k; if (onLid) egg.position.y = y0 + Math.sin(k * Math.PI) * .14 + (1 - k) * .3 })   // 盖子早就搁在那儿了，只夹过去半个鸡蛋
 }
 export function eggGone() { if (egg?.userData.food) egg.userData.food.visible = false }
 

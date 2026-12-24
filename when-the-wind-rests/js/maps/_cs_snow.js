@@ -32,7 +32,7 @@ export function buildSnow(ctx, mode) {
   for (const far of [0, 1]) { const L = T.filter(q => (q.z < -11) == far), f = L.filter((_, i) => i % 3), p = L.filter((_, i) => !(i % 3)); for (const o of [f.length && add(kit.instanced(kit.fir, f, { variants: 2, args: { h: 6.8, snow: .95 } })), p.length && add(kit.instanced(kit.pine, p, { variants: 1, args: { h: 6.6, snow: .95 } }))]) if (o && !far) south_.add(o) }
   const st = [], at = (o, x, z, r = 0, s = 1) => st.push(K(o, x, z, r, h(x, z) - .03, s))
   for (const [x, z, s] of [[-1, 23.4, .8], [-6.4, 17.2, 1.1], [4.6, 12.6, 1], [7.8, 3.4, 1.2], [1.2, -.4, .8], [-6.8, -4.4, 1], [6.2, -14.6, 1.1], [5, -8.4, .7]]) at(kit.rock({ seed: x * 5 | 0, s, snow: 1 }), x, z)
-  for (const [x, z] of [[-5.6, 21], [2.6, 16.6], [7.4, 8.6], [-1.8, -6.6], [3.6, -12.2], [-9.8, -8.6]]) at(kit.snowPile({ seed: x * 3 | 0, s: .8 + (x & 1) * .4 }), x, z)
+  for (const [x, z] of [[-5.6, 21], [2.6, 16.6], [7.4, 8.6], [-1.8, -6.6], [3.6, -12.2], [-9.8, -8.6]]) { const s = .8 + (x & 1) * .4; at(kit.snowPile({ seed: x * 3 | 0, s }), x, z); ctx.collider({ type: 'circle', x, z, r: .85 * s }) }   // 雪堆得绕着走
   at(kit.signpost({ texts: [['玉局峰', 'r'], ['下山', 'l']] }), 3.9, 22.6, 0); at(kit.stoneLantern({}), -5.7, 14.2); at(kit.stoneLantern({}), 6.9, .9); at(kit.stoneLantern({}), 4.2, 10.8); at(kit.fence({ len: 4, snow: 1 }), -7.6, -4.1 - 3.2, -.5); at(kit.fence({ len: 3.4, snow: 1 }), 2.6, -4.9, .6)
   at(kit.deadTree({ snow: 1, h: 4.4 }), 5.4, -11.4, .4); at(kit.basket({ fill: 'empty' }), -8.7, -10.4)
   at(kit.bench({ len: 1.8 }), -1.2, -12.6, Math.PI); st.push(K(kit.snowPile({ s: .34 }), -.75, -12.62, 0, h(-1, -12.6) + .4))

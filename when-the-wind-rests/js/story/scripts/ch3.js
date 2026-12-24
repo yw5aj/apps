@@ -127,7 +127,7 @@ export default String.raw`
 !call hand 土豆奶奶 letter 2
 > 她把小满那个没吃的土豆用纸包好，塞给周逸。
 土豆奶奶：带着。吵完了会饿。
-!give erkuai 1
+!give tudou 1
 !anim zhouyi idle
 !move zhouyi @stall_out walk direct
 !move 土豆奶奶 @nai_home walk nowait
@@ -595,6 +595,7 @@ export default String.raw`
 !sfx stamp
 !add delivered 1
 !stamp stamp_cangshan
+!call guests_in
 !set c3_letter 1
 !quest q3_rail 开始 去栏杆边上吹会儿风 @cangshan#rail
 !save
@@ -605,17 +606,16 @@ export default String.raw`
 !move zhouyi @zy_rail walk nowait
 !move ayun @yun_rail walk nowait
 > 太阳快下山了。风从山口下来，凉的，有松针味。
-!wait 1.1
+!wait 0.2
 !sfx car_quiet
 !call guests_in
 !move xiaoman @xm_pack walk nowait
 !anim xiaoman work loop
 !show luozong @terrace_in
-!call luo_crew
-!move luozong @terrace walk
+!call luo_in
 !turn luozong 三号客人
 !music luo
-> 罗总上来了，后面跟着几个扛机器的人。他先看了看廊下的客人，再看阿云，最后才看表。
+> 罗总上来了，后面跟着几个扛机器的人。他先看了看栏杆边的客人，再看阿云，最后才看表。
 !turn luozong luyiming
 !turn luyiming luozong
 罗总(微笑)：陆老师，打扰您。合同的事不急，我今天是来请各位看个东西。
@@ -839,7 +839,9 @@ export default String.raw`
 !leave xiaoman
 !turn zhouyi @path_down
 !cam focus zhouyi 10.5 3 nowait
-!wait 3
+!wait 1.4
+!move ayun @yun_near slow
+!wait .8
 > 周逸站着。阿云站在他旁边，淡得能看见她身后的灯。
 > 谁也没说话。
 !wait 1.5
@@ -995,13 +997,13 @@ export default String.raw`
 !call lu_pot 0
 > 面上卧着一个鸡蛋。陆一鸣放下桶，在雪里站了一会儿，没有总结什么，就下去了。
 !move luyiming @hut_path walk nowait
+!call pot_take
 !call vista_sit
-!move ayun @story_yun walk nowait
-!move zhouyi @sill walk direct
+!call yun_after
+!move zhouyi @sill walk
 !anim zhouyi sit loop
-!wait 1.1
+!call pot_open
 !hide luyiming
-!call hand zhouyi bowl 14 eat
 > 周逸坐在门槛上吃面。阿云看着那个鸡蛋。
 周逸：分你一半？
 阿云：……我今日没什么胃口。

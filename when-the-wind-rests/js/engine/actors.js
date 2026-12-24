@@ -102,14 +102,15 @@ export class Actor {
     const from = off.length ? off[off.length - 1] : this, on = seat && !direct ? toSeat(nav, from, seat, this) : null, to = on ? on[0] : { x, z }
     let p = direct ? [{ x, z }] : nav.path(from, to); if (!p) { if (!on && !off.length) return Promise.resolve(false); p = [] }
     p = [...off, ...p, ...(on ? on.slice(1) : [])]; this._to = seat && !direct ? seat : null
-    this.path = p; this.pathRun = run; this.pathSpeed = speed; this.stuck = 0; this.direct = direct
+    this.path = p; this.pathRun = run; this.pathSpeed = speed; this.stuck = 0; this.direct = direct; this._end = direct ? { x, z } : null
     return new Promise(r => { this._res = r })
   }
   walkTo(x, z, o) { return this.moveTo(x, z, o) }
   unholdIfIdle() { if (this.hold) this.unhold() }
   /** 走过去坐：绕开椅背。到不了也不耽误——直接就位 */
   async seatAt(s, o) { await Promise.race([this.moveTo(s.x, s.z, { ...o, seat: s }), new Promise(r => setTimeout(r, 9000))]); this.stop(); this.x = s.x; this.z = s.z; this._seat = s; this.face(s.face ?? 'n') }
-  _arrive() { if (this._to) { const s = this._seat = this._to; this._to = null; this.x = s.x; this.z = s.z; this.vel = 0 } const r = this._res; this.path = null; this._res = null; r?.(true) }
+  _arrive() { if (this._end) { this.x = this._end.x; this.z = this._end.z; this.vel = 0; this._end = null }   // 直接走到的点（凳子之类）：停准，别滑出去、别被凳子顶开
+    if (this._to) { const s = this._seat = this._to; this._to = null; this.x = s.x; this.z = s.z; this.vel = 0 } const r = this._res; this.path = null; this._res = null; r?.(true) }
   /** 沿路径给出期望速度方向 */
   _steer() {
     if (!this.path) return null
@@ -204,10 +205,15 @@ export class Followers {
   constructor(eng) { this.eng = eng; this.list = [] }
   /** chars: createChar(...) 数组；空数组 = 没有队友 */
   set(chars = []) {
-    const keep = new Set(chars.map(c => c.char || c)); for (const f of this.list) { f.obj.removeFromParent(); if (!keep.has(f.char)) f.char?.dispose?.() } // 换下来的队友要释放脸贴图和骨骼贴图
-    this.list = chars.map((c, i) => { const a = new Actor(this.eng, c.char || c, { id: c.id || 'follower' + i, solid: false }); a.gap = 1.15 * (i + 1); this.eng.actorRoot.add(a.obj); return a }); this.snap(); return this.list
+    const old = this.list, stay = c => old.find(f => f.id === c.id && f.char === c.char && f.obj.parent === this.eng.actorRoot)
+    const next = chars.map((c, i) => { const f = stay(c); if (f) { f.gap = 1.15 * (i + 1); return f } const a = new Actor(this.eng, c.char || c, { id: c.id || 'follower' + i, solid: false }); a.gap = 1.15 * (i + 1); a._new = true; return a })
+    const used = new Set(next.map(f => f.char)); for (const f of old) if (!next.includes(f)) { f.stop(); f.obj.removeFromParent(); if (!used.has(f.char)) f.char?.dispose?.() } // 换下来的队友要释放脸贴图和骨骼贴图
+    this.list = next; for (const f of next) if (f._new) { this.eng.actorRoot.add(f.obj); this.place(f, next.indexOf(f)); f._new = false; const g = this.eng._gone?.[f.id]; if (g && Math.hypot(g.x - this.eng.player.x, g.z - this.eng.player.z) < 12) f.teleport(g.x, g.z, g.a) } if (this.eng._gone) this.eng._gone = {}
+    return this.list
   }
-  snap() { const p = this.eng.player; this.list.forEach((f, i) => { if (f.free) return; const s = i % 2 ? 0.5 : -0.5, b = f.gap * 0.8; let x = p.x - Math.sin(p.angle) * b + s, z = p.z - Math.cos(p.angle) * b; if (!this.eng.nav.walkable(x, z)) { x = p.x + s * 1.5; z = p.z + .25; if (!this.eng.nav.walkable(x, z)) { x = p.x; z = p.z } } f.teleport(x, z, p.angle) }) }
+  snap() { this.list.forEach((f, i) => { if (!f.free) this.place(f, i) }) }
+  /** 排到主角身后 */
+  place(f, i) { const p = this.eng.player, s = i % 2 ? 0.5 : -0.5, b = f.gap * 0.8; let x = p.x - Math.sin(p.angle) * b + s, z = p.z - Math.cos(p.angle) * b; if (!this.eng.nav.walkable(x, z)) { x = p.x + s * 1.5; z = p.z + .25; if (!this.eng.nav.walkable(x, z)) { x = p.x; z = p.z } } f.teleport(x, z, p.angle) }
   update(dt) {
     const p = this.eng.player, T = p.trail
     for (const f of this.list) {

@@ -13,7 +13,7 @@ export const CATS = [
   { id: 'chanding', name: '禅定', coat: '布偶', where: '苍山 半山民宿', desc: '唯一达成了陆一鸣全部指标的住客。' },
   { id: 'xuebing', name: '雪饼', coat: '长毛白', where: '苍山 雪线小屋', desc: '下雪天请先确认你踩的是雪。' },
   { id: 'fuzong', name: '副总', coat: '黑', where: '罗荃半岛 酒店后门', desc: '全酒店唯一发出声音不扣钱的员工。' },
-  { id: 'yueliang', name: '月亮', coat: '黑白', where: '海东 渔村', desc: '跟「主任」有过节。双方都不肯说。' },
+  { id: 'yueliang', name: '月亮', coat: '黑白', where: '双廊 渔村', desc: '跟「主任」有过节。双方都不肯说。' },
 ]
 export const BENCHES = [
   { id: 'caicun', name: '才村码头尽头', line: '水拍一下，停一下。没有人催它。' },
@@ -68,7 +68,7 @@ export const PLACES = [
   { id: 'zhoucheng', name: '周城', x: 32.5, y: 30, lb: 'r', maps: ['zhoucheng', 'dyeyard'] },
   { id: 'cangshan', name: '半山民宿', x: 20, y: 66, lb: 'r', maps: ['cangshan', 'inn'], go: () => { S.flags.cs_hut = 0 } },
   { id: 'yuju', name: '玉局峰', x: 10, y: 88, lb: 'b', maps: ['snow', 'hut', 'yujufeng'], at: { map: 'cangshan', spawn: 'hut_visit', been: () => S.flags.c3_done && S.visited.cangshan, goal: true, here: () => S.flags.c3_done ? S.flags.cs_hut : S.flags.c3_tanpai }, go: () => { S.flags.cs_hut = 1 } },
-  { id: 'haidong', name: '海东渔村', x: 69.5, y: 72, lb: 'r', maps: ['shuanglang', 'haidong', 'fishing', 'yucun'], open: () => !!S.flags.c4_busy },
+  { id: 'haidong', name: '双廊渔村', x: 69.5, y: 72, lb: 'r', maps: ['shuanglang', 'haidong', 'fishing', 'yucun'], open: () => !!S.flags.c4_busy },
   { id: 'luoquan', name: '罗荃半岛', x: 66.5, y: 92, lb: 'r', maps: ['luoquan', 'hotel'] },
   { id: 'haidi', name: '洱海底', x: 57.5, y: 82, lb: 'b', maps: ['seabed', 'haidi'], fast: false, secret: true },
 ]

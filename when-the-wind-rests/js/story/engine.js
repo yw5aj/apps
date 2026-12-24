@@ -107,7 +107,7 @@ C('fade', (g, [dir, s]) => g.ui.fade(dir, g.skipping() ? 0.08 : num(s, 0.6)))
 C('title', (g, a, op) => { const [name, sub] = op.rest.split(/[|｜]/); if (/^(第.章|终章)/.test(name)) S.party.forEach(m => { m.hp = null }); /* 睡了一觉，心力回满 */ return g.ui.chapter(name.trim(), (sub || '').trim()) })
 C('place', (g, a, op) => { const [n, s] = op.rest.split(/[|｜]/); g.ui.place(n.trim(), (s || '').trim()) })   // 不打断的地名戳
 /** 操作提示：按玩家手里的家伙换说法 */
-const TIPS = { move: ['按住屏幕拖一拖，往哪拖往哪走', '方向键，或者点地面，走一走'], jiama: ['「开路」贴在周逸身上了。换着贴：邮包里的「甲马」'], map: ['去过的地方不用再走：邮包里的「地图」，点一下就到'], duian: ['双廊在对岸：打开邮包里的「地图」，点海东渔村'] }
+const TIPS = { move: ['按住屏幕拖一拖，往哪拖往哪走', '方向键，或者点地面，走一走'], jiama: ['「开路」贴在周逸身上了。换着贴：邮包里的「甲马」'], map: ['去过的地方不用再走：邮包里的「地图」，点一下就到'], duian: ['双廊在对岸：打开邮包里的「地图」，点双廊渔村'] }
 C('tip', (g, [k]) => { const t = TIPS[k]; if (t) g.ui.toast(t[matchMedia('(hover: none)').matches ? 0 : 1] || t[0], 3200) })
 C('move', (g, a) => g.stage.move(charId(a[0]), a.slice(1)))
 C('turn', (g, [c, d]) => g.stage.turn(charId(c), charId(d)))
@@ -187,7 +187,7 @@ export function createStory(game) {
     while (i < sc.ops.length) {
       if (story.aborted) return
       if (++guard > 20000) { console.error('[story] 死循环？', sc.id); return }
-      const op = sc.ops[i++]
+      const op = sc.ops[i++]; story.at = sc.id + ':' + op.ln
       let r
       try { r = await step(op, sc) } catch (e) { console.error(`[story] ${sc.file}:${op.ln} (${sc.id})`, e) }
       if (r?.end) return

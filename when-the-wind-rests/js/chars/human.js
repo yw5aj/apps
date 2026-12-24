@@ -1,7 +1,7 @@
 // 人形角色：加载烘焙网格 + 骨架 + 脸 + 动作状态机
 import * as THREE from 'three';
 import { Rig, newPose, mixPose, REST, CH, wind } from './rig.js';
-import { CLIPS, gait, ss } from './clips.js';
+import { CLIPS, gait, ss, hold2 } from './clips.js';
 import { makeMaterials, shared } from './material.js';
 import { Face, exprName } from './face.js';
 import { load, cached } from './load.js';
@@ -35,7 +35,7 @@ export class CharBase {
     if (this.geos[2]) { const s = this.shadowMesh = new THREE.SkinnedMesh(this.geos[2], M.body); s.userData.proxyOf = m; s.receiveShadow = true; s.boundingSphere = m.boundingSphere; s.bind(this.rig.skeleton, m.bindMatrix); s.layers.mask = 12; s.matrixAutoUpdate = false; m.layers.mask = 16; m.add(s); }
     if (d.face) { const f = this.faceMesh = new THREE.SkinnedMesh(d.face, M.face); f.receiveShadow = true; f.boundingSphere = g.boundingSphere.clone(); f.bind(this.rig.skeleton, new THREE.Matrix4()); f.renderOrder = 1; f.layers.mask = 2; /* 脸不进倒影 */ this.inner.add(f); }
     // 半透明时的深度预pass，避免看见内脏
-    this.pre = new THREE.SkinnedMesh(g, this.preMat = new THREE.MeshBasicMaterial({ colorWrite: false })); this.pre.bind(this.rig.skeleton, new THREE.Matrix4()); this.pre.boundingSphere = m.boundingSphere; this.pre.visible = false; this.pre.renderOrder = -1; this.inner.add(this.pre);
+    this.pre = new THREE.SkinnedMesh(g, this.preMat = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2 })); this.pre.bind(this.rig.skeleton, new THREE.Matrix4()); this.pre.boundingSphere = m.boundingSphere; this.pre.visible = false; this.pre.renderOrder = -1; this.inner.add(this.pre);
   }
   /** 换主画面的精度：0 近看 1 远看 2 极远 */
   setLod(n) { this.small = n > 0; const g = this.geos?.[Math.min(n, this.geos.length - 1)]; if (g && this.mesh.geometry !== g) { this.mesh.geometry = g; this.pre.geometry = g; } }
@@ -45,9 +45,9 @@ export class CharBase {
   setGlow(c, amt = .5) { this._glow = [c, amt]; if (this.mats) { this.mats.U.uGlowC.value.set(c ?? '#fff'); this.mats.U.uGlow.value = c == null ? 0 : amt; } return this; }
   /** 0..1；用深度预pass 做干净的半透明 */
   setOpacity(a, sec = 0) { if (sec > 0) { this._op = [this.opacity, a, 0, sec]; return this; } this.opacity = a; if (this.mats) this.applyOpacity(); return this; }
-  applyOpacity() { const a = this.opacity, t = a < .995 || this.dissolve > 0; const { body, U } = this.mats; U.uOpacity.value = a; U.uCloud.value = this.dissolve; if (body.transparent !== t) { body.transparent = t; body.needsUpdate = true; } this.pre.visible = t && !this.dissolve; this.preMat.transparent = t; this.pre.renderOrder = t ? 57 : -1; this.mesh.renderOrder = t ? 58 : 0; /* 要等水、地都画完再占深度，不然透过她看见的是黑底 */ this.mesh.castShadow = a > .35 && this.dissolve < .4; this.inner.visible = a > .004 && this.dissolve < .999; if (this.faceMesh) this.faceMesh.renderOrder = t ? 59 : 1; }
+  applyOpacity() { const a = this.opacity, t = a < .995 || this.dissolve > 0; const { body, U } = this.mats; U.uOpacity.value = a; U.uCloud.value = this.dissolve; if (body.transparent !== t) { body.transparent = t; body.needsUpdate = true; } body.depthFunc = t && !this.dissolve ? THREE.LessDepth : THREE.LessEqualDepth; /* 垫底的深度往后退一点点，叠在一起的三角只画得上一个，不会叠成黑点 */ this.pre.visible = t && !this.dissolve; this.preMat.transparent = t; this.pre.renderOrder = t ? 57 : -1; this.mesh.renderOrder = t ? 58 : 0; /* 要等水、地都画完再占深度，不然透过她看见的是黑底 */ this.mesh.castShadow = a > .35 && this.dissolve < .4; this.inner.visible = a > .004 && this.dissolve < .999; if (this.faceMesh) this.faceMesh.renderOrder = t ? 59 : 1; }
   /** 化雨 0..1：从衣角往上变成透明的水色（终章阿云） */
-  setRain(k) { if (!this.mats) return this; const { body, U } = this.mats; U.uRain.value = k; if (k > 0 && !body.transparent) { body.transparent = true; body.needsUpdate = true; } if (k > 0) { this.pre.visible = k < .985; this.preMat.transparent = true; this.pre.renderOrder = 57; this.mesh.renderOrder = 58; if (this.faceMesh) this.faceMesh.renderOrder = 59; }   /* 等地上的光斑、光柱都画完再叠她，不然会留下一个黑影 */ this.mesh.castShadow = k < .45; this.inner.visible = k < .999; return this; }
+  setRain(k) { if (!this.mats) return this; const { body, U } = this.mats; U.uRain.value = k; if (k > 0 && !body.transparent) { body.transparent = true; body.needsUpdate = true; } if (k > 0) { body.depthFunc = k < .985 ? THREE.LessDepth : THREE.LessEqualDepth; this.pre.visible = k < .985; this.preMat.transparent = true; this.pre.renderOrder = 57; this.mesh.renderOrder = 58; if (this.faceMesh) this.faceMesh.renderOrder = 59; }   /* 等地上的光斑、光柱都画完再叠她，不然会留下一个黑影 */ this.mesh.castShadow = k < .45; this.inner.visible = k < .999; return this; }
   /** 化成云：k 0→1，sec 秒内完成；reverse=true 从云里凝出来 */
   toCloud(sec = 3, reverse = false) { return new Promise(r => { this.cloud = { t: 0, sec, reverse, r }; }); }
   tickFx(dt) {
@@ -99,7 +99,7 @@ export class Human extends CharBase {
     if (cl.dur && !pl.loop && this.t >= cl.dur) { if (this.done) { const r = this.done; this.done = null; r(); } if (!cl.hold && this.clip === cl && this.t >= cl.dur) { this.play(pl.next || this.restClip || 'idle', { fade: .18 }); return this.update(0); } this.t = Math.min(this.t, cl.dur + 1e3); }
     const ctx = this.ctx || (this.ctx = {}); ctx.st = st; ctx.D = this.D; ctx.o = pl.o; ctx.um = (this.rig.i.umbrella?.show || 0) > .5; ctx.scale = this.scale; ctx.seed = this.seed; ctx.rest = /^(idle|walk|run|nod|shake|umbrella)$/.test(cl.name);
     if (cl.gait) { const nom = (cl.gait === 2 ? 3.0 : 1.15) * (st.pace || 1), v = (this.moved && this.v > .1 ? this.v : nom * pl.speed) / this.scale; const gt = gait(Math.min(v, 4.2), st, cl.gait === 2); ctx.gait = gt; if (this.gs) { gt.g = this.gs.g + (gt.g - this.gs.g) * Math.min(1, dt * 8); } this.gs = gt; this.ph = ((this.ph || 0) + dt / gt.T * Math.max(1, v / 4.2)) % 1; ctx.ph = this.ph; }
-    const P = this.pB; Object.assign(P, REST); cl.fn(P, this.t, ctx); if (this.mirrorArms?.has(cl.name)) mirrorUpper(P);
+    const P = this.pB; Object.assign(P, REST); cl.fn(P, this.t, ctx); if (this.carrying && /^(idle|walk|run|talk|nod)$/.test(cl.name)) hold2(P); if (this.mirrorArms?.has(cl.name)) mirrorUpper(P);
     if (this.fadeT < this.fadeD) { this.fadeT += dt; const k = ss(0, 1, this.fadeT / this.fadeD); mixPose(this.pose, this.pA, P, k); } else Object.assign(this.pose, P);
     const F = this.pose; this.hook?.(F, dt, cl); this.applyLook(F, dt, cl);
     // 道具淡入（缩放弹出）

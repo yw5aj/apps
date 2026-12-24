@@ -103,19 +103,19 @@ export class Moonbeams {
         for (const w of s.walls || []) { const q = hitSeg(x, z, dx, dz, w); if (q < best) { best = q; hit = w; kind = 0 } }
         for (const m of this.mirrors) { if (m === last) continue; const c = Math.cos(m.a) * .62, q = -Math.sin(m.a) * .62, h = hitSeg(x, z, dx, dz, [m.x - c, m.z - q, m.x + c, m.z + q]); if (h < best) { best = h; hit = m; kind = 1 } }
         for (const g of this.goals) { const wx = g.x - x, wz = g.z - z, u = wx * dx + wz * dz, d = Math.abs(cross(dx, dz, wx, wz)); if (u > 0 && u < best && d < g.r) { best = u; hit = g; kind = 2 } }
-        const ex = x + dx * best, ez = z + dz * best; this._beam(n++, x, z, ex, ez); this.lit.push([x, z, ex, ez]); if (!kind) break; if (kind === 2) { hit.hit = true; break }
+        const ex = x + dx * best, ez = z + dz * best; this._beam(n++, x, z, ex, ez, !kind); this.lit.push([x, z, ex, ez]); if (!kind) break; if (kind === 2) { hit.hit = true; break }
         hit.hit = 1; const nx = Math.sin(hit.a), nz = Math.cos(hit.a), dn = dx * nx + dz * nz; if (Math.abs(dn) < .12) break; dx -= 2 * dn * nx; dz -= 2 * dn * nz; const l = Math.hypot(dx, dz); dx /= l; dz /= l; x = hit.x; z = hit.z; last = hit; s.x === hit.x
       }
     }
-    for (; n < this.pool.length; n++) this.pool[n].g.visible = false
+    for (; n < this.pool.length; n++) this.pool[n].g.visible = this.pool[n].s.visible = false
     for (const m of this.mirrors) m.u.value += ((m.hit ? 1 : 0) - m.u.value) * (1 - Math.exp(-dt * 8))
     for (const g of this.goals) { g.k = clamp(g.k + (g.hit || g.done ? dt * 1.3 : -dt)); g.b.material.color.setRGB(lerp(.04, 1.5, g.k), lerp(.07, 1.9, g.k), lerp(.12, 2.4, g.k)); const l = this.ctx.eng.lights.lamps.find(q => q.obj?.children?.includes(g.b)); if (l) l.intensity = g.k * 1.1; if (g.k >= 1 && !g.done && this.st.live) { g.done = true; g.on?.() } }
     // 照到管家：他三年没睡过好觉了
     for (const q of this.st.guards) if (q.on && this.lit.some(([a, b, c, d]) => segDist(q.n.x, q.n.z, a, b, c, d) < .5)) q.sleep(6)
   }
-  _beam(i, x0, z0, x1, z1) {
-    const B = this.pool[i] ||= (() => { const g = new THREE.Group(), a = mesh(new THREE.PlaneGeometry(1, .42).translate(.5, 0, 0).rotateX(-Math.PI / 2), this.mat), b = mesh(new THREE.PlaneGeometry(1, .5).translate(.5, 0, 0), this.mat), f = mesh(new THREE.PlaneGeometry(1, 1.5).translate(.5, 0, 0).rotateX(-Math.PI / 2), this.fmat); f.position.y = -H + .05; a.renderOrder = b.renderOrder = 20; f.renderOrder = 7; g.add(a, b, f); for (const m of [a, b, f]) m.frustumCulled = false; const s = mesh(new THREE.PlaneGeometry(1.6, 1.6).rotateX(-Math.PI / 2), this.pmat); this.group.add(g, s); return { g, s } })()
-    const L = Math.hypot(x1 - x0, z1 - z0); B.g.visible = L > .05; B.g.position.set(x0, H, z0); B.g.rotation.y = -Math.atan2(z1 - z0, x1 - x0); B.g.scale.set(L, 1, 1)
+  _beam(i, x0, z0, x1, z1, end) {   // end：打在墙上，光到此为止，墙根落一小块
+    const B = this.pool[i] ||= (() => { const g = new THREE.Group(), a = mesh(new THREE.PlaneGeometry(1, .42).translate(.5, 0, 0).rotateX(-Math.PI / 2), this.mat), b = mesh(new THREE.PlaneGeometry(1, .5).translate(.5, 0, 0), this.mat), f = mesh(new THREE.PlaneGeometry(1, 1.5).translate(.5, 0, 0).rotateX(-Math.PI / 2), this.fmat); f.position.y = -H + .05; a.renderOrder = b.renderOrder = 20; f.renderOrder = 7; g.add(a, b, f); for (const m of [a, b, f]) m.frustumCulled = false; const s = mesh(new THREE.PlaneGeometry(1.6, 1.6).rotateX(-Math.PI / 2), this.pmat); s.renderOrder = 8; s.frustumCulled = false; this.group.add(g, s); return { g, s } })()
+    const L = Math.hypot(x1 - x0, z1 - z0); B.g.visible = L > .05; B.g.position.set(x0, H, z0); B.g.rotation.y = -Math.atan2(z1 - z0, x1 - x0); B.g.scale.set(L, 1, 1); B.s.visible = !!end && L > 1; if (B.s.visible) B.s.position.set(x1 - (x1 - x0) / L * .6, .056, z1 - (z1 - z0) / L * .6), B.s.scale.setScalar(.72)
   }
 }
 export function segDist(px, pz, x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0, t = clamp(((px - x0) * dx + (pz - z0) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(x0 + dx * t - px, z0 + dz * t - pz) }

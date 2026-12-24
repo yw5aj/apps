@@ -22,6 +22,7 @@ export const ITEMS = {
   suanlayu:  { name: '酸辣鱼', taste: 'wei', to: 'party', price: 48, desc: '全队回三成心力。', flavor: '段三爷说鱼是买的。「主任」不信。', use: H(.3) },
   junzi:     { name: '炒菌子', taste: 'wei', to: 'ally', price: 28, desc: '回五成。有两成机会看见小人：攻击翻倍，但困一回合。', flavor: '炒熟，炒熟，炒熟。', use: (b, u, ts, k) => { H(.5)(b, u, ts, k); ts.forEach(t => { if (b.rng() < .2) { b.addStatus(t, 'jin', 9); b.addStatus(t, 'kun', 1); b.say(t, '好多小人……在跳舞……'); } }); } },
   erkuai:    { name: '烤饵块', taste: 'wei', to: 'ally', price: 15, desc: '回三成五心力，护两回合。', flavor: '抹酱，夹油条。扛饿，也扛揍。', use: (b, u, ts, k) => { H(.35)(b, u, ts, k); ts.forEach(t => b.addStatus(t, 'hu', 2)); } },
+  tudou:     { name: '烤土豆', taste: 'wei', to: 'ally', price: 10, desc: '回三成心力，绷降十。', flavor: '用纸包着，还烫手。掰开冒白气。', use: H(.3, 10) },
   huajiao:   { name: '一把花椒', taste: 'wei', to: 'enemies', price: 24, desc: '撒出去：敌方全体往后推三成。', flavor: '第三道茶里那几粒。单独吃是武器。', use: (b, u, ts) => ts.forEach(t => b.delay(t, .3)) },
   fengmi:    { name: '野蜂蜜', taste: 'wei', to: 'ally', price: 22, desc: '回两成五，接下来两回合出招耗时减半。', flavor: '蜂也是要排班的。', use: (b, u, ts, k) => { H(.25)(b, u, ts, k); ts.forEach(t => b.addStatus(t, 'kuai', 2)); } },
 

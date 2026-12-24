@@ -12,6 +12,8 @@ const A = (P, o) => { for (const k in o) P[k] += o[k]; };
 let lap = false; // 坐着做上半身动作时：手没伸满就搁在腿上，而不是垂下去
 const ik = (P, s, x, y, z, o = {}) => { if (lap && o.k < 1) { const k = max(0, o.k); x = lerp(P['t' + s + 'x'], x, k); y = lerp(P['t' + s + 'y'], y, k); z = lerp(P['t' + s + 'z'], z, k); o = { ...o, k: 1 }; } P['k' + s] = o.k ?? 1; P['t' + s + 'x'] = x; P['t' + s + 'y'] = y; P['t' + s + 'z'] = z; if (o.p) { P['p' + s + 'x'] = o.p[0]; P['p' + s + 'y'] = o.p[1]; P['p' + s + 'z'] = o.p[2]; } if (o.w) { P['w' + s + 'x'] = o.w[0]; P['w' + s + 'y'] = o.w[1]; P['w' + s + 'z'] = o.w[2]; } if (o.g !== undefined) P['g' + s] = o.g; };
 
+/** 两手端着东西（叠在站、走上面） */
+export function hold2(P) { for (const s of ['L', 'R']) ik(P, s, .050, -.085, .190, { p: [1, -.7, -.1], w: [4, 0, 0], g: 46 }); }
 /** 性格基底：站姿、呼吸。所有站立类动作都从这里长出来 */
 function stand(P, t, c, breath = 1) {
   const st = c.st, br = sin(t * TAU / (st.brT || 3.6)), b2 = sin(t * TAU / (st.brT || 3.6) - .7), sl = st.slump || 0, up = st.upright || 0, w = sin(t * .43 + (c.seed || 0)) * .5 + sin(t * .27 + 2) * .5;

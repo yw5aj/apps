@@ -1,6 +1,6 @@
 // 手里递的到底是什么：give 动作自带一封信，递别的东西时把信收起来，换成真东西。
 // 剧本里：!call hand 角色 东西 [秒] [动作]　　例：!call hand dapeng rushan 6
-// 东西：rushan 乳扇　erkuai 饵块　letter 信（坐着拿在手里用）　card 明信片　cup 小盅　bowl 碗　cloth 蓝布　white 白布　phones 耳机　pot 茶壶　dish 一盘菜　pear 半个梨　veg 一把香菜　pile 阿云怀里那一捧　brush 墨刷　bag 邮包　drum 不用（有 drum_on）　none 空手
+// 东西：rushan 乳扇　erkuai 饵块　letter 信（坐着拿在手里用）　mobile 手机　card 明信片　cup 小盅　bowl 碗　cloth 蓝布　white 白布　phones 耳机　pot 茶壶　dish 一盘菜　pear 半个梨　veg 一把香菜　pile 阿云怀里那一捧　brush 墨刷　bag 邮包　drum 不用（有 drum_on）　none 空手
 import { THREE, lump, G } from './_lake.js'
 
 const LIFT = new THREE.Vector3()
@@ -9,6 +9,7 @@ const THINGS = {
   erkuai: () => lump([[G.cyl(.062, .062, .02, 14), '#f2e6cc', { r: [1.2, 0, 0] }], [G.cyl(.045, .045, .024, 12), '#9a4a24', { r: [1.2, 0, 0] }]]),
   letter: () => lump([[G.box(.15, .1, .006), '#e9dcc0', { p: [0, .03, .02], r: [-.7, 0, 0] }], [G.box(.026, .03, .008), '#b5473a', { p: [.05, .052, .008], r: [-.7, 0, 0] }]]),
   page: () => lump([[G.box(.23, .17, .004), '#fffaf0', { p: [0, .06, .03], r: [-.7, 0, 0] }], ...[0, 1, 2].map(i => [G.box(.16, .006, .005), '#8d8678', { p: [0, .095 - i * .03, .0 + i * .026], r: [-.7, 0, 0] }])]),
+  mobile: () => lump([[G.box(.075, .15, .012), '#1d2126', { p: [0, .05, .02], r: [-.7, 0, 0] }], [G.box(.066, .136, .004), '#dff0ea', { p: [0, .056, .0145], r: [-.7, 0, 0] }]]),
   card: () => lump([[G.box(.17, .115, .005), '#fbf6ea', { p: [0, .04, .02], r: [-.7, 0, 0] }], [G.box(.15, .05, .006), '#5b93b8', { p: [0, .058, .006], r: [-.7, 0, 0] }], [G.box(.15, .03, .006), '#6f9a5c', { p: [0, .029, .031], r: [-.7, 0, 0] }]]),
   cup: () => lump([[G.cyl(.034, .022, .042, 12), '#6b3a26'], [G.cyl(.028, .028, .004, 12), '#2a1810', { p: [0, .021, 0] }]]),
   bowl: () => lump([[G.cyl(.085, .045, .065, 16), '#e9e2cf'], [G.cyl(.075, .075, .03, 14), '#fbf6e6', { p: [0, .03, 0] }], [G.box(.05, .02, .03), '#7a9a4a', { p: [.02, .05, .01] }]]),
