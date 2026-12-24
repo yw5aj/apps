@@ -30,12 +30,12 @@ const def = {
   tod: (S, sp) => { cur = sp; return sp === 'leave' ? 'dawn' : S.ch >= 3 ? 'golden' : 'noon' },
   music: (S, sp) => sp === 'ride' || first() ? 'ride' : 'erhai',
   get spawns() { const at = { x: X0 - 2.1, z: Z0 + 1.7, face: 'e' }, stop = { x: -1.4, z: 1.2, face: 'n' }; return { default: first() ? at : stop, ride: at, leave: { x: X1 - 20, z: 2, face: 'e' }, stop, east: { x: 20, z: 1.4, face: 'w' } } },
-  get points() { return first() ? { stop_mid: { x: .6, z: -2.6 }, trike: { x: X0 + .5, z: Z0 + 1.75, face: 'w' } } : { stop_mid: { x: .6, z: -2.6 }, trike: { x: X1 + 2.6, z: .7, face: 'w' } } },
+  get points() { return first() ? { stop_mid: { x: .6, z: -2.6 }, sign: { x: X0 - .3, z: Z0 + .9 }, trike: { x: X0 + .5, z: Z0 + 1.75, face: 'w' } } : { stop_mid: { x: .6, z: -2.6 }, trike: { x: X1 + 2.6, z: .7, face: 'w' } } },
   trikeRoot: () => trike?.root,
 
   build(ctx) {
     const { THREE, kit, eng, scene, env } = ctx; ({ bird } = buildStrip(ctx))
-    ride = createRide(ctx); trike = ride.trike = new Trike(ctx)
+    ride = createRide(ctx); trike = ride.trike = new Trike(ctx, cur === 'leave')
     if (first() || cur === 'ride') { trike.x = X0; trike.d = 0 } if (cur === 'leave') trike.x = X1 - 26
     trike.sync(0); bird.x = trike.x - 6
     ctx.onUpdate(() => { const c = eng.cam.cur.x; if (Math.abs(c - bird.x) > 60) bird.x = c - 26; bird.x += eng.clock.dt * (2.2 + (game?.ride?.v || 0) * .92); if (bird.x > c + 34) bird.x = c - 34 })

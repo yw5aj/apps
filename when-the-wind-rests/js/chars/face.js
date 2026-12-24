@@ -15,13 +15,16 @@ export const EXPR = {
   tired: { open: .5, lid: .55, by: -.6, ba: -.35, mc: -.18, mw: 6, gy: -.25, bc: -.2 },
   content: { open: 0, smile: .85, mc: 1.05, mw: 8, by: 1.2, blush: .6, bc: .5 },   // 闭着眼、笑、松下来
   closed: { open: 0, smile: 0, mc: .3, mw: 6, by: -.4 },
-  cry: { open: .62, smile: .32, ba: -1.25, by: 1.2, mc: -1, mw: 8.5, mo: .4, tear: 1, blush: .5 },
+  cry: { open: .62, smile: .34, ba: -1.25, by: 1.2, mc: -.85, mw: 7, tear: 1, blush: .6 },
+  moved: { open: .78, smile: .62, pupil: .78, ba: -1.0, by: 1.9, bc: .3, mc: 1.0, mw: 9, tear: .85, blush: .8, gy: -.1 },   // 含着泪笑：眼睛弯，嘴抿着往上
   teary: { open: .7, smile: .7, ba: -1.1, by: 1.4, mc: 1.05, mw: 10, mo: .45, mt: 1, tear: 1, blush: .6 },   // 又哭又笑
+  wet: { open: .96, ba: -.6, by: 1.0, mc: .12, mw: 6, tear: .5, blush: .45 },   // 眼眶红着，泪在里头没掉
+  quiet: { mc: -.12, mw: 6, by: .5, ba: -.15 },   // 安安静静，不笑
   blush: { smile: .25, mc: .75, mw: 5.5, blush: 1.15, by: 1, ba: -.4, gx: .45, gy: -.35 },
   smug: { open: .72, lid: .42, bs: 1, mc: .8, mw: 9, ms: 1, by: .3 },
   deadpan: { open: .60, lid: .85, by: -1.2, bc: -.7, mc: 0, mw: 7.5, bs: .0 },
 };
-const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 又哭又笑: 'teary', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
+const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 又哭又笑: 'teary', 含泪: 'moved', 红着眼: 'wet', 安静: 'quiet', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
 export const exprName = n => EXPR[n] ? n : NAMES_CN[n] || 'normal';
 const KEYS = Object.keys(BASE);
 const QN = Object.fromEntries(KEYS.map(n => [n, { gx: 5, gy: 4, mo: 5, open: 9, mw: 2, by: 5 }[n] || 14]));   // 参数取整的格子：细到看不出台阶，粗到能重复用
@@ -76,8 +79,24 @@ export class Face {
     for (const m of [-1, 1]) this.eye(g, m, p, s, ew, eh, dark, mid);
     this.mouthDraw(g, p, s, dark);
     if (s.moustache) this.stache(g, s, p);
-    if (p.tear > .05) for (const m of [-1, 1]) { const x = m * (s.ex + 2), y0 = s.ey - eh * .72; g.globalAlpha = Math.min(1, p.tear); g.fillStyle = 'rgba(150,205,245,.80)'; const f = (this.t * .9 + (m > 0 ? .4 : 0)) % 1; g.beginPath(); g.ellipse(x, y0 + .5, 5.5, 2.6, 0, 0, 7); g.fill(); g.fillRect(x - 1.5, y0 - 20, 3, 20); const y = y0 - 6 - f * 20; g.beginPath(); g.ellipse(x, y, 2.6, 3.6, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - .8, y + 1, .8, 1.2, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (p.tear > .05) this.tears(g, p, s, ew, eh);
     this.tex.needsUpdate = true;
+  }
+  /** 泪：下眼睑兜着一汪水，满了从眼角外侧滚下来一颗。透明的，不是蓝道子 */
+  tears(g, p, s, w, h) {
+    const a = Math.min(1, p.tear), soft = (x, y, r, k) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(226,92,80,${k})`); q.addColorStop(1, 'rgba(226,92,80,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    soft(0, -17, 9, .34 * a); for (const m of [-1, 1]) soft(m * (s.ex + w * .7), s.ey - h * .75, 10, .22 * a);
+    for (const m of [-1, 1]) {
+      const y0 = s.ey - h * .42 + (p.smile > .3 ? p.smile * h * .10 : -h * .42), x0 = m * s.ex;
+      g.globalAlpha = a; g.strokeStyle = 'rgba(214,238,250,.95)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x0 - m * w * .62, y0 - .2); g.quadraticCurveTo(x0, y0 + (p.smile > .3 ? 2.6 : -1.6), x0 + m * w * .84, y0 - .8); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x0 + m * w * .55, y0 + .7, 2.2, 1.1, 0, 0, 7); g.fill();
+      g.globalAlpha = 1; if (p.tear < .6) continue;
+      const f = (this.t * .42 + (m > 0 ? 0 : .55)) % 1, k = f < .28 ? 0 : (f - .28) / .72, x1 = x0 + m * w * .74, fall = k * k * .55 + k * .45, x = x1 + m * (3.2 * Math.sin(fall * 2.2)), y = y0 - 2.4 - fall * 24, r = f < .28 ? 1.6 + f * 7.5 : 3.7, fade = k > .82 ? (1 - k) / .18 : 1;
+      if (k > .02) { g.globalAlpha = .30 * a * fade; g.strokeStyle = '#f4fbff'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x1, y0 - 2); g.quadraticCurveTo(x1 + m * 2.4, (y0 + y) / 2, x, y); g.stroke(); }
+      g.globalAlpha = a * fade; const tip = k > .02 ? 2.3 : 1.25; g.beginPath(); g.moveTo(x, y + r * tip); g.bezierCurveTo(x + r * .55, y + r * .9, x + r, y + r * .35, x + r, y - r * .1); g.arc(x, y - r * .1, r, 0, -Math.PI, true); g.bezierCurveTo(x - r, y + r * .35, x - r * .55, y + r * .9, x, y + r * tip); g.closePath();
+      const q = g.createLinearGradient(0, y + r, 0, y - r * 1.1); q.addColorStop(0, 'rgba(236,248,255,.62)'); q.addColorStop(.55, 'rgba(196,226,244,.72)'); q.addColorStop(1, 'rgba(240,250,255,.95)'); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(84,128,170,.85)'; g.lineWidth = 1.0; g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - r * .35, y + r * .25, r * .26, r * .42, .3, 0, 7); g.fill(); g.globalAlpha = 1;
+    }
   }
   eye(g, m, p, s, w, h, dark, mid) {
     const x0 = m * s.ex, y0 = s.ey, o = Math.max(0, p.open), sm = p.smile, base = y0 - h * .42;
@@ -96,7 +115,10 @@ export class Face {
       // 上眼皮投影
       g.fillStyle = 'rgba(40,24,40,.30)'; g.beginPath(); g.moveTo(inX, yi); upper(); g.lineTo(outX, yo - 3); g.bezierCurveTo(outX - m * w * .12, yo + U * 1.26 - 5.2, inX + m * w * .12, yi + U * 1.22 - 5.2, inX, yi - 3); g.fill();
       // 高光：两眼同侧
-      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - rw * .34, iy + rh * .40, rw * .34, rh * .27, -.3, 0, 7); g.fill(); g.globalAlpha = .9; g.beginPath(); g.ellipse(ix + rw * .36, iy - rh * .40, rw * .16, rh * .13, 0, 0, 7); g.fill(); g.globalAlpha = 1; if (p.tear > .1) { g.beginPath(); g.ellipse(ix + rw * .1, iy - rh * .62, rw * .4, rh * .12, 0, 0, 7); g.globalAlpha = p.tear * .8; g.fill(); g.globalAlpha = 1; }
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - rw * .34, iy + rh * .40, rw * .34, rh * .27, -.3, 0, 7); g.fill(); g.globalAlpha = .9; g.beginPath(); g.ellipse(ix + rw * .36, iy - rh * .40, rw * .16, rh * .13, 0, 0, 7); g.fill(); g.globalAlpha = 1; if (p.tear > .1) { // 噙着泪：虹膜下半亮起来，高光大一圈，下眼睑上一线水光
+        const k = Math.min(1, p.tear), lo = Math.max(iy - rh * .62, Math.min(yi, yo) + Dn * .9 + 1.5), q2 = g.createLinearGradient(0, iy + rh * .15, 0, lo); q2.addColorStop(0, 'rgba(190,226,246,0)'); q2.addColorStop(1, 'rgba(206,236,252,.85)'); g.globalAlpha = k; g.fillStyle = q2; g.fillRect(x0 - w * 1.1, lo - 6, w * 2.2, iy + rh * .15 - lo + 6);
+        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - rw * .30, iy + rh * .34, rw * .42, rh * .30, -.3, 0, 7); g.fill(); g.beginPath(); g.ellipse(ix + rw * .40, iy + rh * .02, rw * .17, rh * .14, 0, 0, 7); g.fill();
+        g.strokeStyle = '#fff'; g.lineWidth = 2.3; g.beginPath(); g.moveTo(inX + m * w * .1, yi + .6); g.bezierCurveTo(inX + m * w * .3, yi + Dn * 1.02 + 1.5, outX - m * w * .3, yo + Dn * 1.02 + 1.5, outX - m * w * .1, yo + .6); g.stroke(); g.globalAlpha = 1; }
       g.restore();
       g.strokeStyle = mid; g.globalAlpha = .75; g.lineWidth = 1.1; g.beginPath(); g.moveTo(outX - m * w * .25, yo + Dn * .72); g.bezierCurveTo(outX - m * w * .5, yo + Dn * 1.08, inX + m * w * .5, yi + Dn * 1.08, inX + m * w * .3, yi + Dn * .74); g.stroke(); g.globalAlpha = 1;
     }

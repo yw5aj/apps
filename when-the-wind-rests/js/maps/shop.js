@@ -97,7 +97,7 @@ const def = {
     if (F.c5_week && !feast) { put(T.bowlOut(), 6.6, 2.6); look(ctx, 'look_kongwan', 6.6, 2.5, '一只碗') }
     // 灯
     const lamp = (x, y, z, i, o = {}) => ctx.lamp({ x, y, z, color: '#ffc07a', intensity: i, range: 8, halo: 0, ...o })
-    if (night) { lamp(-4.7, 2.3, -1.2, 1.7); lamp(-7.6, 2.2, -2.4, .8); if (feast) { lamp(4.4, 1.75, 2.5, .95, { range: 7 }); lamp(1.1, 1.7, .5, .7, { range: 5 }); lamp(3.2, 2.5, .9, 1.5, { range: 9 }); lamp(5.7, 2.5, .9, 1.5, { range: 9 }) } else lamp(4.2, 2.6, -.2, 1.35, { range: 9 }); lamp(7, 2.2, -3.9, .8); put(kit.lantern({ p: [0, 0, 0], color: '#f0c46a' }), 2.9, -3.1, 0, 2.7) }
+    if (night) { lamp(-4.7, 2.3, -1.2, 1.7); lamp(-7.6, 2.2, -2.4, .8); if (feast) { lamp(4.4, 1.9, 2.3, 1.7, { range: 9 }); lamp(1.1, 1.7, .5, .7, { range: 5 }); lamp(3.2, 2.5, .9, 1.5, { range: 9 }); lamp(5.7, 2.5, .9, 1.5, { range: 9 }) } else lamp(4.2, 2.6, -.2, 1.35, { range: 9 }); lamp(7, 2.2, -3.9, .8); put(kit.lantern({ p: [0, 0, 0], color: '#f0c46a' }), 2.9, -3.1, 0, 2.7) }
     if (feast) lights(ctx, kit, list)
 
     // ── 门外的一条街和远景 ──
@@ -214,7 +214,7 @@ function lights(ctx, kit, list) {
   S2(-.6, -4.6, 9.8, -2.2, 3.5, 20, 1, { bulbs: true, sag: .4 }); S2(-.6, .9, 9.9, -3.4, 3.7, 20, 2, { bulbs: true, sag: .4 }); S2(-.4, -5.6, 5, -5.5, 3, 6, 3); for (const [x, z] of [[-.6, -4.6], [9.9, -2.4], [-.6, 1]]) list.push(P(T.pole({ h: 3.7 }), x, z))
 }
 function feastSet(ctx, { put, st }) {
-  const F = f(), { kit, eng } = ctx, X = 4.4, Z = .15; put(U.feastTable({}), X, Z); st(X, Z, .85, { n: 8 }); st(X + 1.36, Z + .1, .85, { n: 6 })
+  const F = f(), { kit, eng } = ctx, X = 4.4, Z = .15; put(U.feastTable({}), X, Z); st(X - .95, Z, .90, { n: 5, size: .15, rise: .55 }); st(X + 1.44, Z + .13, .92, { n: 5, size: .15, rise: .5 })
   const seat = (id, char, x, z, face, o = {}) => { put(kit.strawStool({ s: 1.28, seed: x * 7 + z * 3 | 0 }), x, z); return ctx.npc({ id, char, x, z, face, idle: 'sit', talk: false, solid: false, ...o }) }
   put(kit.strawStool({ s: 1.28 }), 2.05, .15)                      // 周逸：桌子西头
   const who = [seat('xiaoman', 'xiaoman', 2.95, -1.05, -.1, { expr: 'laugh' }), seat('luyiming', 'luyiming', 3.4, 1.45, 2.8), seat('anai', 'anai', 4.75, -1.12, 0), seat('duansanye', 'duansanye', 5.75, -1.08, -.15), seat('akun', 'akun', 6.75, .55, -1.5), seat('dapeng', 'dapeng', 6.65, -.55, -1.1, { expr: 'laugh' })]

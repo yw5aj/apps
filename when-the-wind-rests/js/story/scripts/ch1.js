@@ -1132,6 +1132,9 @@ export default String.raw`
 !wind 1 0 0.7 0
 !hide xiaoman
 !show ayun @pier_end
+!move zhouyi -2.9 -21.6 tp
+!turn zhouyi n
+!wait 0.3
 !fade in 1.5
 > 码头尽头，伞还在那里。
 周逸：你不用回家？

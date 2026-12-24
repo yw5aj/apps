@@ -14,9 +14,9 @@ const RANKS = [[.86, '风火轮本轮', '风在后头追，没追上。'], [.62,
 
 /** 三轮车本体 + 座位。乘客是地图里的真 Actor，挂在车上跟着颠 */
 export class Trike {
-  constructor(ctx) {
+  constructor(ctx, mended) {
     const { THREE, kit } = ctx; this.ctx = ctx; this.root = new THREE.Group(); this.root.rotation.order = 'YXZ'
-    this.car = kit.fenghuolun({ canopy: false, load: false }); this.root.add(this.car); this.root.userData.lights = this.car.userData.lights; this.root.userData.colliders = this.car.userData.colliders
+    this.car = kit.fenghuolun({ canopy: false, load: false, mended }); this.root.add(this.car); this.root.userData.lights = this.car.userData.lights; this.root.userData.colliders = this.car.userData.colliders
     this.ride = []; this.x = X1; this.d = -1.2; this.yaw = Math.PI / 2; this.roll = 0; this.hop = 0; this.pitch = 0; this.box = null
     this.SEAT = { driver: [0, .73, .37, 'ride', { foot: .37, bar: [.25, 1.085, .175] }], near: [-.24, .79, -.38, 'sit', { foot: .57, nofit: true }], stand: [.2, .55, -.98, 'umbrella'] }
     ctx.add(this.root, 0, 0, 0, 1, { collide: false, y: 0 }); this.sync(0)

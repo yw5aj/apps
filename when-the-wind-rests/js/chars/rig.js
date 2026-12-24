@@ -83,7 +83,7 @@ export class Rig {
         for (const c of LU) { v3.copy(s.d.lv ? c.K.mp : c.S.mp).sub(s.d.lv ? c.S.mp : c.T.mp).applyQuaternion(q2); const l = v3.length() || 1, near = .82 + .18 * Math.sign(c.T.off.x) * ox, o = (v3.x * ox + v3.z * oz) / l * near + (s.d.lv ? 0 : .10); if (o > push) { push = o; lift = c; } }
         const base = d.x * ox + d.z * oz; need = Math.min(Math.max(push, 0) * 1.08, .97); if (need > base) { const h = Math.sqrt(1 - need * need) * Math.sign(d.y || -1); d.set(ox * need, h, oz * need); } else need = -1;
         // 坐着：前面的裙片搭在大腿上，下半截顺着小腿走（都按胯的坐标算，再换回父骨骼）
-        if (this.sitK > .01 && push > (s.d.lv ? -.2 : .45)) { v3.copy(s.d.lv ? lift.K.mp : lift.S.mp); v3.x = this.i.hips.mp.x + ox * .15; v3.sub(b.mp).applyQuaternion(q2); v3.y += s.d.lv ? .035 : .078; v3.normalize().applyQuaternion(this.i.hips.mq).applyQuaternion(q2.copy(p.mq).invert()); d.lerp(v3, this.sitK).normalize(); need = -1; sat = this.sitK; } }
+        if (this.sitK > .01 && push > (s.d.lv ? -.2 : .45)) { v3.copy(s.d.lv ? lift.K.mp : lift.S.mp); v3.x = this.i.hips.mp.x + ox * .15; v3.sub(b.mp).applyQuaternion(q2); v3.y += s.d.lv ? .035 : .082; if (s.d.lv) v3.z += .085; v3.normalize().applyQuaternion(this.i.hips.mq).applyQuaternion(q2.copy(p.mq).invert()); d.lerp(v3, this.sitK).normalize(); need = -1; sat = this.sitK; } else if (b.sy) b.sy = 1; }
       d.applyQuaternion(p.mq).applyQuaternion(oq); const R = v3.copy(O).addScaledVector(d, len);
       if (!s.init || s.cur.distanceToSquared(R) > 1.0) { s.cur.copy(R); s.prev.copy(R); s.init = true; }
       const w2 = (s.d.stiff * stiffK * 15) ** 2 + 30, dr = Math.exp(-s.d.drag * 22 * h), wv = gust * s.d.wind * 7, ph = g * 7 + O.x * 3 + b.i;
@@ -91,10 +91,10 @@ export class Rig {
         v5.subVectors(c, O).normalize(); const cs = v5.dot(d), mx = Math.cos(s.d.max * D); if (cs < mx) { v6.copy(v5).addScaledVector(d, -cs).normalize(); v5.copy(d).multiplyScalar(mx).addScaledVector(v6, Math.sin(s.d.max * D)); } c.copy(O).addScaledVector(v5, len); }
       v5.subVectors(s.cur, O).normalize().applyQuaternion(iq).applyQuaternion(q2.copy(p.mq).invert());
       if (need > 0) { const ox = Math.sin(s.d.skirt), oz = Math.cos(s.d.skirt), k = v5.x * ox + v5.z * oz, n9 = need * .94; if (k < n9) { v5.x += ox * (n9 - k); v5.z += oz * (n9 - k); v5.normalize(); } } // 腿顶布：弹簧滞后也不许穿
-      if (sat) { d.applyQuaternion(q2.copy(oq).invert()).applyQuaternion(q2.copy(p.mq).invert()); v5.lerp(d, sat * .8).normalize(); }
+      if (sat) { d.applyQuaternion(q2.copy(oq).invert()).applyQuaternion(q2.copy(p.mq).invert()); v5.lerp(d, sat * .8).normalize(); if (s.d.lv) { v6.copy(v5).applyQuaternion(p.mq); b.sy = v6.y < -.5 ? 1 + sat * (Math.max(1, Math.min(1.8, (b.mp.y - lift.K.mp.y + .03) / (-v6.y * s.len))) - 1) : 1; } }
       q1.setFromUnitVectors(s.dir, v5); b.mq.copy(p.mq).multiply(q1);
     }
   }
   reset() { for (const s of this.spr) s.init = false; }
-  commit() { this.ver++; for (const b of this.B) { const n = b.node; n.position.copy(b.mp); n.quaternion.copy(b.mq); if (b.prop) n.scale.setScalar(Math.max(b.show, 1e-4)); } }
+  commit() { this.ver++; for (const b of this.B) { const n = b.node; n.position.copy(b.mp); n.quaternion.copy(b.mq); if (b.prop) n.scale.setScalar(Math.max(b.show, 1e-4)); else if (b.sy) n.scale.y = b.sy; } }
 }

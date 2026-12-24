@@ -2,7 +2,8 @@
 // 坐标：入口在南(z=+34)，路往北一直往下，z=CZ 是石骡子的小平地。湖面固定在 y=LAKE。
 import { S, addItem, collect } from '../state.js'
 import * as art from '../art/index.js'
-import { THREE, lerp, clamp, ss, ease, addTod, stagecraft, hold, tagAlong, shader, mesh, lump, G, stool, dressAnai, foldUmbrella, rainBody, glowDot, textTex, FONT, rngOf } from './_lake.js'
+import { THREE, lerp, clamp, ss, ease, addTod, stagecraft, hold, tagAlong, shader, mesh, lump, G, stool, dressAnai, rainBody, glowDot, textTex, FONT, rngOf } from './_lake.js'
+import { umbrellaOf } from '../chars/umbrella.js'
 import { hand } from './_hand.js'
 import { POOL, moonShaft, ottelias, seats } from './_seafloor.js'
 
@@ -334,7 +335,7 @@ const def = {
       const T = stagecraft(g), a = T.find('ayun'); if (!a) return; const c = a.char; a.teleport(.98, -32.0, -.5); a._keep = true; a.solid = a.on = false; c.setGlow?.('#dff0ff', .16); c.setOpacity?.(.0); c.face('closed'); def.hL = def.hR = 1; def.grip = def.lean = def.wipe = 0; seaHook(c); a.setIdle('umbrella'); a.play('umbrella', { loop: true })
       const gl = glowDot('#cfe8ff', 5, .0); a.obj.add(gl); gl.position.y = .9
       c.setOpacity?.(1, T.fast ? 0 : 2.2); T.cam({ x: -.5, y: .5, z: -32.1 }, { dist: fit(4.3, 7.4), pitch: 18, horizon: .3, time: 2.6 }); T.wait(3.4).then(() => T.cam({ x: -.5, y: .1, z: -32.0 }, { dist: fit(4.2, 6.9), pitch: 22, horizon: .2, time: 2.8 }))
-      await T.tween(5.6, k => { a.yOff = 6.6 * (1 - k) * (1 - k * .15); a.x = .98 + Math.sin(k * 5) * .3 * (1 - k); gl.material.opacity = .4 * (1 - k * .8); c.obj.rotation.x = .10 * (1 - k) }, x => 1 - Math.pow(1 - x, 2.2)); a.yOff = 0; T.eng.fx.burst('ring', { x: a.x, y: .06, z: a.z }, { n: 2, scale: 2.4, spread: .02 }); T.sfx('drip'); c.face('tired'); def.halo = gl
+      def.fall = 1; await T.tween(5.6, k => { def.fall = 1 - ss(.86, 1, k); a.yOff = 6.6 * (1 - k) * (1 - k * .15); a.x = .98 + Math.sin(k * 5) * .3 * (1 - k); gl.material.opacity = .4 * (1 - k * .8); c.obj.rotation.x = .10 * (1 - k) }, x => 1 - Math.pow(1 - x, 2.2)); a.yOff = 0; def.fall = 0; T.eng.fx.burst('ring', { x: a.x, y: .06, z: a.z }, { n: 2, scale: 2.4, spread: .02 }); T.sfx('drip'); c.face('tired'); def.halo = gl
       for (const id of ['zhouyi', 'xiaoman', 'anai']) T.find(id)?.char?.look?.(c)
       if (!T.fast) { c.look?.({ x: -9, y: 3, z: -30 }); await T.wait(1.5); c.look?.({ x: 11, y: 3, z: -30 }); await T.wait(1.5) } c.look?.(null)
     },
@@ -364,7 +365,7 @@ const def = {
       T.wait(+n === 3 ? .7 : 1.5).then(() => { y?.char?.look?.(null); y?.face(-.38) })          // 看一眼，再转回来：说话的时候要看得见她的脸
     },
     async ayun_cry(g) { // 她笑了，又哭了，拿袖子擦。坐着哭，不站起来
-      const T = stagecraft(g), a = T.find('ayun'), c = a?.char; if (!a) return; paperIn(a, false); def.read = 0; c.look?.(null); a.face(-.15); shot(T, .8, -32.2, 1.8, { min: 3.8, time: 2, pitch: 17 }); c.face('smile'); await T.wait(1.7); c.face('cry'); await T.wait(.7)
+      const T = stagecraft(g), a = T.find('ayun'), c = a?.char; if (!a) return; paperIn(a, false); def.read = 0; c.look?.(null); a.face(-.15); shot(T, .8, -32.15, 1.2, { min: 3, time: 2.4, pitch: 14, y: .3 }); c.face('smile'); await T.wait(1.9); c.face('moved'); await T.wait(1.6)
       T.tween(1, k => { def.wipe = k }); T.wait(6.5).then(() => T.tween(1.2, k => { def.wipe = 1 - k })); return T.wait(.8)
     },
     async ayun_scold(g) { // 转过去，对着石头，捶两下空气
@@ -387,20 +388,20 @@ const def = {
       p?.moveTo(-.95, -32.05, { direct: true, speed: 1 }).then(() => { p.face(1.05); p._keep = true; p.play('sitGround', { loop: true, fade: .6 }); p.char.look?.(a.char) }); if (m) { T.tween(1.4, k => { m.char._bow = 1 - k }); m.face(.8); m.char.look?.(a.char); m.char.face('sad') } n.moveTo(-1.6, -33.35, { direct: true, speed: .8 }).then(() => { n.face(.85); n.play('idle', { loop: true }); n.char?.look?.(a.char) })
       await a.moveTo(SEAT.x - .12, SEAT.z + .62, { direct: true, speed: 1.0 }); def.st.position.set(SEAT.x, 0, SEAT.z); def.st.rotation.y = SEAT.a; def.st.visible = true; T.sfx('step_wood'); a.face(SEAT.a); await T.wait(.5); await Promise.race([a.moveTo(SEAT.x, SEAT.z + .03, { direct: true, speed: .7 }), T.wait(1.6)]); a.stop(); a.x = SEAT.x; a.z = SEAT.z + .03; a.face(SEAT.a); a._keep = true; a.play('sit', { loop: true, fade: 1.3, seat: LOW }); def.lean = 0; T.tween(2.2, k => { def.lean = .55 * k }); await T.wait(1.8)
     },
-    async umbrella_close(g) { // 全剧第一次收伞。慢
-      const T = stagecraft(g), a = T.find('ayun'), c = a?.char, u = def.umb ||= foldUmbrella(), b = c?.rig?.i?.umbrella; def.ctx.scene.add(u); if (!a) return; shot(T, 1.45, -33.15, 2.2, { min: 4.3, pitch: 17, time: 2.2 })
-      const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3(1, 1, 1); if (b?.node) { b.node.updateWorldMatrix(true, false); b.node.matrixWorld.decompose(p0, q0, s0) } else p0.set(a.x, .8, a.z)
-      const f = [Math.sin(SEAT.a), Math.cos(SEAT.a)], R = (x, z, y) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y ?? SEAT.a, z, 'YXZ')), P1 = new THREE.Vector3(a.x + f[0] * .26 + .16, .46, a.z + f[1] * .26), Q1 = R(.1, -.62), P2 = new THREE.Vector3(a.x + f[0] * .30 - f[1] * .30, .50, a.z + f[1] * .30 + f[0] * .30), Q2 = R(-.1, -1.18)
-      u.position.copy(p0); u.quaternion.copy(q0); u.scale.setScalar(s0.y); u.userData.set(1); c.prop?.('umbrella', false); u.visible = true; def.grip = 0; c.look?.({ x: P1.x, y: 1, z: P1.z })
-      await T.tween(1.9, k => { u.position.lerpVectors(p0, P1, k); u.quaternion.slerpQuaternions(q0, Q1, k); u.scale.setScalar(lerp(s0.y, .92, k)); def.grip = k }); await T.wait(1.1)
-      T.sfx('umbrella', { vol: .7 }); await T.tween(3, k => { u.userData.set(1 - k) }); await T.wait(.5); await T.tween(1.5, k => { u.position.lerpVectors(P1, P2, k); u.quaternion.slerpQuaternions(Q1, Q2, k); def.grip = 1 - k }); c.look?.(null)
+    async umbrella_close(g) { // 全剧第一次收伞。慢。伞一直在她手上：右手握柄，左手摸摸伞骨，再把伞面一点点捋下来，横放在腿上
+      const T = stagecraft(g), a = T.find('ayun'), c = a?.char; if (!a) return; const u = def.umb ||= umbrellaOf(c), U = def.uh = { c, k: 0, dir: UMB.look.clone(), from: null, slide: 0, l: 0, lap: 0, on: true }, b = c.rig?.i?.umbrella; def.ctx.scene.add(u); u.visible = true
+      shot(T, 1.5, -33.1, 1.75, { min: 3.8, pitch: 16, time: 2.2 }); if (b?.node) { b.node.updateWorldMatrix(true, false); U.from = { p: new THREE.Vector3().setFromMatrixPosition(b.node.matrixWorld), q: b.node.getWorldQuaternion(new THREE.Quaternion()) } }
+      u.userData.set(1); if (T.fast) { U.k = U.lap = U.l = U.slide = 1; u.userData.set(0); c.prop?.('umbrella', false, 0); return }
+      c.prop?.('umbrella', false); c.rig.i.umbrella.show = 0; c.look?.({ x: a.x + 1, y: 1.25, z: a.z + 1.1 })
+      await T.tween(2.1, k => { U.k = k }); T.tween(.9, k => { U.l = k }); await T.wait(1.0); for (let i = 0; i < 2; i++) { await T.tween(.5, k => { U.slide = -.10 * Math.sin(k * 3.14) }) } await T.wait(.5)
+      T.sfx('umbrella', { vol: .7 }); await T.tween(3, k => { U.slide = k; u.userData.set(1 - ss(.08, 1, k)) }); await T.wait(.5); c.face('content'); await T.tween(1.7, k => { U.lap = k }); c.look?.(null)
     },
     async first_drop(g) { // 第一滴，落在周逸的手背上
       const T = stagecraft(g), p = T.find('zhouyi'), c = p?.char; if (!p || T.fast) return; reachHook(c); c._palm = 1; p.face(.45); await shot(T, -.85, -31.95, 1.7, { min: 3.6, pitch: 19, time: 1.8 }); await T.tween(.8, k => { c._reach = k }); const h = new THREE.Vector3(); c.rig?.i?.handR?.node?.getWorldPosition(h); const d = def._drop ||= mesh(G.ball(.04, 10), new THREE.MeshBasicMaterial({ color: '#f2fbff', fog: false })); def.ctx.scene.add(d); d.visible = true; d.scale.set(.7, 1.5, .7)
       await T.tween(.7, k => { d.position.set(h.x, h.y + .04 + 3.4 * (1 - k), h.z) }, x => x * x); d.visible = false; T.sfx('drip'); T.eng.fx.burst('splash', { x: h.x, y: h.y + .05, z: h.z }, { n: 5, scale: .6 }); c.look?.({ x: h.x, y: h.y, z: h.z }); await T.wait(.5)
     },
     palms(g) { // 都把手伸出来接。小满仰着脸
-      const T = stagecraft(g), m = T.find('xiaoman'), p = T.find('zhouyi'); m?.char?.look?.({ x: -1, y: 9, z: -30 }); m?.char?.face?.('smile'); p?.char?.look?.(T.find('ayun')?.char || null); if (p?.char) T.wait(2).then(() => T.tween(1, k => { p.char._reach = 1 - k }))
+      const T = stagecraft(g), m = T.find('xiaoman'), p = T.find('zhouyi'); m?.char?.look?.({ x: -1, y: 9, z: -30 }); m?.char?.face?.('wet'); p?.char?.face?.('quiet'); p?.char?.look?.(T.find('ayun')?.char || null); if (p?.char) T.wait(2).then(() => T.tween(1, k => { p.char._reach = 1 - k }))
     },
     async ayun_elbow(g) { // 往后靠了靠，靠不舒服，拿胳膊肘顶了一下石头
       const T = stagecraft(g), a = T.find('ayun'); if (!a || T.fast) return; def.elb = 0; shot(T, 1.15, -33.2, 2.5, { min: 4.6, pitch: 18, time: 1.6 }); await T.tween(.9, k => { def.lean = .55 + .3 * k }); await T.tween(.5, k => { def.lean = .85 - .45 * k }); a.char?.face?.('deadpan'); await T.wait(.35)
@@ -408,7 +409,7 @@ const def = {
     },
     async stone_nudge(g) { // 停一下。它把身子往里挪了挪；她重新靠上去，这回舒服了
       const T = stagecraft(g), n = def.stoneNpc, s = def.stone; if (!s) return; await T.wait(1.1); n.setIdle('idle'); s.look?.({ x: SEAT.x + .1, y: 1, z: SEAT.z + .5 }); s.face('smile'); s.glow?.(.6, 2.4); T.sfx('stone_crack', { vol: .22, rate: .55 }); T.eng.fx.burst('dust', { x: n.x - .3, y: .1, z: n.z + .7 }, { n: 5 })
-      const x = n.x, z = n.z; await T.tween(2.1, k => { n.x = x - .42 * k; n.z = z - .10 * k; n.sync?.(0) }); await T.wait(.3); const a = T.find('ayun'); a?.char?.face('smile'); const ax = a?.x, sx = def.st.position.x, ux = def.umb?.position.x; await T.tween(1.8, k => { def.lean = lerp(.4, 1, k); if (a) { a.x = ax - .34 * k; def.st.position.x = sx - .34 * k; if (def.umb) def.umb.position.x = ux - .34 * k; a.sync?.(0) } }); a?.char?.look?.({ x: -.6, y: 1.0, z: -31.4 })
+      const x = n.x, z = n.z; await T.tween(2.1, k => { n.x = x - .42 * k; n.z = z - .10 * k; n.sync?.(0) }); await T.wait(.3); const a = T.find('ayun'); a?.char?.face('smile'); const ax = a?.x, sx = def.st.position.x; await T.tween(1.8, k => { def.lean = lerp(.4, 1, k); if (a) { a.x = ax - .34 * k; def.st.position.x = sx - .34 * k; a.sync?.(0) } }); a?.char?.look?.({ x: -.6, y: 1.0, z: -31.4 })
     },
     async ayun_rain(g) { // 从衣角开始，整个人一起慢慢淡成雨。她闭着眼笑，靠着石头，手搭在膝上
       const T = stagecraft(g), a = T.find('ayun'), c = a?.char, e = T.eng, st = def.stone; if (!a) return
@@ -416,12 +417,12 @@ const def = {
       def.ctx.scene.add(rb); e._scan(rb); rb.userData.start(); c.setGlow?.('#dff0ff', .06); c.face('content'); c.look?.({ x: -.6, y: 1.0, z: -31.4 }); def.lean = 1; def.grip = 0; st?.glow?.(.78, 7); st?.play?.('nuzzle', { loop: true }); shot(T, 1.05, -33.25, 2.3, { min: 4.4, pitch: 17, time: 3 }); T.wait(5.6).then(() => shot(T, .45, -32.9, 4.4, { min: 7.4, pitch: 19, horizon: .24, time: 9 }))
       if (!T.fast) e.setTimeOfDay('seabed_rain', 12); T.tween(10, k => { def.U.uCalm.value = lerp(.7, 1, k); def.U.uGlow.value = 1 + .25 * k; def.shaft.k.value = lerp(.36, .78, k); def.shaft.warm.value = k }); if (def.halo) { const h0 = def.halo.material.opacity; T.tween(10, k => { def.halo.material.opacity = h0 * (1 - k) + .16 * Math.sin(k * 3.14) }) }
       def.ctx.lamp({ x: a.x + .3, y: 2.4, z: a.z + 1.7, color: '#ffe9cc', intensity: 0, range: 7, always: 1, halo: 0, flicker: 0 }); const L = e.lights.lamps[e.lights.lamps.length - 1]; T.tween(11, k => { L.intensity = .16 * Math.sin(Math.min(1, k * 1.15) * 3.14) + .14 * k })
-      const u = def.umb, p = u && { x: u.position.x, y: u.position.y, z: u.position.z, q: u.quaternion.clone() }, Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, SEAT.a + .5, -1.545, 'YXZ'))
+      const u = def.umb; let p = null; const Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, SEAT.a + .5, -1.545, 'YXZ'))
       const gone = T.wait(2.2).then(() => T.tween(9.2, k => c.setRain?.(k), x => x)).then(() => { a.visible = false; a.obj.visible = false })
-      const fall = T.wait(8.6).then(() => u && T.tween(1.8, k => { u.position.set(lerp(p.x, def.st.position.x - .42 * Math.cos(SEAT.a + .5), k), lerp(p.y, LOW + .045, k), lerp(p.z, def.st.position.z + .42 * Math.sin(SEAT.a + .5), k)); u.quaternion.slerpQuaternions(p.q, Q, k) })); if (T.fast) await Promise.all([gone, fall])
+      const fall = T.wait(8.6).then(() => { if (!u) return; if (def.uh) def.uh.on = false; p = { x: u.position.x, y: u.position.y, z: u.position.z, q: u.quaternion.clone() }; return T.tween(1.8, k => { u.position.set(lerp(p.x, def.st.position.x - .42 * Math.cos(SEAT.a + .5), k), lerp(p.y, LOW + .045, k), lerp(p.z, def.st.position.z + .42 * Math.sin(SEAT.a + .5), k)); u.quaternion.slerpQuaternions(p.q, Q, k) }) }); if (T.fast) await Promise.all([gone, fall])
     },
     rain_close(g) { const T = stagecraft(g); shot(T, SEAT.x - .45, SEAT.z + .5, 2.5, { min: 4.6, pitch: 22, horizon: .16, time: 5 }) }, // 小马扎空了，上面放着一把伞
-    rain_wide(g) { const T = stagecraft(g); for (const id of ['zhouyi', 'xiaoman']) { const a = T.find(id); if (a?.char) { a.char._reach = 0; a.char._bow = 0; a.char.look?.({ x: 0, y: 5, z: -24 }) } } shot(T, -.2, -32.3, 4.4, { min: 7.2, pitch: 22, time: 1.4 }) },
+    rain_wide(g) { const T = stagecraft(g); for (const id of ['zhouyi', 'xiaoman']) { const a = T.find(id); if (a?.char) { a.char._reach = 0; a.char._bow = 0; a.char.look?.({ x: 0, y: 5, z: -24 }); a.char.face?.(id === 'xiaoman' ? 'wet' : 'quiet') } } shot(T, -.2, -32.3, 4.4, { min: 7.2, pitch: 22, time: 1.4 }) },
     async sea_closes(g) { // 喜剧：三个人跑，水合过来，一条小船从墙上冲下来
       const T = stagecraft(g), e = T.eng, sc = def.ctx.scene, U = def.U.uClose; e.setTimeOfDay('seabed_rain', 0); if (T.fast) { def.stoneNpc?.unhold?.(); return }
       const mk = e._mods.chars.createChar, b = def.ctx.kit.fishingBoat({ len: 4.6, canopy: false, seed: 3, bob: false }), sy = mk('duansanye'), co = mk('cormorant'); sy.obj.position.set(0, .2, -.9); sy.play('work', { loop: true }); co.obj.position.set(0, .5, 1.75); co.obj.scale.setScalar(1.25); co.play('spread', { loop: true }); b.add(sy.obj, co.obj); b.visible = false; sc.add(b); e._scan(b); const up = e.onUpdate(dt => { if (!b.parent) return up(); sy.update(dt); co.update(dt) })
@@ -449,16 +450,29 @@ function seaHook(c) {
   c.hook = (P, dt, cl) => {
     h?.(P, dt, cl); const t = c.t, gp = clamp(def.grip || 0), q = def.lean || 0, w = def.wipe || 0, rd = c._rd = lerp(c._rd || 0, def.read ? 1 : 0, 1 - Math.exp(-dt * 3))
     for (const s of ['L', 'R']) { const u = clamp(def['h' + s] || 0); if (u > .01) setHand(P, s, [.165, lerp(-.02, .215, u) + Math.sin(t * 17) * .0025 * u, .12], u, -52, 4) }
-    if (rd > .01) for (const s of ['L', 'R']) setHand(P, s, [.045, -.035, .185], rd, 10, 40, [1, -.6, -.3])
+    const fa = def.fall || 0; if (fa > .01) { P.fLp += 44 * fa; P.fRp += 34 * fa; P.fLy -= .045 * fa; P.fRy += .02 * fa; P.fRz -= .03 * fa; P.fLz += .02 * fa } // 飘着的时候脚尖垂下来，从裙边露出来
+    if (rd > .01) { for (const s of ['L', 'R']) setHand(P, s, [.085, -.105, .235], rd, 14, 58, [1, -.6, -.3]); P.nx += 6 * rd; P.dx += 7 * rd }
     if (gp > .01) { setHand(P, 'L', [.02, .045, .205], gp, 6, 62); setHand(P, 'R', [.03, -.015, .205], gp, 6, 62) }
-    if (w > .01) { const n = Math.sin(t * 3.2), m = .5 + .5 * Math.sin(t * .9); setHand(P, 'L', [.045 + .02 * n, .20, .165], w * (.35 + .65 * m), 30, 40, [1, -.7, 0]); setHand(P, 'R', [.055 - .02 * n, .20, .165], w * (.35 + .65 * (1 - m)), 30, 40, [1, -.7, 0]); P.dx += 9 * w; P.nx += 5 * w; P.cx += 4 * w + Math.abs(Math.sin(t * 3.9)) * 2 * w }
-    if (q > .01) { P.sx -= 11 * q; P.cx -= 7 * q; P.nx += 3 * q; P.dx += 9 * q; P.dz += 11 * q; P.dy -= 8 * q; P.fLz = lerp(P.fLz, .34, q); P.fRz = lerp(P.fRz, .31, q); P.fLy = P.fRy = 0; if (gp < .5) { setHand(P, 'L', [.07, -.150, .150], q * (1 - gp), 24, 12); setHand(P, 'R', [.055, -.155, .135], q * (1 - gp), 24, 12) } }
+    if (w > .01) { const n = Math.sin(t * 2.6), up = ss(.15, .75, Math.sin(t * .95)); setHand(P, 'L', [lerp(.05, .135 + .012 * n, up), lerp(-.12, .375 + .006 * n, up), lerp(.17, .20, up)], w, 34, 46, [1, -.75, .1]); P.dx += 7 * w; P.dz += 5 * w * up; P.nx += 4 * w; P.cx += 3 * w + Math.abs(Math.sin(t * 2.1)) * 1.4 * w } // 抬左边袖子擦眼角，右手还打着伞
+    if (q > .01) { P.sx -= 11 * q; P.cx -= 7 * q; P.nx += 3 * q; P.dx += 9 * q; P.dz += 11 * q; P.dy -= 8 * q; P.fLz = lerp(P.fLz, .40, q); P.fRz = lerp(P.fRz, .375, q); P.fLy = P.fRy = 0; if (gp < .5) { setHand(P, 'L', [.07, -.150, .150], q * (1 - gp), 24, 12); setHand(P, 'R', [.055, -.155, .135], q * (1 - gp), 24, 12) } }
     if (def.elb) { P.cy -= 16 * def.elb; P.sx -= 5 * def.elb; setHand(P, 'R', [.17, -.02, .04], def.elb, 0, 50, [1, .1, -1]) }
-  }; void p0
+    const U = def.uh; if (U?.on && U.c === c) { const k = U.k, l = U.lap, bz = Math.sin(t * 1.4) * .003
+      setHand(P, 'R', [lerp(.045, .150, l), lerp(.000 + bz, -.150, l), lerp(.205, .125, l)], k, 4, 70, [1, -.7, -.3])
+      if (U.l > .01 && U.grip) { const d = lerp(lerp(.50, .27, clamp(U.slide)) - Math.min(0, U.slide) * -.6, .34, l), q = U.grip(d); setHand(P, 'L', q, U.l, 4, 66, [1, -.6, -.2]) } }
+  }
+  c.postSolve = (P, dt, cl) => { p0?.(P, dt, cl); const U = def.uh; if (U?.on && U.c === c) umbFollow(U, c) }
+}
+/** 伞跟着右手：握点在右掌心，伞柄朝 look（端详时）/ lap（横在腿上）。左手沿着伞柄捋 */
+const UMB = { look: new THREE.Vector3(.60, .66, .46).normalize(), lap: new THREE.Vector3(.93, .02, .36).normalize(), up: new THREE.Vector3(0, 1, 0), v: new THREE.Vector3(), w: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), m: new THREE.Vector3() }
+function umbFollow(U, c) {
+  const u = def.umb, I = c.rig.i, H = I.handR, ch = I.chest, off = I.umbrella.off, d = UMB.v.copy(UMB.look).lerp(UMB.lap, U.lap).normalize(), M = c.inner.matrixWorld; c.inner.updateWorldMatrix(true, false)
+  const gp = UMB.w.copy(off).applyQuaternion(H.mq).add(H.mp), dm = d.clone(), g0 = gp.clone(); U.grip = k => { const p = g0.clone().addScaledVector(dm, k).sub(ch.mp).applyQuaternion(ch.mq.clone().invert()); return [p.x, p.y, p.z] }
+  const wq = c.inner.getWorldQuaternion(UMB.q2), q = UMB.q.setFromUnitVectors(UMB.up, d).premultiply(wq), p = gp.applyMatrix4(M), e = U.k
+  if (U.from && e < 1) { u.position.lerpVectors(U.from.p, p, e); u.quaternion.slerpQuaternions(U.from.q, q, e) } else { u.position.copy(p); u.quaternion.copy(q) }
 }
 /** 她手里那张石纹纸：跟着两只手走 */
 function paperIn(a, on) {
-  const p = def.sheet ||= (() => { const m = mesh(new THREE.PlaneGeometry(.30, .38, 4, 5), new THREE.MeshStandardMaterial({ color: '#aeb8b4', roughness: .9, side: THREE.DoubleSide, emissive: '#5a6462', emissiveIntensity: .35 })), q = m.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -.05 * (q.getX(i) / .15) ** 2 + .02 * Math.sin(q.getY(i) * 14)); m.geometry.computeVertexNormals(); m.castShadow = true; m.rotation.set(-.62, 0, 0); const L = new THREE.Vector3(), R = new THREE.Vector3(); m.userData.update = () => { const I = m.parent?.parent && m.userData.c?.rig?.i; if (!I) return; I.handL.node.getWorldPosition(L); I.handR.node.getWorldPosition(R); L.add(R).multiplyScalar(.5); m.parent.worldToLocal(L); m.position.set(L.x, L.y + .10, L.z + .05) }; def.ctx.onUpdate(() => m.visible && m.userData.update()); return m })()
+  const p = def.sheet ||= (() => { const m = mesh(new THREE.PlaneGeometry(.25, .30, 4, 5), new THREE.MeshStandardMaterial({ color: '#c3ccc7', roughness: .9, side: THREE.DoubleSide, emissive: '#8c9894', emissiveIntensity: .62 })), q = m.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -.05 * (q.getX(i) / .15) ** 2 + .02 * Math.sin(q.getY(i) * 14)); m.geometry.computeVertexNormals(); m.castShadow = true; m.rotation.set(.50, 0, 0); const L = new THREE.Vector3(), R = new THREE.Vector3(); m.userData.update = () => { const I = m.parent?.parent && m.userData.c?.rig?.i; if (!I) return; I.handL.node.getWorldPosition(L); I.handR.node.getWorldPosition(R); L.add(R).multiplyScalar(.5); m.parent.worldToLocal(L); m.position.set(L.x, L.y + .045, L.z + .045) }; def.ctx.onUpdate(() => m.visible && m.userData.update()); return m })()
   p.userData.c = a.char; if (on) { a.obj.add(p); p.scale.setScalar(.01); p.visible = true; stagecraft(window.game).tween(.6, k => p.scale.setScalar(Math.max(.01, k))) } else p.visible = false
 }
 /** 小满把脸埋进膝盖：_bow 0..1 */

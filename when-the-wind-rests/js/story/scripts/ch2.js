@@ -163,8 +163,10 @@ export default String.raw`
 !amb lake
 !show xiaoman @trike
 !call ride_ready
+!cam focus @sign 5.2 0
 !fade in 1
-> 一辆电三轮，车斗漆成红的，两边各写三个字：风火轮。左边那个"轮"字掉了一半漆。
+> 一辆电三轮，车斗漆成红的，两边各写三个字：风火轮。两个"轮"字，都掉了一半漆。
+!cam release 1.4 nowait
 周逸：你有驾照吗？
 小满：有。你坐后头，跟她一起，抓稳。
 周逸：安全带？

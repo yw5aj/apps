@@ -54,13 +54,19 @@ function inject(mat, U, face) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, shared);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aCol; ${face ? '' : 'attribute float aMat; flat varying int vMat;'} varying vec4 vCol; varying vec3 vBind; varying vec3 vBN; uniform float uCloud; uniform float uTime;`)
+      attribute vec4 aCol; ${face ? '' : 'attribute float aMat; flat varying int vMat;'} varying vec4 vCol; varying vec3 vBind; varying vec3 vBN; uniform float uCloud; uniform float uTime; uniform float uFold; uniform vec4 uFoldP;
+      // 收伞：伞面沿伞骨折下来，花跟着布一起折（花样按没折时的位置画）。uFoldP=伞柄 x,z、伞顶 y、伞面材质号
+      void foldUp(inout vec3 p,inout vec3 n,float mt){ vec2 d=p.xz-uFoldP.xy; float r=length(d),k=uFold; if(r<.024) return; vec2 u=d/r; if(abs(mt-uFoldP.w)>.5){ p.xz=uFoldP.xy+u*mix(r,.012,k); p.y-=k*r*.5; return; }
+        float dy=uFoldP.z-p.y,L=length(vec2(r,dy)),a=mix(atan(dy,r),1.50,k),t=L/.5,rib=abs(fract(atan(u.x,u.y)*12./6.28319)-.5)*2.,q=L*cos(a)*mix(1.,.86+.34*rib,k)+.012*k*(1.-.5*t),tw=k*t*.16; u=vec2(u.x*cos(tw)+u.y*sin(tw),u.y*cos(tw)-u.x*sin(tw)); p=vec3(uFoldP.x+u.x*q,uFoldP.z-L*sin(a),uFoldP.y+u.y*q); n=normalize(mix(n,vec3(u.x,.15,u.y),smoothstep(0.,.5,k))); }`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      ${face ? '' : 'if(uFold>.001){ vec3 fp=position; foldUp(fp,objectNormal,aMat); }'}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+      ${face ? '' : 'if(uFold>.001){ vec3 fn=normal; foldUp(transformed,fn,aMat); }'}
       vCol = ${face ? 'vec4(1.)' : 'aCol'}; vBind = position; vBN = normal; ${face ? '' : 'vMat = int(aMat+.5);'}`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>
       if(uCloud>0.){ float h=position.y; float k=smoothstep(h*.45,h*.45+.55,uCloud*1.25); vec3 w=vec3(sin(uTime*1.3+h*7.+position.x*9.),.8+.5*sin(position.x*23.+h*11.),cos(uTime*1.1+h*6.+position.z*9.)); transformed+=w*k*k*.38; transformed.xz*=1.+k*.5; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      ${face ? '' : 'flat varying int vMat;'} varying vec4 vCol; varying vec3 vBind; varying vec3 vBN; uniform float uCloud; uniform float uRain; uniform float uTime; uniform vec3 uTint; uniform float uTintA; uniform float uGlow; uniform vec3 uGlowC; uniform float uOpacity; uniform float uCrack; uniform float uFill; float gCrack=0.;
+      ${face ? '' : 'flat varying int vMat;'} varying vec4 vCol; varying vec3 vBind; varying vec3 vBN; uniform float uCloud; uniform float uRain; uniform float uTime; uniform vec3 uTint; uniform float uTintA; uniform float uGlow; uniform vec3 uGlowC; uniform float uOpacity; uniform float uCrack; uniform float uFill; uniform float uFold; float gCrack=0.;
       ${face ? '' : `uniform vec4 uA[${MAXM}]; uniform vec4 uB[${MAXM}]; uniform vec4 uC[${MAXM}]; uniform vec4 uD[${MAXM}]; uniform vec4 uE[${MAXM}];
       vec3 hueRot( vec3 c, vec4 e ){ float s = sin( e.x ), k = cos( e.x ); vec3 a = vec3( .57735 ); c = c * k + cross( a, c ) * s + a * dot( a, c ) * ( 1. - k ); float l = dot( c, vec3( .3, .6, .1 ) ); return max( mix( vec3( l ), c, e.y ) * e.z, 0. ); }`}
       float gSSS=0.; float gRim=.5; float gAO=1.;` + PATTERNS)
@@ -78,10 +84,10 @@ function inject(mat, U, face) {
         vec4 ft = texture2D( map, vMapUv ); float fa = ft.a; vec3 fc = ft.rgb / max( fa, .004 );
         diffuseColor.rgb = pow( fc, vec3( 2.2 ) ); diffuseColor.a = fa * uOpacity; gSSS=.8; gRim=.0; gAO=1.;` : `
         vec4 mA=uA[vMat],mB=uB[vMat],mC=uC[vMat],mD=uD[vMat];
-        vec3 cb = hueRot( pow( clamp( vCol.rgb, 0., 1. ), vec3( 2.2 ) ) * mA.rgb, uE[vMat] ); cb = charPattern( int(mA.a+.5), cb, mB.rgb, mC.rgb, vBind, vBN, mD.y );
+        vec3 cb = hueRot( pow( clamp( vCol.rgb, 0., 1. ), vec3( 2.2 ) ) * mA.rgb, uE[vMat] ); vec3 c0 = cb; cb = charPattern( int(mA.a+.5), cb, mB.rgb, mC.rgb, vBind, vBN, mD.y ); if( uFold > .001 && mA.a > 9.5 && mA.a < 10.5 ) cb = mix( cb, c0, .5 * uFold );
         if( mA.a > 7.5 && mA.a < 8.5 ) { cb = catCoat( vCol.rgb, mA.rgb, mB.rgb, mC.rgb, mD.y, mD.z, mD.w, vBind ); mD = vec4( .3, 1., 0., 0. ); }
         if( mA.a > 6.5 && mA.a < 7.5 ) { vec3 cp = vBind * 3.1 + .35 * vec3( cn2( vBind.yz * 6. ), cn2( vBind.zx * 6. ), cn2( vBind.xy * 6. ) ); float d1 = 9., d2 = 9.; vec3 ci = floor( cp ); for( int i = -1; i <= 1; i++ ) for( int j = -1; j <= 1; j++ ) for( int k = -1; k <= 1; k++ ) { vec3 g = ci + vec3( i, j, k ); vec3 o = g + vec3( ch21( g.xy + g.z * 7.1 ), ch21( g.yz + g.x * 3.7 ), ch21( g.zx + g.y * 5.3 ) ); float d = length( cp - o ); if( d < d1 ) { d2 = d1; d1 = d; } else if( d < d2 ) d2 = d; } float cr = 1. - smoothstep( .0, .055, d2 - d1 ); cr *= smoothstep( .35, .6, cn2( vBind.zy * 3. + 4. ) ); cb *= 1. - .55 * cr; gCrack = cr + .22 * ( 1. - smoothstep( .0, .22, d2 - d1 ) ) * smoothstep( .30, .75, cn2( vBind.zy * 3. + 4. ) ); }
-        gAO = clamp( vCol.a, 0., 1. ); gSSS = mD.z; gRim = mC.a; if( ! gl_FrontFacing ) cb *= .6; diffuseColor.rgb = cb; diffuseColor.a = uOpacity;`)
+        gAO = clamp( vCol.a, 0., 1. ); gSSS = mD.z; gRim = mC.a; if( ! gl_FrontFacing ) cb *= mix( .6, .92, uFold ); diffuseColor.rgb = cb; diffuseColor.a = uOpacity;`)
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0') + '\n if( ! ( dot( normal, normal ) > .5 ) ) normal = normalize( vViewPosition );\n') // 法线来自 SDF，永远朝外
       .replace('#include <roughnessmap_fragment>', face ? 'float roughnessFactor = .55;' : 'float roughnessFactor = mB.a;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -115,7 +121,7 @@ function inject(mat, U, face) {
 const lin = c => { const k = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace); return [k.r, k.g, k.b]; };
 
 export function makeMaterials(head, faceTex, recolor = {}) {
-  const U = { uCloud: { value: 0 }, uRain: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uTintA: { value: 0 }, uGlow: { value: 0 }, uGlowC: { value: new THREE.Color(1, .85, .5) }, uOpacity: { value: 1 }, uCrack: { value: 0 } };
+  const U = { uCloud: { value: 0 }, uRain: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uTintA: { value: 0 }, uGlow: { value: 0 }, uGlowC: { value: new THREE.Color(1, .85, .5) }, uOpacity: { value: 1 }, uCrack: { value: 0 }, uFold: { value: 0 }, uFoldP: { value: new THREE.Vector4() } };
   const A = [], B = [], C = [], D = [], E = [];
   for (let i = 0; i < MAXM; i++) {
     let m = head.mats[i] || head.mats[0]; if (recolor[m.name]) m = { ...m, ...recolor[m.name] };

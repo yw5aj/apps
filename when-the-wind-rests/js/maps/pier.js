@@ -6,7 +6,7 @@ import { S, setFlag, addItem } from '../state.js'
 import { weekMontage } from './_week.js'
 import { handCalls } from './_hand.js'
 import { birds, windLines, Leaf, boardingTex, canvasTex, font, seaRift, cue, tween, lerp, clamp, ss } from './_coast.js'
-import { hand } from './_hand.js'
+import { hand, holdTwo, poseHand } from './_hand.js'
 import { tagAlong, dressAnai, stagecraft, hold, fitDist } from './_lake.js'
 
 const LEVEL = -.25, DECK = .30, RX = -12, RZ = 3.4                // 水面、桥面、路口
@@ -213,7 +213,12 @@ export default {
       const T = stagecraft(g), p = T.eng.player, l = g.stage.find('luozong'), x = hold(g, 'xiaoman'); if (!l) return; const X = l.x + 1.15, Z0 = l.z + .1; if (T.fast) p.teleport(X, Z0, Math.PI); else { x?.moveTo(l.x + 3.4, l.z + 2.6, { speed: 2 }).then(() => x.face(Math.PI)); await Promise.race([p.moveTo(X, Z0, { direct: true, speed: 1.6 }), T.wait(2.5)]); p.stop() } p.face(Math.PI + .2); p._keep = true; p.play('sitGround', { loop: true, fade: .5 }); T.cam({ x: l.x + .55, y: l.pos.y - .1, z: l.z }, { dist: fitDist(T.eng, 3.1, 6.2), pitch: 21, horizon: .30, time: 3 }); await T.wait(1.4)
     },
     luo_turn(g) { const T = stagecraft(g), p = T.eng.player, l = g.stage.find('luozong'); if (!l) return; l.face(1.15); p.face(-1.0); l.char.look?.(p.char); p.char.look?.(l.char); return T.wait(.5) },
-    async luo_drink(g) { const T = stagecraft(g), l = g.stage.find('luozong'); if (!l || T.fast) return; l.char.look?.({ x: l.x + .5, y: .5, z: l.z + .5 }); l.face(.7); hand(g, 'luozong', 'none', 2.4); for (let i = 0; i < 3; i++) { T.sfx('drip', { vol: .5 }); T.eng.fx.burst('splash', { x: l.x + .25, y: l.pos.y + .75, z: l.z + .3 }, { n: 2, scale: .5 }); await T.wait(.5) } },
+    async luo_drink(g) { // 手心朝上伸进雨里，停住，低头看，再送到嘴边。慢，不笑
+      const T = stagecraft(g), l = g.stage.find('luozong'); if (!l || T.fast) return; l.face(.7); l.char.face?.('quiet'); l.char.look?.(null); T.cam({ x: l.x + .15, y: l.pos.y, z: l.z }, { dist: fitDist(T.eng, 1.7, 4), pitch: 18, horizon: .27, time: 2 })
+      const H = poseHand(l, 'R'); H.p = [.27, .15, .20]; H.wy = -150; H.wx = -14; H.g = 12; await T.tween(1.4, k => { H.k = k }); const h = new THREE.Vector3(), at = () => l.char.rig.i.handR.node.getWorldPosition(h)
+      l.char.look?.({ x: l.x + Math.sin(.7) * .5, y: l.pos.y + .55, z: l.z + Math.cos(.7) * .5 }); for (let i = 0; i < 4; i++) { at(); T.sfx('drip', { vol: .45 }); T.eng.fx.burst('splash', { x: h.x, y: h.y + .04, z: h.z }, { n: 2, scale: .4 }); await T.wait(.42) }
+      T.wait(1.6).then(async () => { const a = [...H.p]; await T.tween(1.3, k => { H.p = [lerp(a[0], .012, k), lerp(a[1], .205, k), lerp(a[2], .185, k)]; H.wx = lerp(-14, 30, k); H.look = -8 * k }); await T.wait(1.1); l.char.look?.(null); await T.tween(1.2, k => { H.k = 1 - k; H.look = -8 * (1 - k) }) })
+    },
     luo_alone(g) { const T = stagecraft(g), l = g.stage.find('luozong'); if (!l) return; l.char.look?.(null); l.face(Math.PI - .25); T.cam({ x: l.x + .4, y: l.pos.y, z: l.z - .6 }, { dist: fitDist(T.eng, 5, 9.5), pitch: 18, horizon: .34, time: 6 }) },
     // —— 第四章：她在码头尽头忙着 ——
     busy_place(g) { // 黑场里站好：她对着湖，两个人在她身后
@@ -229,7 +234,7 @@ export default {
     },
     busy_end(g) { const T = stagecraft(g), a = g.stage.find('ayun'), x = g.stage.find('xiaoman'); for (const q of [a, x]) if (q) q._keep = false; a?.char.look?.(null); T.eng.cam.release(2) },
     // —— 雨后的早上 ——
-    shore_one(g, id) { const T = stagecraft(g), a = T.find(id); if (!a || T.fast) return; T.cam({ x: a.x, z: a.z }, { dist: fitDist(T.eng, 3, 6.4), pitch: 27, horizon: .24, time: 2 }); if (id === 'dapeng') { a.face(.35); a.play('cheer', {}) } return T.wait(1) },
+    shore_one(g, id) { const T = stagecraft(g), a = T.find(id); if (!a || T.fast) return; T.cam({ x: a.x, z: a.z }, { dist: fitDist(T.eng, 3, 6.4), pitch: 27, horizon: .24, time: 2 }); if (id === 'sufen') M.wet = 1; if (id === 'dapeng') { a.face(.35); a.play('cheer', {}) } return T.wait(1) },
     async shore_two(g) { // 两个人同时转过头
       const T = stagecraft(g), p = T.eng.player, x = hold(g, 'xiaoman'); if (!x || T.fast) return; x._keep = true; await Promise.race([x.moveTo(p.x + 1.05, p.z + .1, { direct: true, speed: 1.6 }), T.wait(2)]); x.stop(); p.face(.3); x.face(-.3); T.cam({ x: p.x + .5, z: p.z }, { dist: fitDist(T.eng, 2.5, 5), pitch: 22, horizon: .24, time: 2.6 }); await T.wait(1.2); p.face(.7); p.char.look?.(x.char); await T.wait(.35); x.face(-.7); x.char.look?.(p.char); await T.wait(.6)
     },
@@ -352,9 +357,14 @@ function people(ctx, mode, open) {
     // 阿奶：旧邮差绿制服、木匣、小马扎。剧情里从人堆里走出来，之后一路跟着（读档也在）
     M.anai = tagAlong(ctx, globalThis.game, { id: 'anai', char: 'anai', opts: { palette: 1 }, name: '阿奶', x: -8.6, z: 6.6, face: 'n', gap: 2.6 }); M.gear = dressAnai(M.anai.char, { phones: open }); M.anai.visible = M.anai.obj.visible = open; a.visible = open; a.obj.visible = open }
   }
-  if (mode === 'rain') { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: -12.4, z: 3.9, face: Math.PI - .25, talk: !f.c5_luo }); a.setIdle('sitGround'); keepSeat(ctx, a); shoes(ctx, -13.1, 4.2); const u = new kit.Clay(3); u.lathe([[0, 0], [.03, .02], [.085, .42], [.075, .5], [.03, .54]], 10, { p: [-.36, 0, 0], r: [0, 0, -1.571], c: '#8c3a30', l: 'fabric', uv: 3 }); u.tube([[.16, 0, 0], [.34, 0, 0], [.4, -.03, 0], [.38, -.09, 0]], .022, 6, { c: '#d9b27a', l: 'wood', div: 8 }); ctx.add(u.build('fineUmbrella'), -12.36, 3.62, .15, 1, { y: ctx.heightAt(-12.4, 3.6) + .26 })
+  if (mode === 'rain') { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: -12.4, z: 3.9, face: Math.PI - .25, talk: !f.c5_luo }); a.setIdle('sitGround'); keepSeat(ctx, a); shoes(ctx, -13.1, 4.2); const u = new kit.Clay(3); u.lathe([[0, 0], [.03, .02], [.085, .42], [.075, .5], [.03, .54]], 10, { p: [-.36, 0, 0], r: [0, 0, -1.571], c: '#8c3a30', l: 'fabric', uv: 3 }); u.tube([[.16, 0, 0], [.34, 0, 0], [.4, -.03, 0], [.38, -.09, 0]], .022, 6, { c: '#d9b27a', l: 'wood', div: 8 }); { const m = u.build('fineUmbrella'); m.position.set(.02, .265, .08); m.rotation.set(.1, 0, 0); m.scale.setScalar(.9); a.obj.add(m) }
     // 素芬举的那块白布
-    const s = eng.npcs.get('sufen'), cl = new kit.Clay(6); cl.grid((u, v) => [(u - .5) * 1.05, -v * .75, Math.sin(u * 9) * .025], 10, 6, { c: '#fbfaf4', l: 'fabric', uvw: [1, .7] }); cl.grid((u, v) => [(.5 - u) * 1.05, -v * .75, Math.sin((1 - u) * 9) * .025 - .006], 10, 6, { c: '#fbfaf4', l: 'fabric', uvw: [1, .7] }); s.play('guard', { loop: true }); s._keep = true; ctx.add(cl.build('cloth'), -3.4, 3.35, .2, 1, { y: ctx.heightAt(-3.4, 3.6) + 1.75, collide: false }) }
+    const s = eng.npcs.get('sufen'); s._keep = true; s.want = s.angle = .62; s.play('idle', { loop: true }); s.char.look?.({ x: s.x + .9, y: 3.2, z: s.z + 1.6 })
+    const W = .46, H0 = .44, cv = document.createElement('canvas'); cv.width = cv.height = 160; const q = cv.getContext('2d'), tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; q.fillStyle = '#fdfdfa'; q.fillRect(0, 0, 160, 160); q.fillStyle = 'rgba(210,212,210,.35)'; for (let i = 0; i < 160; i += 4) q.fillRect(i, 0, 1, 160)
+    const geo = new THREE.PlaneGeometry(W, H0, 10, 8), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) / W, v = .5 - P.getY(i) / H0; P.setZ(i, Math.sin(u * 9) * .014 * (.3 + v) + v * .02); P.setY(i, P.getY(i) - Math.cos(u * 3.14) * .035 * (1 - v)) } geo.computeVertexNormals()
+    const cloth = M.dayCloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: .95, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .22 })); cloth.castShadow = true; ctx.scene.add(cloth); let h2 = null, n = 0, acc = 0
+    M.ups.push(dt => { if (!h2) { if (!s.char.rig) return; h2 = holdTwo(s, cloth, { w: W / 2 - .02, y: .135, z: .235, tilt: -.5, up: -.165, out: .125, g: 62, wx: 0, look: -8 }); if (h2) h2.k = 1 } if (!M.wet || n > 420) return; acc += dt; if (acc < .25) return; acc = 0   // 雨一点一点洇开：今天的颜色
+      for (let i = 0; i < 9; i++, n++) { const x = Math.random() * 160, y = Math.random() * 160, r = 3 + Math.random() * 13, g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(126,158,186,.20)'); g.addColorStop(.75, 'rgba(126,158,186,.13)'); g.addColorStop(1, 'rgba(126,158,186,0)'); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2) } tx.needsUpdate = true }) }
   // 远处一条慢船
   if (mode !== 'gale' && mode !== 'rain') { const b = kit.fishingBoat({ seed: 9, color: '#54707a', canopy: mode !== 'noon' }); ctx.add(b, 24, -40, 1.6, 1.3, { y: LEVEL, collide: false }); M.ups.push(dt => { b.position.x -= dt * (mode === 'still' ? .12 : .35); if (b.position.x < -44) b.position.x = 44 }) }
 }

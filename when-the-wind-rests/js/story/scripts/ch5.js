@@ -428,7 +428,7 @@ export default String.raw`
 > 码头上的人都站着，都没有躲。对面村子里，有人家晾着的床单，也没有人出来收。
 !wait 1.9
 !call shore_one sufen
-> 素芬扯了一块白布，两只手举着，举在雨里。
+> 素芬扯了一块白布，跟柜子里那些一样大，两只手举着，举在雨里。
 素芬：今天的。
 !wait 1.9
 > 大鹏站在他炉子原来的地方，忽然一拍大腿。
@@ -626,8 +626,10 @@ export default String.raw`
 > 院子里有鸟叫。一只，后来是两只。
 !wait 3
 !call ep_env held
+!call ep_shot stain 1.6
 > 周逸翻到信封正面。右下角那块油渍，圆的，透亮。
 !wait 2
+!call ep_shot zy 2.2
 周逸：吃了两个。
 小满：什么？
 周逸：粑粑。他一边吃一边写的。
@@ -674,9 +676,13 @@ export default String.raw`
 !save
 
 @scene ch5_sitting
+!weather none 0 0
 !tod noon 0
 !wind 0.3 0 0.2 0
 !amb lake
+!move zhouyi -3 -17.6 tp
+!turn zhouyi n
+!wait 0.3
 !fade in 1.2
 !quest q5_sit 完成
 !move zhouyi @bench walk
@@ -752,8 +758,13 @@ export default String.raw`
 !call fe_shot anai
 阿奶：吃完再唱，你一唱他们就不夹菜了。
 !wait 1
-!call fe_shot dish
-> 酸辣鱼，生皮，凉鸡，炒饵块，一大盆见手青，炒了二十五分钟。
+!call fe_shot dish cut
+!wait 0.5
+!call fe_shot dish2
+> 酸辣鱼，生皮，凉鸡，炒饵块。
+!wait 3
+!call fe_shot dish3
+> 一大盆见手青，炒了二十五分钟。
 !call fe_shot zy
 周逸：这个，里头放了薄荷。这个是腌过的木瓜，不是醋。这个……这个是什么？
 !call fe_shot sufen
@@ -839,6 +850,8 @@ export default String.raw`
 !call lv_place
 !fade in 1.5
 > 南门。风火轮停在路边，"轮"字的漆补上了，补得有点歪。
+!call lv_shot all 1.6
+!wait 1.2
 !call lv_shot dp
 !call lv_give dapeng
 大鹏：哥，这个你带着，真空的，乳扇。
@@ -1142,7 +1155,7 @@ export default String.raw`
 > 周逸拿着明信片，在大堂站着。外面的人都在跑，都打着伞。
 !wait 1.5
 !call lobby_out
-!move zhouyi @door_out walk direct
+!move zhouyi @door_out walk
 > 他出去站了一站。
 !call rain_stand
 !wait 1

@@ -109,7 +109,7 @@ export class Actor {
   walkTo(x, z, o) { return this.moveTo(x, z, o) }
   unholdIfIdle() { if (this.hold) this.unhold() }
   /** 走过去坐：绕开椅背。到不了也不耽误——直接就位 */
-  async seatAt(s, o) { await Promise.race([this.moveTo(s.x, s.z, { ...o, seat: s }), new Promise(r => setTimeout(r, 9000))]); this.stop(); this.x = s.x; this.z = s.z; this._seat = s; this.face(s.face ?? 'n') }
+  async seatAt(s, o) { const go = this.moveTo(s.x, s.z, { ...o, seat: s }); let q = this, L = 0; for (const w of this.path || []) { L += Math.hypot(w.x - q.x, w.z - q.z); q = w } await Promise.race([go, new Promise(r => setTimeout(r, L / (o?.speed || this.speed || 2.4) * 1500 + 2000))]); this.stop(); this.x = s.x; this.z = s.z; this._seat = s; this.face(s.face ?? 'n') }
   _arrive() { if (this._end) { this.x = this._end.x; this.z = this._end.z; this.vel = 0; this._end = null }   // 直接走到的点（凳子之类）：停准，别滑出去、别被凳子顶开
     if (this._to) { const s = this._seat = this._to; this._to = null; this.x = s.x; this.z = s.z; this.vel = 0 } const r = this._res; this.path = null; this._res = null; r?.(true) }
   /** 沿路径给出期望速度方向 */
@@ -145,7 +145,7 @@ export class Actor {
       const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (m.isInstancedMesh) { L.push(m); return } SPH.copy(g.boundingSphere).applyMatrix4(m.matrixWorld); if (SPH.center.distanceTo(this.obj.position) < SPH.radius + .8) L.push(m) })
     const cast = (x, h, z, dx, dy, dz, far) => { R.set(V.set(x, y + h, z), D3.set(dx, dy, dz)); R.far = far; return R.intersectObjects(L, false) }, seat = o.seat ?? .4
     for (let h = .1; h < seat + .13; h += h > .3 ? .035 : .1) for (const q of cast(this.x + fx * .62, h, this.z + fz * .62, -fx, 0, -fz, .6)) { const e = .62 - q.distance; if (e > .5) continue; f = Math.max(f, e); break }
-    if (f > .02) c.seatFwd = Math.min(.36, Math.max(0, f - .11 * (c.scale || 1)))
+    if (f > .02) c.seatFwd = Math.min(.36, Math.max(0, f - .145 * (c.scale || 1)))
     // 座面真正的高度（道具有高有矮），差得不多就按真的来
     const w = f > .02 ? f - .07 : 0, t = cast(this.x + fx * w, seat + .2, this.z + fz * w, 0, -1, 0, .5)[0], top = t ? seat + .2 - t.distance : seat; c.seatUp = Math.abs(top - seat) < .16 ? top - seat : 0
   }

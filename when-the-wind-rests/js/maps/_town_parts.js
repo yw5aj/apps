@@ -126,7 +126,7 @@ export function steam({ n = 7, rise = 1.7, size = .42, smoke = false, still = fa
 /** 雨后的水洼：映着天 */
 export function puddles(ctx, list) {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { tN: { value: noiseTex() } }, vertexShader: '#include <common>\nvarying vec2 vP; varying vec3 vW; void main(){ vP=position.xz; vec3 transformed=position;\n#include <project_vertex>\nvW=envWorld; }',
-    fragmentShader: ENV_GLSL + 'uniform sampler2D tN; varying vec2 vP; varying vec3 vW; void main(){ float r=length(vP)+(texture2D(tN,vW.xz*.12).r-.5)*.9; float a=smoothstep(.95,.78,r); float n=texture2D(tN,vW.xz*.3+eDrift.xy*.05).b; vec3 c=mix(eHorizon,eZenith,.25+.5*n)*(.9+.2*smoothstep(.9,.6,r)); c+=eGlow.rgb*eGlow.w*.12*smoothstep(.6,.75,n); gl_FragColor=vec4(c,a*.62); }' })
+    fragmentShader: ENV_GLSL + 'uniform sampler2D tN; varying vec2 vP; varying vec3 vW; void main(){ float r=length(vP)+(texture2D(tN,vW.xz*.12).r-.5)*.9; float a=smoothstep(.95,.78,r); float n=texture2D(tN,vW.xz*.3+eDrift.xy*.05).b; vec3 c=mix(eHorizon,eZenith,.25+.5*n)*(.9+.2*smoothstep(.9,.6,r)); float up=normalize(cameraPosition-vW).y,fr=.16+.84*pow(1.-clamp(up,0.,1.),2.2); c=mix(c*.10,c,fr)+eGlow.rgb*eGlow.w*.06*smoothstep(.6,.75,n); gl_FragColor=vec4(c,smoothstep(.98,.70,r)*mix(.42,.66,fr)); }' })
   for (const [x, z, s] of list) { const o = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2), m); o.scale.set(s * 1.4, 1, s * .8); ctx.scene.add(o); o.position.set(x, ctx.heightAt(x, z) + .03, z); o.renderOrder = 3 }
 }
 

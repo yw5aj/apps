@@ -4,7 +4,8 @@ import * as kit from '../kit/index.js'
 import { S } from '../state.js'
 import { bowlP } from './_town_parts.js'
 import { panel, text } from './_ch3.js'
-const { Clay, PAL, make } = kit, wood = (c, w, h, d, p, col = '#8f5d38', o = {}) => c.box(w, h, d, { p, c: col, l: 'wood', uv: .7, bev: .015, ...o })
+import { DISHES, setting } from './_dishes.js'
+const { Clay, PAL, make } = kit, DYE = kit.DYE || { indigo: '#1f4f8a' }, wood = (c, w, h, d, p, col = '#8f5d38', o = {}) => c.box(w, h, d, { p, c: col, l: 'wood', uv: .7, bev: .015, ...o })
 
 /** 屋顶的剖面：后墙往北一面瓦坡 + 正脊；前墙只留半截矮墙和门槛，镜头才看得进去 */
 export const shell = make('shopShell', (c, { w = 9, d = 6, h = 3 } = {}) => {
@@ -60,15 +61,16 @@ export const mahjong = make('mahjong', (c) => {
 /** 茶桌上那把壶，单独一件：尾声里阿奶要拿它添茶、端着它进屋 */
 export const teaPot = make('teaPot', c => { c.lathe([[0, 0], [.08, .01], [.11, .07], [.07, .14], [.05, .17], [.055, .19], [0, .18]], 12, { p: [0, .52, 0], c: '#4a2f22', ro: .7 }) })
 export const teaLow = make('teaLow', (c, { cups = 3, soup = false, bare = false, pot = true } = {}) => { c.hit('circle', 0, 0, .52); c.cyl(.52, .52, .06, 18, { p: [0, .46, 0], c: '#a8754a', l: 'wood' }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; c.tube([[Math.sin(a) * .42, 0, Math.cos(a) * .42], [Math.sin(a) * .3, .46, Math.cos(a) * .3]], .03, 5, { c: '#7e4b30' }) } if (soup) for (let i = 0; i < 3; i++) bowlP(c, [[-.25, 0, .3][i], .52, [.05, -.24, .08][i]], '#d08a4a', 1.25); else if (!bare) { for (let i = 0; i < cups; i++) { const a = i * 2.1 - .8; c.lathe([[0, 0], [.022, 0], [.04, .045], [.036, .045], [0, .02]], 10, { p: [Math.sin(a) * .28, .52, Math.cos(a) * .28], c: '#6b3a26', ro: .4 }) } if (pot) c.lathe([[0, 0], [.08, .01], [.11, .07], [.07, .14], [.05, .17], [.055, .19], [0, .18]], 12, { p: [0, .52, 0], c: '#4a2f22', ro: .7 }) } })
-/** 院宴的长桌：酸辣鱼、生皮、凉鸡、炒饵块、见手青…… */
-export const feastTable = make('feastTable', (c, { w = 3.7, d = 1.35 } = {}) => {
-  c.hit('box', 0, 0, w, d); for (const s of [-1, 1]) { wood(c, w / 2 - .02, .06, d, [s * w / 4, .7, 0], s < 0 ? '#a8754a' : '#8a5434'); for (const a of [-1, 1]) for (const b of [-1, 1]) wood(c, .08, .7, .08, [s * w / 4 + a * (w / 4 - .12), 0, b * (d / 2 - .1)], '#6b4028') }
-  const R = c.rng, y = .765, plate = (x, z, r, fn, col = '#f3efe4') => { c.lathe([[0, 0], [r * .55, 0], [r, .035], [r * .96, .042], [r * .6, .012], [0, .012]], 18, { p: [x, y, z], c: col, ro: .3 }); c.at([x, y + .02, z], [0, 0, 0], fn) }, heap = (r, cols, n, sz, h = .06) => () => { for (let i = 0; i < n; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * r; c.blob(sz * R.range(.8, 1.3), sz * .6, sz * R.range(.8, 1.2), { p: [Math.sin(a) * q, .015 + (1 - q / r) * h * R(), Math.cos(a) * q], c: R.pick(cols), seg: 5, rings: 3, ro: .55 }) } }
-  plate(0, .02, .32, () => { c.lathe([[0, .03], [.27, .03]], 16, { c: '#c8432a', ro: .2 }); c.blob(.2, .05, .075, { p: [0, .045, 0], c: '#8d9790', seg: 12, ro: .4 }); c.extrude([[.17, 0], [.27, .06], [.27, -.06]], .02, { p: [0, .05, 0], r: [1.57, 0, 0], c: '#7d8780' }); heap(.24, ['#e3412f', '#7fae4a', '#f1e6c8'], 16, .022)() }, '#3a3230')
-  plate(-.78, -.18, .2, heap(.15, ['#f2d9c4', '#e8b8a0', '#d98a6a'], 22, .032)); plate(.8, -.16, .22, heap(.17, ['#f0dca8', '#e8c88a', '#7fae4a', '#c8402f'], 24, .034)); plate(-1.35, .16, .2, heap(.15, ['#f6efdc', '#e9d8b0', '#c98a4a', '#6f9a48'], 24, .034)); plate(1.36, .12, .24, heap(.19, ['#6a5030', '#8a6a3a', '#a88a4a', '#c8402f', '#4f7d3d'], 30, .036, .09)); plate(-.42, .3, .17, heap(.13, ['#e8dcc0', '#cbb89a', '#5d7a52'], 20, .026)); plate(.5, .34, .16, heap(.12, ['#4f7d3d', '#7fae4a'], 20, .028)); plate(1.0, .42, .13, heap(.09, ['#f3e2a0', '#e8c25a'], 10, .034)); plate(-1.02, .42, .12, heap(.09, ['#f7f1e0'], 14, .02))
-  for (const [x, z] of [[-1.5, -.5], [-.72, -.54], [0, -.54], [.74, -.54], [1.5, -.5], [-.9, .58], [.92, .58], [-1.68, .12], [1.7, -.18]]) { bowlP(c, [x, y, z], '#f7f3e6', .95); c.tube([[x + .11, y + .01, z - .08], [x + .14, y + .01, z + .12]], .005, 3, { c: '#8a5a34' }) }
-  bowlP(c, [.05, y, .56], '#9fc0cc', 1.05); c.tube([[.18, y + .01, .46], [.21, y + .01, .66]], .005, 3, { c: '#8a5a34' })          // 空着的那一副碗筷
-  for (const [x, z] of [[-.4, -.42], [1.1, -.4], [-1.3, .5]]) c.lathe([[0, 0], [.035, 0], [.036, .12], [.014, .16], [.014, .2], [0, .2]], 9, { p: [x, y, z], c: '#3f6d4a', ro: .25 })
+/** 院宴的长桌：酸辣鱼、生皮、凉鸡、炒饵块、见手青，加乳扇、树花。菜在 _dishes.js */
+export const FEAST = { suanlayu: [-.95, .02], shengpi: [-.28, -.17], liangji: [.36, .17], erkuai: [.93, -.18], jianshouqing: [1.44, .13], rushan: [-1.50, -.12], shuhua: [-.30, .37], peanuts: [.42, -.34] }
+export const feastTable = make('feastTable', (c, { w = 3.8, d = 1.42 } = {}) => {
+  c.hit('box', 0, 0, w, d); const R = c.rng, y = .765
+  for (const s of [-1, 1]) { const col = s < 0 ? '#c79561' : '#b27f50', W = w / 2 + .002; for (let i = 0; i < 5; i++) c.box(W, .058, d / 5 - .004, { p: [s * w / 4, .707, (i - 2) * d / 5], c: kit.mix(col, '#8a5a36', i % 2 * .18), l: 'wood', uv: .7, bev: .016 }); c.box(W - .16, .085, .05, { p: [s * w / 4, .62, d / 2 - .1], c: '#7e4b30', l: 'wood' }); for (const a of [-1, 1]) for (const b of [-1, 1]) c.cyl(.034, .046, .7, 9, { p: [s * w / 4 + a * (w / 4 - .13), 0, b * (d / 2 - .11)], c: '#7e4b30', l: 'wood' }) }
+  c.box(w + .02, .006, .56, { p: [0, .764, 0], c: DYE.indigo, l: 'dye:dots', uv: 1.6, bev: .002 }); for (const s of [-1, 1]) { c.box(w + .02, .007, .014, { p: [0, .764, s * .272], c: '#f3f0e4', bev: 0 }); c.box(.006, .22, .56, { p: [s * (w / 2 + .012), .548, 0], c: DYE.indigo, l: 'dye:dots', uv: 1.6, bev: 0 }) }   // 扎染桌旗
+  for (const k in FEAST) c.at([FEAST[k][0], y + .006, FEAST[k][1]], [0, 0, 0], () => DISHES[k](c, R))
+  for (const [x, z, a] of [[-1.62, .50, .5], [-1.42, -.55, 3.14], [-.62, -.57, 3.14], [.02, -.57, 3.14], [1.36, -.57, 3.14], [-1.0, .56, 0], [1.06, .57, 0], [1.72, -.36, 4.4]]) setting(c, R, x, y, z, a)
+  setting(c, R, .05, y, .56, 0, true)                              // 空着的那一副碗筷
+  for (const [x, z] of [[-1.15, -.42], [.72, .53], [.66, -.50]]) { c.lathe([[0, 0], [.036, 0], [.038, .12], [.014, .165], [.014, .205], [.018, .206], [.018, .215], [0, .215]], 12, { p: [x, y, z], c: '#4f8a5a', ro: .16, e: .03 }); c.lathe([[.0385, .035], [.0385, .095]], 12, { p: [x, y, z], c: '#f3e2b8' }); c.lathe([[0, 0], [.018, 0], [.026, .034], [.022, .034], [0, .012]], 10, { p: [x + .09, y, z + .03], c: '#f6f1e6', ro: .3 }) }
 })
 /** 油纸上的四十一个路口（跟第四章那张是同一张：格子、折线、红点、甘蔗） */
 export function oilMap() {

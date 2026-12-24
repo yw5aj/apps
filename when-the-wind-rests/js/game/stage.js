@@ -39,7 +39,7 @@ export function createStage(game) {
   const soft = a => !game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)
 
   const st = {
-    find, pointOf, ghost, seen, late: 0,                         // late：走不到、兜底就位的次数（测试看）
+    find, pointOf, ghost, seen, late: 0, long: [],                         // late：走不到、兜底就位的次数（测试看）
     async move(id, args) {
       const a = find(id); if (!a) return console.warn('[stage] 走不了，没这个人', id)
       const [p, rest] = where(args); if (!p) return
@@ -48,8 +48,10 @@ export function createStage(game) {
       const seat = rest.includes('direct') ? null : eng().seatNear?.(p.x, p.z)   // 目的地是椅子：绕到正面再坐
       const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct'), seat, speed: rest.includes('slow') ? 1.25 : undefined }).then(() => { if (p.face !== undefined) a.face(p.face) })
       if (rest.includes('nowait')) return
-      // 被卡住也不能让剧情停在这儿：最多等 9 秒，然后直接放到位
-      await game.hold(9, { tap: false, until: go })                // 长按快进时直接到位
+      // 被卡住也不能让剧情停在这儿：按路程和速度给时间（留一半余量），还没到就放到位
+      let q = a, L = 0; for (const w of a.path || []) { L += Math.hypot(w.x - q.x, w.z - q.z); q = w }
+      const sec = L / (a.pathSpeed || (a.pathRun ? 4.6 : a.speed || 2.4)) * 1.5 + 2; st.long.push([id, args.join(' '), +L.toFixed(1), +((sec - 2) / 1.5).toFixed(1)])
+      await game.hold(sec, { tap: false, until: go })              // 长按快进时直接到位
       if (Math.hypot(a.x - p.x, a.z - p.z) > 0.8) { st.late++; await ghost(a, p) }
     },
     turn(id, to) {
