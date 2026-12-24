@@ -33,7 +33,7 @@ export function createStage(game) {
   /** 不得不换位置：看得见就先淡掉，到了再淡回来，不当着人闪过去 */
   async function ghost(a, p) {
     const was = !game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)
-    if (was) { const to = opOf(a); a._op0 = to; a.char.setOpacity(0, .25); await game.wait(.28); a.teleport(p.x, p.z, p.face); fadeIn(a, .3) } else { a.teleport(p.x, p.z, p.face); if (!game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)) fadeIn(a, .3) }
+    if (was) { const to = opOf(a); a._op0 = to; a.char.setOpacity(0, .25); await game.wait(.28); a.char.setOpacity(0); await new Promise(r => requestAnimationFrame(r)); a.teleport(p.x, p.z, p.face); fadeIn(a, .3) } else { a.teleport(p.x, p.z, p.face); if (!game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)) fadeIn(a, .3) }
   }
 
   const soft = a => !game.skipping() && !game.opts.fast && a.char?.setOpacity && seen(a)

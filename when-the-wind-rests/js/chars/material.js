@@ -50,9 +50,11 @@ vec3 catCoat(vec3 m,vec3 A,vec3 B,vec3 C,float mode,float white,float pts,vec3 p
 }`;
 
 /** 给任意 MeshStandardMaterial 注入角色光照（wrap + 暖色明暗交界 + rim）。face=true 时读脸贴图 */
+const SRC = {};   // 拼好的着色器源码：几十个小人共用同一份字串，不再一人一份（省几兆内存，进图也快一点）
 function inject(mat, U, face) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, shared);
+    const vi = sh.vertexShader, fi = sh.fragmentShader, C = SRC[face ? 'f' : 'b']; if (C && C.vi === vi && C.fi === fi) { sh.vertexShader = C.v; sh.fragmentShader = C.f; mat.userData.shader = sh; return; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aCol; ${face ? '' : 'attribute float aMat; flat varying int vMat;'} varying vec4 vCol; varying vec3 vBind; varying vec3 vBN; uniform float uCloud; uniform float uTime; uniform float uFold; uniform vec4 uFoldP;
       // 收伞：伞面沿伞骨折下来，花跟着布一起折（花样按没折时的位置画）。uFoldP=伞柄 x,z、伞顶 y、伞面材质号
@@ -114,7 +116,7 @@ function inject(mat, U, face) {
         if( uCloud > 0. ){ float cl = cfbm( vBind.xy * 9. + vBind.z * 5. + vec2( 0., -uTime * .25 ) ); float h = smoothstep( vBind.y * .45 - .1, vBind.y * .45 + .5, uCloud * 1.2 ); float a = 1. - smoothstep( cl * .75, cl * .75 + .22, h ); gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( .95, .97, 1. ), saturate( h * 2.2 ) ); gl_FragColor.a *= a; if( gl_FragColor.a < .01 ) discard; }
         // 化雨：从衣角往上慢慢变透，上半身跟着一起淡（不要让头单独留下来）
         if( uRain > 0. ){ float rh = vBind.y + ( cfbm( vBind.xy * 5. + vec2( 0., -uTime * .3 ) ) - .5 ) * .22, re = smoothstep( uRain * 2.7 - 2.05, uRain * 2.7, rh ) * ( 1. - smoothstep( .22, .86, uRain ) ); gl_FragColor.rgb = mix( vec3( .62, .82, .92 ), gl_FragColor.rgb, .72 + .28 * re ); gl_FragColor.a *= re; if( gl_FragColor.a < .01 ) discard; }`);
-    mat.userData.shader = sh;
+    mat.userData.shader = sh; SRC[face ? 'f' : 'b'] = { vi, fi, v: sh.vertexShader, f: sh.fragmentShader };
   };
   mat.customProgramCacheKey = () => 'dali-char-' + (face ? 'face' : 'body');
 }

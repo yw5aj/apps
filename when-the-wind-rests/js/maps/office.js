@@ -80,7 +80,7 @@ export default {
     wipe_after: g => { const p = g.eng.player; p.face(.5); p.play('rub_wrist', {}); p.char.face('smile'); shot(g, { x: -4.45, y: .62, z: -.2 }, 2.6, 4.6, 18, 2) },
     crossroad_green: g => { M.cross.n = 0; M.cross.go(); g.audio.sfx('ebike_start') },
     crossroad_close: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .9); use('office') },
-    review_on: () => { use('meet') }, review_off: () => { M.day = 0; use('office'); seatPlayer() },
+    review_on: () => { use('meet') }, review_off: () => { M.noBag(); M.day = 0; use('office'); seatPlayer() },
     bay_walk: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .8); use('bay'); if (tall()) { shot(g, { x: 0, y: .5, z: .2 }, 5.4, 8.6, 25, .01) } },
     bay_close: g => shot(g, { x: .15, y: .35, z: .9 }, 2.8, 4.8, 20, 3.5), bay_far: g => shot(g, { x: .2, y: .9, z: -.6 }, tall() ? 6 : 11, 9, 20, 7),
     lobby_in: g => { use('lobby'); hand(g, 'zhouyi', 'card', 90, 'keep'); g.eng.player.play('give', { loop: true, speed: .012 }); if (g.eng.player.char) g.eng.player.char.t = .75; if (tall()) shot(g, { x: .4, y: .6, z: -1.6 }, 4.6, 7.4, 20, .01) },
@@ -144,7 +144,8 @@ function office(ctx, add, group, npc) {
   const chair = (x, z, r, o = {}) => st.push(P(kit.officeChair(o), x, z, r)); chair(.55, -3.3, .5, { coat: 'jacket' }); chair(-8.4, -3.3, .3); chair(-6.8, -3.25, -.2, { coat: 'shirt' }); chair(4.1, -3.3, -.3); chair(5.7, -3.2, .4); chair(-7.6, -1.35, 3.4); chair(-1.95, -.95, 2.2, { coat: 'jacket' }); chair(4.2, -1.3, 3.0); chair(.55, -1.28, 3.14); chair(-8.7, 3.95, 3.1); chair(-5.6, 4, 2.9); chair(.6, 3.95, 3.3); chair(2.2, 4, 3.1); chair(7.6, 3.95, 3)
   M.chair = kit.officeChair({ coat: '' }); add(M.chair, SEAT.x, SEAT.z - .02)
   // 东西
-  st.push(P(kit.printer({}), -9.6, -4.7, 0), P(kit.parcels({ n: 5, w: 1.1 }), -10.5, -2.2, 1.57), P(kit.sofa({}), 9.7, 1.2, -1.45), P(kit.waterCooler({}), 6.4, -5.75), P(kit.pothos({}), 2.0, -5.0), P(kit.pothos({ seed: 3 }), 2.75, -5.15), P(kit.bins({ n: 2 }), 7.4, -5.8), P(pantry(kit), -10.1, .7, Math.PI / 2 - 0), P(kit.suitcase({ color: '#6d7f8c' }), 1.4, -3.5, .4))
+  st.push(P(kit.printer({}), -9.6, -4.7, 0), P(kit.parcels({ n: 5, w: 1.1 }), -10.5, -2.2, 1.57), P(kit.sofa({}), 9.7, 1.2, -1.45), P(kit.waterCooler({}), 6.4, -5.75), P(kit.pothos({}), 2.0, -5.0), P(kit.pothos({ seed: 3 }), 2.75, -5.15), P(kit.bins({ n: 2 }), 7.4, -5.8), P(pantry(kit), -10.1, .7, Math.PI / 2 - 0))
+  { const o = kit.suitcase({ color: '#6d7f8c' }); o.userData.colliders = null; add(o, 1.4, -3.5, .4, 1, { collide: false }); const off = ctx.collider({ type: 'box', x: 1.4, z: -3.5, w: .5, d: .4 }); M.noBag = () => { o.visible = false; off?.(); M.noBag = () => {} }; if (S.flags.c5_done) M.noBag() }   // 登机箱：回来那天还在，评审之后就收走了
   const g = kit.mergeStatic(st, { chunk: 60 }); add(g, 0, 0, 0, 1, { y: 0, collide: true }); wb(ctx, add); for (const [x, z, w, d] of [[-10.1, .7, .8, 2.2], [11.2, 0, .3, 13], [-11.2, 0, .3, 13], [8, -6.1, 7, .4]]) ctx.collider(x, z, w, d)
   // 窗
   M.win = bayWindow(ctx, add, { x0: -11.2, x1: 4.6, z: -6.2 })

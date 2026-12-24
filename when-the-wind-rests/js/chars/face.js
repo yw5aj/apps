@@ -32,9 +32,10 @@ const QN = Object.fromEntries(KEYS.map(n => [n, { gx: 5, gy: 4, mo: 5, open: 9, 
 const shadeHex = (h, k) => { const n = parseInt(h.slice(1), 16), f = x => Math.max(0, Math.min(255, Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
 
 export const faces = new Set();
+let lastPaint = 0;   // 路人的新表情排队画，一帧最多传一张，免得走进人堆时好几张挤在同一帧
 export class Face {
   constructor(spec, minor = false) {
-    const k = this.k = minor && phone ? 0.5 : 1;
+    const k = this.k = minor && phone ? 0.5 : 1; this.minor = minor;
     this.s = { ex: 24.5, ey: -6, ew: 10.2, eh: 13.6, iris: '#4a3428', brow: '#2a2220', browW: 1, browY: 0, lash: '#241b1c', mouthY: -36, bags: 0, fem: 0, old: 0, eyeW: 1, eyeH: 1, restSmile: 0, lip: '#9c4a3e', ...spec };
     this.cv = document.createElement('canvas'); this.cv.width = W * k; this.cv.height = H * k; this.g = this.cv.getContext('2d');
     this.pool = new Map(); this.max = k < 1 ? 6 : phone ? 12 : 18; this.tex = this._new();
@@ -61,7 +62,7 @@ export class Face {
     let m = 0; if (this.talk) { const v = this.t * 9.5; m = Math.max(0, Math.sin(v) * .6 + Math.sin(v * 1.73 + 1) * .5) * (Math.sin(v * .31) > -.75 ? 1 : 0); } this.mouth += (m - this.mouth) * Math.min(1, dt * 30);
     const d = { ...c }; d.open *= bl * (1 - this.forceClose); d.gx += this.gaze[0]; d.gy += this.gaze[1]; if (this.mouth > .02) { d.mo = Math.max(d.mo * .5, this.mouth * .75); d.mw *= 1 - .18 * this.mouth; }
     // 只有变化够大才重画，省上传
-    let sig = ''; for (const n of KEYS) { const q = Math.round(d[n] * QN[n]); sig += q + ','; d[n] = q / QN[n]; } if (c.tear > .3) sig += Math.floor(this.t * 12); if (sig !== this.sig) { this.sig = sig; this.show(sig, d); }
+    let sig = ''; for (const n of KEYS) { const q = Math.round(d[n] * QN[n]); sig += q + ','; d[n] = q / QN[n]; } if (c.tear > .3) sig += Math.floor(this.t * 12); if (sig !== this.sig) { if (this.minor && !this.pool.get(sig)?.userData.up) { const n = performance.now(); if (n - lastPaint < 13) return; lastPaint = n; } this.sig = sig; this.show(sig, d); }
   }
   draw(p) {
     const g = this.g, s = this.s, AZ = s.AZ, E0 = s.E0, E1 = s.E1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
