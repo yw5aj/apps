@@ -956,7 +956,8 @@ export default String.raw`
 素芬：该紧的紧完了，剩下是缸的事。
 !wait 1.5
 !cam focus @tie_vat 10.5 2 nowait
-!move sufen @tie_sit walk nowait
+!move zhouyi @tie_dip walk nowait
+!move sufen @tie_sit walk
 !move zhouyi @tie_dip walk
 !call vat_sit
 !call hand zhouyi white 1.4

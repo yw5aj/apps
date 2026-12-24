@@ -202,7 +202,7 @@ function jiamaGoods() {
 /** 大鹏勾出一张小板凳：先走到凳子边再开戏 */
 /** 大鹏拿脚把摊子底下的小板凳推过来 */
 export function pushStool(g, snap) {
-  const o = T.live.stool; if (!o) return; T.live.stool = null; const y0 = o.position.y, x0 = o.position.x, z0 = o.position.z, set = k => o.position.set(x0 + (21 - x0) * k, y0, z0 + (.55 - z0) * k); if (snap || g.opts.fast) return set(1)
+  const o = T.live.stool; if (!o) return; T.live.stool = null; const y0 = o.position.y, x0 = o.position.x, z0 = o.position.z, set = k => o.position.set(x0 + (21 - x0) * k, y0, z0 + (.66 - z0) * k); if (snap || g.opts.fast) return set(1)
   g.audio.sfx('step_stone', { vol: .5, rate: .8 }); let t = 0; const off = g.eng.onUpdate(dt => { t = Math.min(1, t + dt / .75); set(1 - (1 - t) ** 3); if (t >= 1) off() }); return g.wait(.9)
 }
 function sitThen(scene) { return async g => { pushStool(g, true); await g.stage.move('zhouyi', ['@dapeng_stool', 'walk']); await g.startScene(scene) } }

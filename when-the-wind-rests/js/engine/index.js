@@ -231,9 +231,10 @@ class Engine extends Emitter {
   }
   /** 黑场里把整张图不剔除地画一遍：镜头外的东西也把着色器、网格、影子版本备齐，走过去时不用现编（手机上每编一个能卡一两百毫秒） */
   _dryRun() {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(.01, .01, .01), this._warm ||= new THREE.MeshStandardMaterial({ shadowSide: THREE.DoubleSide })); w.castShadow = w.receiveShadow = true; w.layers.enableAll(); this.scene.add(w)   // 有的小件是进图以后才摆上的，素面网格的影子版本也先编好
     const L = [], H = []; this.scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; L.push(o) } }); this.mapRoot?.traverse(o => { if (!o.visible && !o.userData.proxyOf) { o.visible = true; H.push(o) } })   // 先藏着、演到才露面的也算
     const occ = this._occ || [], swap = on => { for (const o of occ) if (o.a >= 1) for (const q of o.mats || []) q.m.material = on ? q.cl : q.org }   // 挡住主角时会换成半透明的那套材质，也先编好
-    try { this._fresh = Math.max(1, this._fresh); this.render(); if (occ.length) { occ.forEach(o => this._occMats(o)); swap(true); this._fresh = 1; this.render() } } catch (e) { console.warn('[engine] 预画', e) } finally { swap(false); for (const o of L) o.frustumCulled = true; for (const o of H) o.visible = false; this._fresh = 3 }
+    try { this._fresh = Math.max(1, this._fresh); this.render(); if (occ.length) { occ.forEach(o => this._occMats(o)); swap(true); this._fresh = 1; this.render() } } catch (e) { console.warn('[engine] 预画', e) } finally { swap(false); w.removeFromParent(); w.geometry.dispose(); for (const o of L) o.frustumCulled = true; for (const o of H) o.visible = false; this._fresh = 3 }
   }
   unloadMap() {
     this._tok = null; this._built = false; if (!this.map && !this.mapRoot) return

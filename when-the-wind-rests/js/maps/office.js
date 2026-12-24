@@ -62,21 +62,22 @@ export default {
       if (k === 'k' && K) { K.lookAt(p); K.char.face(g._kf || 'deadpan') } if (k === 'me' || k === 'slow') p.face(k === 'me' ? .7 : .9); shot(g, ...T)
     },
     rv_k(g, f) { const K = M.eng.npcs.get('老K'); g._kf = f; K?.char.face(f) },
-    rv_lin(g) { const a = hold(g, 'xiaolin'), p = hold(g, 'zhouyi'); a.char.face('tired'); a.setIdle('idle'); a.play('idle', { loop: true }); a.teleport(1.2, -3.95, -1.5); p.char.face('normal'); return Promise.race([a.moveTo(.1, -3.88, { direct: true, speed: 1.7 }), stagecraft(g).wait(1.2)]).then(() => { a.stop(); a.face(-1.1) }) },
+    rv_lin(g) { const a = hold(g, 'xiaolin'), p = hold(g, 'zhouyi'); handOff(g, 'xiaolin'); a.char.face('smile'); a.setIdle('idle'); a.play('idle', { loop: true }); if (Math.abs(a.x - 1.45) > .6) a.teleport(1.2, -3.95, -1.5); p.char.face('normal'); shot(g, { x: -.45, y: .5, z: -3.45 }, 2.5, 4.6, 20, .01); return Promise.race([a.moveTo(.1, -3.88, { direct: true, speed: 2 }), stagecraft(g).wait(1.6)]).then(() => { a.stop(); a.face(-1.1) }) },
     rv_stool(g) { const p = hold(g, 'zhouyi'), a = hold(g, 'xiaolin'); p.unhold(); hand(g, 'zhouyi'); p.lookAt(a); const o = stool(M.ctx.kit); if (o) { o.scale.setScalar(.8); p.char.attach?.('handR', o); M.st = o; stagecraft(g).wait(9).then(() => o.removeFromParent()) } a.char.face('surprised'); g.audio.sfx('wood', { vol: .5 }) },
     /** 回到工位：人站在桌子里侧，脸朝我们 */
     back_place: g => { const p = g.eng.player; p.teleport(SEAT.x, -3.72, 's'); shot(g, { x: -.9, y: .45, z: -3.1 }, 2.6, 4.8, 22, .01); shot(g, { x: -.9, y: .5, z: -3.2 }, 2.1, 4.2, 21, 6) },
     back_lin: g => { const p = hold(g, 'zhouyi'), a = hold(g, 'xiaolin'); shot(g, { x: -.5, y: .5, z: -3.5 }, 2.5, 4.6, 20, 1.8); a.char.face('surprised'); return Promise.race([a.moveTo(.08, -3.95, { speed: 2.4 }), stagecraft(g).wait(1.6)]).then(() => { a.stop(); a.teleport(.08, -3.85, -1.2); p.lookAt(a) }) },
     back_sleeve: g => { const p = g.eng.player; p.play('rub_wrist', {}); p.char.face('smile') },
-    back_plant: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; a.char.face('normal'); a.moveTo(2.05, -4.35, { speed: 2.4 }).then(() => { a.face(2.35); hand(g, 'xiaolin', 'pot', 60, 'keep'); a.play('give', { loop: true, speed: .012 }); a.char.t = .75 }); g.audio.sfx('pour', { vol: .35 }); shot(g, { x: 1.95, y: .55, z: -4.45 }, 2.3, 4.3, 20, 1.8); p.moveTo(.75, -4.35, { speed: 1.6 }).then(() => p.lookAt(a)); return stagecraft(g).wait(1.2) },
-    back_know: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; handOff(g, 'xiaolin'); a.play('idle', { loop: true }); a.lookAt(p); a.char.face('smile'); p.char.face('surprised'); shot(g, { x: 1.5, y: .5, z: -4.4 }, 2.5, 4.5, 20, 1.6) },
+    /** 晚上：小林在那头浇绿萝，周逸还坐在自己位子上，听见水声转过头 */
+    back_plant: g => { const a = hold(g, 'xiaolin'), p = hold(g, 'zhouyi'); a.visible = a.obj.visible = true; a.char.face('normal'); a.teleport(1.45, -4.7, 1.75); hand(g, 'xiaolin', 'pot', 60, 'keep'); a.play('give', { loop: true, speed: .012 }); a.char.t = .75; p.char.face('normal'); g.audio.sfx('pour', { vol: .35 }); shot(g, { x: 1.62, y: .55, z: -4.6 }, 2, 4, 18, .01) },
+    back_ask: g => { const p = g.eng.player; p.char.face('normal'); shot(g, { x: SEAT.x, y: .55, z: SEAT.z }, 2.2, 4.3, 20, .01); p.lookAt?.(g.eng.npcs.get('xiaolin')) },
+    back_know: g => { const a = hold(g, 'xiaolin'), p = g.eng.player; handOff(g, 'xiaolin'); a.play('idle', { loop: true }); a.lookAt(p); a.char.face('smile'); shot(g, { x: 1.55, y: .55, z: -4.6 }, 1.9, 3.8, 18, .01) },
     back_window: g => { shot(g, { x: -1.6, y: .7, z: -5 }, 3, 5.2, 16, 1.5) },
     back_free: g => { const a = hold(g, 'xiaolin'); a.char.face('normal'); a.unhold?.(); g.eng.player.unhold?.(); g.eng.cam.release(1.4) },
     async wipe_board(g) { // 玩家自己擦
       const T = stagecraft(g), p = g.eng.player; if (!T.fast) { await Promise.race([p.moveTo(-4.35, .3, { direct: true, speed: 1.8 }), T.wait(1.2)]); p.stop(); p.face('n'); shot(g, { x: -4.5, y: .8, z: -.5 }, 2.4, 4.4, 15, 1.1); g.audio.sfx('pour', { vol: .3 }); await T.wait(1) } await (await import('../ui/mini/wipe.js')).default(g, { draw: M.wbDraw }); M.wiped = 1; M.wipe?.(); setFlag('c5_wiped', 1)
     },
     wipe_after: g => { const p = g.eng.player; p.face(.5); p.play('rub_wrist', {}); p.char.face('smile'); shot(g, { x: -4.45, y: .62, z: -.2 }, 2.6, 4.6, 18, 2) },
-    wipe_phone: g => { const p = g.eng.player; p.face(.45); p.char.face('normal'); p.play('phone', { loop: true }) },
     crossroad_green: g => { M.cross.n = 0; M.cross.go(); g.audio.sfx('ebike_start') },
     crossroad_close: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .9); use('office') },
     review_on: () => { use('meet') }, review_off: () => { M.day = 0; use('office'); seatPlayer() },
@@ -118,7 +119,7 @@ function script() {
   }
   if (M.spawn === 'day') cue(g, [
     [/他点开一条语音/, () => { M.cross.rate = 1 }], [/从头听到了尾/, () => { M.cross.rate = 26; M.cross.floor = 3 }], [/三，二，一/, () => { M.cross.floor = 0; M.cross.rate = 2.4 }],
-    [/小林端着水壶/, () => { const a = eng.npcs.get('xiaolin'); a.setIdle('give') }], [/倒在纸巾上/, () => { M.wiped = 1; M.wipe?.() }],
+    [/倒在纸巾上/, () => { M.wiped = 1; M.wipe?.() }],
     [/^你坐。我站惯了/, () => { }], [/轮流坐/, () => { const a = eng.npcs.get('xiaolin'), p = eng.player; a.hold = false; a.setIdle('idle'); a.moveTo(1.35, 1.0, { direct: true }).then(() => a.face('n')); setTimeout(() => { p.moveTo(.5, 1.05, { seat: { x: .5, z: 1.05, face: 'n', half: .3 } }).then(() => { p.face('n'); p.play('sit', { loop: true, seat: .25 }) }) }, 900) }],
   ])
   if (M.spawn === 'rain') cue(g, [[/楼下有你的信/, () => { spinChair(); eng.player.teleport(9.4, -4.9, 'e'); eng.cam.focus({ x: SEAT.x, y: .4, z: SEAT.z }, { dist: 8.6, time: .01 }) }]])

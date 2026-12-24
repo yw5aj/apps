@@ -93,9 +93,10 @@ function drumOn(game) {
 function drumOff(game) { drum?.parent?.remove(drum); drum = null; game.eng.player.unhold() }
 /** 有人从阿云身上走了过去；走出几步，回头愣了一下 */
 async function passThrough(game) {
+  const pl = game.eng.player
   const y = game.stage.find('ayun'); if (!y || game.opts.fast) return
-  const a = game.eng.addNpc({ id: 'passer', char: 'tourist2', opts: { palette: 1 }, x: y.x + .9, z: y.z + 2.6, face: 'n', talk: false, solid: false }); a.thru = true; y.on = false; a.char?.setOpacity?.(0); a.char?.setOpacity?.(1, .5)
-  ;(async () => { await a.moveTo(y.x, y.z, { direct: true, speed: 1.7 }); await a.moveTo(y.x + .8, y.z - 1.0, { direct: true, speed: 1.7 }); a.thru = false; a.lookAt(y); await tween(.4, null); game.stage.emote('passer', '?'); await tween(2.6, null); await a.moveTo(y.x + 6, y.z - .6, { direct: true, speed: 2 }); a.remove() })()
+  const sd = pl.x > y.x ? -1 : 1, a = game.eng.addNpc({ id: 'passer', char: 'tourist2', opts: { palette: 1 }, x: y.x + sd * 1.3, z: y.z + 2.6, face: 'n', talk: false, solid: false }); a.thru = true; y.on = false; a.char?.setOpacity?.(0); a.char?.setOpacity?.(1, .5)
+  ;(async () => { await a.moveTo(y.x, y.z, { direct: true, speed: 1.7 }); await a.moveTo(y.x - sd * .45, y.z - .95, { direct: true, speed: 1.7 }); a.thru = false; a.lookAt(y); await tween(.4, null); game.stage.emote('passer', '?'); await tween(2.6, null); await a.moveTo(y.x - sd * 6, y.z - 1.0, { direct: true, speed: 2 }); a.remove() })()
   await tween(.9, null)
 }
 export const calls = { ...handCalls, pass_through: passThrough, market_sold: () => { live.sold?.() }, akun_demo: akunDemo, drum_on: drumOn, drum_off: drumOff, burn_jiama: burn, sound_returns: soundReturns, tiny_people: tinyPeople, tiny_people_end: tinyEnd, ayun_fade2: g => fadeAyun(g, .45) }

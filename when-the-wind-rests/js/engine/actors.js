@@ -73,6 +73,27 @@ export function offSeat(nav, s, to) {
 }
 
 const SPH = new THREE.Sphere(), V = new THREE.Vector3(), D3 = new THREE.Vector3()
+/** 从一批网格里挑出离某点 r 米以内的三角面，按正反面分别拼成小网格（世界坐标） */
+const nearTris = (L, x, y, z, r) => {
+  const out = new Map(), inv = new THREE.Matrix4(), mw = new THREE.Matrix4(), c = new THREE.Vector3(), v = new THREE.Vector3()
+  const one = (g, m, side) => {
+    const pos = g.attributes.position, ix = g.index?.array, raw = !pos.isInterleavedBufferAttribute && !pos.normalized && pos.itemSize === 3 ? pos.array : null
+    c.set(x, y, z).applyMatrix4(inv.copy(m).invert()); const e = m.elements, k = r / Math.max(1e-6, Math.min(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])))
+    const lo = [c.x - k, c.y - k, c.z - k], hi = [c.x + k, c.y + k, c.z + k], at = raw ? (i, a) => raw[i * 3 + a] : (i, a) => a ? a > 1 ? pos.getZ(i) : pos.getY(i) : pos.getX(i), flip = m.determinant() < 0
+    const s = Math.max(0, g.drawRange.start), n = Math.min(ix ? ix.length : pos.count, g.drawRange.start + g.drawRange.count); let A = out.get(side); if (!A) out.set(side, A = [])
+    for (let i = s; i + 2 < n; i += 3) {
+      const a = ix ? ix[i] : i, b = ix ? ix[i + 1] : i + 1, d = ix ? ix[i + 2] : i + 2; let hit = true
+      for (let q = 0; q < 3; q++) { const p1 = at(a, q), p2 = at(b, q), p3 = at(d, q); if ((p1 < lo[q] && p2 < lo[q] && p3 < lo[q]) || (p1 > hi[q] && p2 > hi[q] && p3 > hi[q])) { hit = false; break } }
+      if (hit) for (const j of flip ? [a, d, b] : [a, b, d]) { v.set(at(j, 0), at(j, 1), at(j, 2)).applyMatrix4(m); A.push(v.x, v.y, v.z) }
+    }
+  }
+  for (const m of L) {
+    const g = m.geometry, side = [].concat(m.material)[0].side
+    if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, mw); mw.premultiply(m.matrixWorld); SPH.copy(g.boundingSphere).applyMatrix4(mw); if (Math.hypot(SPH.center.x - x, SPH.center.y - y, SPH.center.z - z) < SPH.radius + r) one(g, mw, side) }
+    else one(g, m.matrixWorld, side)
+  }
+  return [...out].filter(([, a]) => a.length).map(([side, a]) => new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3)), new THREE.MeshBasicMaterial({ side })))
+}
 export class Actor {
   constructor(eng, char, o = {}) {
     this.eng = eng; this.id = o.id; this.obj = new THREE.Group(); this.obj.name = 'actor:' + (o.id || '')
@@ -150,7 +171,8 @@ export class Actor {
     const R = this._rc ??= new THREE.Raycaster(), fx = Math.sin(this.want), fz = Math.cos(this.want), L = []; R.layers.enableAll(); let f = 0
     this.eng.scene.traverseVisible(m => { if (!m.isMesh || m.isSkinnedMesh || !m.geometry.attributes.position || m.geometry.isInstancedBufferGeometry) return; const q = [].concat(m.material)[0]; if (q.transparent || q.isShaderMaterial) return
       const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (m.isInstancedMesh) { L.push(m); return } SPH.copy(g.boundingSphere).applyMatrix4(m.matrixWorld); if (SPH.center.distanceTo(this.obj.position) < SPH.radius + .8) L.push(m) })
-    const cast = (x, h, z, dx, dy, dz, far) => { R.set(V.set(x, y + h, z), D3.set(dx, dy, dz)); R.far = far; return R.intersectObjects(L, false) }, seat = o.seat ?? .4
+    const N = nearTris(L, this.x, y + .35, this.z, .95)   // 先把身边那几片三角挑出来，后面十来条射线只打这一小撮（原来每条都要把整条街过一遍，人一坐下就顿一下）
+    const cast = (x, h, z, dx, dy, dz, far) => { R.set(V.set(x, y + h, z), D3.set(dx, dy, dz)); R.far = far; return R.intersectObjects(N, false) }, seat = o.seat ?? .4
     for (let h = .1; h < seat + .13; h += h > .3 ? .035 : .1) for (const q of cast(this.x + fx * .62, h, this.z + fz * .62, -fx, 0, -fz, .6)) { const e = .62 - q.distance; if (e > .5) continue; f = Math.max(f, e); break }
     if (f > .02) c.seatFwd = Math.min(.36, Math.max(0, f - .145 * (c.scale || 1)))
     // 座面真正的高度（道具有高有矮），差得不多就按真的来
