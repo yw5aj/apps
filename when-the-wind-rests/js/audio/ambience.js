@@ -94,6 +94,7 @@ export const BEDS = {
 /** loops: [底噪, dB]；wind: 风的基础量（再乘 setWind）；ev: [音效, 最短间隔, 最长, dB] */
 export const AMB = {
   town: { loops: [['crowd', -27]], wind: 0.14, ev: [['bell_wind', 14, 34, -14], ['bird', 6, 16, -5], ['bell_bike', 20, 50, -12], ['crowd_laugh', 22, 55, -14]] },
+  feast: { loops: [['insects', -40], ['crowd', -31]], wind: 0.05, ev: [['fry', 3, 9, -10], ['crowd_laugh', 5, 15, -10], ['cup', 4, 11, -14]] },
   town_night: { loops: [['insects', -37], ['crowd', -37]], wind: 0.12, ev: [['bell_wind', 18, 44, -15], ['cat_meow', 40, 90, -17]] },
   erhai: { loops: [['waves', -23]], wind: 0.25, ev: [['bird', 9, 26, -9]] },
   wind: { loops: [], wind: 0.7, ev: [] },

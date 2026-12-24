@@ -1,5 +1,6 @@
 /* 《等风停》UI 基础：色板、字体、纸、层级。边框纹理由 js/ui/textures.js 生成 */
 @font-face { font-family: WenKai; src: url(../fonts/wenkai.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: MaShan; src: url(../fonts/mashan-stone.woff2) format('woff2'); font-display: block; }
 @font-face { font-family: WenKai; src: url(../fonts/wenkai-bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
 :root {
   --indigo: #1f3a5f; --red: #c8402f; --gold: #e0a83a; --cream: #f3ecdc; --ink: #1c1a1a; --moss: #5d7a52;
@@ -47,6 +48,7 @@ textarea, .selectable { -webkit-user-select: text; user-select: text }
 .kbd .nav:focus { outline: 3px solid var(--gold); outline-offset: 2px }
 .kbd .btn.nav:focus::before { content: ''; position: absolute; left: -26px; top: 50%; width: 17px; height: 17px; margin-top: -9px; background: var(--red); border-radius: 50% 50% 50% 8%; transform: rotate(135deg) }
 
+.cutstill { inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; transition: transform 9s linear }
 .fade { inset: 0; background: #0d0b0a; opacity: 0; pointer-events: none; z-index: 5 }
 .dim { position: absolute; inset: 0; background: rgba(16, 11, 7, .6); pointer-events: auto }
 

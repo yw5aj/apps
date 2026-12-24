@@ -52,6 +52,7 @@ export default String.raw`
 !move zhouyi @dp_stand walk
 !turn zhouyi dapeng
 !turn dapeng zhouyi
+!cam focus @dp_cam 8.2 2.2 nowait
 > 大鹏的炉子冒着烟。没有风，烟全在他自己脸上。
 大鹏：哥！咳咳。回来了。
 大鹏：小满跟你说了吧。
@@ -63,6 +64,7 @@ export default String.raw`
 大鹏：左边。这条。阴天提前半天就知道，比手机准。
 大鹏：这两天没风，它也不知道该咋办，一会儿酸一会儿不酸的。
 !wait 1
+!call dp_stool
 > 大鹏从摊子底下勾出一张小板凳，拿脚推过来。
 大鹏：坐。站着我看着累。
 !move zhouyi @dapeng_stool walk direct
@@ -210,7 +212,7 @@ export default String.raw`
 !wait 2
 !move zhouyi @fix4 walk direct
 !anim zhouyi sitGround loop
-> 油纸上的字越来越多。两个人趴在地上，头顶着头。
+> 油纸上的字越来越多。两个人越挪越近，谁也没发现。
 !wait 2
 小满：你别以为画张图就完了。
 周逸：没完。
@@ -279,6 +281,7 @@ export default String.raw`
 !tod night 0
 !amb still
 !music none
+!fade out 0.6
 !call roof_on
 !fade in 1
 > 慢递铺屋顶。瓦还留着一点白天的热。大鹏也上来了，抱着一袋瓜子。三个人坐成一排，谁也没提困。
@@ -299,8 +302,9 @@ export default String.raw`
 !wait 1.5
 小满：我扣了。我就是后来又偷偷补给他了。
 !wait 2
+!call roof_shells
 > 周逸把瓜子壳一颗一颗排在瓦缝里，排得很直。排到第十几颗，他停下来，把它们拨乱了。
-!wait 2
+!wait 5
 大鹏：哥，你们那个楼，十九楼，晚上是不是一直亮着？
 周逸：嗯。
 大鹏：我们收工以后，在棚子底下喝酒，抬头就看见。老陈说，那肯定是在开发怎么给我们涨工资。
@@ -311,6 +315,7 @@ export default String.raw`
 周逸：我知道。
 周逸：我要是早下来一趟就好了。就几条街。
 !wait 2.5
+!call roof_pour
 > 没有人接话。大鹏把瓜子往他那边倒了一把。
 !wait 2
 !fade out 1.5

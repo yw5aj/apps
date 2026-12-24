@@ -5,7 +5,7 @@ import { THREE, lump, G } from './_lake.js'
 import { Clay } from '../kit/index.js'
 import { DISHES } from './_dishes.js'
 
-const LIFT = new THREE.Vector3()
+const LIFT = new THREE.Vector3(), LEVEL_ = { dish: [0, .06, .09], bowl: [0, .045, .05], cup: [0, .03, .03] }   // 要端平的
 const THINGS = {
   rushan: () => lump([[G.cyl(.007, .007, .26, 6), '#b98a52', { p: [0, .02, 0] }], [G.cyl(.036, .03, .15, 9), '#f3dfae', { p: [0, .13, 0] }], [G.cyl(.024, .024, .158, 8), '#c0455a', { p: [0, .13, 0] }], [G.box(.075, .02, .05), '#d9a45a', { p: [0, .17, 0] }]]),
   erkuai: () => lump([[G.cyl(.062, .062, .02, 14), '#f2e6cc', { r: [1.2, 0, 0] }], [G.cyl(.045, .045, .024, 12), '#9a4a24', { r: [1.2, 0, 0] }]]),
@@ -36,7 +36,7 @@ export function hand(g, who, what = 'none', sec = 2.1, anim = 'give') {
   if (o) { o.position.set(0, -.02, .05); c.attach?.(c.mirrorArms?.has('give') ? 'handL' : 'handR', o) }
   let t = +sec, off = null
   const done = c._handOff = () => { if (!off) return; off(); off = null; c._handOff = null; o?.removeFromParent(); if (o?.geometry) { o.geometry.dispose(); o.material.dispose() } else o?.traverse(m => m.geometry?.dispose()); if (had && c.props === P) P.letter = 0 }
-  off = g.eng.onUpdate(dt => { if ((t -= dt) <= 0) return done(); if (what === 'dish' && o?.parent) { o.parent.getWorldQuaternion(o.quaternion).invert(); o.position.set(0, 0, 0).add(LIFT.set(0, .06, .09).applyQuaternion(o.quaternion)) } })   // 盘子要端平
+  off = g.eng.onUpdate(dt => { if ((t -= dt) <= 0) return done(); if (LEVEL_[what] && o?.parent) { o.parent.getWorldQuaternion(o.quaternion).invert(); o.position.set(0, 0, 0).add(LIFT.set(...LEVEL_[what]).applyQuaternion(o.quaternion)) } })   // 盘子要端平
   if (anim !== 'keep') g.stage.anim(g.charId(who), anim)
 }
 /** !call hand_off 角色：马上收走 */

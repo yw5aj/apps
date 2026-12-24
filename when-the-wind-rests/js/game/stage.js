@@ -27,7 +27,7 @@ export function createStage(game) {
   const take = a => { if (eng().followers?.list?.includes(a)) { a.free = true; touched.add(a) } return a }
 
   /** 镜头里、画面没黑时有人看得见他 */
-  const seen = a => { if (game.ui.isBlack() || a.visible === false || !a.obj?.parent) return false; const y = a.obj.position.y; return [.2, .9].some(k => { const q = eng().project({ x: a.x, y: y + k * 1.5, z: a.z }); return q.visible && q.x > -10 && q.x < eng().w + 10 && q.y > -10 && q.y < eng().h + 10 }) }
+  const seen = a => { if (game.ui.isBlack() || a.visible === false || !a.obj?.parent) return false; const y = a.obj.position.y; return [.2, .9].some(k => { const q = eng().project({ x: a.x, y: y + k * 1.5, z: a.z }); return q.visible && q.x > -60 && q.x < eng().w + 60 && q.y > -60 && q.y < eng().h + 60 }) }
   const opOf = a => a._op0 ?? a.char?.opacity ?? 1
   const fadeIn = (a, sec = .4) => { const to = opOf(a); a._op0 = to; a.char?.setOpacity?.(0); a.char?.setOpacity?.(to, sec); setTimeout(() => { a._op0 = undefined; a.char?.setOpacity?.(to) }, sec * 1000 + 120) }
   /** 不得不换位置：看得见就先淡掉，到了再淡回来，不当着人闪过去 */
@@ -44,6 +44,7 @@ export function createStage(game) {
       const a = find(id); if (!a) return console.warn('[stage] 走不了，没这个人', id)
       const [p, rest] = where(args); if (!p) return
       take(a)
+      if (rest.includes('tp') && !game.skipping() && seen(a)) return ghost(a, p)          // 换位置又正被看着：淡掉再淡回来
       if (rest.includes('tp') || game.skipping()) { a.teleport(p.x, p.z, p.face); return }
       const seat = rest.includes('direct') ? null : eng().seatNear?.(p.x, p.z)   // 目的地是椅子：绕到正面再坐
       const go = a.moveTo(p.x, p.z, { run: rest.includes('run'), direct: rest.includes('direct'), seat, speed: rest.includes('slow') ? 1.25 : undefined }).then(() => { if (p.face !== undefined) a.face(p.face) })

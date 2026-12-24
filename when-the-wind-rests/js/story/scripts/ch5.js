@@ -210,8 +210,10 @@ export default String.raw`
 !music none
 !wind 0 0 0 2
 !hush on
+!fade out 0.6
 !call sit_place
-!wait 2
+!fade in 1.2
+!wait 1.5
 > 三个人都坐着。周逸，小满，阿奶。谁也没有看上面。
 !wait 3
 > 很久。
@@ -689,25 +691,21 @@ export default String.raw`
 !anim zhouyi sit loop
 !wait 1
 !call sit_afternoon
-!wait 3
+!wait 1.8
 > 他想起今天下午有个会。想了一下，忘了是什么会。
-!wait 4
+!wait 2
 > 太阳从左边走到右边。
 !wait 4
 > 吃了两个粑粑。一个甜的，一个咸的。
-!wait 4
 !tod golden 6
-!wait 3
+!wait 1.8
 !anim zhouyi phone
 !ticket 退票　已提交（退款 37 元）
-!wait 2
 !goto ch5_week
 
 @scene ch5_week
-!music theme_walk
-!fade out 0.6
+!music theme_walk 2
 !call week_montage
-!fade in 1
 > 礼拜五。帮卖菜的嬢嬢搬菜。钱盒子还是放在左边。
 !wait 1.5
 > 礼拜六。段三爷说，石骡子挪地方了，往里头挪了一尺多。
@@ -728,18 +726,21 @@ export default String.raw`
 > 礼拜二，睡过了头。
 !wait 1.5
 > 礼拜三，下了一场小雨。古城里没有人收衣服。
-!wait 2
-!fade out 0.6
+!sfx fry
+!amb feast
+!sfx crowd_laugh
+!wait 1
+!cut
 !set c5_week 1
 !goto ch5_feast
 
 @scene ch5_feast
+!music feast
 !map shop feast
 !tod night 0
-!music feast
-!amb crickets
+!amb feast
 !call fe_place
-!fade in 1.5
+!fade in 0.5
 > 走的前一天晚上。慢递铺的小院摆了两张桌子拼起来，还是不够坐。
 !call fe_shot sufen
 !wait 1.2
@@ -832,9 +833,11 @@ export default String.raw`
 !sfx guitar_start
 !call fe_shot wide 5
 > 这一回，没有人点歌。
-!wait 2.2
-!weather none 0 2
-!fade out 0.8
+!wait 1.6
+!cut
+!weather none 0 0
+!music oldtown_soft 2.5
+!amb morning
 !set c5_feast 1
 !save
 !map oldtown leave
@@ -848,7 +851,7 @@ export default String.raw`
 !show anai @nanmen3
 !show xiaoman @trike
 !call lv_place
-!fade in 1.5
+!fade in 0.5
 > 南门。风火轮停在路边，"轮"字的漆补上了，补得有点歪。
 !call lv_shot all 1.6
 !wait 1.2
@@ -889,7 +892,8 @@ export default String.raw`
 > 她转身就走，走得很快，一次都没有回头。走到巷口，拿袖子擦了一下脸。
 !call lv_gone
 !hide anai
-!wait 1.5
+!music ride_soft 2.5
+!cut
 !goto ch5_ride
 
 @scene ch5_ride
@@ -897,7 +901,7 @@ export default String.raw`
 !tod dawn 0
 !wind 0.6 0 0.4 0
 !music ride_soft
-!fade in 1.2
+!fade in 0.5
 !call leave_roll
 > 风火轮沿着洱海走。车没有烫，小满还是停了一下。
 !wait 1.5
@@ -939,9 +943,10 @@ export default String.raw`
 !call leave_wide
 小满：烦死了。坐稳！
 !call leave_go
-!fade out 0.6
+!amb city
+!music shenzhen 2.5
+!cut
 !set c5_leave 1
-!ticket 礼拜四 11:20　大理 → 深圳（没有订返程）
 !goto ch5_shenzhen
 
 @scene ch5_shenzhen
@@ -949,9 +954,10 @@ export default String.raw`
 !tod noon 0
 !music shenzhen
 !amb city
-!fade in 2
 !call crossroad_open
-!title 深圳|礼拜五 上午
+!fade in 0.5
+!ticket 礼拜四 11:20　大理 → 深圳（没有订返程）
+!where 深圳　科苑路口　礼拜五 上午
 > 深南大道，科苑路口。周逸从地铁口多走了八百米，站在路边。
 > 红灯。七十八。
 > 等灯的骑手，黄的蓝的绿的，停了一排。有人在啃包子。
@@ -970,15 +976,15 @@ export default String.raw`
 > 哗的一下，都走了。
 !wait 1.5
 > 周逸：还没吃。妈，那只花的给谁了？
+!cut
 !call crossroad_close
-!wait 1
 !goto ch5_back
 
 @scene ch5_back
 !tod office 0
 !amb office_hum
 !call back_place
-!fade in 1
+!fade in 0.4
 > 十九楼。工位还是那个工位。显示器边上那层便利贴，最底下一张卷了边。
 > 周逸把别的都揭了，把那一张压平，留着。
 !wait 1.1
@@ -1031,12 +1037,12 @@ export default String.raw`
 > 群里安静了。
 小林：逸哥，你打错字了吧？
 周逸：没有。
-!fade out 0.6
+!cut
 !goto ch5_review
 
 @scene ch5_review
 !call review_on
-!fade in 1
+!fade in 0.3
 > 一月。第四次评审。
 !call rv_shot map
 > 投影上是一张油纸的照片，四十一个路口，画着甘蔗、交警、水坑。
@@ -1072,10 +1078,10 @@ export default String.raw`
 周逸：老K，你点的那单酸菜鱼，大前年九月，台风那天。后来没送到。
 老K：……什么酸菜鱼？
 周逸：我给你讲讲。
-!fade out 0.6
+!cut
 !call review_off
 !call rv_shot desk
-!fade in 1
+!fade in 0.3
 !call rv_shot desk2
 > 晚上七点零五分。
 !anim zhouyi typing
@@ -1094,7 +1100,7 @@ export default String.raw`
 > 备注：处理人态度尚可。
 !wait 1.1
 > 过了一分钟，底下又多出一行：灯还给他留着。
-!wait 1.5
+!wait 0.8
 !call rv_lin
 !call rv_shot lin
 小林：逸哥。
@@ -1110,9 +1116,11 @@ export default String.raw`
 !call rv_stool
 > 周逸从桌子底下抽出一个小马扎。
 周逸：楼下。走过去二十分钟。
-!fade out 0.6
+!music reunion_soft 3
+!amb waves
+!cut
 !call bay_walk
-!fade in 2
+!fade in 0.6
 > 深圳湾。海是黑的，有一点亮，一直在动。风是咸的。
 !wait 2.2
 !call bay_close
@@ -1152,12 +1160,14 @@ export default String.raw`
 > 周逸拿着明信片，在大堂站着。外面的人都在跑，都打着伞。
 !wait 1.5
 !call lobby_out
-!move zhouyi @door_out walk
+!move zhouyi @door_out walk direct
 > 他出去站了一站。
 !call rain_stand
-!wait 1
+!wait 0.6
 !stamp stamp_yu
-!fade out 1.2
+!music shop_night 2.5
+!amb crickets
+!cut
 !goto ch5_you
 
 @scene ch5_you
@@ -1166,7 +1176,7 @@ export default String.raw`
 !amb crickets
 !map shop future
 !call ep_you in
-!fade in 2
+!fade in 0.6
 > 慢递铺。灯亮着。阿奶在柜台后面，摆开一张信纸，一支笔。
 !wait 1.5
 !call ep_you look
@@ -1185,7 +1195,7 @@ export default String.raw`
 阿奶：到时候，人要来啊。
 !wait 2
 !cam pull 2 6
-!fade out 3
+!fade out 1.5
 !set c5_you 1
 !save
 !call to_title

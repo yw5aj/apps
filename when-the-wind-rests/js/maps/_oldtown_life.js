@@ -23,7 +23,7 @@ export function populate(ctx, { m, night, put, Y }) {
   const look = (id, x, z, r = 1.3, o = {}) => ctx.interact({ id, x, z, r, label: '看看', ...o })
 
   // ───── 南门广场 ─────
-  put(kit.rushanStall({}), ...SPOT.dapeng, .12); put(T.fridge(), 17.9, -2.2, .1); put(T.lowTable({ bowls: 2 }), 20.15, .85); put(kit.strawStool({}), 19.45, 1.1); put(T.stool3(), 21, .55)
+  put(kit.rushanStall({}), ...SPOT.dapeng, .12); put(T.fridge(), 17.9, -2.2, .1); put(T.lowTable({ bowls: 2 }), 20.15, .85); put(kit.strawStool({}), 19.45, 1.1); T.live.stool = null; if (S.ch === 4 && !F.c4_dapeng) { const o = T.live.stool = T.stool3(); ctx.add(o, 20.7, -1.12, 0, .92, { collide: false }) } else put(T.stool3(), 21, .55)
   if (m !== 'leave') { ctx.npc({ id: 'dapeng', char: 'dapeng', name: '大鹏', x: 21.25, z: -1.15, face: 's', talkR: 1.9 }); ctx.interact({ id: 'stall_dapeng', x: 19.6, z: -.7, r: 1.15, h: 1.3, label: '买点', name: '乳扇' }) }
   if (S.ch >= 2 && !night) look('side_junzi', 17.8, -1.5, 1, { name: '冰柜', turn: false })
   if (day) { ctx.npc({ id: 'npc_nanmen_dashu', char: 'villager4', name: '大叔', x: 28, z: -2.7, face: 'n', idle: 'think' }) }
@@ -200,4 +200,9 @@ function jiamaGoods() {
   return l.filter(([id]) => !S.jiama.owned[id]).slice(0, 8).map(([id, p]) => ['jiama:' + id, p])
 }
 /** 大鹏勾出一张小板凳：先走到凳子边再开戏 */
-function sitThen(scene) { return async g => { await g.stage.move('zhouyi', ['@dapeng_stool', 'walk']); await g.startScene(scene) } }
+/** 大鹏拿脚把摊子底下的小板凳推过来 */
+export function pushStool(g, snap) {
+  const o = T.live.stool; if (!o) return; T.live.stool = null; const y0 = o.position.y, x0 = o.position.x, z0 = o.position.z, set = k => o.position.set(x0 + (21 - x0) * k, y0, z0 + (.55 - z0) * k); if (snap || g.opts.fast) return set(1)
+  g.audio.sfx('step_stone', { vol: .5, rate: .8 }); let t = 0; const off = g.eng.onUpdate(dt => { t = Math.min(1, t + dt / .75); set(1 - (1 - t) ** 3); if (t >= 1) off() }); return g.wait(.9)
+}
+function sitThen(scene) { return async g => { pushStool(g, true); await g.stage.move('zhouyi', ['@dapeng_stool', 'walk']); await g.startScene(scene) } }

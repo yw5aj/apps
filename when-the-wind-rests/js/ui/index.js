@@ -33,12 +33,21 @@ export function createUI(root, opts = {}) {
 
   // ---------- 黑场 ----------
   const fader = h('div.fade'); root.append(fader)
+  let still = null
+  const thaw = s => { const e = still; if (!e) return; still = null; if (s > .02) { e.style.transition = `opacity ${s}s linear`; e.style.opacity = 0; setTimeout(() => e.remove(), s * 1000 + 60) } else e.remove() }
+  /** 直接切：把这一帧定住（极慢地推近），后头换地图、摆人，!fade in 时叠化过去。不黑场 */
+  ui.cut = () => {
+    const e = ui.game?.eng, c = e?.renderer?.domElement; if (opts.fast || !c || ui.isBlack()) return
+    try { e.render() } catch { return } const k = Math.min(1, 1100 / Math.max(c.width, c.height)), v = document.createElement('canvas'); v.width = c.width * k | 0; v.height = c.height * k | 0; v.getContext('2d').drawImage(c, 0, 0, v.width, v.height); v.className = 'cutstill'; root.insertBefore(v, fader); still = v; void v.offsetWidth; v.style.transform = 'scale(1.035)'
+  }
   ui.fade = (dir, s = .6) => {
     if (opts.fast) s = 0
+    if (still) { if (dir === 'in') { thaw(s); fader.style.transition = 'none'; fader.style.opacity = 0; return wait(s * 1000) } setTimeout(() => thaw(0), s * 1000) }
     fader.style.transition = `opacity ${s}s linear`; void fader.offsetWidth; fader.style.opacity = dir === 'out' ? 1 : 0
     return wait(s * 1000)
   }
-  ui.isBlack = () => fader.style.opacity === '1'
+  ui.isBlack = () => !!still || fader.style.opacity === '1'
+  ui.isStill = () => !!still
 
   // ---------- 飘条 ----------
   const toasts = h('div.toasts'); root.append(toasts)

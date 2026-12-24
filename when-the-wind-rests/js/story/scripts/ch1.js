@@ -243,10 +243,10 @@ export default String.raw`
 !tod noon 0
 !music shop
 !amb shop
-!fade in 1
 !show zhouyi @door
 !show mao_zhouer @door_in
 !cam focus @door_cam 12.5 0
+!fade in 1
 > 门槛上横着一只猫，睡得很宽。
 周逸：让一下。
 !wait 1.2
@@ -290,10 +290,10 @@ export default String.raw`
 !turn xiaoman @backdoor
 小满：阿奶！你的十年来了！
 !show anai @backdoor
-!move anai @shelf_in walk
+!move anai @shelf_in walk direct
 !anim anai wave
 > 一个老太太掀帘子出来，手上全是墨。她先去擦了擦架子最高处的一只小木匣，擦完才看他。
-!move anai @counter_in walk
+!move anai @counter_in walk direct
 !turn anai zhouyi
 !turn zhouyi anai
 !turn xiaoman zhouyi

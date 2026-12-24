@@ -7,7 +7,8 @@ import * as T from './_town_parts.js'
 import { tuneTod, tween, sfx, skits, pickup, pickRules, G } from './_ch3.js'
 import { cullFar } from './_oldtown_life.js'
 import { EP, setupEp } from './_ep.js'
-import { handCalls } from './_hand.js'
+import { handCalls, poseHand } from './_hand.js'
+import { Clay } from '../kit/index.js'
 
 const f = () => S.flags, has = id => S.party.some(p => p.id === id)
 const RX = -5.4, RZ = -1.2                                          // 铺子中心
@@ -159,7 +160,7 @@ const def = {
     bowls_off: () => { if (cur.soup) { cur.soup.visible = false; cur.bare.visible = true } },
     cat_yield: g => catYield(g), cat_lap: g => { const c = cur.cat, p = g.eng.player; c.yOff = .52; c.teleport(p.x + .16, p.z + .12, 1.2); c.play('sleep', { loop: true }) },
     box_down: () => { cur.box.position.set(-4.1, .985, -1.92); cur.box.scale.setScalar(1.15) }, box_open: g => { tween(1.6, k => { cur.box.userData.lid.rotation.x = -1.75 * k; }); g.eng.fx.burst('star', { x: -4.1, y: 1.2, z: -1.8 }, { n: 5, scale: .7 }) },
-    oilmap_down: g => { if (cur.oil) { cur.oil.visible = true; sfx('page'); return tween(.5, k => cur.oil.scale.set(.2 + .8 * k, 1, k)) } void g }, roof_on: roofOn, roof_off: roofOff,
+    oilmap_down: g => { if (cur.oil) { cur.oil.visible = true; sfx('page'); return tween(.5, k => cur.oil.scale.set(.2 + .8 * k, 1, k)) } void g }, roof_on: roofOn, roof_off: roofOff, roof_shells: g => { void roofShells(g) }, roof_pour: g => { void roofPour(g) },
   },
 }
 export default def
@@ -197,9 +198,36 @@ function roofOn(game) {
   for (const [id, x, a] of ROOF) { let n = game.stage.find(id); if (!n) n = e.addNpc({ id, char: id, x, z: -5.2, talk: false }); if (e.followers.list.includes(n)) n.free = true; n.visible = true; n.yOff = 3.66; n.teleport(x, -5.15, a); n.play('sitGround', { loop: true }); n.blob0 = n.blob; back.push(n) }
   // 剧本接下来的 !anim sit：座高改成 0，还是坐在瓦上
   for (const n of back) { const play = n.play.bind(n); n._play0 = play; n.play = (k, o) => play(k === 'sit' ? 'sitGround' : k, o) }
-  e.cam.focus({ x: -5.35, y: 2.95, z: -4.6 }, { dist: 12.5, time: .01, horizon: .3 }); e.setGrade({ saturation: 1 }, 0); const L = e.lights.addLamp({ x: -5.4, y: 5.2, z: -3.4, color: '#a8c0ff', intensity: .9, range: 9, halo: 0 }); back.off = L
+  e.cam.focus({ x: -5.35, y: 2.95, z: -4.6 }, { dist: 12.5, time: .01, horizon: .3 }); e.setGrade({ saturation: 1 }, 0); const L = e.lights.addLamp({ x: -5.4, y: 5.2, z: -3.4, color: '#a8c0ff', intensity: .9, range: 9, halo: 0 }); back.off = L; const an = game.stage.find('anai'); if (an) { back.an = [an, an.x, an.z, an.angle]; an.teleport(-6.05, -2.85, .1) } /* 底下那盏灯别挡着她的脸 */ const dp = back.find(n => n.id === 'dapeng'); if (dp) back.bag = seedBag(dp)
 }
-function roofOff(game) { if (!back) return; back.off?.(); for (const n of back) { delete n.play; n.yOff = 0; n.unhold(); if (n.id === 'dapeng') n.remove?.(); else n.teleport(-4.7, -.4, 'n') } back = null; game.eng.cam.release(.01) }
+let tileY = z => 3.66 - (z + 5.15) * .587
+/** 量一量瓦面实际多高（瓦缝是凹的） */
+function measureTiles(game, X) {
+  const r = new THREE.Raycaster(), D = new THREE.Vector3(0, -1, 0), O = new THREE.Vector3(), L = []; r.layers.enableAll(); r.camera = game.eng.camera; r.far = 3; game.eng.mapRoot.children.forEach(o => { if (o !== game.eng.actorRoot && o.visible) L.push(o) })
+  const Y = Array.from({ length: 16 }, (_, i) => { r.set(O.set(X, 5.2, -5.1 + i * .08), D); const h = r.intersectObjects(L, true).find(h => h.object.isMesh && !h.object.material.transparent); return h ? h.point.y : null }); tileY = z => { const i = Math.max(0, Math.min(15, Math.round((z + 5.1) / .08))); return (Y[i] ?? 3.66 - (z + 5.15) * .587) + .014 }
+}
+/** 大鹏怀里那袋瓜子 */
+function seedBag(n) {
+  const c = new Clay(6), R = c.rng; c.lathe([[0, 0], [.055, 0], [.066, .06], [.062, .12], [.070, .150], [.058, .146], [.05, .10], [0, .095]], 10, { c: '#c39a66', ro: .9 }); for (let i = 0; i < 22; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * .048; c.blob(.0065, .004, .011, { p: [Math.sin(a) * q, .108 + R() * .012, Math.cos(a) * q], r: [R.range(-.5, .5), R() * 6, 0], c: i % 4 ? '#2b2622' : '#e9e2d0', seg: 5, rings: 3 }) }
+  const o = c.build('seedBag'); n.char.attach?.('chest', o); o.position.set(.02, -.17, .17); return o
+}
+/** 瓜子壳一颗一颗排在瓦缝里，排得很直；第十几颗，停下来，拨乱 */
+async function roofShells(game) {
+  if (!back || game.opts.fast) return; const e = game.eng, p = e.player, X = -5.98, H = poseHand(p, 'L'); measureTiles(game, X); H.g = 40; H.wx = 20; e.cam.focus({ x: -6.02, y: 3.0, z: -4.62 }, { dist: 5.2, time: 1.6, pitch: 34, horizon: .2 })
+  const N = 13, geo = new THREE.SphereGeometry(.026, 7, 5).scale(.62, .34, 1.15), im = back.shells = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: .7, emissive: '#4a4436', emissiveIntensity: .5 }), N), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), E0 = new THREE.Euler(); im.frustumCulled = false; im.count = 0; e.scene.add(im)
+  const at = i => -4.86 + i * .052, put = (i, dx, dz, r, dy = 0) => { const z = at(i) + dz; im.setMatrixAt(i, M.compose(V.set(X + dx, tileY(z) + dy, z), Q.setFromEuler(E0.set(.53, r, 0)), S1)) }
+  p.char.look?.({ x: X, y: 3.5, z: -4.6 }); await tween(1.2, null); const tile = [.17, -.17, .20], mouth = [.02, .19, .17]
+  for (let i = 0; i < N; i++) { const f = i < 2 ? .34 : .19; await tween(f, k => { H.k = Math.max(H.k, k); H.p = mouth.map((m, j) => m + (tile[j] - m) * k) }); put(i, 0, 0, 0); im.count = i + 1; im.instanceMatrix.needsUpdate = true; if (i % 3 === 0) sfx('tick', { vol: .25 }); if (i < N - 1) await tween(f * .8, k => { H.p = tile.map((m, j) => m + (mouth[j] - m) * k) }) }
+  await tween(1.5, null); sfx('step_stone', { vol: .3, rate: 1.7 }); const D = Array.from({ length: N }, () => [(Math.random() - .5) * .26, (Math.random() - .3) * .16, (Math.random() - .5) * 3])
+  await tween(.5, k => { H.p = [.17 + .05 * Math.sin(k * 9), -.17, .20]; for (let i = 0; i < N; i++) put(i, D[i][0] * k, D[i][1] * k, D[i][2] * k, .05 * Math.sin(k * 3.14)); im.instanceMatrix.needsUpdate = true }); tween(.8, k => { H.k = 1 - k }); await tween(.9, null); if (back) e.cam.focus({ x: -5.35, y: 2.95, z: -4.6 }, { dist: 9.5, time: 1.8, horizon: .29 })
+}
+/** 大鹏把瓜子往他那边倒了一把 */
+async function roofPour(game) {
+  if (!back || game.opts.fast) return; const e = game.eng, d = game.stage.find('dapeng'); if (!d) return; e.cam.focus({ x: -5.35, y: 2.95, z: -4.6 }, { dist: 8.5, time: 1.6, horizon: .28 }); const H = poseHand(d, 'R'); H.g = 60; await tween(.9, k => { H.k = k; H.p = [.24, .02, .22] }); sfx('step_grass', { vol: .4 })
+  const N = 16, im = back.seeds = new THREE.InstancedMesh(new THREE.SphereGeometry(.017, 6, 4).scale(.6, .4, 1.1), new THREE.MeshStandardMaterial({ color: '#3a342e', roughness: .7 }), N), M = new THREE.Matrix4(); im.frustumCulled = false; e.scene.add(im); const B = Array.from({ length: N }, () => [-4.86 + (Math.random() - .5) * .16, -4.80 + (Math.random() - .5) * .16, Math.random() * 6])
+  await tween(.7, k => { B.forEach(([x, z, r], i) => im.setMatrixAt(i, M.makeRotationY(r).setPosition(x, tileY(z) + .32 * (1 - k * k), z))); im.instanceMatrix.needsUpdate = true }); tween(.9, k => { H.k = 1 - k })
+}
+function roofOff(game) { if (!back) return; back.off?.(); for (const o of [back.shells, back.seeds]) if (o) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); o.dispose() } back.bag?.removeFromParent(); if (back.an) back.an[0].teleport(...back.an.slice(1)); game.eng.player.char.look?.(null); for (const n of back) { delete n.play; n.yOff = 0; n.unhold(); if (n.id === 'dapeng') n.remove?.(); else n.teleport(-4.7, -.4, 'n') } back = null; game.eng.cam.release(.01) }
 
 // ───────── 修车那一晚 ─────────
 function fixSet(ctx, kit) {

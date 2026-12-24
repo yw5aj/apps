@@ -90,7 +90,8 @@
 .pp-blue { background: var(--tx-paper), linear-gradient(170deg, #dfe6e8, #c9d5da) } .pp-blue .bod { color: #22304a }
 .pp-kraft { background: var(--tx-paper2), linear-gradient(170deg, #d6ba8d, #c5a475) }
 .pp-stone { background: var(--tx-paper2), radial-gradient(ellipse at 30% 20%, #c3c9c3, #93a09f 70%, #7f8e90); clip-path: polygon(1% 3%, 14% 0, 33% 2%, 52% 0, 76% 2%, 97% 0, 100% 18%, 98.6% 39%, 100% 62%, 98.4% 83%, 100% 97%, 82% 100%, 60% 98.4%, 37% 100%, 16% 98.6%, 0 100%, 1.4% 74%, 0 51%, 1.6% 27%) }
-.pp-stone .bod { color: #26343a; font-weight: 700; letter-spacing: .06em }
+.pp-stone .bod { color: #1d2a30; font-family: MaShan, var(--font); font-weight: 400; font-size: clamp(20px, 5.95vw, 30px); line-height: 1.75; letter-spacing: .05em } .pp-stone .bod p { min-height: 1.1em }
+.pp-stone .bod span.fb { -webkit-mask: repeating-linear-gradient(var(--fa, 14deg), #000 0 2.6px, rgba(0, 0, 0, .30) 3.1px 3.7px, #000 4.4px 6.9px, rgba(0, 0, 0, .45) 7.3px 7.8px); mask: repeating-linear-gradient(var(--fa, 14deg), #000 0 2.6px, rgba(0, 0, 0, .30) 3.1px 3.7px, #000 4.4px 6.9px, rgba(0, 0, 0, .45) 7.3px 7.8px) }
 .lp .stain { position: absolute; right: 12px; bottom: 22px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, rgba(140, 90, 20, .2) 0 58%, rgba(120, 72, 14, .3) 64%, transparent 68%); pointer-events: none }
 
 /* ---- 回执 ---- */
@@ -106,6 +107,7 @@
 /* ---- 进地图时的地名戳 ---- */
 .place { left: calc(26px + var(--sl)); bottom: calc(30px + var(--sb)); z-index: 18; color: var(--cream); display: flex; align-items: center; gap: 14px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); animation: appear .5s .3s both }
 .place b { font-size: 1.9em; letter-spacing: .2em; line-height: 1.2; display: block } .place span { font-size: .84em; letter-spacing: .3em; opacity: .9 } .place.bye { opacity: 0; transition: opacity .8s }
+.where { position: absolute; left: calc(20px + var(--sl)); bottom: calc(27% + var(--sb)); z-index: 18; color: var(--cream); font-size: .95em; letter-spacing: .22em; pointer-events: none; text-shadow: 0 1px 4px rgba(0, 0, 0, .85); animation: wherein .8s both } .where.bye { opacity: 0; transition: opacity .8s } @keyframes wherein { from { opacity: 0 } }
 .place .postmark { animation: stampin .34s .5s both }
 
 @media (orientation: portrait) {

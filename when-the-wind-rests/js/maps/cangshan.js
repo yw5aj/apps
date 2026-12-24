@@ -140,7 +140,7 @@ const def = {
     /** 坐到草凳上（凳面 .34） */
     stool_sit: (g, id) => { const a = g.stage.find(id); if (!a) return; g.stage.anim(id, 'sit', true); a.play('sit', { loop: true, seat: .34 }) },
     /** 发呆那一排坐满：散在院子里的客人也过来坐下 */
-    fadai_row: g => { for (const [id, x] of [['g5', -4.4], ['g6', -1.1], ['g7', 4.4]]) { const a = g.eng.npcs.get(id); if (!a) continue; a.yOff = 0; a.setIdle('sitGround'); a.unhold(); a.teleport(FAD.x + x, FAD.z, 'n') } },
+    fadai_row: g => { for (const [id, x] of [['g5', -4.4], ['g6', -1.1], ['g7', 4.4]]) { const a = g.eng.npcs.get(id); if (!a) continue; a.yOff = 0; a.stop(); const to = { x: FAD.x + x, z: FAD.z, face: 'n' }, sit = () => { a.setIdle('sitGround'); a.unhold() }; if (g.opts.fast) { sit(); a.teleport(to.x, to.z, 'n') } else g.stage.ghost(a, to).then(sit) } },
     /** 陆一鸣和那封信：up 真的站起来（他平时的待机是坐摇椅）| take 接过来，翻两下 | hold 捏在手里不还 */
     lu_letter: (g, k) => {
       const a = g.stage.find('luyiming'); if (!a) return
@@ -159,7 +159,7 @@ const def = {
       C.forEach(([q, p], i) => { go(q, p, .5 + i * .55, 2.9) }); if (a) await Promise.race([go(a, P.terrace, 0, 2.9), tween(5.5)])
     },
     // 罗总一走，客人也散了；剩下的话只有他们三个听见
-    guests_out: g => { if (W) W.leaving = 1; ['luozong', 'crew1', 'crew2', 'g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人', '审计员', 'luyiming'].forEach((id, i) => { const a = g.eng.npcs.get(id); if (!a) return; if (g.opts.fast) { a.visible = false; return } a.unhold(); a.idle = 'idle'; setTimeout(() => a.moveTo(-9 - i * .3, -2.2, { direct: true, speed: 1.7 }).then(() => { a.visible = false }), i * 220) }) },
+    guests_out: g => { if (W) W.leaving = 1; ['luozong', 'crew1', 'crew2', 'g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人', '审计员', 'luyiming'].forEach((id, i) => { const a = g.eng.npcs.get(id); if (!a) return; if (g.opts.fast) { a.visible = false; return } a.unhold(); a.idle = 'idle'; setTimeout(async () => { const x = -9 - i * .3, z = -2.2 - (i % 3) * .4; await a.moveTo(x, z, { speed: 1.7 }) || await a.moveTo(x, z, { direct: true, speed: 1.7 }); a.visible = false }, i * 320) }) },
     /** 看看她，又看看周逸；退一步，朝周逸欠身 */
     luo_leave: g => {
       const a = g.stage.find('luozong'), x = g.stage.find('xiaoman'), p = g.eng.player; if (!a || g.opts.fast) return

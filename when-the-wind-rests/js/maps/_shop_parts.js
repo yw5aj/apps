@@ -4,7 +4,7 @@ import * as kit from '../kit/index.js'
 import { S } from '../state.js'
 import { bowlP } from './_town_parts.js'
 import { panel, text } from './_ch3.js'
-import { DISHES, setting } from './_dishes.js'
+import { DISHES, setting, mixian } from './_dishes.js'
 const { Clay, PAL, make } = kit, DYE = kit.DYE || { indigo: '#1f4f8a' }, wood = (c, w, h, d, p, col = '#8f5d38', o = {}) => c.box(w, h, d, { p, c: col, l: 'wood', uv: .7, bev: .015, ...o })
 
 /** 屋顶的剖面：后墙往北一面瓦坡 + 正脊；前墙只留半截矮墙和门槛，镜头才看得进去 */
@@ -60,7 +60,7 @@ export const mahjong = make('mahjong', (c) => {
 /** 小矮桌：砂罐、茶盅 */
 /** 茶桌上那把壶，单独一件：尾声里阿奶要拿它添茶、端着它进屋 */
 export const teaPot = make('teaPot', c => { c.lathe([[0, 0], [.08, .01], [.11, .07], [.07, .14], [.05, .17], [.055, .19], [0, .18]], 12, { p: [0, .52, 0], c: '#4a2f22', ro: .7 }) })
-export const teaLow = make('teaLow', (c, { cups = 3, soup = false, bare = false, pot = true } = {}) => { c.hit('circle', 0, 0, .52); c.cyl(.52, .52, .06, 18, { p: [0, .46, 0], c: '#a8754a', l: 'wood' }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; c.tube([[Math.sin(a) * .42, 0, Math.cos(a) * .42], [Math.sin(a) * .3, .46, Math.cos(a) * .3]], .03, 5, { c: '#7e4b30' }) } if (soup) for (let i = 0; i < 3; i++) bowlP(c, [[-.25, 0, .3][i], .52, [.05, -.24, .08][i]], '#d08a4a', 1.25); else if (!bare) { for (let i = 0; i < cups; i++) { const a = i * 2.1 - .8; c.lathe([[0, 0], [.022, 0], [.04, .045], [.036, .045], [0, .02]], 10, { p: [Math.sin(a) * .28, .52, Math.cos(a) * .28], c: '#6b3a26', ro: .4 }) } if (pot) c.lathe([[0, 0], [.08, .01], [.11, .07], [.07, .14], [.05, .17], [.055, .19], [0, .18]], 12, { p: [0, .52, 0], c: '#4a2f22', ro: .7 }) } })
+export const teaLow = make('teaLow', (c, { cups = 3, soup = false, bare = false, pot = true } = {}) => { c.hit('circle', 0, 0, .52); c.cyl(.52, .52, .06, 18, { p: [0, .46, 0], c: '#a8754a', l: 'wood' }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; c.tube([[Math.sin(a) * .42, 0, Math.cos(a) * .42], [Math.sin(a) * .3, .46, Math.cos(a) * .3]], .03, 5, { c: '#7e4b30' }) } if (soup) for (let i = 0; i < 3; i++) c.at([[-.25, 0, .3][i], .52, [.05, -.24, .08][i]], 1.25, () => mixian(c, c.rng, '#cf8a48')); else if (!bare) { for (let i = 0; i < cups; i++) { const a = i * 2.1 - .8; c.lathe([[0, 0], [.022, 0], [.04, .045], [.036, .045], [0, .02]], 10, { p: [Math.sin(a) * .28, .52, Math.cos(a) * .28], c: '#6b3a26', ro: .4 }) } if (pot) c.lathe([[0, 0], [.08, .01], [.11, .07], [.07, .14], [.05, .17], [.055, .19], [0, .18]], 12, { p: [0, .52, 0], c: '#4a2f22', ro: .7 }) } })
 /** 院宴的长桌：酸辣鱼、生皮、凉鸡、炒饵块、见手青，加乳扇、树花。菜在 _dishes.js */
 export const FEAST = { suanlayu: [-.95, .02], shengpi: [-.28, -.17], liangji: [.36, .17], erkuai: [.93, -.18], jianshouqing: [1.44, .13], rushan: [-1.50, -.12], shuhua: [-.30, .37], peanuts: [.42, -.34] }
 export const feastTable = make('feastTable', (c, { w = 3.8, d = 1.42 } = {}) => {

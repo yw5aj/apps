@@ -105,6 +105,8 @@ C('ch', (g, [n]) => { S.ch = num(n, S.ch) })
 C('wait', (g, [s]) => g.hold(num(s, 0.5)))                       // 点一下就跳过；长按快进也跳
 C('fade', (g, [dir, s]) => g.ui.fade(dir, g.skipping() ? 0.08 : num(s, 0.6)))
 C('title', (g, a, op) => { const [name, sub] = op.rest.split(/[|｜]/); if (/^(第.章|终章)/.test(name)) S.party.forEach(m => { m.hp = null }); /* 睡了一觉，心力回满 */ return g.ui.chapter(name.trim(), (sub || '').trim()) })
+C('cut', g => { if (!g.skipping()) g.ui.cut() })
+C('where', (g, a, op) => { g.ui.where(op.rest) })
 C('place', (g, a, op) => { const [n, s] = op.rest.split(/[|｜]/); g.ui.place(n.trim(), (s || '').trim()) })   // 不打断的地名戳
 /** 操作提示：按玩家手里的家伙换说法 */
 const TIPS = { move: ['按住屏幕拖一拖，往哪拖往哪走', '方向键，或者点地面，走一走'], jiama: ['「开路」贴在周逸身上了。换着贴：邮包里的「甲马」'], map: ['去过的地方不用再走：邮包里的「地图」，点一下就到'], duian: ['双廊在对岸：打开邮包里的「地图」，点双廊渔村'] }

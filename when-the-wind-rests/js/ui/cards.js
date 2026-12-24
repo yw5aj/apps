@@ -122,10 +122,15 @@ export function createCards(root, ui) {
       onTap = null; ui.snd('open'); env.classList.add('open'); hint.remove(); await wait(ui.opts.fast ? 0 : 430); env.remove()
     }
     const r = rng(hash(id)), bod = h('div.bod'), chars = []
+    const stone = L.paper === 'stone'; if (stone) await Promise.race([document.fonts?.load?.('28px MaShan', L.body).catch(() => {}), wait(1800)])
     for (const line of L.body.split('\n')) {
       const p = h('p')
       for (const ch of line) {                                  // 每个字轻微歪斜，像手写
         const s = h('span', { style: { transform: `translateY(${((r() - .5) * 1.8).toFixed(2)}px) rotate(${((r() - .5) * 4).toFixed(1)}deg)`, whiteSpace: 'pre' } }, ch)
+        if (stone) { // 拿湿笔在石头上写的：大小、高低、浓淡都不匀，碰着石纹的地方飞白；逗号句号落到右下
+          const pt = /[，。？]/.test(ch), wave = Math.sin(chars.length * .55) * .035; Object.assign(s.style, { fontSize: `${(1 + (r() - .5) * .12).toFixed(3)}em`, transform: `translate(${pt ? -.16 : 0}em, ${((r() - .5) * .07 + wave + (pt ? .17 : 0)).toFixed(3)}em) rotate(${((r() - .5) * 3.4).toFixed(1)}deg)`, color: `rgba(24, 36, 43, ${(.70 + r() * .30).toFixed(2)})` })
+          if (!pt && r() < .30) { s.classList.add('fb'); s.style.setProperty('--fa', `${(8 + r() * 22).toFixed(0)}deg`) }
+        }
         // 标点跟着前一个字走，不会单独掉到下一行
         if (/[，。！？、；：”』」）…]/.test(ch) && p.lastChild) { let b = p.lastChild; if (b.tagName !== 'NOBR') { const n = h('nobr'); b.replaceWith(n); n.append(b); b = n } b.append(s) } else p.append(s)
         chars.push([s, ch])
@@ -203,6 +208,9 @@ export function createCards(root, ui) {
     root.append(el); setTimeout(() => el.classList.add('bye'), 2600); setTimeout(() => el.remove(), 3600)
   }
 
-  return { envelope: id => envelope(LETTERS[id]), chapter, ticket, gotItem, gotStamp, gotCat, gotJiama, gotSkill, joined, letter, receipt, place, card }
+  /** 左下角一行小字：哪儿，什么时候。不停下来 */
+  function where(text) { const el = h('div.where', text); root.append(el); setTimeout(() => el.classList.add('bye'), 4200); setTimeout(() => el.remove(), 5200) }
+
+  return { where, envelope: id => envelope(LETTERS[id]), chapter, ticket, gotItem, gotStamp, gotCat, gotJiama, gotSkill, joined, letter, receipt, place, card }
 }
 export const burnText = j => !j ? '' : j.bdesc || j.burnDesc || (typeof j.burn === 'string' ? j.burn : j.burn?.desc) || ''

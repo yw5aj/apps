@@ -53,7 +53,7 @@ export default {
   },
 
   calls: {
-    crossroad_open: g => { const X = M.cross; X.run = true; X.rate = 1; if (tall()) { g.eng.player.teleport(2.75, 2.1, 'n'); shot(g, { x: 3.05, y: 1.1, z: 1.4 }, 5, 7.5, 24, .01); return shot(g, { x: 3.2, y: 1.2, z: 1.2 }, 4.4, 7, 23, 9) } g.eng.cam.focus({ x: -.6, y: .5, z: 1.2 }, { dist: 14.5, pitch: 30, horizon: .30, time: g.opts.fast ? .01 : 3.5 }) },
+    crossroad_open: g => { const X = M.cross; X.run = true; X.rate = 1; if (tall()) { g.eng.player.teleport(2.75, 2.1, 'n'); shot(g, { x: 3.05, y: 1.1, z: 1.4 }, 5, 7.5, 24, .01); shot(g, { x: 3.2, y: 1.2, z: 1.2 }, 4.4, 7, 23, 9); return } g.eng.cam.focus({ x: -.6, y: .5, z: 1.2 }, { dist: 14.5, pitch: 30, horizon: .30, time: g.opts.fast ? .01 : 3.5 }) },
     crossroad_voice: g => { const p = g.eng.player; p.face(.55); p.play('phone', { loop: true }); shot(g, { x: p.x + .1, y: .5, z: p.z }, 2.3, 4.6, 19, 2.4) },
     crossroad_wide: g => { const p = g.eng.player; p.play('idle', { loop: true }); p.face('n'); p.char.face('smile'); shot(g, tall() ? { x: 3.2, y: 1.1, z: .6 } : { x: 1, y: .8, z: 1 }, tall() ? 5.4 : 9, 8, 25, 1.6) },
     /** 评审和那天晚上的机位 */
@@ -78,7 +78,7 @@ export default {
     wipe_after: g => { const p = g.eng.player; p.face(.5); p.play('rub_wrist', {}); p.char.face('smile'); shot(g, { x: -4.45, y: .62, z: -.2 }, 2.6, 4.6, 18, 2) },
     wipe_phone: g => { const p = g.eng.player; p.face(.45); p.char.face('normal'); p.play('phone', { loop: true }) },
     crossroad_green: g => { M.cross.n = 0; M.cross.go(); g.audio.sfx('ebike_start') },
-    crossroad_close: async g => { await g.ui.fade('out', .9); use('office') },
+    crossroad_close: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .9); use('office') },
     review_on: () => { use('meet') }, review_off: () => { M.day = 0; use('office'); seatPlayer() },
     bay_walk: async g => { if (!g.ui.isBlack()) await g.ui.fade('out', .8); use('bay'); if (tall()) { shot(g, { x: 0, y: .5, z: .2 }, 5.4, 8.6, 25, .01) } },
     bay_close: g => shot(g, { x: .15, y: .35, z: .9 }, 2.8, 4.8, 20, 3.5), bay_far: g => shot(g, { x: .2, y: .9, z: -.6 }, tall() ? 6 : 11, 9, 20, 7),

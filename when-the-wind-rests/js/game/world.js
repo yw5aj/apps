@@ -61,7 +61,7 @@ export function createWorld(game) {
     const d = { ...def, tod: val(def.tod, spawn), music: val(def.music, spawn), wind: val(def.wind, spawn), name: val(def.name, spawn), amb: val(def.amb, spawn) }
     game.mapDef = d; missed = new Set()
     const early = pick(def.on?.enter, true); if (early?.scene) game.preloadScene(early.scene)   // 立绘在 worker 里刻，和造地图同时进行
-    const loaded = game.opts.fast ? null : await stampLoader(ui.root, d.name || '')
+    const loaded = game.opts.fast || ui.isStill?.() ? null : await stampLoader(ui.root, d.name || '')
     game.artBusy?.(true); try { await eng.loadMap(d, spawn) } finally { game.artBusy?.(false); loaded?.() }
     if (pos) { const q = eng.nav?.nearest ? eng.nav.nearest(pos.x, pos.z) : pos; if (q) eng.player.teleport(q.x, q.z, pos.face) }   // 存下的位置要是落在墙里水里，挪到最近的空处
     placeFinds(game)                                              // 手放的小东西（game/finds.js）

@@ -88,7 +88,7 @@ export class Actor {
   /** 演出用：播动作；非循环播完回到 idle */
   play(n, o = {}) {
     const back = this.hold && this._loop; this.hold = true; this.anim = n; const p = this.char?.play?.(n, o); if (o.loop) { this._loop = { n, o }; return p }
-    return Promise.resolve(p).then(() => { if (this.anim !== n) return; if (back && this._loop === back) this.play(back.n, back.o); else { this.hold = false; this.anim = '' } })   // 坐着递个东西，递完接着坐
+    const tk = this._pk = (this._pk || 0) + 1; return Promise.resolve(p).then(() => { if (this.anim !== n || tk !== this._pk) return; if (back && this._loop === back) this.play(back.n, back.o); else { this.hold = false; this.anim = '' } })   // 坐着递个东西，递完接着坐
   }
   unhold() { this.hold = false; this.anim = ''; this._loop = null }
   setIdle(n) { this.idle = n; this.anim = '' }
@@ -119,6 +119,13 @@ export class Actor {
     while (d < (this.path.length > 1 ? 0.22 : 0.06)) { this.path.shift(); if (!this.path.length) { this._arrive(); return null } t = this.path[0]; dx = t.x - this.x; dz = t.z - this.z; d = Math.hypot(dx, dz) }
     return { x: dx / d, z: dz / d, d, last: this.path.length === 1 }
   }
+  /** 走路时前头有人就侧着让一下，别从人身上过去（剧情里真要穿过她的那几下用 thru） */
+  _aside(s, dt) {
+    const e = this.eng; if (this.thru || this.self && this.enabled || this.vel < .3) return void (this._sd = 0); let k = 0
+    const to = this.path[this.path.length - 1], look = o => { if (!o || o === this || o.thru || o.visible === false || !o.char || o.r < .2 || Math.abs((o.yOff || 0) - this.yOff) > .5) return; const dx = o.x - this.x, dz = o.z - this.z, d = Math.hypot(dx, dz); if (d > .85 || d < 1e-3) return; const f = dx * s.x + dz * s.z; if (f < -.12) return; if (Math.hypot(to.x - o.x, to.z - o.z) < .5) return; const l = dx * s.z - dz * s.x; /* >0 人在左边 */ if (Math.abs(l) > .5) return; const g = (1 - Math.abs(l) / .5) * Math.min(1, (.85 - d) / .35); k += (l > .02 || Math.abs(l) <= .02 && !(this._sd < 0) ? 1 : -1) * g }
+    for (const o of e.npcs.values()) look(o); for (const o of e.followers.list) look(o); look(e.player); k = Math.max(-1, Math.min(1, k)); this._sd = damp(this._sd || 0, k, 10, dt); if (Math.abs(this._sd) < .02) return
+    const a = this._sd * 1.15, c = Math.cos(a), n = Math.sin(a), x = s.x; s.x = x * c - s.z * n; s.z = s.z * c + x * n
+  }
   step(dt, dir, speed) { // 沿 dir 以 speed 推进；返回实际速度
     const mv = Math.min(speed * dt, dir.d ?? 9)
     if ((this.direct || this.path?.[0]?.d) && this.path) { this.x += dir.x * mv; this.z += dir.z * mv; return mv / dt }
@@ -129,7 +136,7 @@ export class Actor {
     const s = this._steer(); let v = 0
     if (s) {
       const sp = this.pathSpeed || (this.pathRun ? 4.6 : this.speed); this.vel = damp(this.vel, sp, 9, dt)
-      this.want = Math.atan2(s.x, s.z); v = this.step(dt, s, this.vel)
+      this._aside(s, dt); this.want = Math.atan2(s.x, s.z); v = this.step(dt, s, this.vel)
       this.stuck = v < this.vel * 0.2 ? this.stuck + dt : 0; if (this.stuck > 0.6) { const r = this._res; this.path = null; this._res = null; r?.(false) }
     } else this.vel = damp(this.vel, 0, 14, dt)
     if (!this.hold) this.path ? this._play(this.pathRun ? 'run' : 'walk', this.vel / (this.pathRun ? 4.6 : 2.4)) : this._play(this.idle)
@@ -188,7 +195,7 @@ export class Player extends Actor {
     if (this.enabled && l > 0.01) {
       if (this.path) this.stop(); if (this.hold) this.unhold()
       dir = { x: a.x / l, z: a.z / l }; run = a.run || this.run; analog = clamp(l * 1.15, 0.35, 1); this.eng._pending = null
-    } else { const s = this._steer(); if (s) { dir = s; run = this.pathRun } }
+    } else { const s = this._steer(); if (s) { this._aside(s, dt); dir = s; run = this.pathRun } }
     let v = 0
     if (dir) {
       const top = (run ? this.runSpeed : this.speed) * (this.path ? (this.pathSpeed ? this.pathSpeed / (run ? this.runSpeed : this.speed) : 1) : analog)

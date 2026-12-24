@@ -25,11 +25,12 @@ const PICS = [
 /** !call week_montage：换到 !fade out 结束整段戏时自己收掉 */
 export async function weekMontage(g) {
   const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3a4650,#1a2026);display:flex;align-items:flex-start;justify-content:center;pointer-events:none;padding-top:' + (innerHeight > innerWidth ? '17vh' : 'max(4vh,14px)'); g.ui.root.prepend(box)
+  box.animate?.([{ opacity: 0 }, { opacity: 1 }], 500)
   let last = null
   const show = i => {
     R = rngOf(i * 31 + 5); const s = Math.min(innerWidth * .9 / (W + 40), innerHeight * .56 / (H + 76)), k = s * Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = (W + 40) * k; c.height = (H + 76) * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, W + 40, H + 76); x.save(); x.translate(20, 20); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.fillStyle = '#efe4c8'; x.fillRect(0, 0, W, H); PICS[i][1](x); x.globalAlpha = .07; x.fillStyle = C.ink; for (let q = 0; q < 1500; q++) x.fillRect(R() * W, R() * H, 1.4, 1.4); x.restore(); x.strokeStyle = C.ink; x.lineWidth = 2.5; x.strokeRect(20, 20, W, H); x.fillStyle = C.ink; x.font = font(24, 1); x.fillText(PICS[i][0], 24, H + 54); x.fillStyle = C.red; x.font = font(18); x.fillText('大理', W - 24, H + 53)
     c.style.cssText = `position:absolute;width:${(W + 40) * s}px;height:${(H + 76) * s}px;box-shadow:0 8px 30px #0008;transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .4s;transform:translate(30%,18%) rotate(9deg);opacity:0`; box.append(c); requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `rotate(${(i % 2 ? 1.6 : -1.8)}deg)`; c.style.opacity = 1 })); const o = last; if (o) { o.style.transform += ' translate(-12%,4%)'; setTimeout(() => o.remove(), 620) } last = c; g.ui.snd('paper', { vol: .6 })
   }
   show(0); const stop = cue(g, [[/^礼拜六/, () => show(1)], [/^礼拜天/, () => show(2)], [/^礼拜一。/, () => show(3)], [/就一个字：响/, () => show(4)], [/^礼拜二/, () => show(5)], [/^礼拜三/, () => show(6)]])
-  const id = setInterval(() => { if (g.S.flags.c5_week || g.S.map !== 'pier' || !g.story.running) { clearInterval(id); stop(); box.remove() } }, 100)
+  const id = setInterval(() => { if (g.S.flags.c5_week || g.S.map !== 'pier' || !g.story.running) { if (g.ui.isStill?.() && g.story.running) return; clearInterval(id); stop(); box.style.transition = 'opacity .45s'; box.style.opacity = 0; setTimeout(() => box.remove(), 500) } }, 100)
 }

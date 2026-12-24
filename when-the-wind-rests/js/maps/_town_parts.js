@@ -1,4 +1,5 @@
 // 古城和铺子用的小零件（kit 里没有的）。都用 kit 的 Clay 捏，能跟着 mergeStatic 合批。
+import { mixian } from './_dishes.js'
 import * as THREE from 'three'
 import * as kit from '../kit/index.js'
 import { ENV_GLSL, noiseTex } from '../engine/env.js'
@@ -55,7 +56,7 @@ export const trinketTable = make('trinketTable', (c, { kind = 'comb', color = '#
 /** 大鹏的冰柜 */
 export const fridge = make('fridge', (c) => { c.hit('box', 0, 0, .95, .6); c.box(.95, .82, .6, { c: '#e9eef0', bev: .05, ro: .35 }); c.box(.9, .06, .56, { p: [0, .82, 0], c: '#9fc0cc', ro: .15 }); c.box(.97, .12, .02, { p: [0, .5, .3], c: '#3f74b5' }); kit.boardP(c, '见手青', { p: [0, .12, .315], w: .6, h: .28, style: 'paper', tilt: 0 }) })
 /** 一碗米线 / 小矮桌 */
-export const lowTable = make('lowTable', (c, { bowls = 2, r = .42 } = {}) => { c.hit('circle', 0, 0, r); c.cyl(r, r, .05, 14, { p: [0, .42, 0], c: '#a8754a', l: 'wood' }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; c.tube([[Math.sin(a) * r * .8, 0, Math.cos(a) * r * .8], [Math.sin(a) * r * .5, .42, Math.cos(a) * r * .5]], .025, 5, { c: '#7e4b30' }) } for (let i = 0; i < bowls; i++) { const a = i * 2.4; bowlP(c, [Math.sin(a) * r * .5, .47, Math.cos(a) * r * .5], i % 2 ? '#e0a24a' : '#b8432a') } })
+export const lowTable = make('lowTable', (c, { bowls = 2, r = .42 } = {}) => { c.hit('circle', 0, 0, r); c.cyl(r, r, .05, 14, { p: [0, .42, 0], c: '#a8754a', l: 'wood' }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; c.tube([[Math.sin(a) * r * .8, 0, Math.cos(a) * r * .8], [Math.sin(a) * r * .5, .42, Math.cos(a) * r * .5]], .025, 5, { c: '#7e4b30' }) } for (let i = 0; i < bowls; i++) { const a = i * 2.4; c.at([Math.sin(a) * r * .5, .47, Math.cos(a) * r * .5], 1.05, () => mixian(c, c.rng, i % 2 ? '#dba052' : '#b8432a')) } })
 export function bowlP(c, p, soup = '#c9692e', s = 1) { c.lathe([[0, 0], [.05, 0], [.055, .02], [.11, .075], [.105, .078], [.09, .06], [0, .055]], 12, { p, s, c: '#f3efe4', ro: .35 }); c.lathe([[0, 0], [.092, 0]], 12, { p: [p[0], p[1] + .062 * s, p[2]], s, c: soup, ro: .3 }) }
 /** 墙上贴的纸 */
 export const wallPaper = make('wallPaper', (c, { lines = ['寻猫'], w = .5, h = .7, y = 1.2, color = '#f3e9cf', fg = '#1c1a1a', big = 34 } = {}) => c.quad(w, h, { p: [0, y, .03], r: [0, 0, .03], l: 'sign', rect: kit.signRect('wp|' + lines.join() + color, 200, 200 * h / w | 0, (x, W, H) => { x.fillStyle = color; x.fillRect(-3, -3, W + 6, H + 6); lines.forEach((t, i) => kit.brushText(x, t, W / 2, 30 + i * (H - 30) / lines.length, i ? big * .6 : big, fg, { spacing: 1.05 })) }), fl: .02, bend: .02 }))
