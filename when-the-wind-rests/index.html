@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b2632">
-<meta name="app-version" content="1.22">
+<meta name="app-version" content="1.23">
 <meta name="app-date" content="2026-12-24">
 <title>等风停 · When the Wind Rests</title>
 <meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
@@ -49,6 +49,23 @@ if ('serviceWorker' in navigator) addEventListener('load', async () => {
   try {
     const r = await sw.register('./sw.js', { updateViaCache: 'none' }), w = r.installing
     if (first) { sw.ready.then(ok); if (w) w.addEventListener('statechange', () => { if (w.state === 'redundant' && !done) { done = 1; say('没存完，刷新一下再试', 15000) } }) }
+    // 有新版：悄悄存齐以后才提示，点了才换；对话、战斗里不冒出来
+    let hint = 0, shown = 0
+    const mode = () => { const g = window.game; return g && (g.mode === 'explore' && g.story && g.story.running ? 'story' : g.mode) }
+    const fresh = () => {
+      if (hint || !r.waiting || !sw.controller) return; hint = 1
+      const b = document.createElement('button'); b.id = 'newver'; b.textContent = '有新版，点这里换上'
+      b.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;min-height:44px;padding:0 20px;border:1px solid #f3ecdc88;border-radius:22px;background:#1f3a5f;color:#f3ecdc;font:15px/1.4 system-ui,sans-serif;white-space:nowrap;display:none'
+      for (const k of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) b.addEventListener(k, e => e.stopPropagation())
+      b.onclick = e => { e.stopPropagation(); if (mode() === 'explore') try { window.game.autosave() } catch {} b.textContent = '正在换…'; b.disabled = true; mine = 1; if (r.waiting) r.waiting.postMessage('wind-swap'); else location.reload() }
+      document.body.append(b)
+      setInterval(() => { const m = mode(), on = m === 'title' || (m === 'explore' && shown < 20) || mine; if (m === 'explore' && on) shown++; b.style.display = on ? '' : 'none' }, 1000)
+    }
+    let mine = 0
+    sw.addEventListener('controllerchange', () => { if (!first && (mine || mode() === 'title')) location.reload() })
+    const look = () => { const n = r.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') fresh() }) }
+    r.addEventListener('updatefound', look); look(); fresh()
+    let last = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 6e5) { last = Date.now(); r.update().catch(() => {}) } })
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {})
   } catch (e) { console.warn('[offline]', e.message) }
 })
