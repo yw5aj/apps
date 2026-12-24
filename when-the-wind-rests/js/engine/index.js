@@ -329,6 +329,7 @@ class Engine extends Emitter {
     if (!hold) { // 点到人/物：走过去并自动互动
       let hit = null, hd = 46
       for (const it of this.interactables) { if (!it.on) continue; const q = it.pos(), s = this.project({ x: q.x, y: this.nav.heightAt(q.x, q.z) + (it.npc ? 0.8 : it.h ?? 0.4), z: q.z }); if (!s.visible) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < hd) { hd = d; hit = it } }
+      if (hit && hd > 24 && !hit.npc) { const g = this.pick(x, y), q = hit.pos(); if (g && Math.hypot(g.x - q.x, g.z - q.z) > hit.r + .3) hit = null }   // 点的是旁边的空地，不是它
       if (hit) {
         const q = hit.pos(); if (hit === this.near) { p.stop(); p.lookAt(q); return this.input.emit('interact', hit) }
         const d = Math.hypot(q.x - p.x, q.z - p.z), k = Math.max(0, d - hit.r * 0.72) / d; this._pending = hit

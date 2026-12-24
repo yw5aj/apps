@@ -1,6 +1,10 @@
 // 输入：键盘 / 鼠标点地 / 触屏（拖动=虚拟摇杆，轻点=走过去）
 import { Emitter } from './emitter.js'
 
+const RS = 42                       // 摇杆半径（CSS 像素）
+/** 街都是正南正北的，拇指推出来常偏个几度：离正方向 8 度以内往正里收，到 20 度就完全照手指来 */
+const square = a => { const Q = Math.PI / 2, n = Math.round(a / Q) * Q, d = a - n, s = Math.abs(d) * 180 / Math.PI; return s >= 20 ? a : n + Math.sign(d) * (s < 8 ? s * .3 : 2.4 + (s - 8) * 17.6 / 12) * Math.PI / 180 }
+
 export class Input extends Emitter {
   constructor(eng) {
     super(); this.eng = eng; this.enabled = true; this.keys = new Set(); this.stick = { x: 0, y: 0, on: false }
@@ -28,9 +32,9 @@ export class Input extends Emitter {
     if (!this.enabled) return { x: 0, z: 0, run: false }
     const k = this.keys, h = c => k.has(c) ? 1 : 0
     let x = h('KeyD') + h('ArrowRight') - h('KeyA') - h('ArrowLeft'), z = h('KeyS') + h('ArrowDown') - h('KeyW') - h('ArrowUp')
-    x = Math.sign(x); z = Math.sign(z); let run = k.has('ShiftLeft') || k.has('ShiftRight')
+    x = Math.sign(x); z = Math.sign(z); let run = (k.has('ShiftLeft') || k.has('ShiftRight')) === (this.eng.map?.id === 'maze_fog')   // 默认就跑，按住 Shift 慢慢走；雾里怕吵着东西，反过来
     const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l }
-    if (this.stick.on) { x = this.stick.x; z = this.stick.y; run = Math.hypot(x, z) > 0.86 }
+    if (this.stick.on) { x = this.stick.x; z = this.stick.y; const l = Math.hypot(x, z); run = this._runOn = l > (this._runOn ? .45 : .6) }   // 推过六成就跑；退到四成半以下才收成走，不在边上来回跳
     return { x, z, run }
   }
   _xy(e) { const r = this.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
@@ -44,11 +48,11 @@ export class Input extends Emitter {
     [p.x, p.y] = this._xy(e)
     if (!p.touch) { if (this.hold) { this.hold.x = p.x; this.hold.y = p.y } return }
     const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy)
-    if (!p.drag && d > 12 && !this.stick.on && this.enabled) { p.drag = true; this.stick.on = true; this.stick.id = e.pointerId; this._showStick(p.x0, p.y0); this.emit('stick', true) }
+    if (!p.drag && d > 8 && !this.stick.on && this.enabled) { p.drag = true; this.stick.on = true; this._runOn = false; this.stick.id = e.pointerId; this._showStick(p.x0, p.y0); this.emit('stick', true) }
     if (p.drag) {
-      const R = 52, k = Math.min(1, d / R), m = k < 0.14 ? 0 : k
-      this.stick.x = dx / (d || 1) * m; this.stick.y = dy / (d || 1) * m
-      if (d > R * 1.5) { p.x0 = p.x - dx / d * R * 1.5; p.y0 = p.y - dy / d * R * 1.5; this._showStick(p.x0, p.y0) } // 摇杆跟手
+      const k = Math.min(1, d / RS), m = k < 0.1 ? 0 : k, a = square(Math.atan2(dy, dx))
+      this.stick.x = Math.cos(a) * m; this.stick.y = Math.sin(a) * m
+      if (d > RS) { p.x0 = p.x - dx / d * RS; p.y0 = p.y - dy / d * RS; this._showStick(p.x0, p.y0) } // 圆心紧跟着手指：往回一带就反向，不用先退一大截
       this.nub.style.transform = `translate(${dx / (d || 1) * k * 34}px,${dy / (d || 1) * k * 34}px)`
     }
   }

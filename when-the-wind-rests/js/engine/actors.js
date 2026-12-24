@@ -150,6 +150,7 @@ export class Actor {
   step(dt, dir, speed) { // 沿 dir 以 speed 推进；返回实际速度
     const mv = Math.min(speed * dt, dir.d ?? 9)
     if ((this.direct || this.path?.[0]?.d) && this.path) { this.x += dir.x * mv; this.z += dir.z * mv; return mv / dt }
+    if (this.self && !this.path) return this.eng.nav.glide(this, dir.x * mv, dir.z * mv, this.navR, this) / Math.max(dt, 1e-4)
     const got = this.eng.nav.move(this, dir.x * mv, dir.z * mv, this.r > 0.28 ? 0.28 : this.r, this)
     return got / Math.max(dt, 1e-4)
   }
@@ -205,7 +206,7 @@ export class Actor {
 
 export class Player extends Actor {
   constructor(eng) {
-    super(eng, null, { id: 'player' }); this.self = true; this.enabled = true; this.speed = 2.6; this.runSpeed = 4.6; this.run = false; this.running = false
+    super(eng, null, { id: 'player' }); this.self = true; this.enabled = true; this.speed = 2.6; this.runSpeed = 4.6; this.run = false; this.running = false; this.navR = .26; this.block = 0
     this.dir = { x: 0, z: 1 }; this.stepAcc = 0; this.trail = []; this.pushes = [0, 0, 0]
     eng.nav.addDynamic(this)
   }
@@ -216,22 +217,22 @@ export class Player extends Actor {
     const a = this.eng.input.axis(), l = Math.hypot(a.x, a.z)
     if (this.enabled && l > 0.01) {
       if (this.path) this.stop(); if (this.hold) this.unhold()
-      dir = { x: a.x / l, z: a.z / l }; run = a.run || this.run; analog = clamp(l * 1.15, 0.35, 1); this.eng._pending = null
+      dir = { x: a.x / l, z: a.z / l }; run = a.run || this.run; analog = run ? clamp(l * 1.15, .8, 1) : clamp(l / .6, .4, 1); this.eng._pending = null
     } else { const s = this._steer(); if (s) { this._aside(s, dt); dir = s; run = this.pathRun } }
     let v = 0
     if (dir) {
       const top = (run ? this.runSpeed : this.speed) * (this.path ? (this.pathSpeed ? this.pathSpeed / (run ? this.runSpeed : this.speed) : 1) : analog)
-      this.vel = damp(this.vel, top, 10, dt)
+      this.vel = damp(this.vel, top, this.path ? 12 : 34, dt)   // 手一推就走，别拖
       // 转身：方向先缓动，再走
       const w = Math.atan2(dir.x, dir.z); this.want = w
       v = this.step(dt, dir, this.vel); this.dir.x = dir.x; this.dir.z = dir.z
       if (this.path) { this.stuck = v < this.vel * 0.15 ? this.stuck + dt : 0; if (this.stuck > 0.5) this.stop() }
     } else if (this.vel > 0.05) { // 松手后一点点滑步收势
-      this.vel = damp(this.vel, 0, 16, dt); if (this.vel > 0.3) v = this.step(dt, { ...this.dir, d: 9 }, this.vel)
+      this.vel = damp(this.vel, 0, 45, dt); if (this.vel > 0.6) v = this.step(dt, { ...this.dir, d: 9 }, this.vel)
     } else this.vel = 0
     this.running = run && !!dir; this.moving = !!dir
-    this.actual = v
-    if (!this.hold) { if (dir && this.vel > 0.4) { const r = this.vel > (this.speed + this.runSpeed) / 2 && run; this._play(r ? 'run' : 'walk', clamp(this.vel / (r ? this.runSpeed : this.speed), 0.5, 1.4)) } else this._play(this.idle) }
+    this.actual = v; this.block = dir && !this.path && v < this.vel * .12 ? this.block + dt : 0   // 正顶着墙：站住，别原地跑步
+    if (!this.hold) { if (dir && this.vel > 0.4 && this.block < .14) { const r = this.vel > (this.speed + this.runSpeed) / 2 && run; this._play(r ? 'run' : 'walk', clamp(this.vel / (r ? this.runSpeed : this.speed), 0.5, 1.4)) } else this._play(this.idle) }
     this.sync(dt)
     // 脚步
     if (v > 0.3) {
