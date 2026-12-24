@@ -1,0 +1,81 @@
+// 甲马：每人装三张。写着「全队」的被动对大家生效（同一张不叠加），其余只对带的人生效。passive 常驻生效（数值键见 core.js 的 pas()）；burn 战斗中焚掉，一次性，不占回合（每人每回合最多焚一张）。
+// 印制：paper 纸 / ink 墨 / color 色料 / plate 雕版；材料名见 MATERIALS。
+export const MATERIALS = {
+  mianzhi: { kind: 'paper', name: '绵纸', desc: '鹤庆的，透光，有筋。' },
+  huangzhi: { kind: 'paper', name: '黄表纸', desc: '香火味的。' },
+  xinzhi: { kind: 'paper', name: '旧信纸', desc: '有信铺的存货，抬头还是八几年的。' },
+  songyan: { kind: 'ink', name: '松烟墨', desc: '黑得很老实。' },
+  guodi: { kind: 'ink', name: '锅底灰', desc: '阿奶说一样用。真的一样用。' },
+  dianlan: { kind: 'color', name: '板蓝根靛', desc: '素芬缸里舀的。' },
+  zhusha: { kind: 'color', name: '朱砂', desc: '一点就精神。' },
+  zhizi: { kind: 'color', name: '黄栀子', desc: '泡出来像月亮。' },
+  taihua: { kind: 'color', name: '苍山苔绿', desc: '石头上刮的，刮完跟石头道了谢。' },
+};
+const hitAll = (el, p, after) => (b, u) => b.foes(u).forEach(t => { b.burnHit(u, t, el, p); after && after(b, u, t); });
+const us = (b, u) => b.allies(u);
+
+export const JIAMA = {
+  kailu: { name: '开路', god: '开路神', passive: { start: .3 }, pdesc: '开战时全队抢先一步。', bdesc: '全队立刻往前赶大半轮。',
+    flavor: '第一张都是它。没有它，信走不到人跟前。', recipe: { paper: 'mianzhi', ink: 'songyan' }, burn: (b, u) => us(b, u).forEach(t => b.delay(t, -.6)) },
+  zhuihun: { name: '追魂', god: '追魂使者', passive: { looseDmg: .25 }, pdesc: '对松动的敌人多打两成五。', bdesc: '指一个敌人，结全部打掉（头目掉三个）。', to: 'enemy',
+    flavor: '你跑得再快，它也有你的地址。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'zhusha' }, burn: (b, u, t) => b.knock(t, t.boss ? 3 : 99, u) },
+  fengbo: { name: '风伯', god: '风伯', el: 'feng', passive: { elFeng: .2 }, pdesc: '风属性加两成。', bdesc: '下关风：全体风属性伤害。',
+    flavor: '下关的老住户。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'taihua' }, burn: hitAll('feng', 1.7) },
+  huashen: { name: '花神', god: '花神', el: 'hua', passive: { elHua: .2 }, pdesc: '花属性加两成。', bdesc: '上关花：全体花属性伤害，各浸一次。',
+    flavor: '一年十二个月都在加班开花。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'zhusha' }, burn: hitAll('hua', 1.5, (b, u, t) => b.addStain(t, 1)) },
+  xueshan: { name: '雪山', god: '雪山太子', el: 'xue', passive: { elXue: .2, xueBasic: 1 }, pdesc: '雪属性加两成；普攻顺带算雪，能打雪克的弱点。', bdesc: '苍山雪：全体雪属性伤害，往后推两成。',
+    flavor: '苍山十九峰，他排行没人敢问。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'dianlan' }, burn: hitAll('xue', 1.5, (b, u, t) => b.delay(t, .2)) },
+  yuegong: { name: '月宫', god: '太阴月宫', el: 'yue', passive: { elYue: .2 }, pdesc: '月属性加两成。', bdesc: '洱海月：全体月属性伤害。',
+    flavor: '水里那个也算她的。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'zhizi' }, burn: hitAll('yue', 1.7) },
+  benzhu: { name: '本主', god: '本主', passive: { lastStand: 1 }, pdesc: '每场一次：有人要倒下时，留一口气。', bdesc: '全队回五成心力。',
+    flavor: '一个村一位，管得细，谁家猫丢了也找他。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'zhusha' }, burn: (b, u) => us(b, u).forEach(t => b.heal(t, .5, u)) },
+  zaojun: { name: '灶君', god: '灶君', passive: { itemPow: .3 }, pdesc: '吃喝的效果加三成。', bdesc: '不用喝，直接来一轮【三道茶】。',
+    flavor: '腊月二十三上天汇报。汇报材料是糖。', recipe: { paper: 'huangzhi', ink: 'guodi' }, burn: (b, u) => b.teaCeremony(u) },
+  caomasheng: { name: '草马', god: '草马神', passive: { spd: .08 }, pdesc: '全队脚程快百分之八。', bdesc: '全队两回合内出招耗时减半。',
+    flavor: '不吃油，不充电，吃草，也吃你行李。', recipe: { paper: 'mianzhi', ink: 'guodi', color: 'taihua' }, burn: (b, u) => us(b, u).forEach(t => b.addStatus(t, 'kuai', 2)) },
+  longwang: { name: '龙王', god: '洱海龙王', passive: { regen: .04 }, pdesc: '轮到他时回百分之四心力。', bdesc: '涨水：敌方全体往后推半轮（头目少一些）。',
+    flavor: '禁渔之后，睡得很好。', recipe: { paper: 'xinzhi', ink: 'songyan', color: 'dianlan' }, burn: (b, u) => b.foes(u).forEach(t => b.delay(t, .5)) },
+  qiaolu: { name: '桥路', god: '桥神路神', passive: { comboCheap: 1 }, pdesc: '合击少耗一格闲。', bdesc: '闲立刻加三。',
+    flavor: '一位管桥，一位管路，共用一张纸，省版。', recipe: { paper: 'xinzhi', ink: 'songyan' }, burn: b => b.addXian(3) },
+  jiaohun: { name: '叫魂', god: '叫魂娘娘', passive: { collapseShort: 1 }, pdesc: '崩了只躺一回合。', bdesc: '把倒下的、崩掉的全叫起来，回四成，绷清零。',
+    flavor: '「回来吃饭喽——」这句最灵。', recipe: { paper: 'huangzhi', ink: 'guodi', color: 'zhusha' }, burn: (b, u) => b.revive(null, .4, u) },
+  mabo: { name: '马伯', god: '马伯', passive: { delayPow: .3 }, pdesc: '推迟敌人的效果加三成。', bdesc: '指一个敌人，推后一整轮（头目小半轮）。', to: 'enemy',
+    flavor: '走茶马古道的人贴在鞍上：慢点，稳当。', recipe: { paper: 'mianzhi', ink: 'guodi' }, burn: (b, u, t) => b.delay(t, t.boss ? .5 : 1) },
+  shuishen: { name: '水神', god: '水神', passive: { healPow: .25 }, pdesc: '他得到的回复都加两成五。', bdesc: '全队回三成，洗掉坏状态。',
+    flavor: '管十八溪，按溪发工资。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'dianlan', plate: 2 }, burn: (b, u) => us(b, u).forEach(t => { b.heal(t, .3, u); b.cleanse(t); }) },
+  shushen: { name: '树神', god: '大青树神', passive: { def: .1 }, pdesc: '全队少受一成伤。', bdesc: '一人一把伞：各挡一次攻击。',
+    flavor: '村口那棵。下面的象棋他全看得懂，忍着不说。', recipe: { paper: 'mianzhi', ink: 'guodi', color: 'taihua', plate: 2 }, burn: (b, u) => us(b, u).forEach(t => b.addStatus(t, 'san', 9)) },
+  lushen: { name: '路神', god: '路神', passive: { fleeSure: 1, expUp: .1 }, pdesc: '逃跑必成；心得多一成。', bdesc: '敌人的打算全部作废，换一招轻的。',
+    flavor: '岔路口问他，他会说「都行」。', recipe: { paper: 'xinzhi', ink: 'guodi' }, burn: (b, u) => b.foes(u).forEach(t => b.scramble(t)) },
+  mishen: { name: '迷神', god: '迷神', passive: { dodge: .1 }, pdesc: '敌人有一成机会打空。', bdesc: '指一个敌人，困一回合（头目推后半轮）。', to: 'enemy',
+    flavor: '你走丢那回，他也在找路。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'dianlan' }, burn: (b, u, t) => b.stun(t) },
+  shanshen: { name: '山神', god: '苍山神', passive: { calmGuard: .25 }, pdesc: '绷不到三十时，少受两成五伤。', bdesc: '全队两回合少受三成伤，并各还一次手。',
+    flavor: '坐着的。一直坐着的。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'taihua' }, burn: (b, u) => us(b, u).forEach(t => { b.addStatus(t, 'hu', 2); b.addStatus(t, 'shoudao', 1); }) },
+  xiaoren: { name: '小人', god: '口舌小人', passive: { cuiRes: .4 }, pdesc: '「催」的效果少四成。', bdesc: '指一个敌人，这一场攻击打七五折。', to: 'enemy',
+    flavor: '不是拜的，是用鞋底打的。', recipe: { paper: 'xinzhi', ink: 'guodi', color: 'zhusha' }, burn: (b, u, t) => b.addStatus(t, 'kan', 99) },
+  jinma: { name: '金马', god: '金马神', pair: 'biji', passive: { tenseAtk: .2 }, pdesc: '绷到六十以上，伤害再加两成。', bdesc: '全队下一次攻击翻倍。',
+    flavor: '太阳落山那一下最威风。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'zhizi' }, burn: (b, u) => us(b, u).forEach(t => b.addStatus(t, 'jin', 9)) },
+  biji: { name: '碧鸡', god: '碧鸡神', pair: 'jinma', passive: { restHeal: .08, restBang: 12 }, pdesc: '「歇」多回八分心力，多降十二绷。', bdesc: '全队当场歇一口：绷降五十，闲加一。',
+    flavor: '打鸣是兼职。', recipe: { paper: 'huangzhi', ink: 'songyan', color: 'taihua', plate: 2 }, burn: (b, u) => { us(b, u).forEach(t => b.addBang(t, -50)); b.addXian(1); } },
+  yudai: { name: '玉带云', god: '玉带云神', passive: { openGuard: 2 }, pdesc: '开战头两回合，全队受伤减三成。', bdesc: '两回合内，全队出招不涨绷。',
+    flavor: '苍山腰上那一条。夏天才系。', recipe: { paper: 'mianzhi', ink: 'songyan', color: 'zhizi', plate: 2 }, burn: (b, u) => us(b, u).forEach(t => b.addStatus(t, 'fengyan', 2)) },
+  wangfu: { name: '望夫云', god: '望夫云神', pair: 'shiluo', passive: { breakHeal: .1 }, pdesc: '每打松一个敌人，全队回一成心力。', bdesc: '指一个敌人：风、雪两段重击。', to: 'enemy',
+    flavor: '版很老了。阿云看了一眼，说鼻子刻高了。', recipe: { paper: 'xinzhi', ink: 'songyan', color: 'dianlan', plate: 3 }, burn: (b, u, t) => { b.burnHit(u, t, 'feng', 2.2); b.burnHit(u, t, 'xue', 2.2); } },
+  shiluo: { name: '石骡子', god: '石骡子', pair: 'wangfu', passive: { restGuard: .5 }, pdesc: '「歇」过之后到下回合，受伤减半。', bdesc: '接下来三次敌方出手，都由石骡子替全队扛。',
+    flavor: '在水底坐着，不急。', recipe: { paper: 'xinzhi', ink: 'songyan', color: 'taihua', plate: 3 }, burn: b => b.setShield(3) },
+};
+
+// 凑对：同时装着就额外生效。keys 与 passive 相同，会叠加。
+export const SETS = [
+  { id: 'sijing', name: '风花雪月·三缺一', need: 3, of: ['fengbo', 'huashen', 'xueshan', 'yuegong'], passive: { weakDmg: .2, weakKnot: 1 }, desc: '打中弱点多打两成，多掉一个结。' },
+  { id: 'jinmabiji', name: '金马碧鸡', of: ['jinma', 'biji'], passive: { tenseRest: 1 }, desc: '绷到六十以上再歇，闲多加一。' },
+  { id: 'chongfeng', name: '望夫云', of: ['wangfu', 'shiluo'], passive: { restTeam: .06 }, desc: '一人歇，全队回六分心力。' },
+  { id: 'chamadao', name: '茶马道', of: ['caomasheng', 'mabo'], passive: { spd: .05, delayPow: .2 }, desc: '自己更快，敌人更慢。' },
+  { id: 'shanshui', name: '山水', of: ['shanshen', 'shuishen'], passive: { calmGuard: .1, regen: .03 }, desc: '绷不到三十时更扛打，每回合回一点心力。' },
+  { id: 'zhaohun', name: '喊魂回家', of: ['jiaohun', 'zhuihun'], passive: { looseXian: 1 }, desc: '打松一个敌人，闲多加一。' },
+  { id: 'xiyan', name: '流水席', of: ['zaojun', 'qiaolu'], passive: { itemFast: 1 }, desc: '吃东西几乎不占时间。' },
+  { id: 'duanlu', name: '一路顺风', of: ['kailu', 'lushen'], passive: { start: .2, startXian: 2 }, desc: '开战再快一步，自带两格闲。' },
+  { id: 'fangxiaoren', name: '门神', of: ['xiaoren', 'benzhu'], passive: { def: .08 }, desc: '全队再少受百分之八伤。' },
+];
+/** 当前装备凑成了哪些对 */
+export const activeSets = eq => SETS.filter(s => s.of.filter(i => eq.includes(i)).length >= (s.need || s.of.length));

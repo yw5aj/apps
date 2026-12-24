@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>角色转台</title>
+<style>body{margin:0;background:#cfd8dc;font:13px/1.5 sans-serif;overflow:hidden}canvas{display:block}#ui{position:fixed;left:8px;top:8px;background:#fffc;padding:8px;border-radius:8px;max-width:230px}select,button{margin:2px}</style>
+<div id="ui"></div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<script type="module">
+// 参数：id,anim,face,variant,yaw,view=turn|game|line|strip|face, shot=1, t=秒
+import * as THREE from 'three'; import * as chars from '../js/chars/index.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, shot = q.get('shot') === '1';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: shot }); r.setSize(W, H); r.setPixelRatio(shot ? 1 : Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; document.body.prepend(r.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.layers.enable(1); cam.layers.enable(4); // 主画面用的那层网格
+
+const LIGHT = { noon: ['#c9d6dc', '#fff1da', 3.0, '#bcd4ea', '#8d8573', 1.5, [3, 6, 4]], golden: ['#d9b28a', '#ffc27a', 3.2, '#b8a8c8', '#7a6250', 1.15, [-5, 3, 3]], night: ['#1c2740', '#9fb8ff', 1.1, '#3c5488', '#1a1c2c', 1.1, [4, 5, 2]], overcast: ['#b8bfc2', '#ffffff', .8, '#dfe6ea', '#8a8a86', 2.1, [1, 6, 2]] }[q.get('light') || 'noon'];
+scene.background = new THREE.Color(LIGHT[0]); const sun = new THREE.DirectionalLight(LIGHT[1], LIGHT[2]); sun.position.set(...LIGHT[6]).multiplyScalar(2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .02; sun.shadow.bias = -.0004; sun.shadow.radius = 3; scene.add(sun, sun.target, new THREE.HemisphereLight(LIGHT[3], LIGHT[4], LIGHT[5]));
+const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: '#b9b3a2', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const list = []; window.chars = chars; window.scene = scene; window.cam = cam; window.list = list;
+const shad = e => { const s = sun.shadow.camera; s.left = s.bottom = -e; s.right = s.top = e; s.near = .1; s.far = 40; s.updateProjectionMatrix(); }; shad(2);
+/** 供截图脚本调用：摆一组角色 */
+window.setup = async (specs, view) => { for (const c of list) c.dispose(); list.length = 0; for (const s of specs) { const c = chars.createChar(s.id, { seed: 1, ...s }); await c.ready; c.obj.position.set(s.x || 0, s.y || 0, s.z || 0); c.obj.rotation.y = (s.yaw || 0) * Math.PI / 180; c.play(s.anim || 'idle', { fade: 0, seat: s.seat, wy: s.wy, loop: s.loop }); if (s.face) c.face(s.face, true); scene.add(c.obj); list.push(c); if (s.t) { const n = Math.ceil(s.t * 60); for (let i = 0; i < n; i++) c.update(s.t / n); } else c.update(1 / 60); }
+  const v = view || {}; if (v.game) { const p = 38 * Math.PI / 180, d = v.dist || 17, tx = v.x || 0, ty = .8; cam.fov = 30; cam.position.set(tx, ty + Math.sin(p) * d, Math.cos(p) * d + (v.z || 0)); cam.lookAt(tx, ty, v.z || 0); shad(v.ext || 9); } else { const d = v.dist || 5, p = (v.pitch ?? 8) * Math.PI / 180, ty = v.y ?? .74, tx = v.x || 0; cam.fov = v.fov || 20; cam.position.set(tx, ty + Math.sin(p) * d, Math.cos(p) * d); cam.lookAt(tx, ty, 0); shad(v.ext || 2.5); } cam.updateProjectionMatrix(); };
+window.__step = (dt = 0) => { chars.tick(dt); if (dt) for (const c of list) c.update(dt); r.render(scene, cam); return r.info.render; };
+window.__ready = true;
+if (!shot) {
+  let id = q.get('id') || 'zhouyi', anim = q.get('anim') || 'idle', face = q.get('face') || 'normal', variant = '', view = q.get('view') || 'turn', color = 'orange', spin = true;
+  const ui = document.getElementById('ui'), sel = (label, opts, v, f) => { const s = document.createElement('select'); for (const o of opts) s.add(new Option(o, o)); s.value = v; s.onchange = () => f(s.value); ui.append(label + ' ', s, document.createElement('br')); return s; };
+  const show = () => view === 'line' ? setup(chars.CHAR_IDS.map((id, i) => ({ id, color: i, x: (i % 12 - 5.5) * 1.0, z: -Math.floor(i / 12) * 1.6 + 1.6, anim, face, t: .1 })), { game: 1 }) : setup([{ id, anim, face, color, variant: variant || undefined }], view === 'game' ? { game: 1 } : {});
+  sel('角色', chars.CHAR_IDS, id, v => { id = v; show(); }); sel('动作', [...new Set([...Object.keys(chars.CLIPS), ...chars.clipsOf('cat'), ...chars.clipsOf('cormorant'), ...chars.clipsOf('shiluozi')])], anim, v => { anim = v; list.forEach(c => c.play(v).then(() => 0)); }); sel('表情', ['normal', 'smile', 'laugh', 'sad', 'angry', 'surprised', 'tired', 'closed', 'cry', 'blush', 'smug', 'deadpan'], face, v => { face = v; list.forEach(c => c.face(v)); }); sel('变体', ['', 'postbag', 'nobag', 'guitar', 'noguitar', 'noumbrella', 'hat', 'nohat', 'plain', 'collar'], '', v => { variant = v; show(); }); sel('猫花色', chars.CAT_COLOR_IDS, 'orange', v => { color = v; show(); }); sel('镜头', ['turn', 'game', 'line'], view, v => { view = v; show(); });
+  const b = document.createElement('button'); b.textContent = '转/停'; b.onclick = () => spin = !spin; ui.append(b); const fps = document.createElement('span'); ui.append(fps); await show(); let l = performance.now(), n = 0, a = l;
+  const loop = t => { const dt = Math.min(.05, (t - l) / 1000); l = t; if (spin && view === 'turn') list.forEach(c => c.obj.rotation.y += dt * .6); const inf = __step(dt); if (++n % 30 === 0) { fps.textContent = ` ${(30000 / (t - a)).toFixed(0)}fps ${inf.calls}dc ${(inf.triangles / 1000).toFixed(0)}k`; a = t; } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+}
+</script>

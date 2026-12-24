@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>纸 · 画廊</title>
+<style>
+body{margin:0;background:#8d9a96;color:#1c1a1a;font:16px/1.6 "WenKai","Songti SC",serif}header{padding:28px 32px 8px}h2{margin:36px 32px 10px;font-size:24px;border-bottom:3px solid #1c1a1a;display:inline-block}
+.g{display:flex;flex-wrap:wrap;gap:14px;padding:0 32px}.g figure{margin:0;text-align:center}.g figcaption{font-size:13px}canvas{display:block}.dark{background:#1b2733;padding:20px 32px}
+nav{position:sticky;top:0;background:#8d9a96ee;padding:8px 32px;z-index:2;display:flex;gap:16px;flex-wrap:wrap}nav a{color:#1f3a5f}#log{font-size:13px;margin-left:auto}
+</style><nav><a href="?s=portrait">立绘</a><a href="?s=face">表情</a><a href="?s=paper">纸怪</a><a href="?s=boss">头目</a><a href="?s=jiama">甲马</a><a href="?s=icon">图标</a><a href="?s=ornament">装饰</a><a href="?s=dialog">对话框里</a><span id="log"></span></nav><main id="m"></main>
+<script type="module">
+import * as art from '../js/art/index.js'
+const m=document.getElementById('m'),log=document.getElementById('log'),s=new URLSearchParams(location.search).get('s')||'portrait'
+const sec=(t,cls='')=>{const h=document.createElement('h2');h.textContent=t;const d=document.createElement('div');d.className='g '+cls;m.append(h,d);return d}
+const put=(d,c,h,cap)=>{if(!c)return;const f=document.createElement('figure'),k=document.createElement('canvas'),q=2;k.height=h*q;k.width=Math.round(h*q*c.width/c.height);const g=k.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,k.width,k.height);k.style.height=h+'px';const l=document.createElement('figcaption');l.textContent=cap;f.append(k,l);d.append(f)}
+const tick=()=>new Promise(r=>setTimeout(r)),t0=performance.now()
+try{
+if(s==='portrait'){const d=sec('立绘');for(const id of art.PORTRAIT_IDS){put(d,art.portrait(id,'normal'),430,id);await tick()}put(d,art.portrait('zhouyi','smile',{variant:'postbag'}),430,'zhouyi@postbag');const e=sec('猫');for(const c of art.CAT_COLOR_IDS){put(e,art.portrait('cat','normal',{color:c,h:512}),220,c);await tick()}}
+if(s==='face')for(const id of art.PORTRAIT_IDS.filter(i=>i!=='cat')){const d=sec(id);for(const e of art.EXPR_IDS){put(d,art.portrait(id,e,{h:640}),250,e);await tick()}}
+if(s==='paper'||s==='boss')for(const id of art.ENEMY_IDS){if(art.foeSize(id).boss!==(s==='boss'))continue;const d=sec(id);for(const p of art.POSES){put(d,art.paper(id,p),s==='boss'?420:260,p);await tick()}}
+if(s==='jiama'){const d=sec('甲马');for(const id of art.JIAMA_IDS){put(d,art.jiamaArt(id),390,id+' '+art.JIAMA_NAMES[id]);await tick()}}
+if(s==='icon'){for(const z of [96,48,28]){const d=sec(z+'px');for(const id of art.ICON_IDS)put(d,art.icon(id,z*2),z,z>50?id:'');await tick()}}
+if(s==='ornament'){const d=sec('字标');put(d,art.ornament('title'),300,'title');put(d,art.ornament('title_v'),420,'title_v');const k=sec('反白','dark');put(k,art.ornament('title',{light:1}),300,'title light');const o=sec('件');for(const id of art.ORNAMENT_IDS.filter(i=>!i.startsWith('title')))put(o,art.ornament(id),150,id)}
+if(s==='dialog'){const st=document.createElement('div');st.style.cssText='position:relative;width:960px;height:540px;margin:20px 32px;overflow:hidden;background:linear-gradient(#a9c4d3,#e8d6b0 45%,#6f8f78 46%,#4f6d5c)';m.append(st);const a=(c,l,h,o='')=>{const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);k.style.cssText=`position:absolute;bottom:0;height:${h}px;${l};${o}`;st.append(k)};a(art.portrait('zhouyi','deadpan',{variant:'postbag'}),'left:10px',480);a(art.portrait('anai','smug'),'right:10px',480,'transform:scaleX(-1)')}
+}catch(e){log.textContent='错误 '+e.message;console.error(e)}
+log.textContent+=` ${Math.round(performance.now()-t0)}ms · 缓存 ${JSON.stringify(art.cacheInfo())}`;window.__ready=true
+</script></html>

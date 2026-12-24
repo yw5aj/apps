@@ -1,0 +1,53 @@
+// 阿云：白衣长裙、及腰长发、油纸伞。衣摆/头发/飘带都是多段弹簧骨
+import * as B from '../body.js'; const { S, Char, hex, lerpC } = B; const { abs, sin, cos, max, min, PI, atan2 } = Math;
+export function ayun() {
+  const c = new Char('ayun', { maxTris: 12500, scale: 1.06, body: { shX: .104, fat: .86, wide: .86, hs: .197, armR: .92 }, variants: { default: ['umbrella'], noumbrella: [] }, style: { float: 1, fem: 1, bounce: .5, lift: .6, stride: .95, arm: .5, upright: .7, brT: 4.8, pace: .8, fidget: 'sway', attack: 'swing', victory: 'umbrella', gesture: .6 } });
+  const D = c.D, skin = '#fbe6d6', H = B.makeHead(c, { jaw: .90, chin: 1.02, nose: .75, cheek: .95 });
+  B.addHead(c, H, { skin, neckR: .029, faceO: { iris: '#5c7f9e', brow: '#4a4a58', browW: .72, browY: .8, fem: 1, eyeW: 1.06, eyeH: 1.08, lash: '#2c2a38', cheek: .34, restSmile: .1, tilt: .25, lip: '#c4605c' } });
+  const col = '#2e2f3e', tip = '#59627e', L = H.lock, lo = { pw: [.45, 1, 1, .85, .5, .06], pt: [.6, 1, 1, .9, .6, .2] };
+  // 中分刘海 + 两侧鬓发
+  const locks = [ L([[2, 74, .05], [18, 60, .17], [36, 40, .17], [47, 16, .11], [53, -6, .08]], .19, .105), L([[-2, 74, .05], [-18, 60, .17], [-36, 40, .17], [-47, 16, .11], [-53, -6, .08]], .19, .105),
+    L([[3, 72, .05], [8, 54, .15], [15, 38, .14], [22, 24, .08]], .13, .09), L([[-3, 72, .05], [-8, 54, .15], [-15, 38, .14], [-22, 24, .08]], .13, .09),
+    L([[14, 76, .05], [48, 60, .18], [68, 36, .19], [76, 6, .14], [80, -16, .10]], .20, .10), L([[-14, 76, .05], [-48, 60, .18], [-68, 36, .19], [-76, 6, .14], [-80, -16, .10]], .20, .10) ];
+  const R = H.R, C = H.C;
+  // 后脑半束 + 长发瀑布：5 束，到腰
+  const fall = [[-.62, -.55], [-.32, -.86], [0, -.95], [.32, -.86], [.62, -.55]];
+  fall.forEach(([x, z], i) => { const o = i % 2 ? .06 : 0, yb = (D.pelvis - .03 - (i % 2) * .035 - C[1]) / R; locks.push(S.sweep([[x * .75, .75, z * .75 - o * .5, .5], [x * 1.18, .25, z * 1.12 - o, 1], [x * 1.18, -.45, z * 1.10 - o, 1.05], [x * 1.0, -1.25, z * .84 - .10 - o, 1], [x * .92, -2.1, z * .72 - .20 - o, .9], [x * .8, yb + .55, z * .68 - .26 - o, .66], [x * .7 + .08 * (i - 2) * .5, yb, z * .66 - .28 - o, .10]].map(([a, b, d, k]) => ({ p: H.u(a, b, d), n: S.nrm([a * .9, .08, d]), w: .25 * R * k, t: .13 * R * (.4 + .6 * k) })), { sub: 4 })); });
+  for (const m of [1, -1]) { const p = [[.90, .05, .20, .5], [.97, -.45, .30, 1], [.80, -1.05, .42, .9], [.70, -1.65, .50, .7], [.66, -2.25, .52, .08]]; locks.push(S.sweep(p.map(([a, b, d, k]) => ({ p: H.u(m * a, b, d), n: [m * .8, 0, .5], w: .10 * R * k, t: .075 * R * (.4 + .6 * k) })), { sub: 4 }));
+    const n = m > 0 ? 'L' : 'R'; c.spring('sd' + n, 'head', H.u(m * .93, -.35, .28), H.u(m * .78, -1.2, .44), { r: .016, stiff: .6, drag: .25, grav: .3, wind: 1.3, max: 45 }); c.spring('se' + n, 'sd' + n, H.u(m * .78, -1.2, .44), H.u(m * .66, -2.25, .52), { r: .016, stiff: .35, drag: .22, grav: .3, wind: 1.6, max: 55 }); }
+  for (const [n, x] of [['L', .55], ['C', 0], ['R', -.55]]) { const P = [[x * 1.1, -.55, -1.0], [x, -1.5, -.98], [x * .9, -2.4, -1.0], [x * .8, (D.pelvis - .05 - C[1]) / R, -1.0]].map(a => H.u(...a)); let par = 'head'; for (let i = 0; i < 3; i++) par = c.spring(`hr${n}${i}`, par, P[i], P[i + 1], { r: .045, stiff: [.85, .5, .32][i], drag: .26, grav: .28, wind: [.7, 1.3, 1.9][i], max: [32, 42, 55][i] }); }
+  // 发髻 + 木簪
+  const bun = H.u(0, .60, -1.02); locks.push(S.sU(.01, S.ellipsoid(bun, [.058, .050, .044]), S.torus(S.add3(bun, [0, 0, -.006]), .040, .018, 'z')), S.torus(S.add3(bun, [0, .006, -.030]), .024, .015, 'z'));
+  B.addHair(c, H, locks, { k: .032, cell: .0092, color: col, tip, capLine: [[0, 46], [30, 40], [54, 16], [70, -14], [88, -26], [180, -50]], tris: 3900, kw: .022, bones: ['sdL', 'seL', 'sdR', 'seR', 'hrL0', 'hrL1', 'hrL2', 'hrC0', 'hrC1', 'hrC2', 'hrR0', 'hrR1', 'hrR2'], colorFn: v => S.lerp3(hex(col), hex(tip), S.smooth(C[1] + .05, D.pelvis, v[1])) });
+  c.part({ name: 'pin', f: S.sU(.006, S.capsule(S.add3(bun, [.088, -.014, -.016]), S.add3(bun, [-.088, .038, -.016]), .0052, .0065), S.ellipsoid(S.add3(bun, [-.094, .040, -.016]), [.014, .011, .011])), rigid: 'head', mat: c.mat('jade', { rough: .3, spec: .9 }), cell: .0055, tris: 180, colorFn: v => v[0] < -.082 ? hex('#8fc4b4') : hex('#a8774a') });
+  // 里裙（雾蓝灰）+ 白外衣，共用一套裙骨
+  const T = B.torsoSDF(c, { bust: .8 }), sk = B.skirtRig(c, { n: 10, top: D.pelvis + .02, bottom: .035, r0: .085, r1: .20, lv: 2, stiff: .62, wind: 1.0, sq: .92 });
+  const fold = (n, a, y0) => (x, y, z) => a * cos(atan2(x, z) * n + sin(y * 9) * .5) * S.smooth(y0, y0 - .25, y);
+  const silk = c.mat('silk', { rough: .55, rim: 1, spec: .4 }), under = c.mat('under', { rough: .6, rim: .8 });
+  const skirt = S.disp(S.loft([[.030, .158, .150, 0, .012], [.14, .148, .138, 0, .010], [.32, .118, .108, 0, .004], [D.pelvis, .094, .082, 0, 0], [D.spine + .02, .083, .072, 0, 0]], .012), fold(11, .009, .5), .01);
+  c.part({ name: 'skirt', f: skirt, mat: under, cell: .0105, tris: 900, w: sk, bones: ['hips', 'spine'], colorFn: v => S.lerp3(hex('#8fa9c4'), hex('#cfdde8'), S.smooth(.05, .5, v[1])) });
+  c.part({ name: 'bodice', f: S.grow(T, .001), color: '#c9d9e6', mat: under, cell: .010, tris: 420, k: .02, bones: ['hips', 'spine', 'chest', 'armL', 'armR'] });
+  // 交领
+  for (const m of [1, -1]) c.part({ name: 'lapel', f: B.strapOn(S.grow(T, .001), [[m * .046, D.neck + .004, -.02], [m * .046, D.neck - .012, .02], [m * .024, D.chest + .09, .08], [-m * .018, D.spine + .06, .09]], { w: .012, t: .0065, off: m > 0 ? .004 : .002 }), color: '#f6fafc', mat: silk, cell: .0065, tris: 220, bones: ['chest', 'spine', 'neck'], k: .02 });
+  const body = S.sU(.03, S.grow(T, .013), S.disp(S.loft([[.055, .196, .182, 0, -.006], [.16, .176, .162, 0, -.004], [.32, .140, .126, 0, 0], [D.pelvis, .110, .096, 0, 0], [D.spine + .02, .098, .084, 0, 0]], .014), fold(9, .012, .52), .013));
+  const slv = s => { const m = s === 'L' ? 1 : -1, J = c.J, w = J['wr' + s], e = J['el' + s], d = J['dir' + s]; return S.sSub(.006, S.sU(.03, B.sleeve(c, s, { r0: .046, r1: .043, r2: .044, fold: .003, open: false }), S.sweep([{ p: S.lerp3(e, w, .1), n: [0, 0, 1], w: .040, t: .034 }, { p: S.add3(S.lerp3(e, w, .75), [-m * .01, -.035, 0]), n: [0, 0, 1], w: .064, t: .036 }, { p: S.add3(w, [-m * .012, -.062, -.004]), n: [0, 0, 1], w: .070, t: .036 }], { sub: 4 })), S.capsule(S.add3(w, S.mul3(d, .022)), S.add3(w, S.mul3(d, .12)), .036)); };
+  const outer = S.sU(.02, body, slv('L'), slv('R')); const open = (x, y, z) => z < 0 ? .1 : abs(x) - (.020 + .034 * S.smooth(.84, .72, y) + .070 * S.smooth(.52, .10, y));
+  const robe = S.fn((x, y, z) => { const d = outer(x, y, z); if (d > .05) return d; const e = -open(x, y, z), k = .012, h = max(k - abs(d - e), 0) / k; return max(d, e) + h * h * k * .25; }, outer.bb);
+  for (const s of ['L', 'R']) { const w = c.J['wr' + s], m = s === 'L' ? 1 : -1; c.spring('slv' + s, 'fore' + s, S.add3(w, [-m * .015, -.03, 0]), S.add3(w, [-m * .015, -.13, 0]), { r: .035, stiff: .55, drag: .3, grav: .6, wind: 1, max: 50 }); }
+  c.part({ name: 'robe', f: robe, mat: silk, cell: .0105, tris: 2700, k: .018, bones: ['hips', 'spine', 'chest', 'armL', 'foreL', 'slvL', 'armR', 'foreR', 'slvR'], w: v => v[1] < D.pelvis + .02 && abs(v[0]) < .235 && !(abs(v[0]) > .17 && v[1] > .40) ? sk(v) : null, colorFn: v => S.lerp3(hex('#dbe7f2'), hex('#ffffff'), S.smooth(.05, .45, v[1])) });
+  // 里头一条白绸裤：平时看不见，风大、飘起来的时候裙子底下不是空的
+  B.pants(c, { color: '#e4edf5', mat: under, r: [.040, .031, .029], hem: .065, tris: 480, name: 'innerpants', cell: .0105, fold: .003 });
+  // 腰封 + 飘带
+  B.band(c, body, { y: D.spine + .012, h: .021, g: .008, color: '#7f9dbb', mat: under, tris: 280, bones: ['hips', 'spine', 'chest'] });
+  const kn = [.030, D.spine + .008, .106]; const rb = [kn, S.add3(kn, [.010, -.16, .040]), S.add3(kn, [.018, -.34, .070])]; c.spring('rb0', 'hips', rb[0], rb[1], { r: .02, stiff: .5, drag: .25, grav: .4, wind: 1.4, max: 45 }); c.spring('rb1', 'rb0', rb[1], rb[2], { r: .02, stiff: .3, drag: .22, grav: .4, wind: 1.8, max: 55 });
+  c.part({ name: 'ribbon', f: S.sU(.006, S.ellipsoid(kn, [.015, .014, .010]), ...[-1, 1].map(m => S.sweep(rb.map((p, i) => ({ p: S.add3(p, [m * (.006 + i * .010), 0, 0]), n: [0, .2, 1], w: .010 + i * .002, t: .0045 })), { sub: 5 }))), color: '#8facc8', mat: under, cell: .0065, tris: 340, bones: ['rb0', 'rb1'], k: .02 });
+  B.hands(c, { skin, scale: 1.05, tris: 260 }); B.shoes(c, { kind: 'cloth', color: '#e8eef4', sole: '#cdbfa8', accent: '#8facc8', w: .9, l: .94, tris: 200 });
+  // 油纸伞：参数曲面。绑定姿势竖直向上；运行时把伞柄架在肩上，伞面在脑后
+  const p = B.propBone(c, 'umbrella', 'R'), N = 48, RR = .47, top = .74, V = [], Nn = [], F = [], C2 = []; const prof = [[0, .150], [.10, .142], [.30, .112], [.55, .066], [.80, .020], [.94, -.006], [1, -.018]];
+  const face = (sgn, off, dark) => { const o = V.length / 3; prof.forEach(([r, h], j) => { for (let i = 0; i < N; i++) { const a = i / N * PI * 2, rib = abs(((i / N * 12) % 1) - .5) * 2, sag = (1 - rib) * .020 * r * (r > .95 ? 1.2 : 1), rr = RR * r * (1 - (1 - rib) * .035 * r), y = h - sag + off; V.push(p[0] + sin(a) * rr, p[1] + top + y - .15, p[2] + cos(a) * rr); const n = S.nrm([sin(a) * .42 * sgn + sin(a + PI / 2) * (((i / N * 12) % 1) - .5) * .25 * r, sgn, cos(a) * .42 * sgn + cos(a + PI / 2) * (((i / N * 12) % 1) - .5) * .25 * r]); Nn.push(...n); let q = r > .92 ? hex('#4f7597') : r > .75 ? hex('#f2ead6') : r < .12 ? hex('#6b4a34') : hex('#f7f0de'); if (rib > .93 && r < .9) q = S.lerp3(q, hex('#c9ae84'), .6); C2.push(S.mul3(q, dark)); } }); for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < N; i++) { const a = o + j * N + i, b = o + j * N + (i + 1) % N, d = a + N, e = b + N; if (sgn > 0) F.push(a, d, b, b, d, e); else F.push(a, b, d, b, e, d); } };
+  face(1, 0, 1); face(-1, -.006, .92);
+  c.part({ name: 'canopy', tag: 'umbrella', mesh: { V: Float64Array.from(V), N: Float32Array.from(Nn), F: Int32Array.from(F), C: C2 }, rigid: 'umbrella', noAO: true, noAOin: true, mat: c.mat('oilpaper', { pat: 'umbrella', b: '#d8606a', c: '#6f95b5', rough: .42, spec: .7, rim: .4, sss: .5, trans: .28 }) });
+  const at = y => [p[0], p[1] + y, p[2]]; c.part({ name: 'handle', tag: 'umbrella', f: S.sU(.004, S.capsule(at(-.10), at(top + .02), .0075, .0062), S.capsule(at(top - .015), at(top + .018), .016, .009), S.capsule(at(-.115), at(-.07), .0105, .0095), ...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * PI * 2 + .26; return S.capsule(at(top - .20), [p[0] + sin(a) * RR * .52, p[1] + top - .088, p[2] + cos(a) * RR * .52], .0032); })), mat: c.mat('bamboo', { rough: .5, spec: .5 }), cell: .0062, tris: 520, rigid: 'umbrella', noAO: true, noAOin: true, colorFn: v => v[1] < p[1] - .06 ? hex('#6b4a34') : hex('#b98e5a') });
+  B.stdProps(c, { side: 'L' }); return c;
+}
+export default { ayun };

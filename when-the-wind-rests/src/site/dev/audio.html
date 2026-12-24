@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>试听 · 等风停</title>
+<style>body{background:#f3ecdc;color:#1c1a1a;font:15px/1.6 "LXGW WenKai",serif;margin:0;padding:18px;max-width:980px}h1{color:#1f3a5f;margin:0 0 6px}h2{color:#c8402f;margin:18px 0 6px;font-size:17px}button{font:inherit;border:1px solid #1f3a5f;background:#fffaf0;color:#1f3a5f;border-radius:3px;padding:3px 9px;margin:2px;cursor:pointer}button.on{background:#1f3a5f;color:#f3ecdc}label{display:inline-block;margin-right:16px}#st{position:sticky;top:0;background:#f3ecdc;padding:6px 0;border-bottom:1px solid #1f3a5f;font-variant-numeric:tabular-nums}canvas{width:100%;height:70px;background:#fffaf0;display:block}</style>
+<h1>等风停 · 试听</h1><div id="st">点任意按钮开始</div><canvas id="cv" width="960" height="70"></canvas>
+<p><label>层数 <input id="lay" type="range" min="1" max="5" value="5"></label><label>发闷 <input id="muf" type="range" min="0" max="1" step=".01" value="0"></label><label>风 <input id="win" type="range" min="0" max="2" step=".05" value="1"></label><label>音乐 <input id="vm" type="range" min="0" max="1" step=".01" value=".8"></label><label>音效 <input id="vs" type="range" min="0" max="1" step=".01" value=".9"></label><label>环境 <input id="va" type="range" min="0" max="1" step=".01" value=".8"></label><label><input id="dk" type="checkbox"> 压低</label></p>
+<h2>音乐</h2><div id="mu"></div><h2>环境声（可叠加）</h2><div id="am"></div><h2>音效</h2><div id="sf"></div>
+<script type="module">
+import audio,{SONGS,SFX,AMB,renderOffline,rawSfx,renderStems,akunChart,getSong,bank} from '../js/audio/index.js'
+import {Biquad} from '../js/audio/dsp.js'
+const $=id=>document.getElementById(id),amb=new Set()
+const btn=(box,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{audio.unlock();f(b)};$(box).append(b);return b}
+btn('mu','■ 停',()=>audio.stop());for(const[id,s]of Object.entries(SONGS))btn('mu',`${id} ${s.title}`,b=>{document.querySelectorAll('#mu .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');audio.music(id)})
+for(const id of Object.keys(AMB))btn('am',id,b=>{amb.has(id)?amb.delete(id):amb.add(id);b.classList.toggle('on');audio.ambience([...amb])})
+for(const id of Object.keys(SFX))btn('sf',id,()=>audio.sfx(id))
+$('lay').oninput=e=>audio.setLayers(+e.target.value);$('muf').oninput=e=>audio.setMuffle(+e.target.value,.1);$('win').oninput=e=>audio.setWind(+e.target.value);$('vm').oninput=e=>audio.vol.music=+e.target.value;$('vs').oninput=e=>audio.vol.sfx=+e.target.value;$('va').oninput=e=>audio.vol.amb=+e.target.value;$('dk').onchange=e=>audio.duck(e.target.checked)
+let an,d;const g=$('cv').getContext('2d');if(!location.search.includes('shot'))setInterval(()=>{if(!audio.ctx)return;if(!an){an=audio.ctx.createAnalyser();an.fftSize=2048;audio.mx.master.connect(an);d=new Uint8Array(1024)}an.getByteFrequencyData(d);g.clearRect(0,0,960,70);g.fillStyle='#1f3a5f';for(let i=0;i<240;i++){const k=Math.floor(Math.pow(i/240,2)*1000);g.fillRect(i*4,70-d[k]*.27,3,70)}const c=audio.beatClock;$('st').textContent=`${audio.curId||'—'}  ${c.t.toFixed(1)}s / ${c.length.toFixed(0)}s  小节 ${c.bar+1}  声部 ${audio.cur?.live.size||0}  缓存 ${(bank.bytes/1e6).toFixed(0)}MB  待渲染 ${bank.queue.length}  同步补渲 ${bank.stat.sync}`},120)
+// 离线渲染 → 发给本地测试服务器存 wav
+const wav=async(name,b)=>{const n=b.length,o=new Int16Array(n*2),l=b.getChannelData(0),r=b.numberOfChannels>1?b.getChannelData(1):l;let cl=0;for(let i=0;i<n;i++){for(const[k,c]of[[0,l],[1,r]]){const v=c[i];if(Math.abs(v)>=.985)cl++;o[i*2+k]=Math.max(-1,Math.min(1,v))*32767}}await fetch('/put?name='+name+'&sr='+b.sampleRate,{method:'POST',body:o.buffer});return cl}
+window.__wav=wav
+window.__song=async(id,o={},name=id)=>{const t=performance.now(),b=await renderOffline(id,o);const ms=performance.now()-t;bank.map.forEach((e,k)=>{});return{id,ms,dur:b.duration,clip:await wav(name,b),bytes:bank.bytes}}
+// 各轨响度：整体门限 LUFS + 95 分位短时
+window.__stems=async id=>{const{ids,buf}=await renderStems(id);const sr=buf.sampleRate,w=Math.floor(sr*.4),h=w>>1,o={};ids.forEach((t,i)=>{const b=buf.getChannelData(i).slice();new Biquad('hs',1681,.707,sr,4).run(b);new Biquad('hp',38,.5,sr).run(b);const E=[];for(let s=0;s+w<b.length;s+=h){let e=0;for(let j=s;j<s+w;j++)e+=b[j]*b[j];E.push(e/w*2)}const M=Math.max(...E),a=E.filter(x=>x>M*.01).sort((x,y)=>x-y),L=x=>+(-.69+10*Math.log10(x+1e-12)).toFixed(1);o[t]=[L(a.reduce((x,y)=>x+y,0)/a.length),L(a[Math.floor(a.length*.95)]),+(a.length/E.length).toFixed(2)]});return o}
+window.__free=()=>{bank.map.clear();bank.bytes=0}
+window.__sfx=async()=>{const out={};for(const[id,S]of Object.entries(SFX)){const L=[];for(let v=0;v<S.vars;v++){const b=rawSfx(id,v);let p=0,dc=0,end=0;for(let i=0;i<b.length;i++){p=Math.max(p,Math.abs(b[i]));dc+=b[i]}for(let i=b.length-40;i<b.length;i++)end=Math.max(end,Math.abs(b[i]));L.push([+p.toFixed(2),+(b.length/44100).toFixed(2),+(dc/b.length).toFixed(4),+end.toFixed(3)])}out[id]=L}return out}
+window.__A={audio,SONGS,SFX,AMB,getSong,bank,akunChart};window.__ready=true
+</script></html>

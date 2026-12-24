@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>battle dev</title>
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/battle.css">
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}#w{position:fixed;inset:0}#c{width:100%;height:100%;display:block}#p{position:fixed;inset:0;overflow:auto;background:#efe6d2;z-index:99;padding:14px;font-family:WenKai;display:none}#p button,#p input{font:16px WenKai;margin:3px;padding:6px 10px}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<div id="w"><canvas id="c"></canvas><div id="ui"></div></div><div id="p"></div>
+<script type="module">
+// ?troop=feng_1&lv=3&diff=standard&ambush=pre&auto&party=zhouyi,xiaoman&jm=kailu,biji&shot=1&q=low&seed=1&timing=auto&hp=30&own（用 S 存档）&kit（用该章合理装备）
+import '../js/ui/input.js'
+import { createEngine } from '../js/engine/index.js'
+import { startBattle } from '../js/battle/index.js'
+import { TROOPS } from '../js/battle/core.js'
+import { S } from '../js/state.js'
+import { KIT } from './battle-kit.js'
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), shot = q.has('shot')
+const eng = window.eng = await createEngine({ canvas: $('c'), quality: q.get('q') || 'auto', preserve: shot, kit: false })
+let audio = null; if (!shot) try { audio = (await import('../js/audio/index.js')).audio; addEventListener('pointerdown', () => audio.unlock(), { once: true }) } catch (e) { console.log('无声', e.message) }
+if (shot) window.__step = (dt = 1 / 30, r = true) => eng.step(dt, r); else eng.start()
+S.ch = 1; S.settings.autoTiming = q.get('timing') === 'auto'
+const BAG = { kucha: 3, rushan: 3, xianhuabing: 2, tiancha: 1, huiweicha: 2, suanlayu: 1, binggun: 2, fengche: 1, xingjun: 1, chongdianbao: 1, majiang: 1, jiqipiao: 1 }
+async function go(id, over = {}) {
+  const t = TROOPS[id], lv = +(over.lv || q.get('lv') || t.lv), ids = q.get('party')?.split(',') || (Array.isArray(t.party) ? t.party : ['zhouyi', 'xiaoman', 'ayun'].slice(0, t.party)), party = ids.map(i => ({ id: i, lv, exp: 0, hp: q.get('hp') ? +q.get('hp') : null, skills: [] }))
+  const K = q.has('kit') ? KIT[t.ch] : null, inv = K ? { ...K.inv } : { ...BAG }, jm = K ? K.jm : { zhouyi: q.get('jm')?.split(',') || ['kailu', 'yuegong', 'xueshan'], xiaoman: ['huashen', 'jinma'], ayun: ['fengbo', 'benzhu'] }; window.__done = null; $('p').style.display = 'none'; if (q.has('own')) { S.party = party; S.inv = inv; S.jiama.equipped = jm }
+  const r = await startBattle(eng, { troop: id, audio: over.audio || audio, ...(q.has('own') ? {} : { party, inv, jiama: jm }), difficulty: q.get('diff') || 'standard', ambush: q.get('ambush') || 'none', auto: q.has('auto'), speed: +q.get('speed') || 1, seed: q.get('seed') ? +q.get('seed') : undefined, expose: x => { window.B = x } })
+  window.__done = r; console.log('战果', JSON.stringify(r)); if (!q.get('troop')) menu(); return r
+}
+window.go = go; window.S = S
+function menu() { $('p').style.display = 'block'; $('p').innerHTML = '<h2>选一场</h2>等级 <input id="lv" size="3" placeholder="默认"><br>'; for (const [k, t] of Object.entries(TROOPS)) { const b = document.createElement('button'); b.textContent = `${k} ${t.name} ${t.lv}级`; b.onclick = () => go(k, { lv: $('lv').value }); $('p').append(b) } }
+window.__ready = true; if (q.get('troop')) go(q.get('troop')); else menu()
+</script></html>

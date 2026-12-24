@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>engine dev</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}#w{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}#p{position:fixed;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:70vw;font:12px sans-serif;z-index:9}#p button{border:0;border-radius:4px;padding:4px 8px;background:#f3ecdccc}#s{position:fixed;right:8px;top:8px;color:#fff;font:11px monospace;text-align:right;white-space:pre;text-shadow:0 1px 2px #000}#n{position:fixed;transform:translate(-50%,-100%);background:#f3ecdc;padding:3px 8px;border-radius:4px;font:13px sans-serif;display:none}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<div id="w"><canvas id="c"></canvas></div><div id="p"></div><div id="s"></div><div id="n"></div>
+<script type="module">
+import { createEngine, TOD } from '../js/engine/index.js'
+const q = new URLSearchParams(location.search), shot = q.has('shot'), $ = i => document.getElementById(i)
+const eng = window.eng = await createEngine({ canvas: $('c'), quality: q.get('q') || 'auto', preserve: shot, chars: q.get('chars') !== '0', kit: false })
+const map = (await import('../js/maps/' + (q.get('map') || '_demo') + '.js')).default
+await eng.loadMap(map, q.get('spawn') || 'default')
+try { if (q.get('chars') !== '0') eng.player.setModel((await import('../js/chars/index.js')).createChar('zhouyi')) } catch (e) { console.warn('chars', e.message) }
+if (q.get('tod')) eng.setTimeOfDay(q.get('tod'))
+if (shot) { document.querySelectorAll('#p,#s').forEach(e => e.remove()); eng.input.enabled = true; window.__step = (dt = 1 / 60, r = true) => eng.step(dt, r) }
+else {
+  eng.start(); const b = (t, f) => { const e = document.createElement('button'); e.textContent = t; e.onclick = f; $('p').append(e) }
+  for (const t in TOD) b(t, () => eng.setTimeOfDay(t, 2)); for (const w of ['rain', 'snow', 'petals', 'leaves', 'ash', 'motes', 'fireflies', 'none']) b('天气:' + w, () => eng.fx.weather(w, 1, 2))
+  b('风+', () => eng.setWind(1, .2, Math.min(1.6, eng.wind.strength + .4), 1)); b('风停', () => eng.setWind(1, 0, 0, 1)); for (const Q of ['low', 'medium', 'high']) b(Q, () => eng.setQuality(Q)); let st; b('发呆', async () => { if (st) { st(); st = null } else st = await eng.sit(eng.interactables.find(i => i.kind === 'bench')) }); b('重载', () => eng.loadMap(map))
+  let n = 0, t0 = performance.now(); eng.onUpdate(() => { n++; const t = performance.now(); if (t - t0 > 500) { const s = eng.stats(); $('s').textContent = `${(n / (t - t0) * 1000).toFixed(0)} fps\n${s.calls} calls ${(s.tris / 1000).toFixed(0)}k tri\n${s.quality} pr${s.pr.toFixed(2)}\ngeo ${s.geometries} tex ${s.textures}`; n = 0; t0 = t }
+    const it = eng.near, e = $('n'); if (it) { const p = it.pos(), v = eng.project({ x: p.x, y: eng.nav.heightAt(p.x, p.z) + (it.npc ? 1.9 : 1), z: p.z }); e.style.display = 'block'; e.style.left = v.x + 'px'; e.style.top = v.y + 'px'; e.textContent = it.label } else e.style.display = 'none' })
+  eng.on('trigger', i => console.log('trigger', i))
+}
+window.__ready = true
+</script></html>

@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>kit × engine 样板街</title>
+<style>@font-face{font-family:"LXGW WenKai";src:url(../fonts/wenkai.woff2)}@font-face{font-family:"LXGW WenKai";font-weight:700;src:url(../fonts/wenkai-bold.woff2)}html,body{margin:0;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<div id="w" style="position:fixed;inset:0"><canvas id="c"></canvas></div>
+<script type="module">
+import { createEngine } from '../js/engine/index.js'
+import * as kit from '../js/kit/index.js'
+import { SETS } from './kit-catalog.js'
+const q = new URLSearchParams(location.search), shot = q.has('shot'), D = SETS[q.get('set') || 'street'](kit)
+await Promise.all([document.fonts.load('40px "LXGW WenKai"', '有信慢递'), document.fonts.load('bold 40px "LXGW WenKai"', '有信慢递')]).catch(() => {})
+const eng = window.eng = await createEngine({ canvas: document.getElementById('c'), quality: q.get('q') || 'high', preserve: shot })
+await eng.loadMap({ id: 'kitstreet', size: [60, 60], indoor: D.indoor, tod: q.get('tod') || D.tod, wind: [1, 0.2, 0.5], camera: { dist: +(q.get('dist') || 17), pitch: 38 }, spawns: { default: { x: +(q.get('x') || D.x), z: +(q.get('z') || D.z), face: 's' } },
+  build(ctx) { const hy = (x, z) => D.water ? Math.max(-2.4, Math.min(0, (z + 1.2) * .4)) : 0; ctx.height(hy); const c = new kit.Clay(1); c.grid((u, v) => { const z = (.5 - v) * 80; return [(u - .5) * 80, hy(0, z), z] }, 40, 80, { uvw: [80, 80], uv: .36, l: D.ground || 'flag', c: D.gc || '#c9c0b0', p: [0, -0.03, 0] }); ctx.scene.add(c.build('ground', { cast: false })); const g = kit.mergeStatic(D.objs); if (D.water) g.userData.noReflect = false; ctx.add(g, 0, 0, 0, 1, { y: D.water ? -.55 : 0 }); kit.addPlatforms(ctx, g); if (D.water) ctx.scene.add(ctx.env.makeWater({ level: -.55 })); if (!D.indoor) ctx.scene.add(ctx.env.makeSky(), ctx.env.makeMountains(), ctx.env.makeClouds({ count: 5 })) } })
+try { eng.player.setModel((await import('../js/chars/index.js')).createChar('zhouyi')) } catch (e) { console.warn('chars', e.message) }
+if (!shot) eng.start(); else { for (let i = 0; i < 20; i++) eng.step(1 / 30, false); eng.step(1 / 60, true); const s = eng.stats?.(); console.log('KIT engine ' + JSON.stringify(s)) }
+window.__ready = true
+</script>
