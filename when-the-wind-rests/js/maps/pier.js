@@ -243,7 +243,7 @@ export default {
     },
     shore_end(g) { const T = stagecraft(g), x = T.find('xiaoman'); if (x) { x._keep = false; x.unhold(); x.char.look?.(null) } T.eng.player.char.look?.(null); T.eng.cam.release(2.5) },
     // —— 阿奶自己来送 ——
-    anai_in(g) { const T = stagecraft(g), a = M.anai; if (T.fast) return; T.cam({ x: -6.4, z: 5.4 }, { dist: fitDist(T.eng, 4.6, 9), pitch: 29, horizon: .24, time: 1.6 }); T.wait(1.4).then(() => T.cam({ x: -8.4, z: 5.2 }, { dist: fitDist(T.eng, 3.4, 6.6), pitch: 24, horizon: .22, time: 3.4 })); for (const id of ['zhouyi', 'xiaoman']) T.find(id)?.lookAt?.({ x: -5, z: 6 }); return T.wait(.3) },
+    anai_in(g) { const T = stagecraft(g), a = M.anai; luoSit(g); if (T.fast) return; T.cam({ x: -6.4, z: 5.4 }, { dist: fitDist(T.eng, 4.6, 9), pitch: 29, horizon: .24, time: 1.6 }); T.wait(1.4).then(() => T.cam({ x: -8.4, z: 5.2 }, { dist: fitDist(T.eng, 3.4, 6.6), pitch: 24, horizon: .22, time: 3.4 })); for (const id of ['zhouyi', 'xiaoman']) T.find(id)?.lookAt?.({ x: -5, z: 6 }); return T.wait(.3) },
     async tie_shoe(g) { // 小满蹲下去，给她把鞋带重新系一遍，打个死结
       const T = stagecraft(g), a = M.anai, x = hold(g, 'xiaoman'); if (!x || T.fast) return; await Promise.race([x.moveTo(a.x + .62, a.z + .12, { direct: true, speed: 2 }), T.wait(2.5)]); x.stop(); x.lookAt(a); x._keep = true; x.play('kneel', { loop: true }); x.char.look?.({ x: a.x, y: .1, z: a.z }); a.char.look?.({ x: x.x, y: .5, z: x.z }); T.cam({ x: a.x + .3, y: a.pos.y - .1, z: a.z }, { dist: fitDist(T.eng, 2.2, 4.8), pitch: 22, horizon: .2, time: 1.6 }); await T.wait(1.1); for (let i = 0; i < 3; i++) { T.sfx('cloth', { vol: .5, rate: 1.1 + i * .15 }); await T.wait(.42) }
     },
@@ -353,7 +353,8 @@ function people(ctx, mode, open) {
   if (mode === 'gale') { const l = eng.npcs.get('luyiming'), c = l && npc({ id: 'mao_chanding', char: 'cat', opts: { color: 'siamese' }, x: l.x, z: l.z, y: .5, face: 0, idle: 'sit', talk: false, solid: false, blob: 0 }); if (c) M.ups.push(() => { c.x = l.x + Math.sin(l.angle) * .27; c.z = l.z + Math.cos(l.angle) * .27; c.angle = c.want = l.angle + .5 }) }   // 他抱着的那只布偶猫
   if (mode === 'rain') crowd(ctx, [['akun', -4.6, 5.4, -2.7, 'idle'], ['dapeng', -9.4, 6.7, 2.9, 'idle'], ['sufen', -3.4, 3.7, -2.9, 'cheer'], ['luyiming', -15.4, 6.5, 2.8, 'idle'], ['tourist1', -17.2, 5.8, 2.8, 'idle'], ['tourist3', .2, 6.4, -2.8, 'idle'], ['villager2', -1.6, 5.4, -2.9, 'idle'], ['anai', -10.7, 6.5, 2.9, 'idle', { palette: 1 }], ['child1', -2.5, 4.4, -2.9, 'idle']], false)
   if (mode === 'gale') { // 罗总坐在路口的泥地上，鞋整整齐齐
-    if (!f.c5_luo_edge || true) { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: RX - 1.15, z: 1.5, face: .7, talk: false }); a.setIdle('sitGround'); keepSeat(ctx, a); shoes(ctx, RX - 1.75, 1.9); M.luo = a
+    if (!f.c5_luo_edge || true) { const a = npc({ id: 'luozong', name: '罗总', char: 'luozong', opts: { recolor: BAREFOOT }, x: RX - 1.15, z: 1.5, face: .7, talk: false }); a.setIdle('sitGround'); keepSeat(ctx, a); M.luoShoes = shoes(ctx, RX - 1.75, 1.9); M.luoShoes.visible = open; M.luo = a; M.luo0 = null
+    if (!open) { const b = M.luo0 = npc({ id: 'luozong_shod', name: '罗总', char: 'luozong', x: RX - 2.5, z: 4.1, face: 'n', talk: false }); b._keep = true }   // 一开头就站在水边，看着湖
     // 阿奶：旧邮差绿制服、木匣、小马扎。剧情里从人堆里走出来，之后一路跟着（读档也在）
     M.anai = tagAlong(ctx, globalThis.game, { id: 'anai', char: 'anai', opts: { palette: 1 }, name: '阿奶', x: -8.6, z: 6.6, face: 'n', gap: 2.6 }); M.gear = dressAnai(M.anai.char, { phones: open }); M.anai.visible = M.anai.obj.visible = open; a.visible = open; a.obj.visible = open }
   }
@@ -380,7 +381,7 @@ function crowd(ctx, list, windy) { for (const [c, x, z, r, anim, opts] of list) 
 const keepSeat = (ctx, a) => ctx.onUpdate(() => { const c = a.char, o = c?.playing?.o; if (o && !o.base && c.clip?.name === 'talk' && a.idle === 'sitGround') o.base = 'sitGround' })
 /** 鞋放在旁边，脚上就是光的：把鞋染成皮肤色 */
 const BAREFOOT = { shoe: { a: [2.94, 3.14, 2.83], rough: .62, sss: 1 }, sole: { a: [4.59, 4.42, 3.84], rough: .62, sss: 1 } }
-function shoes(ctx, x, z) { const c = new ctx.kit.Clay(3); for (const s of [-1, 1]) { c.blob(.05, .045, .13, { p: [s * .065, .045, 0], c: '#2a211c', seg: 9, ro: .3, cut: -.8 }); c.blob(.036, .02, .06, { p: [s * .065, .082, -.05], c: '#0f0c0a', seg: 7 }) } ctx.add(c.build('shoes'), x, z, .2, 1, { collide: false }) }
+function shoes(ctx, x, z) { const c = new ctx.kit.Clay(3); for (const s of [-1, 1]) { c.blob(.05, .045, .13, { p: [s * .065, .045, 0], c: '#2a211c', seg: 9, ro: .3, cut: -.8 }); c.blob(.036, .02, .06, { p: [s * .065, .082, -.05], c: '#0f0c0a', seg: 7 }) } const o = c.build('shoes'); ctx.add(o, x, z, .2, 1, { collide: false }); return o }
 function veil(ctx, a) { const c = new ctx.kit.Clay(4); for (const s of [0, 1]) c.grid((u, v) => { const k = s ? 1 - u : u; return [(k - .5) * (.34 + v * .5), .02 - v * .95, -.10 - v * .16 - s * .006] }, 8, 8, { c: '#ffffff', l: 'fabric', bend: (x, y) => Math.max(0, -y) * .8, fl: (x, y) => Math.max(0, -y) * .16 }); c.lathe([[.0, 0], [.12, 0], [.13, .03], [0, .04]], 12, { p: [0, 0, 0], c: '#fff' }); const o = c.build('veil'); o.position.y = -.12; a.char.attach?.('head', o) }
 /** 网约车。车头 +Z */
 function car(kit, color) {
@@ -407,13 +408,18 @@ function gorge(ctx, open) {
   const path = () => { ctx.platform({ x: RX, z: (RZ - 34) / 2, w: 4.3, d: RZ + 34, y: floorY(-34), y2: floorY(RZ), surface: 'dirt' }); ctx.wall(RX - 2.5, 1.2, RX - 2.5, -34, .3); ctx.wall(RX + 2.5, 1.2, RX + 2.5, -34, .3); eng.nav._build() }
   M.openPath = path; if (open) { M.rift.set(1); path() }
 }
+/** 罗总自己走到路口，弯腰把鞋脱了，摆整齐，坐下。镜头这时候在阿奶那边 */
+async function luoSit(g) {
+  const a = M.luo, b = M.luo0; if (!a || a.visible) return; const T = stagecraft(g), seat = () => { M.luo0 = null; if (b) { b.visible = b.obj.visible = false; b.on = false } a.visible = a.obj.visible = true; M.luoShoes.visible = true }
+  if (!b || T.fast) return seat(); b.char.look?.(null); b._keep = false; for (const [x, z] of [[RX - 1.9, 2.6], [RX - 1.15, 1.5]]) await Promise.race([b.moveTo(x, z, { direct: true, speed: 1.5 }), T.wait(2.4)]); if (!M.luo0) return; b.stop(); b.face(.7); b.play('kneel', { loop: true, fade: .4 }); await T.wait(1.9); if (M.luo0) seat()
+}
 async function seaOpens(g) {
   const { eng, audio } = g, R = M.rift; if (!R || R.k >= 1) return; const fast = g.opts.fast; M.gorge.visible = true; setTimeout(() => M.lit?.(), fast ? 0 : 7000)
   for (const n of eng.npcs.values()) n.char.look?.({ x: RX, y: 0, z: -8 })
   eng.cam.focus({ x: RX + .6, y: -.4, z: -3.2 }, { dist: 24, pitch: 33, horizon: .3, time: fast ? .01 : 6 })
   audio.stop?.(1.5); audio.sfx('water_far'); if (!fast) await g.wait(1.6); audio.sfx('sea_open')
   let nx = 0; await tween(g, 11, (k, t) => { R.set(k); if (t > nx) { nx += .035; for (let i = 0; i < 3; i++) { const z = RZ - (1 - t) * 60 - Math.random() * 14, s = Math.random() < .5 ? -1 : 1; if (z < RZ) eng.fx.burst('splash', { x: RX + s * R.hwAt(z) * k, y: LEVEL + .6, z }, { n: 9, scale: 2.2, speed: 1.5, dir: [s * 1.4, 1.2, 0], life: 1.6 }) } if (Math.random() < .3) audio.sfx('splash', { vol: .4, rate: .6 + Math.random() * .3 }) } }, t => t * t * (3 - 2 * t))
-  R.set(1); M.openPath(); if (M.luo) { M.luo.visible = true; M.luo.obj.visible = true }
+  R.set(1); M.openPath(); if (fast) luoSit(g)
   eng.cam.focus({ x: RX, y: -.6, z: -5.5 }, { dist: 20, pitch: 30, horizon: .33, time: fast ? .01 : 7 })
 }
 

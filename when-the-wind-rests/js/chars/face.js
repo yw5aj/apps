@@ -14,6 +14,7 @@ export const EXPR = {
   surprised: { open: 1.14, pupil: .74, by: 4.6, bc: .9, mw: 4.2, mo: .85, mc: 0, mp: 1 },
   tired: { open: .5, lid: .55, by: -.6, ba: -.35, mc: -.18, mw: 6, gy: -.25, bc: -.2 },
   content: { open: 0, smile: .85, mc: 1.05, mw: 8, by: 1.2, blush: .6, bc: .5 },   // 闭着眼、笑、松下来
+  rest: { open: 0, smile: .30, mc: .85, mw: 7, by: .3, blush: .4, bc: .3 },   // 合上眼，轻轻地笑
   closed: { open: 0, smile: 0, mc: .3, mw: 6, by: -.4 },
   cry: { open: .62, smile: .34, ba: -1.25, by: 1.2, mc: -.85, mw: 7, tear: 1, blush: .6 },
   moved: { open: .78, smile: .62, pupil: .78, ba: -1.0, by: 1.9, bc: .3, mc: 1.0, mw: 9, tear: .85, blush: .8, gy: -.1 },   // 含着泪笑：眼睛弯，嘴抿着往上
@@ -24,7 +25,7 @@ export const EXPR = {
   smug: { open: .72, lid: .42, bs: 1, mc: .8, mw: 9, ms: 1, by: .3 },
   deadpan: { open: .60, lid: .85, by: -1.2, bc: -.7, mc: 0, mw: 7.5, bs: .0 },
 };
-const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 哭: 'cry', 又哭又笑: 'teary', 含泪: 'moved', 红着眼: 'wet', 安静: 'quiet', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
+const NAMES_CN = { 平常: 'normal', 微笑: 'smile', 大笑: 'laugh', 难过: 'sad', 生气: 'angry', 惊讶: 'surprised', 疲惫: 'tired', 闭眼: 'closed', 安心: 'rest', 哭: 'cry', 又哭又笑: 'teary', 含泪: 'moved', 红着眼: 'wet', 安静: 'quiet', 脸红: 'blush', 得意: 'smug', 无语: 'deadpan' };
 export const exprName = n => EXPR[n] ? n : NAMES_CN[n] || 'normal';
 const KEYS = Object.keys(BASE);
 const QN = Object.fromEntries(KEYS.map(n => [n, { gx: 5, gy: 4, mo: 5, open: 9, mw: 2, by: 5 }[n] || 14]));   // 参数取整的格子：细到看不出台阶，粗到能重复用

@@ -5,7 +5,7 @@ import * as art from '../art/index.js'
 import { h } from '../ui/dom.js'
 import { THREE, lerp, clamp, ss, addTod, stagecraft, hold, shader, mesh, lump, G, glowDot, textTex, FONT, rngOf, fitDist } from './_lake.js'
 import { Stealth, Moonbeams } from './_stealth.js'
-import { hand } from './_hand.js'
+import { hand, poseHand } from './_hand.js'
 import { fadeAyun } from './shuanglang.js'
 
 addTod('hotel', {
@@ -330,8 +330,8 @@ Object.assign(def.calls, {
   },
   /** 顶楼对峙的机位。固定朝向，只推拉平移 */
   luo_shot(g, k) {
-    const T = stagecraft(g), e = T.eng, q = Z.top, l = def.luo, y = T.find('ayun'), [x, z, w, min, pitch, time, h2] = { all: [-.7, .1, 5.4, 8.5, 27, 3], tea: [-.4, -1.2, 3, 5.4, 25, 2.2], him: [-.4, -1.7, 2.1, 4.1, 19, 1.8, .5], slow: [-.4, -1.75, 1.7, 3.6, 17, 24, .55], two: [-2.1, 1.7, 2.9, 5, 21, 1.4, .3], me: [-1.45, 1.8, 2, 4.2, 19, 1.8, .4], lake: [-.4, -2.6, 6.4, 10, 20, 9, .9], hands: [.55, .35, 2.1, 4, 20, 2.4, .5], beads: [-.4, -.9, 3.6, 5.8, 38, 1.6], seat: [-.5, .4, 2.8, 4.8, 25, 1.8, .3], mach: [4.9, -2.3, 3, 5.2, 21, 1.6, .7], her: [.62, .1, 2.3, 4.3, 14, 2, 1], palm: [-2.2, 1.9, 2.4, 4.4, 20, 1.4, .5], both: [-.8, 1, 5.6, 8.6, 21, 2, .9] }[k]
-    if (T.fast) return; if (k === 'him' || k === 'slow') l?.char.look?.(null); if (k === 'hands') return void T.cam({ x: q.x + .72, y: .5, z: q.z + .1 }, { dist: fitDist(e, w, min), pitch, time }); if (k === 'her' && y) return void T.cam({ x: y.x, y: .75 + (y.yOff || 0), z: y.z }, { dist: fitDist(e, w, min), pitch, time }); T.cam({ x: q.x + x, y: h2 || 0, z: q.z + z }, { dist: fitDist(e, w, min), pitch, time })
+    const T = stagecraft(g), e = T.eng, q = Z.top, l = def.luo, y = T.find('ayun'), [x, z, w, min, pitch, time, h2] = { all: [-.7, .1, 5.4, 8.5, 27, 3], tea: [-.4, -1.2, 3, 5.4, 25, 2.2], him: [-.4, -1.7, 2.1, 4.1, 19, 1.8, .5], slow: [-.4, -1.75, 1.7, 3.6, 17, 24, .55], two: [-2.1, 1.7, 2.9, 5, 21, 1.4, .3], me: [-1.45, 1.8, 2, 4.2, 19, 1.8, .4], lake: [-.4, -2.6, 6.4, 10, 20, 9, .9], hands: [.84, -.75, 1.6, 2.9, 10, 3, .30], beads: [-.4, -.9, 3.6, 5.8, 38, 1.6], seat: [-.5, .4, 2.8, 4.8, 25, 1.8, .3], mach: [4.9, -2.3, 3, 5.2, 21, 1.6, .7], her: [.62, .1, 2.3, 4.3, 14, 2, 1], palm: [-2.2, 1.9, 2.4, 4.4, 20, 1.4, .5], both: [-.8, 1, 5.6, 8.6, 21, 2, .9] }[k]
+    if (T.fast) return; if (k === 'him' || k === 'slow') l?.char.look?.(null); if (k === 'hands') return void T.cam({ x: q.x + x, y: h2, z: q.z + z }, { dist: fitDist(e, w, min), pitch, time }); if (k === 'her' && y) return void T.cam({ x: y.x, y: .75 + (y.yOff || 0), z: y.z }, { dist: fitDist(e, w, min), pitch, time }); T.cam({ x: q.x + x, y: h2 || 0, z: q.z + z }, { dist: fitDist(e, w, min), pitch, time })
   },
   luo_act(g, k) {
     const T = stagecraft(g), l = def.luo, p = T.eng.player, x = T.find('xiaoman'), y = T.find('ayun'), q = Z.top; if (!l || T.fast) return
@@ -353,7 +353,16 @@ Object.assign(def.calls, {
     if (k === 'stand') { l.char.face('closed'); l.char.look?.(null); l.play('rub_wrist', {}); return T.wait(1.4) }
     void q
   },
-  ayun_hands(g) { const y = hold(g, 'ayun'), q = Z.top; if (!y) return; const T = stagecraft(g), P = [[1.35, -1.7], [.62, .1]]; (async () => { if (!T.fast) for (const [x, z] of P) await Promise.race([y.moveTo(q.x + x, q.z + z, { direct: true, speed: 1.7 }), T.wait(2)]); y.stop(); y.teleport(q.x + .62, q.z + .1, 1.85); y.play('cast', { loop: true, speed: .01 }); let t = 0; const off = T.eng.onUpdate(dt => { if (y.char.clip?.name !== 'cast' || !y.obj.parent) return off(); t += dt; y.char.t = .765 + .012 * Math.sin(t * 27) }) })()   /* 侧着身，两只手一直抬着、抖着，看得见 */; return T.wait(1.2) },
+  ayun_hands(g) { // 从罗总背后绕过去，站到椅子中间。伞柄夹在肩窝里，两只手空出来，朝着湖抬着，一直在抖。手和脸比身子实一点
+    const T = stagecraft(g), y = hold(g, 'ayun'), q = Z.top, l = def.luo; if (!y || def.handsOff) return; const c = y.char, P = [[-.3, -3.15], [1.3, -2.75], [1.45, -1.6], [.72, -.75]]
+    if (T.fast) y.teleport(q.x + .72, q.z - .75, 1.05)
+    ;(async () => {
+      if (!T.fast) { if (l && y.x > l.x) P.shift(); for (const [x, z] of P) { const d = Math.hypot(q.x + x - y.x, q.z + z - y.z); await Promise.race([y.moveTo(q.x + x, q.z + z, { direct: true, speed: 1.9 }), T.wait(d / 1.9 + .6)]) } } y.stop(); y.face(1.05); y.setIdle('idle'); y.play('idle', { loop: true }); c._lean = 1; c.face('sad'); c.look?.({ x: q.x + 4, y: 1.0, z: q.z + .6 })
+      const L = poseHand(y, 'L'), R = poseHand(y, 'R'), A = { L: [.085, .185, .285], R: [.12, .10, .285] }; for (const H of [L, R]) { H.wx = -52; H.g = 6 } const sk = c.mats?.U?.uSkin, i0 = c.head?.mats?.findIndex(m => m.name === 'skin') ?? -1; if (sk) sk.value.y = i0; let t = 0, k = 0, on = true
+      const off = T.eng.onUpdate(dt => { t += dt; k = clamp(k + (on ? dt : -dt) * 1.3); if (sk) sk.value.x = .58 * k; for (const [H, B, f] of [[L, A.L, 0], [R, A.R, 1.7]]) { const j = .0065 * Math.sin(t * 31 + f) + .004 * Math.sin(t * 47 + f * 2), sag = .022 * Math.sin(t * .9 + f); H.p = [B[0], B[1] + j - Math.abs(sag), B[2] + j * .5]; H.wz = 5 * Math.sin(t * 37 + f); H.k = k * k * (3 - 2 * k) } if ((!on && k <= 0) || !y.obj.parent) off() })
+      def.handsOff = () => { on = false; def.handsOff = null; c._lean = 0; y.setIdle('umbrella'); c.look?.(null) }
+    })()
+  },
   beads_break(g) { // 手串断了，珠子滚了一地
     const T = stagecraft(g), e = T.eng, l = def.luo || { x: Z.top.x - 3, z: Z.top.z - 2 }, n = 24, im = def.beads = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshStandardMaterial({ color: '#7a4a2c', roughness: .3 }), n), B = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283 + Math.random() * .3, v = 1.4 + Math.random() * 2.2; return { x: l.x, y: .9, z: l.z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 1 + Math.random() } }), M = new THREE.Matrix4(); im.castShadow = true; im.frustumCulled = false; def.ctx.scene.add(im); def.bb = B
     e.onUpdate(dt => { if (!im.parent) return; B.forEach((b, i) => { b.vy -= 9 * dt; b.y += b.vy * dt; if (b.y < .05 && !b.fly) { b.y = .05; b.vy = Math.abs(b.vy) > .5 ? -b.vy * .4 : 0 } const f = b.fly ? 1 : Math.exp(-dt * .9); b.vx *= f; b.vz *= f; b.x += b.vx * dt; b.z += b.vz * dt; if (!b.fly) { if (Math.abs(b.x - Z.top.x) > 8.6) b.vx *= -1; b.z = clamp(b.z, Z.top.z - 5, Z.top.z + 5) } im.setMatrixAt(i, M.makeTranslation(b.x, b.y, b.z)) }); im.instanceMatrix.needsUpdate = true })
@@ -380,7 +389,7 @@ Object.assign(def.calls, {
     const st = streaks(); def.ctx.scene.add(st.o); st.o.position.set(q.x, 0, q.z); T.tween(12, (k, dt) => { st.u.k.value = Math.min(1, k * 14) * (1 - .55 * k) }).then(() => st.o.removeFromParent()); await T.wait(2.6)
   },
   async ayun_bright(g) { // 手、袖子、脸，一样一样回来，越来越白，越来越亮
-    const T = stagecraft(g), y = hold(g, 'ayun'), q = Z.top; def._bright = true; S.flags.c4_bright = 1; if (!y) return; const c = y.char; if (T.fast) { c.setOpacity?.(1); return } y._keep = true; y.stop(); y.solid = y.on = false; if (Math.hypot(y.x - q.x, y.z - q.z) > 4) y.teleport(q.x - .4, q.z - 2.2, Math.PI); y.face(Math.PI); y.play('umbrella', { loop: true }); c.face('closed'); T.cam({ x: y.x, y: .5, z: y.z + .5 }, { dist: 8.6, pitch: 24, horizon: .3, time: 2.4 }); await T.wait(1.2); y.face(.0)
+    const T = stagecraft(g), y = hold(g, 'ayun'), q = Z.top; def._bright = true; S.flags.c4_bright = 1; if (!y) return; def.handsOff?.(); const c = y.char; if (T.fast) { c.setOpacity?.(1); return } y._keep = true; y.stop(); y.solid = y.on = false; if (Math.hypot(y.x - q.x, y.z - q.z) > 4) y.teleport(q.x - .4, q.z - 2.2, Math.PI); y.face(Math.PI); y.play('umbrella', { loop: true }); c.face('closed'); T.cam({ x: y.x, y: .5, z: y.z + .5 }, { dist: 8.6, pitch: 24, horizon: .3, time: 2.4 }); await T.wait(1.2); y.face(.0)
     const gl = def.yg = glowDot('#dcebff', 4, 0); y.obj.add(gl); gl.position.y = .9; c.setOpacity?.(1, 2.4); await T.tween(3, k => { c.setGlow?.('#e6f1ff', .15 + .75 * k); gl.material.opacity = .55 * k; gl.scale.setScalar(4 + 3 * k); if (Math.random() < .3) T.eng.fx.burst('star', { x: y.x, y: .4 + Math.random() * 1.2, z: y.z }, { n: 1 }) }); c.face('normal'); T.tween(6, k => { y.yOff = .55 * k + .05 * Math.sin(k * 20) })
   },
   async ayun_rises(g) { // 她升起来，不看人；成了一朵云，往湖心去

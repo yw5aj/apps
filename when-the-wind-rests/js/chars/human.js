@@ -68,6 +68,12 @@ export class CharBase {
 function mirrorUpper(P) { for (const k in P) if (/^(sh|a|e|w|g|k|t|p)R/.test(k)) { const l = k.replace('R', 'L'), x = P[k]; P[k] = P[l]; P[l] = x; } for (const k of ['sy', 'sz', 'cy', 'cz', 'ny', 'nz', 'dy', 'dz']) P[k] = -P[k]; }
 const PQ = { phone: new THREE.Quaternion().setFromEuler(new THREE.Euler(-.45, Math.PI, 0, 'YXZ')), letter: new THREE.Quaternion().setFromEuler(new THREE.Euler(-.45, 0, 0)) };
 
+/** 罗总胸口那枚牌子：98.6% 满意（头像上有，人身上也有） */
+let badgeTex = null;
+function satisfied() {
+  if (!badgeTex) { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#b4382c'; g.beginPath(); g.arc(80, 80, 79, 0, 7); g.fill(); g.strokeStyle = '#f6e8d2'; g.lineWidth = 5; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke(); g.fillStyle = '#fbf0dc'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 36px WenKai, serif'; g.fillText('98.6%', 80, 62); g.fillText('满意', 80, 102); badgeTex = new THREE.CanvasTexture(c); badgeTex.colorSpace = THREE.SRGBColorSpace; badgeTex.anisotropy = 4; badgeTex.userData.shared = true; }
+  const m = new THREE.Mesh(new THREE.CircleGeometry(.036, 22), new THREE.MeshStandardMaterial({ map: badgeTex, roughness: .4 })); m.position.set(-.070, .088, .108); m.rotation.set(-.12, -.30, .05); m.name = 'badge'; return m;
+}
 export class Human extends CharBase {
   constructor(id, o) { super(id, o); this.wire(); if (!this.clip) this.play('idle', { fade: 0 }); }
   wire() { const k = HOOKS[this.id]; if (k && !this.hook) { this.mirrorArms = k.mirror; this.hook = k.pre && ((P, dt, cl) => k.pre(this, P, dt, cl)); this.postSolve = k.post && ((P, dt, cl) => k.post(this, P, dt, cl)); } }
@@ -77,7 +83,7 @@ export class Human extends CharBase {
     const v = h.variants, vn = this.opt.variant && v[this.opt.variant] ? this.opt.variant : 'default'; this.tags = new Set(v[vn] || []); this.makeMesh(d, this.opt.recolor || PALETTES[this.id]?.[this.opt.palette] || undefined, t => t && !this.tags.has(t));
     this.pose = newPose(); this.pA = newPose(); this.pB = newPose(); this.props = {}; for (const b of this.rig.B) if (b.prop) { b.show = 0; this.props[b.n] = 0; }
     if (I.umbrella && (this.opt.umbrella ?? true) && this.tags.has('umbrella')) this.props.umbrella = 1;
-    if (this._tint) this.setTint(...this._tint); if (this._glow) this.setGlow(...this._glow); this.applyOpacity(); this.face(this.expr, true); for (const [s, o] of this.pending) this.slot(s).add(o); this.pending = []; this.update(0);
+    if (this._tint) this.setTint(...this._tint); if (this._glow) this.setGlow(...this._glow); this.applyOpacity(); this.face(this.expr, true); if (this.id === 'luozong') this.slot('chest').add(satisfied()); for (const [s, o] of this.pending) this.slot(s).add(o); this.pending = []; this.update(0);
   }
   slot(n) { if (this.slots[n]) return this.slots[n]; const g = new THREE.Group(), I = this.rig.i, B = { handR: 'handR', handL: 'handL', back: 'chest', head: 'head', chest: 'chest', hips: 'hips' }[n] || 'chest'; I[B].node.add(g); const m = n === 'handL' ? 1 : -1, a = this.rig.armA();
     if (n.startsWith('hand')) { g.position.set(m * Math.sin(a) * .05, -Math.cos(a) * .05, 0); g.rotation.z = m * a; } else if (n === 'back') g.position.set(0, .05, -.10); else if (n === 'head') g.position.set(0, this.D.hc[1] + this.D.hs - I.head.pos.y, .01);

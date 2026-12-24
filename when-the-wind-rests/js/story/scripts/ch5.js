@@ -7,7 +7,7 @@ export default String.raw`
 !music gale
 !amb gale
 !fade in 1.5
-!title 终章 签收|才村码头 夜
+!title 第五章 签收|才村码头 夜
 !cam focus @crowd 11.5 2.5
 > 码头上全是人。阿坤抱着音箱，大鹏抱着柱子，素芬拿一匹布把三个小孩和一条狗捆在了一起。
 !cam focus dapeng 8.5 0.8
@@ -511,7 +511,7 @@ export default String.raw`
 !music shop
 !amb morning
 !fade in 2
-!title 尾声|三道茶
+!title 终章 三道茶|慢递铺 清早
 !call ep_shot door
 > 早上。慢递铺门口，周二横在门槛上。
 > 周逸蹲下来，挠了挠它的下巴，等着。
@@ -704,8 +704,8 @@ export default String.raw`
 !goto ch5_week
 
 @scene ch5_week
-!fade out 1.5
 !music theme_walk
+!fade out 0.6
 !call week_montage
 !fade in 1
 > 礼拜五。帮卖菜的嬢嬢搬菜。钱盒子还是放在左边。
@@ -728,8 +728,8 @@ export default String.raw`
 > 礼拜二，睡过了头。
 !wait 1.5
 > 礼拜三，下了一场小雨。古城里没有人收衣服。
-!wait 3
-!fade out 1
+!wait 2
+!fade out 0.6
 !set c5_week 1
 !goto ch5_feast
 
@@ -834,7 +834,7 @@ export default String.raw`
 > 这一回，没有人点歌。
 !wait 2.2
 !weather none 0 2
-!fade out 2
+!fade out 0.8
 !set c5_feast 1
 !save
 !map oldtown leave
@@ -939,7 +939,7 @@ export default String.raw`
 !call leave_wide
 小满：烦死了。坐稳！
 !call leave_go
-!fade out 1.5
+!fade out 0.6
 !set c5_leave 1
 !ticket 礼拜四 11:20　大理 → 深圳（没有订返程）
 !goto ch5_shenzhen
@@ -1031,8 +1031,7 @@ export default String.raw`
 > 群里安静了。
 小林：逸哥，你打错字了吧？
 周逸：没有。
-!fade out 1.5
-!wait 1
+!fade out 0.6
 !goto ch5_review
 
 @scene ch5_review
@@ -1073,8 +1072,7 @@ export default String.raw`
 周逸：老K，你点的那单酸菜鱼，大前年九月，台风那天。后来没送到。
 老K：……什么酸菜鱼？
 周逸：我给你讲讲。
-!fade out 1.5
-!wait 1
+!fade out 0.6
 !call review_off
 !call rv_shot desk
 !fade in 1
@@ -1112,8 +1110,7 @@ export default String.raw`
 !call rv_stool
 > 周逸从桌子底下抽出一个小马扎。
 周逸：楼下。走过去二十分钟。
-!fade out 1.5
-!wait 0.5
+!fade out 0.6
 !call bay_walk
 !fade in 2
 > 深圳湾。海是黑的，有一点亮，一直在动。风是咸的。
@@ -1160,7 +1157,7 @@ export default String.raw`
 !call rain_stand
 !wait 1
 !stamp stamp_yu
-!fade out 3
+!fade out 1.2
 !goto ch5_you
 
 @scene ch5_you

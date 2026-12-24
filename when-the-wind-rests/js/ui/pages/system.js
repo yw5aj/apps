@@ -4,10 +4,10 @@ import { S, saveSettings, save, peek, removeSave, SLOTS, exportCode, importCode,
 import { placeOf } from '../codex.js'
 import { canFullscreen, toggleFullscreen, togglePerf } from '../shell.js'
 
-export const VERSION_NAME = 'v1.15'
+export const VERSION_NAME = 'v1.16'
 let taps = 0, tapT = 0
 
-export const CHAPTERS = ['序章 收到', '第一章 风', '第二章 花', '第三章 雪', '第四章 月', '终章 签收', '尾声']
+export const CHAPTERS = ['序章 收到', '第一章 风', '第二章 花', '第三章 雪', '第四章 月', '第五章 签收', '终章 三道茶']
 
 const KEYS = [
   ['走路', [['WASD', '方向键'], '走'], [['Shift'], '跑'], [['空格', 'E'], '说话、看看'], [['M', 'Tab'], '打开邮包'], [['1–8'], '直接翻到信件、甲马……地图、存档']],

@@ -18,12 +18,12 @@ export const HOOKS = {
   ayun: {
     mirror: new Set(['wave', 'point', 'give', 'think', 'listen', 'phone', 'pickup', 'cry', 'laugh', 'eat']),
     pre(c, P, dt, cl) { // 撑伞的右手：接管 IK，其他动作照常
-      const b = c.rig.i.umbrella, k = b ? b.show : 0; if (k < .02) return; const busy = { attack: 1, cast: 1, cheer: 1 }[cl.name]; c._um = mix(c._um ?? 1, busy ? 0 : 1, Math.min(1, dt * 10)); const w = k * c._um;
+      const b = c.rig.i.umbrella, k = b ? b.show : 0; if (k < .02 || c._lean) return; const busy = { attack: 1, cast: 1, cheer: 1 }[cl.name]; c._um = mix(c._um ?? 1, busy ? 0 : 1, Math.min(1, dt * 10)); const w = k * c._um;
       const br = Math.sin(c.t * 1.3) * .003; P.kR = mix(P.kR, 1, w); P.tRx = mix(P.tRx, .150, w); P.tRy = mix(P.tRy, -.015 + br, w); P.tRz = mix(P.tRz, .125, w); P.pRx = mix(P.pRx, .7, w); P.pRy = mix(P.pRy, -.8, w); P.pRz = mix(P.pRz, -.3, w); P.wRx = mix(P.wRx, 6, w); P.wRy = mix(P.wRy, 10, w); P.gR = mix(P.gR, 72, w);
     },
     post(c, P, dt, cl) { // 伞：伞柄架在右肩，伞面在脑后偏上，走动时有一点滞后摆动
-      const b = c.rig.i.umbrella; if (!b || b.show < .02) return; const w = c._um ?? 1, sw = c._sw ||= { x: 0, z: 0, vx: 0, vz: 0 }, s = Math.sin(c.t * .9), g = cl.gait ? Math.cos((c.ph || 0) * Math.PI * 4) : 0;
-      let tx = -33 + s * 1.2 + g * 1.6, tz = 8 + Math.sin(c.t * .7 + 1) * 1.2; if (cl.name === 'attack') { const h = c.rig.i.handR; b.mq.copy(h.mq); q.setFromAxisAngle(v.set(1, 0, 0), 70 * D); b.mq.multiply(q); return; } if (cl.name === 'cast' || cl.name === 'cheer') { tx = -8; tz = 4; } if (cl.name === 'guard') { tx = 52; tz = 0; } if (cl.name === 'victory') { b._sp = (b._sp || 0) + dt * 3; } else b._sp = (b._sp || 0) + dt * .12;
+      const b = c.rig.i.umbrella; if (!b || b.show < .02) return; if (c._lean) { const ch = c.rig.i.chest; b.mp.set(-.105, .035, .085).applyQuaternion(ch.mq).add(ch.mp); } /* 伞柄夹在肩窝里，两只手空着 */ const w = c._um ?? 1, sw = c._sw ||= { x: 0, z: 0, vx: 0, vz: 0 }, s = Math.sin(c.t * .9), g = cl.gait ? Math.cos((c.ph || 0) * Math.PI * 4) : 0;
+      let tx = -33 + s * 1.2 + g * 1.6, tz = 8 + Math.sin(c.t * .7 + 1) * 1.2; if (cl.name === 'attack') { const h = c.rig.i.handR; b.mq.copy(h.mq); q.setFromAxisAngle(v.set(1, 0, 0), 70 * D); b.mq.multiply(q); return; } if (c._lean) { tx = -40 + s; tz = 13; } else if (cl.name === 'cast' || cl.name === 'cheer') { tx = -8; tz = 4; } if (cl.name === 'guard') { tx = 52; tz = 0; } if (cl.name === 'victory') { b._sp = (b._sp || 0) + dt * 3; } else b._sp = (b._sp || 0) + dt * .12;
       const st = Math.min(dt, .033); sw.vx += ((tx - sw.x) * 60 - sw.vx * 9) * st; sw.x += sw.vx * st; sw.vz += ((tz - sw.z) * 60 - sw.vz * 9) * st; sw.z += sw.vz * st; if (dt === 0 || !sw.i) { sw.x = tx; sw.z = tz; sw.i = 1; }
       E.set(sw.x * D, 0, sw.z * D, 'YXZ'); b.mq.setFromEuler(E); q.setFromAxisAngle(v.set(0, 1, 0), b._sp); b.mq.multiply(q); clearHead(c, b, dt);
     },

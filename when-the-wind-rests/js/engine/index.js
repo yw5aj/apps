@@ -249,7 +249,7 @@ class Engine extends Emitter {
     const T = new Set()
     root.traverse(o => {
       o.userData.dispose?.(); if (o.geometry && !o.geometry.userData?.shared) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose()
-      for (const m of [].concat(o.material || [])) { for (const k in m) { const v = m[k]; if (v?.isTexture && !v.userData?.shared) T.add(v) } if (!m.userData?.shared) m.dispose() }
+      for (const m of [].concat(o.material || [])) { for (const k in m) { const v = m[k]; if (v?.isTexture && !v.userData?.shared) T.add(v) } for (const k in m.uniforms || {}) { const v = m.uniforms[k]?.value; if (v?.isCanvasTexture && !v.userData?.shared) T.add(v) } if (!m.userData?.shared) m.dispose() }
     }); T.forEach(t => t.dispose())
   }
   /** 收集动画件、灯、水、反射层。运行时后加的物件用 ctx.add 会自动走这里 */

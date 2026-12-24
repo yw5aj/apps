@@ -86,7 +86,7 @@ export class Rig {
         if (this.sitK > .01 && push > (s.d.lv ? -.2 : .45)) { v3.copy(s.d.lv ? lift.K.mp : lift.S.mp); v3.x = this.i.hips.mp.x + ox * .15; v3.sub(b.mp).applyQuaternion(q2); v3.y += s.d.lv ? .035 : .082; if (s.d.lv) v3.z += .085; v3.normalize().applyQuaternion(this.i.hips.mq).applyQuaternion(q2.copy(p.mq).invert()); d.lerp(v3, this.sitK).normalize(); need = -1; sat = this.sitK; } else if (b.sy) b.sy = 1; }
       d.applyQuaternion(p.mq).applyQuaternion(oq); const R = v3.copy(O).addScaledVector(d, len);
       if (!s.init || s.cur.distanceToSquared(R) > 1.0) { s.cur.copy(R); s.prev.copy(R); s.init = true; }
-      const w2 = (s.d.stiff * stiffK * 15) ** 2 + 30, dr = Math.exp(-s.d.drag * 22 * h), wv = gust * s.d.wind * 7, ph = g * 7 + O.x * 3 + b.i;
+      const w2 = (s.d.stiff * stiffK * 15) ** 2 + 30, dr = Math.exp(-s.d.drag * 22 * h), wv = (s.d.skirt !== undefined ? Math.min(gust, 1.35) : gust) * s.d.wind * 7, ph = g * 7 + O.x * 3 + b.i;
       for (let i = 0; i < n; i++) { v4.subVectors(s.cur, s.prev).multiplyScalar(dr); s.prev.copy(s.cur); const c = s.cur; const k = Math.min(w2 * h * h, .8); c.x += v4.x + (R.x - c.x) * k + wind.x * wv * h * h * (1 + .5 * Math.sin(ph)); c.y += v4.y + (R.y - c.y) * k - s.d.grav * 9 * h * h + gust * s.d.wind * 1.2 * h * h * Math.sin(ph * .8); c.z += v4.z + (R.z - c.z) * k + wind.z * wv * h * h * (1 + .5 * Math.cos(ph)); 
         v5.subVectors(c, O).normalize(); const cs = v5.dot(d), mx = Math.cos(s.d.max * D); if (cs < mx) { v6.copy(v5).addScaledVector(d, -cs).normalize(); v5.copy(d).multiplyScalar(mx).addScaledVector(v6, Math.sin(s.d.max * D)); } c.copy(O).addScaledVector(v5, len); }
       v5.subVectors(s.cur, O).normalize().applyQuaternion(iq).applyQuaternion(q2.copy(p.mq).invert());
