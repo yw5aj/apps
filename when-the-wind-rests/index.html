@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b2632">
-<meta name="app-version" content="1.21">
-<meta name="app-date" content="2026-12-23">
+<meta name="app-version" content="1.22">
+<meta name="app-date" content="2026-12-24">
 <title>等风停 · When the Wind Rests</title>
 <meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
 <meta property="og:title" content="等风停">
@@ -39,5 +39,19 @@
 <div id="ui"></div>
 <div id="boot"><div class="bx"><div class="lbl">有信慢递</div><div class="bar"><i></i></div><div class="st"><span>在找墨水</span><b></b></div></div></div>
 <script type="module" src="./g/main.js"></script>
+<script>
+// 断网也能玩（只在 GitHub Pages 这一份里有）
+if ('serviceWorker' in navigator) addEventListener('load', async () => {
+  let el, t, done = 0; const ok = () => { if (!done) { done = 1; say('存好了，断网也能玩', 15000) } }
+  const say = (s, ms) => { if (!el) { el = document.createElement('div'); el.id = 'offl'; el.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:14px;background:rgba(28,26,26,.78);color:#f3ecdc;font:13px/1.4 system-ui,sans-serif;transition:opacity .6s'; document.body.append(el) } el.textContent = s; el.style.opacity = 1; clearTimeout(t); if (ms) t = setTimeout(() => el.style.opacity = 0, ms) }
+  const sw = navigator.serviceWorker, first = !sw.controller
+  sw.addEventListener('message', e => { const m = e.data && e.data.wind; if (m && first && !done) say('正在存进手机 ' + Math.round(m.n / m.all * 100) + '%，先别断网') })
+  try {
+    const r = await sw.register('./sw.js', { updateViaCache: 'none' }), w = r.installing
+    if (first) { sw.ready.then(ok); if (w) w.addEventListener('statechange', () => { if (w.state === 'redundant' && !done) { done = 1; say('没存完，刷新一下再试', 15000) } }) }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {})
+  } catch (e) { console.warn('[offline]', e.message) }
+})
+</script>
 </body>
 </html>
