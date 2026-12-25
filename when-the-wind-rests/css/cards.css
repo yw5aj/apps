@@ -138,3 +138,11 @@
 .p0b .bd { padding: 12px 16px 8px } .p0b .r { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid rgba(160, 200, 220, .14); font-size: .94em } .p0b .r span { width: 5em; flex: none; color: #7fa0b4 } .p0b .r b { font-weight: 400 } .p0b .r:first-child b { color: #ff8a78 }
 .p0b .ft { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 16px 14px } .p0b .ft i { font-style: normal; font-size: .84em; padding: .25em 1.1em; border: 1px solid #3f5a6b; color: #59707f }
 @keyframes p0in { from { opacity: 0; transform: scale(1.06) } } @keyframes p0blink { 50% { opacity: .35 } }
+/* 捡来的明信片：背面 */
+.pcard { cursor: pointer } .pcard canvas { display: block; border-radius: 2px }
+.pcback { position: relative; box-sizing: border-box; display: grid; grid-template-columns: 1.35fr 1fr; background: var(--tx-paper), #fbf7ea; color: #2b3a52; border-radius: 2px; padding: 6% 5% 5% }
+.pcl { display: flex; flex-direction: column; justify-content: space-between; padding-right: 7%; border-right: 1.5px solid rgba(43, 58, 82, .35) } .pcl p { margin: 0; line-height: 1.75; font-size: 1.14em } .pcl small { color: #8a7a5c; font-size: .82em }
+.pcr { position: relative; padding-left: 9%; display: flex; flex-direction: column; justify-content: flex-end; gap: 13% } .pcr i { position: absolute; right: 0; top: 0; width: 34%; aspect-ratio: .84; border: 1.5px dashed rgba(200, 64, 47, .6) } .pcr b { height: 0; border-bottom: 1.5px solid rgba(43, 58, 82, .35) }
+.pcm { position: absolute; right: 13%; top: 7%; opacity: .85 }
+.pcp { position: absolute; left: 34%; bottom: 17%; width: 3.4em; height: 3em } .pcp u { position: absolute; width: .72em; height: .8em; border-radius: 50%; background: rgba(110, 78, 46, .6); left: 0; top: .9em } .pcp u:nth-child(2) { left: .85em; top: .3em } .pcp u:nth-child(3) { left: 1.72em; top: .8em } .pcp u:nth-child(4) { left: .55em; top: 1.5em; width: 1.45em; height: 1.15em }
+.album.pcs { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) } .album.pcs button { padding: 0; border: 0; background: none; cursor: pointer; justify-self: center; min-height: 48px } .album.pcs .no { height: 78px; display: grid; place-items: center; border: 1.5px dashed rgba(60, 40, 20, .35); color: var(--fade); font-size: 13px }

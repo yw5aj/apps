@@ -1,5 +1,6 @@
 /* 载图小邮票、画面丢失提示、性能面板。动画只动 transform/opacity（合成线程跑，主线程堵着也不停） */
 .ldr { inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; opacity: 0; animation: ldin .3s .35s forwards; color: #cbbd9d; font-size: 16px; letter-spacing: .3em; text-indent: .3em }
+.ldr small { letter-spacing: .06em; text-indent: 0; font-size: 14px; opacity: .72; max-width: 78vw; text-align: center; line-height: 1.6; margin-top: -8px }
 .ldr.bye { animation: none; opacity: 0; transition: opacity .2s }
 @keyframes ldin { to { opacity: 1 } }
 .lds { position: relative; width: 58px; height: 70px; animation: ldbob 1.5s ease-in-out infinite; will-change: transform }
