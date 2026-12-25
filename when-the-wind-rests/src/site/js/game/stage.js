@@ -113,7 +113,10 @@ export function createStage(game) {
       lift ? c.setViewOffset(w, hh, 0, lift * hh, w, hh) : c.clearViewOffset()
     },
     /** 一段戏演完：队友还给跟随系统 */
-    release() { for (const a of touched) { a.free = false; if (a.hold && !a._keep) a.unhold() } for (const f of eng()?.followers?.list || []) if (f.free) { f.free = false; f.yOff = 0; if (f.hold && !f._keep) f.unhold() } touched.clear() },
+    release() { for (const a of touched) { a.free = false; if (a.hold && !a._keep) a.unhold() } for (const f of eng()?.followers?.list || []) if (f.free) { f.free = false; f.yOff = 0; if (f.hold && !f._keep) f.unhold() } touched.clear()
+      // 戏里叫出来的人要是已经入队：从站在那儿的变成跟着走的
+      if (!game.mapDef?.solo) for (const [id, a] of [...extras]) if (a.visible !== false && game.S.party.some(m => m.id === id)) { const q = { x: a.x, z: a.z, a: a.angle }; a.remove(); extras.delete(id); game.onParty(); eng().followers?.list.find(f => f.id === id)?.teleport(q.x, q.z, q.a) }
+    },
     /** 换地图：临时演员作废 */
     clear() { touched.clear(); extras.clear() },
   }

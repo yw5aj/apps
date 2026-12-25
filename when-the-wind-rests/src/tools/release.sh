@@ -14,6 +14,9 @@ bash tools/dist.sh
 PORT=8191; python3 -m http.server $PORT -d dist >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV' EXIT; sleep 1
 python3 tools/final/mainline.py $PORT ${SECONDS_MAX:-900} | tee /tmp/mainline.txt | tail -5
 grep -q '错误 0' /tmp/mainline.txt || { echo '主线没跑干净，看 /tmp/mainline.txt'; exit 1; }
+if [ -z "${QUICK:-}" ]; then   # 四套测试，两核机器上一共约二十分钟；只想快速看一眼：QUICK=1
+  for t in battle system story puzzle; do echo "== $t"; python3 tools/test/$t.py > /tmp/test_$t.txt 2>&1 || { grep '✗' /tmp/test_$t.txt; echo "$t 没过，看 /tmp/test_$t.txt"; exit 1; }; tail -1 /tmp/test_$t.txt; done
+fi
 [ "$V" = --check ] && { echo 检查通过; exit 0; }
 python3 tools/pages.py "$V" "$(TZ=America/Los_Angeles date +%F)"
 echo "成品已更新到 v$V。接着：提交、推送；再把 dist/ 发到 claude.ai；断网和换版可用 tools/qa/offline.py、newver.py 试。"

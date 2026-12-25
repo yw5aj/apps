@@ -664,7 +664,7 @@ export default String.raw`
 !wait 1
 ? 
 * 让他打 -> da
-* 给他一片乳扇，悄悄走 -> zou
+* [if item:rushan] 给他一片乳扇，悄悄走 -> zou
 #da
 周逸：（气声）我数三二一。小满你去开窗。
 周逸：（气声）三。二。

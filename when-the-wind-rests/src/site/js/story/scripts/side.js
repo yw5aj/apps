@@ -870,4 +870,31 @@ export default String.raw`
 周逸：到了。
 大姐：我就说嘛。来，这个不收钱。
 > 她收了三块。
+
+// 单独打鼓的试玩（网址后面加 ?play=akun）
+@scene play_akun
+!show akun @akun_seat
+!anim akun sit loop
+!show xiaoman @akun_xm
+!cam focus @akun_cam 12.5 0.01
+!call drum_on
+!fade in 0.8
+阿坤：今天最后一首，不收钱。
+? 
+* 开始 -> go
+* 先听你敲一遍 -> demo
+#demo
+!call akun_demo
+阿坤：空的那下，千万别填。
+#go
+!move akun @stage walk
+!anim akun strum loop
+!cam focus @akun_cam 13.5 0.8
+!minigame akun
+!anim akun sit loop
+? 
+* 再来一遍 -> go
+* 去玩整个游戏 -> leave
+#leave
+!call play_leave
 `

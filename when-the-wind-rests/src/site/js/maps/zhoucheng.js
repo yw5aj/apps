@@ -118,7 +118,7 @@ const def = {
       west: g => { if (S.flags.c2_done || !S.flags.c2_stop) return g.gotoMap('erhai_road', 'east'); g.ui.toast(S.flags.c2_letter ? '天都要黑了，明天再走' : '信还没送呢'); return g.eng.player.moveTo(-32, 4) },
     },
     talk: {
-      sufen: [{ scene: 'ch2_sufen', if: 'c2_xizhou && !c2_sufen' }, { scene: 'ch2_tie', if: 'c2_letter && !c2_tie', once: true }, { scene: 'npc_sufen_5', if: 'ch>=5' }, 'npc_sufen_2'],
+      sufen: [{ scene: 'ch2_sufen', if: 'c2_xizhou && !c2_sufen' }, { scene: 'ch2_tie', if: 'c2_letter && !c2_tie', once: true }, { scene: 'npc_sufen_5', if: 'ch>=5' }, { scene: 'npc_sufen_4', if: 'ch>=4 && !c4_luo' }, 'npc_sufen_2'],
       二叔: 'npc_erge_2', 摄影师: { scene: 'side_xiezhen', once: false },
     },
     interact: {
