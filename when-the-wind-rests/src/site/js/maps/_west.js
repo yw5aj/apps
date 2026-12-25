@@ -35,7 +35,7 @@ export function cedar({ kit, seed = 1, h = 6.3 } = {}) {
 
 // ───────── 路人 ─────────
 /** 头顶气泡：路人自言自语。只在主角走近时冒，不重复直到取完 */
-export function murmurs(ctx, poolId, npcs, { r = 4.6, every = [5, 11] } = {}) {
+export function murmurs(ctx, poolId, npcs, { r = 4.6, every = [5, 11], skip } = {}) {
   const g = window.game; let left = [], cd = 1.5, live = null
   const kill = () => { live?.el.remove(); live = null }
   ctx.onUpdate(dt => {
@@ -43,7 +43,7 @@ export function murmurs(ctx, poolId, npcs, { r = 4.6, every = [5, 11] } = {}) {
     if (g?.mode !== 'explore' || g.story.running) return
     if ((cd -= dt) > 0) return; cd = 1
     const p = ctx.eng.player, near = npcs.map(q => typeof q === 'string' ? ctx.eng.npcs.get(q) : q).filter(a => a?.visible && Math.hypot(a.x - p.x, a.z - p.z) < r); if (!near.length) return
-    if (!left.length) left = [...(g.ui.pool(poolId) || [])].sort(() => Math.random() - .5); const text = left.pop(); if (!text) return
+    if (!left.length) left = (g.ui.pool(poolId) || []).filter(t => !skip?.test(t)).sort(() => Math.random() - .5); const text = left.pop(); if (!text) return
     const a = near[Math.random() * near.length | 0], el = h('div.murmur', h('div', text)); g.ui.root.append(el); live = { el, a, t: 2.2 + text.length * .09 }; cd = every[0] + Math.random() * (every[1] - every[0])
   })
   css()

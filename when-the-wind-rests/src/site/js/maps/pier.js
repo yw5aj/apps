@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { S, setFlag, addItem } from '../state.js'
 import { weekMontage } from './_week.js'
 import { handCalls } from './_hand.js'
+import { murmurs } from './_west.js'
 import { birds, windLines, Leaf, boardingTex, canvasTex, font, seaRift, cue, tween, lerp, clamp, ss } from './_coast.js'
 import { hand, holdTwo, poseHand } from './_hand.js'
 import { tagAlong, dressAnai, stagecraft, hold, fitDist } from './_lake.js'
@@ -350,7 +351,7 @@ function people(ctx, mode, open) {
   if (mode === 'still') { if (f.c4_letter4 && !f.c4_busy) { const a = npc({ id: 'ayun', name: '阿云', char: 'ayun', x: -2.3, z: -25.3, face: 'n', idle: 'cast' }); a.setIdle('umbrella'); a.char.setOpacity?.(.3); a.blob = .15
     let k = 0; ctx.onUpdate(() => { const g = window.game, e = ctx.eng; if (k || !S.flags.c4_busy || g.story.running || g.mode !== 'explore') return; k = 1; const q = { x: a.x, z: a.z, a: a.angle }; a.remove(); g.onParty(); e.followers.list.find(f => f.id === 'ayun')?.teleport(q.x, q.z, q.a) }) }   /* 说好同去：站着的人变成跟着的人 */ stroll(ctx, 'w1', 'tourist2', [[-10, 6.8], [4, 7.4]], { palette: 1 }) }
   if (mode === 'after') { stroll(ctx, 'w1', 'tourist1', [[-14, 7.4], [12, 7.8]], { palette: 2 }); stroll(ctx, 'w2', 'child2', [[1, 6.6], [6, 7.6], [-3, 7.2]], {}, 3.2); npc({ id: 'c1', name: '', char: 'child1', x: 1.6, z: -10, face: 'n', idle: 'cheer', talk: false }) }
-  if (mode === 'gale') crowd(ctx, [['akun', -4.6, 5.2, .4, 'lean'], ['dapeng', -5.45, 6.05, -2.2, 'guard'], ['sufen', -2.8, 6.2, -2.4, 'guard'], ['luyiming', -14.9, 6.2, 2.6, 'guard'], ['tourist1', -17, 5.6, 2.4, 'guard'], ['tourist3', -16, 6.9, 2.6, 'phone'], ['villager2', -6.4, 7.6, -2.6, 'point'], ['villager4', 0.4, 6.4, -2.2, 'idle'], ['child1', -2.2, 6.9, -2.4, 'guard'], ['child2', -3.5, 6.9, -2.4, 'guard']], true)
+  if (mode === 'gale') crowd(ctx, [['akun', -4.6, 5.2, .4, 'lean'], ['dapeng', -5.45, 6.05, -2.2, 'guard'], ['sufen', -2.8, 6.2, -2.4, 'guard'], ['luyiming', -14.9, 6.2, 2.6, 'guard'], ['tourist1', -17, 5.6, 2.4, 'guard'], ['tourist3', -16, 6.9, 2.6, 'phone'], ['villager2', -6.4, 7.6, -2.6, 'point'], ['villager4', 0.4, 6.4, -2.2, 'idle'], ['child1', -2.2, 6.9, -2.4, 'guard'], ['child2', -3.5, 6.9, -2.4, 'guard']], true), murmurs(ctx, 'bark_gale', ['tourist1', 'tourist3', 'villager2', 'villager4'], { every: [7, 13], skip: open ? null : /湖打开/ })
   if (mode === 'gale') { const l = eng.npcs.get('luyiming'), c = l && npc({ id: 'mao_chanding', char: 'cat', opts: { color: 'siamese' }, x: l.x, z: l.z, y: .5, face: 0, idle: 'sit', talk: false, solid: false, blob: 0 }); if (c) M.ups.push(() => { c.x = l.x + Math.sin(l.angle) * .27; c.z = l.z + Math.cos(l.angle) * .27; c.angle = c.want = l.angle + .5 }) }   // 他抱着的那只布偶猫
   if (mode === 'rain') crowd(ctx, [['akun', -4.6, 5.4, -2.7, 'idle'], ['dapeng', -9.4, 6.7, 2.9, 'idle'], ['sufen', -3.4, 3.7, -2.9, 'cheer'], ['luyiming', -15.4, 6.5, 2.8, 'idle'], ['tourist1', -17.2, 5.8, 2.8, 'idle'], ['tourist3', .2, 6.4, -2.8, 'idle'], ['villager2', -1.6, 5.4, -2.9, 'idle'], ['anai', -10.7, 6.5, 2.9, 'idle', { palette: 1 }], ['child1', -2.5, 4.4, -2.9, 'idle']], false)
   if (mode === 'gale') { // 罗总坐在路口的泥地上，鞋整整齐齐

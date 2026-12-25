@@ -49,7 +49,7 @@ export async function startBattle(eng, o) {
       if (res.win) { const info = settle(b, res, party, own, inv, run.lasts); if (own) S.flags.tea = res.tea; if (!troop.quiet) { snd('quest'); pick = await ui.result(info) } }
       else if (!res.fled) {
         try { audio?.jingle?.('defeat') } catch { } const e0 = b.boss || b.enemies[0], left = b.boss ? [b.boss] : b.enemies.filter(e => !e.down), pct = Math.ceil(left.reduce((s, e) => s + e.hp / e.maxHp, 0) / left.length * 100); if (troop.boss && e0.def.phases) resume = Math.max(resume, res.phase)
-        pick = await ui.result({ win: false, tip: why(b, troop), near: troop.boss ? pct <= 15 ? `就差一口气了，它只剩${pct}%。` : null : left.length === 1 && b.enemies.length > 1 ? '就剩最后一个了。' : null, keep: resume ? `它没跑。从第${'一二三四'[resume]}段接着打，心力回满。` : null, easyFirst: tries >= 1 && diff !== 'easy', canEasy: diff !== 'easy', leave: '先不打了' })
+        const say = globalThis.game?.ui?.pool?.('menu_gameover') || []; pick = await ui.result({ win: false, head: say[Math.random() * 2 | 0], soft: say[2], tip: why(b, troop), near: troop.boss ? pct <= 15 ? `就差一口气了，它只剩${pct}%。` : null : left.length === 1 && b.enemies.length > 1 ? '就剩最后一个了。' : null, keep: resume ? `它没跑。从第${'一二三四'[resume]}段接着打，心力回满。` : null, easyFirst: tries >= 1 && diff !== 'easy', canEasy: diff !== 'easy', leave: '先不打了' })
       } else if (own) { useUp(inv, res.used); S.flags.tea = res.tea }
       await o.onEvent?.({ t: 'end', b, res })
     } finally { try { audio?.setMuffle?.(0, .3) } catch { } view.dispose(); ui.dispose(); trimFoes(kinds) }
@@ -67,13 +67,26 @@ function settle(b, r, party, own, inv, lasts) {
 
 /** 一场战斗的节奏：下指令、演、放事件 */
 class Runner {
-  constructor(b, view, ui, sfx, o) { Object.assign(this, { b, view, ui, sfx, o }); this.said = {}; this.lasts = [] }
+  constructor(b, view, ui, sfx, o) { Object.assign(this, { b, view, ui, sfx, o }); this.said = {}; this.lasts = []; this.quipAt = 0; this.quips = {} }
+  /** 我方随口一句（剧本 barks.js 的 fight_*）：不停顿，隔几秒才许有下一句，一场里不重样 */
+  bark(uid, k, p = 1, gap = 5000) {
+    const T = this.o.troop, u = this.b.unit(uid), now = performance.now(); if (!u || u.side !== 'p' || T.quiet || T.tutorial === 1 || now < this.quipAt || Math.random() > p) return false
+    const id = `fight_${u.id}_${k}${k === 'attack' && u.id === 'zhouyi' && S.ch >= 4 ? '_late' : ''}`, l = (this.quips[id] ??= [...(globalThis.game?.ui?.pool?.(id) || [])].sort(() => Math.random() - .5)), t = l.pop(); if (!t) return false
+    this.quipAt = now + gap; this.ui.say(uid, t); return true
+  }
+  /** 终战里一起歇着，说的那几句闲话（fight_final_rest），一句接一句 */
+  chat() {
+    const n = this.b.enemies[0].mem.streak || 0; if (n < 3 || [4, 7, 10].includes(n)) return
+    const o = globalThis.game?.story?.scenes.get('fight_final_rest')?.ops.filter(o => o.t === 'say')[this.said.chat = (this.said.chat ?? -1) + 1]; if (!o) return
+    const who = { 周逸: 'zhouyi', 小满: 'xiaoman' }[o.who], h = who && this.b.hero(who); h && !h.down ? this.ui.say(h.uid, o.text) : this.ui.note(`${o.who}：${o.text}`, 2600)
+  }
   async go() {
     const { b, view: v, ui, sfx } = this; b.party.forEach((u, i) => { v.addHero(u, i, b.party.length); v.idle(u.uid, u) }); b.enemies.forEach((e, i) => v.addFoe(e, i, b.enemies.length)); ui.sync(); ui.E.classList.add('intro'); sfx(this.o.troop.boss ? 'boss_in' : 'encounter'); v.gaze(); await v.intro(); ui.E.classList.remove('intro')
     const e0 = b.enemies[0]; if (b.ambush === 'pre') { ui.title('先手', 'p', '它没看见你们'); sfx('buff'); await v.wait(.8) } else if (b.ambush === 'back') { ui.title('被逮住了', 'e', '它先动'); sfx('urge'); await v.wait(.8) }
     if (e0.def.lines?.start) { v.focus(e0.uid, .8, .5); ui.title(e0.name, 'e', this.o.again ? '它还在' : '头目'); await v.wait(.6); if (!this.o.again) { ui.say(e0.uid, e0.def.lines.start, 3000); await v.wait(1.7) } v.focus(null, 0, .35) }
     if (!this.o.again) for (const e of b.enemies.filter((e, i, l) => !S.flags['foe_' + e.id] && l.findIndex(x => x.id === e.id) === i).slice(0, 2)) { if (this.o.troop.tutorial === 1) break; v.focus(e.uid, .7, .3); v.gaze(e.uid); await ui.meet(e) } // 头一回见，认认它
     v.focus(null, 0, .3); v.gaze(); for (const e of b.enemies) S.flags['foe_' + e.id] = 1
+    if (!this.o.troop.boss) this.bark(b.party[Math.random() * b.party.length | 0].uid, 'start', .55)
     while (!b.over) { const u = b.next(); await this.play(b.take()); if (!u || b.over) continue; if (u.side === 'p') await this.hero(u); else await this.foe(u) } await this.finale()
   }
   async hero(u) {
@@ -81,6 +94,8 @@ class Runner {
     for (; ;) {
       this.teach(u); let a = await ui.command(u); const auto = !a; if (auto) { a = decide(b, u, 'auto'); await v.wait(.12) } if (b.cannot(u, a)) { ui.note(b.cannot(u, a)); if (!auto) continue; a = { kind: 'rest' } }
       const act = this.actInfo(u, a), A = actOf(act.fx), c = v.actors.get(u.uid).char, foe = act.targets.find(t => b.unit(t).side === 'e'); let grade = 1; v.gaze(foe || act.targets.find(t => t !== u.uid)); c.face(a.kind === 'rest' ? 'closed' : foe ? 'angry' : 'smile')
+      if (a.kind === 'rest') this.bark(u.uid, 'rest', .35); else if (a.kind === 'skill' && act.attack) this.bark(u.uid, 'attack', .2)
+      if (a.id === 'luxian' && !this.said.luxian) { this.said.luxian = 1; this.quipAt = performance.now() + 5000; (globalThis.game?.story?.scenes.get('fight_combo')?.ops || []).filter(o => o.t === 'say').forEach((o, i) => setTimeout(() => { const h = !b.over && b.hero(o.who === '周逸' ? 'zhouyi' : 'xiaoman'); if (h) ui.say(h.uid, o.text) }, i * 700)) }
       if (a.kind === 'combo') { this.sfx('combo'); COMBOS[a.id].who.forEach(id => { const h = b.hero(id); if (h !== u) { v.step(h.uid); v.anim(h.uid, 'cast'); v.actors.get(h.uid).char.face('angry') } }); await ui.cutin(act.name, COMBOS[a.id].who) } else if (a.kind !== 'rest') ui.title(act.name)
       await A.wind(v, u.uid, act.targets, act)
       if (act.attack && a.kind !== 'item') {
@@ -89,7 +104,7 @@ class Runner {
         else grade = await ui.ring(at, 'atk', .7, this.o.win); ui.coach(null)
       }
       if (this.o.troop.quiet && a.kind === 'rest') { v.focus(b.enemies[0].uid, .22, 1.2); v.gaze(b.enemies[0].uid); grade = await ui.ring(b.enemies[0].uid, 'def', 1.7, this.o.win * 2.2, { lb: '呼——', res: ['……', '嗯', '一起'] }) } // 终战：跟她喘同一口气
-      b.playerAct(a, grade); const ev = b.take(); if (a.kind === 'burn') await ui.cutin('焚·' + JIAMA[a.id].name, null, act.canvas ? jiamaEl(a.id, 168, 240) : null); await A.hit(v, u.uid, act.targets, grade, act); await this.play(ev, { ...act, grade }); await v.home(u.uid, .24); b.party.forEach(p => v.idle(p.uid, p)); ui.sync(); if ((a.kind === 'burn' || a.kind === 'item') && b.actor === u && !b.over) { v.step(u.uid); continue } return
+      b.playerAct(a, grade); const ev = b.take(); if (a.kind === 'burn') await ui.cutin('焚·' + JIAMA[a.id].name, null, act.canvas ? jiamaEl(a.id, 168, 240) : null); await A.hit(v, u.uid, act.targets, grade, act); await this.play(ev, { ...act, grade }); if (this.o.troop.quiet && a.kind === 'rest') this.chat(); await v.home(u.uid, .24); b.party.forEach(p => v.idle(p.uid, p)); ui.sync(); if ((a.kind === 'burn' || a.kind === 'item') && b.actor === u && !b.over) { v.step(u.uid); continue } return
     }
   }
   actInfo(u, a) { const b = this.b, s = a.kind === 'combo' ? COMBOS[a.id] : SKILLS[a.id]; let canvas = null; if (a.kind === 'burn') try { canvas = mods.art.jiamaArt(a.id) } catch { } return { fx: s?.fx || a.kind, name: s?.name || { item: ITEMS[a.id]?.name, burn: '焚甲马', flee: '走为上', rest: '歇' }[a.kind], targets: b.targets(u, a).map(t => t.uid), attack: b.isAttack(a), canvas, sip: /cha|mei/.test(a.id || '') } }
@@ -116,7 +131,7 @@ class Runner {
       switch (e.t) {
         case 'dmg': {
           const big = e.heavy || (!foe && e.n > u.maxHp * .3); sfx(e.weak || big ? 'hit_heavy' : 'hit_light'); const crit = foe && act?.grade === 2 && !e.debt; v.hit(e.u, { heavy: big, weak: e.weak, el: e.el, dead: nx?.t === 'fall', crit }); if (!foe && big) ui.flash('#c8402f'); if (foe && act && e.el) v.elem(e.el, v.point(e.u), e.weak ? 10 : 5)
-          ui.num(e.u, e.n, foe ? (e.weak ? 'weak' : e.res ? 'res' : 'dmg') : 'hurt', foe ? (e.open ? '破绽' : e.weak ? '克' : e.res) : null); ui.bump(e.u); ui.sync(); await v.wait(nx?.t !== 'dmg' ? .16 : nx.hit === e.hit && nx.u !== e.u ? .035 : .13); break
+          ui.num(e.u, e.n, foe ? (e.weak ? 'weak' : e.res ? 'res' : 'dmg') : 'hurt', foe ? (e.open ? '破绽' : e.weak ? '克' : e.res) : null); ui.bump(e.u); ui.sync(); if (!foe && !u.down && nx?.t !== 'dmg') { const low = u.hp < u.maxHp * .3; if (low && !this.said['low' + e.u]) { if (this.bark(e.u, 'low')) this.said['low' + e.u] = 1 } else this.bark(e.u, 'hit', .14) } await v.wait(nx?.t !== 'dmg' ? .16 : nx.hit === e.hit && nx.u !== e.u ? .035 : .13); break
         }
         case 'heal': if (!e.quiet) { ui.num(e.u, '+' + e.n, 'heal'); if (nx?.t !== 'heal') sfx('heal', { vol: .6 }) } ui.sync(); await v.wait(e.quiet ? .02 : .06); break
         case 'level': ui.num(e.u, (e.n > 0 ? '+' : '−') + Math.abs(e.n), e.n > 0 ? 'heal' : 'dmg'); ui.sync(); break
@@ -125,7 +140,7 @@ class Runner {
         case 'knot': ui.sync(); v.fx.burst('knot', v.point(e.u, .4), e.n + 1, { color: '#c8402f', size: .22, speed: 2 }); break
         case 'break': sfx('loosen'); ui.flash(); v.focus(e.u, .7, .2); v.loosen(e.u); ui.word(e.u, '松动', 'red'); ui.sync(); await v.wait(.42); break
         case 'tight': v.tighten(e.u); ui.sync(); await v.wait(.2); break
-        case 'collapse': sfx('overload'); v.focus(e.u, .6, .2); ui.word(e.u, '崩了', 'red'); v.lie(e.u, true, u); v.fx.burst('ink', v.point(e.u, .8), 14, { color: '#1c1a1a', size: .3 }); ui.sync(); await v.wait(.65); this.muffle(); this.tell('beng', '绷满就崩：躺两回合。下回七十就歇。'); break
+        case 'collapse': sfx('overload'); v.focus(e.u, .6, .2); ui.word(e.u, '崩了', 'red'); this.quipAt = 0; this.bark(e.u, 'collapse'); v.lie(e.u, true, u); v.fx.burst('ink', v.point(e.u, .8), 14, { color: '#1c1a1a', size: .3 }); ui.sync(); await v.wait(.65); this.muffle(); this.tell('beng', '绷满就崩：躺两回合。下回七十就歇。'); break
         case 'wake': case 'revive': v.lie(e.u, false, u); sfx('heal'); ui.word(e.u, e.t === 'wake' ? '……起来了' : '醒了', 'good'); this.muffle(); ui.sync(); await v.wait(.4); break
         case 'skip': ui.word(e.u, { beng: '躺着', kun: 'zzz', ding: '定' }[e.why]); await v.wait(.38); break
         case 'ko': sfx('overload'); v.lie(e.u, true, { down: true }); ui.word(e.u, '倒下了', 'red'); ui.sync(); await v.wait(.6); break
@@ -165,7 +180,7 @@ class Runner {
   }
   async finale() {
     const { b, view: v, ui } = this, up = b.party.filter(p => !p.down); ui.sync(); v.focus(null, 0, .4); if (b.over === 'fled') { this.sfx('flee'); ui.title('走为上'); return v.wait(.7) } if (b.over !== 'win') return v.wait(.9); if (b.troop.quiet) { try { this.o.audio?.stop?.(1.6) } catch { } /* 不然外面复位层数时，满编会突然冲回来 */ up.forEach(p => v.anim(p.uid, 'rest')); return v.wait(1.6) }
-    up.forEach(p => { v.lie(p.uid, false, p); v.anim(p.uid, 'victory'); v.actors.get(p.uid).char.face('smile') }); await v.wait(1)
+    up.forEach(p => { v.lie(p.uid, false, p); v.anim(p.uid, 'victory'); v.actors.get(p.uid).char.face('smile') }); if (!b.troop.boss && up.length) { this.quipAt = 0; this.bark(up[Math.random() * up.length | 0].uid, 'win', .7) } await v.wait(1)
   }
 
   // ───── 教学：一次一句，只说这会儿用得上的 ─────

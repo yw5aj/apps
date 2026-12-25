@@ -45,7 +45,7 @@ SITES = {
 SPAWN = {('ch3_hut', 'cangshan '): 'hut_visit'}                                   # 同一张图的另一半：雪线小屋
 SKIT = {'skit_shoes': (4, 3), 'skit_erkuai': (-4, 2.4), 'skit_name': (-14, 4), 'skit_breath': (-9, 18.4), 'skit_stream': (-18, 21), 'skit_wrist': (3, 6.6), 'skit_nowind': (-5, 2), 'skit_dapeng_road': (22.4, 2.4)}
 # 在哪一步的存档里翻箱倒柜
-FIND = {'office': ['ch0_open'], 'shop': ['ch1_tea'], 'oldtown': ['ch1_walk'], 'pier': ['ch1_chase1'], 'zhoucheng': ['ch2_tie'], 'cangshan': ['ch3_hut'], 'cangshan ': ['ch3_hut'], 'shuanglang': ['ch4_duan'], 'hotel': ['ch4_boat'], 'maze_wind': ['ch1_maze_ayun'], 'maze_dye': ['ch2_maze_same'], 'maze_fog': ['ch3_maze_calls']}
+FIND = {'office': ['ch0_open'], 'shop': ['ch1_tea'], 'oldtown': ['ch1_walk'], 'pier': ['ch1_chase1'], 'zhoucheng': ['ch2_tie'], 'erhai_road': ['ch2_ride'], 'cangshan': ['ch3_hut'], 'cangshan ': ['ch3_hut'], 'shuanglang': ['ch4_duan'], 'hotel': ['ch4_boat'], 'maze_wind': ['ch1_maze_ayun'], 'maze_dye': ['ch2_maze_same'], 'maze_fog': ['ch3_maze_calls']}
 # 迷宫里要站着等才冒出来的闲话、骑车时的闲聊、上面两个没人能触发的：直接演
 DIRECT = {'skit_wrench': ('ch1_maze_ayun', 'maze_wind'), 'skit_badge': ('ch1_maze_ayun', 'maze_wind'), 'skit_blue': ('ch2_maze_same', 'maze_dye'), 'skit_lunch': ('ch2_maze_same', 'maze_dye'), 'skit_fog': ('ch3_maze_calls', 'maze_fog'), 'skit_ayun_phone': ('ch2_ride', 'erhai_road'), 'cats_all': ('ch5_wipe', 'shop'), 'benches_all': ('ch5_wipe', 'shop'),
           'npc_xiaoman_1': ('ch1_shop', 'shop'), 'npc_xiaoman_2': ('ch2_night', 'shop')}
@@ -123,6 +123,10 @@ def main(g, P):
                 if not r['reach'] and sc not in SKIT and (snap, m) != ('ch4_boat', 'hotel'): far.append(f'{sc}@{m}')   # 静音楼一层一层隔开，走法归解谜那份测试
             for id, sc in L: rest(sc, cur.get(sc, []), where)
         ok(not miss, f'{len(site)} 场支线/闲话/看一看，走到跟前按下去演的就是它', miss); ok(not stuck, '演完都能动、不黑', stuck); ok(not far, '这些人和东西都从进图的地方走得到', far)
+        # 最后一张空白明信片：前十一张捡齐才有
+        ev("a=>__T.prep(...a)", [after['ch1_tea'], 'shop', 'default']); no = ev("()=>{for(let k=0;k<8;k++)game.eng.step(.05,false);return game.eng.interactables.some(i=>i.id==='find_pc_12'&&i.on)}")
+        ev("()=>{const S=game.S;S.cards=['01','02','03','04','05','06','07','08','09','10','11'];S.flags.pcs=11;for(let k=0;k<8;k++)game.eng.step(.05,false)}"); r = ev("i=>__T.talk(i)", 'find_pc_12'); todo.pop('pc_12', None); nf += 1
+        ok(not no and 'find_pc_12' in r['ran'] and ev("game.S.cards.length===12&&game.S.flags.pcs===12"), '空白明信片：不齐不出来，捡齐十一张才有，捡完是十二张', [no, r['ran']])
         ok(not ef and not todo, f'{nf} 处能翻的都翻得到，给的跟写的一样，翻完就没了', [ef, list(todo)])
         lost = [i for i in plan if i not in first and i not in site and i not in DIRECT and i not in P['orphan']]; ok(not lost, '每一场都在上面演到了', lost)
         sec('主线里没选的那些选项'); CUR[0] = '岔路'

@@ -1,6 +1,7 @@
 // 双廊渔村：段三爷的小码头。没有风的黄昏 → 月夜。对岸半岛上那座白楼亮着冷光。
 import { S } from '../state.js'
 import { THREE, lerp, clamp, ss, addTod, stagecraft, hold, shader, mesh, lump, G, glowDot, rngOf, fitDist } from './_lake.js'
+import { murmurs } from './_west.js'
 
 addTod('duskstill', { base: 'dusk', stars: .5, clouds: .25 })
 const noWind = () => S.flags.c3_done && !S.flags.c4_done, night = () => S.flags.c4_duan && !S.flags.c4_done
@@ -53,7 +54,7 @@ const def = {
     // 发呆：石埠边
     ctx.add(kit.bench({ style: 'stone' }), 6.2, -5, Math.PI); ctx.bench({ id: 'yucun', x: 6.2, z: -5, face: 'n', open: true, view: { pull: 1 } }); ctx.platform({ x: 6.2, z: -4.9, w: 2.4, d: 1.8, y: .02, surface: 'stone' })
     // 村里人
-    ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' })
+    ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' }); murmurs(ctx, 'bark_shuanglang', ['nv'])
     // ── 湖、山、对岸 ──
     this.water = env.makeWater({ level: Y0, posts, swell: noWind() ? .35 : 1, foam: noWind() ? .35 : 1 }); scene.add(this.water)
     scene.add(env.makeSky(), env.makeMountains({ layers: 4, near: -520, height: [18, 84], snow: .6 }), env.makeFarShore({ z: -330, villages: 6, houses: 12, trees: 170 }), env.makeClouds({ count: 4, y: [70, 130] }))

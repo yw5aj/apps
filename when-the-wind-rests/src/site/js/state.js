@@ -52,7 +52,7 @@ function fresh() {
     inv: {},                           // 道具 id -> 数量
     jiama: { owned: {}, equipped: { zhouyi: [null, null, null], xiaoman: [null, null, null], ayun: [null, null, null] } },
     money: 0,
-    cats: [], benches: [], stamps: [], // 图鉴：已收集 id
+    cats: [], benches: [], stamps: [], cards: [], // 图鉴：已收集 id
     letters: {},                       // id -> { got:true, read:true, receipt:true, day }
     quests: {},                        // id -> 状态
     goal: '',                          // HUD 上的当前目标

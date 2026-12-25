@@ -23,8 +23,8 @@ export function toggleFullscreen() {
 }
 
 /** 载图时的小邮票。动画只用 transform/opacity，跑在合成线程上：主线程忙着造地图时它照样动。返回收起函数 */
-export async function stampLoader(root, name = '') {
-  const e = h('div.ldr', { 'aria-hidden': 'true' }, h('div.lds', h('i'), h('b'), h('u')), h('span', name)); root.append(e)
+export async function stampLoader(root, name = '', line = '') {
+  const e = h('div.ldr', { 'aria-hidden': 'true' }, h('div.lds', h('i'), h('b'), h('u')), h('span', name), line ? h('small', line) : null); root.append(e)
   await new Promise(r => { const t = setTimeout(r, 80); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r() })) }) // 先让它上屏，再开始堵主线程
   return () => { e.classList.add('bye'); setTimeout(() => e.remove(), 260) }
 }

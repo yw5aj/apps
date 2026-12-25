@@ -5,6 +5,7 @@ import { LETTERS } from '../../story/letters.js'
 import { CATS, BENCHES, STAMPS } from '../codex.js'
 import { stampEl } from '../stamps.js'
 import { S } from '../../state.js'
+import { CARDS, cardFront, showCard } from '../postcards.js'
 
 export function lettersPage(main, ctx) {
   const { ui } = ctx, ids = Object.keys(S.letters).filter(id => LETTERS[id])
@@ -19,17 +20,19 @@ export function lettersPage(main, ctx) {
 export function codexPage(main, ctx) {
   const { ui } = ctx, sub = h('div.subtabs'), box = h('div')
   const T = [['猫', 'cats', CATS.length], ['发呆', 'benches', BENCHES.length], ['邮票', 'stamps', Math.max(Object.keys(STAMPS).length, S.stamps.length)]]
+  if (S.cards?.length) T.push(['明信片', 'cards', CARDS.length])     // 地上捡的，替人寄了，见 data/finds.js
   if (S.cloths?.length) T.push(['布', 'cloths', 12])                // 周城扎的布，见 maps/dye/workshop.js
   const show = i => {
     codexPage.tab = i; [...sub.children].forEach((b, k) => b.classList.toggle('sel', k === i))
     if (i === 0) box.replaceChildren(h('div.cats', CATS.map(c => { const g = S.cats.includes(c.id); return h('div' + (g ? '' : '.no'), catHead(c, 66, g), h('div', h('b', g ? c.name : '？？'), h('small', g ? `${c.coat}　${c.where}` : `听说在：${c.where.split(' ')[0]}`), g ? h('p', c.desc) : null)) })))
     if (i === 1) box.replaceChildren(h('div.bns', BENCHES.map((b, k) => { const g = S.benches.includes(b.id); return h('div' + (g ? '' : '.no'), h('i', g ? '坐过' : k + 1), h('b', g ? b.name : '还没坐过'), h('span', g ? b.line : '')) })))
-    if (i === 3) { box.replaceChildren(); cloths() }
+    if (T[i][1] === 'cloths') { box.replaceChildren(); cloths() }
+    if (T[i][1] === 'cards') box.replaceChildren(h('div.album.pcs', CARDS.map(id => S.cards.includes(id) ? h('button.nav', { 'aria-label': '看明信片', onclick: () => showCard(ui, id, { keep: true }) }, cardFront(id, 112)) : h('div.no', '还没捡到'))))
     if (i === 2) { const ids = [...new Set([...Object.keys(STAMPS), ...S.stamps])]; box.replaceChildren(h('div.album', ids.map(id => { const g = S.stamps.includes(id), s = STAMPS[id] || { name: '一枚邮票', desc: '' }; return h('div', stampEl(id, 82, g), g ? s.name : '空位', g ? h('small', s.desc) : null) }))) }
   }
-  const cloths = async () => { const { paintCloth, DIPS } = await import('../../maps/dye/cloth.js'); if (codexPage.tab === 3) box.replaceChildren(h("div.album", (S.cloths || []).map(c => { const cv = paintCloth(c, 200); cv.style.cssText = 'width:96px;height:96px'; return h('div', cv, DIPS[c.d][0], h('small', c.q || '')) }))) }
+  const cloths = async () => { const { paintCloth, DIPS } = await import('../../maps/dye/cloth.js'); if (T[codexPage.tab]?.[1] === 'cloths') box.replaceChildren(h("div.album", (S.cloths || []).map(c => { const cv = paintCloth(c, 200); cv.style.cssText = 'width:96px;height:96px'; return h('div', cv, DIPS[c.d][0], h('small', c.q || '')) }))) }
   T.forEach(([n, k, t], i) => sub.append(h('button.nav', { onclick: () => { ui.snd('page'); show(i) } }, n, h('em', `${S[k].length}/${t}`))))
-  main.append(sub, box); show(codexPage.tab || 0)
+  main.append(sub, box); show(T[codexPage.tab] ? codexPage.tab : 0)
 }
 
 const COAT = { 三花: ['#f3ecdc', '#c87a3a', '#2a2522'], 奶牛: ['#f3ecdc', '#2a2522', '#2a2522'], 纯白: ['#f7f2e6', '#f7f2e6', '#e8d9c2'], 橘白: ['#f3ecdc', '#d98a3f', '#d98a3f'], 橘: ['#d98a3f', '#b8652a', '#b8652a'], 狸花: ['#a08a68', '#4a3d2e', '#4a3d2e'], 灰蓝: ['#7d93a8', '#5a7088', '#5a7088'], 玳瑁: ['#4a3426', '#b8652a', '#231c18'], 布偶: ['#efe4d0', '#8a6a52', '#8a6a52'], 长毛白: ['#fbf8f0', '#fbf8f0', '#e6e0d4'], 黑: ['#2a2628', '#2a2628', '#3a3538'], 黑白: ['#2a2628', '#f3ecdc', '#f3ecdc'] }

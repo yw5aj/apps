@@ -46,7 +46,8 @@ say(BENCHES.every(c => all.has('bench_' + c.id) && new RegExp(`bench\\(.{0,24}\\
 // ---------- 谁引用了这一场 ----------
 const POOL = /^(bark_|fight_|ride_|shop_|card_|data_|lyric_)|^(load|tips|menu|menu_ticket|menu_gameover)$/
 const byCh = new Set([...code.matchAll(/byCh\('(\w+)', \[([\d, ]+)\]\)/g)].flatMap(m => m[2].split(',').map(n => `npc_${m[1]}_${n.trim()}`)))
-const used = id => byCh.has(id) || (/^(load|tips|menu)$/.test(id) ? new RegExp(`pool(\\?\\.)?\\('${id}'`) : new RegExp(`['"\`]${id}['"\`]`)).test(code) || /^bench_/.test(id) && new RegExp(`bench\\(.{0,24}\\{ id: '${id.slice(6)}'`).test(code)
+const BUILT = /^(load|tips|card_\d\d|fight_\w+|bark_hotel|menu_gameover)$/   // 按拼出来的名字取的台词池：明信片、战斗短句、牌子、躺下以后
+const used = id => BUILT.test(id) || byCh.has(id) || (/^(load|tips|menu)$/.test(id) ? new RegExp(`pool(\\?\\.)?\\('${id}'`) : new RegExp(`['"\`]${id}['"\`]`)).test(code) || /^bench_/.test(id) && new RegExp(`bench\\(.{0,24}\\{ id: '${id.slice(6)}'`).test(code)
 const seen = new Set([...all.keys()].filter(used)); for (const id of seen) for (const op of all.get(id).ops) for (const l of [...(op.opts || []).map(o => o.to), ...(op.t === 'cmd' && /^(goto|if)$/.test(op.name) ? [op.args.at(-1)] : [])]) if (!(l in all.get(id).labels) && all.has(l)) seen.add(l)
 const orphan = [...all.keys()].filter(k => !seen.has(k))
 

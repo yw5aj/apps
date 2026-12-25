@@ -113,4 +113,76 @@ export const FINDS = [
 > 牌子背面挂着一只保温杯，贴着条：歇够了再喝。
 （周逸）：怎么算够。
 > 底下还有一行小字，渴了就算。` },
+  // ── 明信片十二张：别人写好了没寄的。card 对着 ui/postcards.js 的画、side.js 的 card_xx；最后那张空白的，前十一张捡齐才有 ──
+  { id: 'pc_01', card: '01', map: 'pier', ch: [1, 9], when: day, x: -6.4, z: 6.3, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，面朝下，被一颗小石头压着。压得很认真，人忘了。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_02', card: '02', map: 'oldtown', when: day, x: 30.6, z: 1.9, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，贴着城墙根。奶茶店的收银条跟它粘在一起。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_03', card: '03', map: 'oldtown', when: day, x: 9.6, z: 2.2, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，踩了半个鞋印。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_04', card: '04', map: 'zhoucheng', when: f => f.c2_xizhou && day(f), x: -24.2, z: 3.6, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，右下角油得透明。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_05', card: '05', map: 'zhoucheng', when: f => f.c2_letter && day(f), x: 15.4, z: -3.2, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，夹在两块布中间掉下来的。边上染了一点蓝。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_06', card: '06', map: 'erhai_road', when: f => f.c2_ride && day(f), x: 7.2, z: -6.2, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，折过，揣在裤兜里坐过的那种折。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_07', card: '07', map: 'cangshan', when: f => f.c3_up && !f.c3_boss || f.c3_done && !f.cs_hut, x: -14.6, z: 7.4, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，潮了，晾一晾还能写。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_08', card: '08', map: 'shuanglang', x: 0.6, z: -2.9, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片。一角被啄过。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_09', card: '09', map: 'shuanglang', x: -9.6, z: 3.6, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，字很少。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_10', card: '10', map: 'oldtown', when: day, x: -2.4, z: -17.4, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，上头落了两片花。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_11', card: '11', map: 'shop', when: f => f.c1_print && day(f), x: -6.2, z: 3.4, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 一张明信片，周二坐在上头。请了三次才起来。
+!if pcs seen
+（周逸）：写好了，没寄。
+（周逸）：顺手的事。
+#seen` },
+  { id: 'pc_12', card: '12', map: 'shop', when: f => (f.pcs || 0) >= 11 && day(f), x: -3.6, z: -0.6, r: 1, h: .3, name: '明信片', verb: '捡起来', text: `
+> 柜台底下还有一张。一面空的，什么都没印。
+> 翻过来，也没有字。邮戳是盖了的。
+（周逸）：……
+（周逸）：这也有人寄。` },
 ]

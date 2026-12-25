@@ -205,6 +205,19 @@ def t_repeat(g, base):
     for i in range(3): g.party(8); g.begin('feng_1', seed=20 + i); g.fight(); g.finish(); g.run(None, 1.5); g.js('()=>game.eng.step(1/30,true)'); rows.append(g.js("({...__T.left(),geo:game.eng.renderer.info.memory.geometries,tex:game.eng.renderer.info.memory.textures})"))
     ok(all(r['scene'] == rows[0]['scene'] and r['ups'] == rows[0]['ups'] and not r['dom'] for r in rows), '连打三场：场景物件、每帧回调不涨', rows); ok(rows[2]['geo'] <= rows[1]['geo'] and rows[2]['tex'] <= rows[1]['tex'], '连打三场：几何体和贴图不涨', [(r['geo'], r['tex']) for r in rows])
 
+def t_quips(g, base):
+    """随口的短句（barks.js 的 fight_*）：会说、一场里不重样、不连着抢话；教学战不说；终战一起歇着时按顺序说"""
+    g.js("""()=>{window.SAY=[];new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(e=>{const c=e.classList;if(c?.contains('bt-say')&&!c.contains('foe'))SAY.push([performance.now(),e.innerText||e.textContent]);else if(c?.contains('bt-note'))SAY.push([performance.now(),'〔'+e.textContent+'〕'])}))).observe(document.body,{childList:true,subtree:true})}""")
+    pool = g.js("""()=>{const o={};for(const [k,s] of game.story.scenes)if(/^fight_/.test(k))for(const x of s.ops)if(x.text)o[x.text]=k;return o}"""); tot = 0; per = []
+    for i, tr in enumerate(['feng_1', 'feng_4', 'hua_2', 'xue_2']):
+        g.party(6 + i * 2, ch=1 + i, inv={'kucha': 1}); g.js('SAY.length=0'); g.begin(tr, 11 + i); w, n, _ = g.fight(); L = [(t, x) for t, x in g.js('SAY') if x in pool]
+        if i == 1: g.shot('quip')
+        g.finish(); g.run(None, 1); per.append([x for _, x in L]); tot += len(L); X = [x for _, x in L if pool[x] != 'fight_combo']; ok(len(set(X)) == len(X), f'{tr}：短句一场里不重样', X)
+    ok(2 <= tot <= 26, f'四场小怪战，一共随口说了 {tot} 句，不多不少', per)
+    g.party(1, ids=('zhouyi',), ch=0); g.js('SAY.length=0'); g.begin('weidu_0', 3); g.fight(); ok(not [x for _, x in g.js('SAY') if x in pool], '教学战里不插嘴'); g.finish(); g.run(None, 1)
+    g.party(15, ids=('zhouyi', 'xiaoman'), ch=5); g.js('SAY.length=0'); g.begin('boss_jin', 5); g.fight(lambda n: {'kind': 'rest'}); g.shot('jin'); C = g.js("game.story.scenes.get('fight_final_rest').ops.filter(o=>o.t==='say').map(o=>o.text)")
+    S_ = [x.strip('〔〕').split('：')[-1] for _, x in g.js('SAY')]; got = [x for x in S_ if x in C]; ok(len(got) >= 4 and got == C[:len(got)], f'终战一起歇着，闲话按顺序说了 {len(got)} 句', [got, S_]); print('  ', got, per)
+
 def ui():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', str(ROOT / 'site')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(.8)
     only = sys.argv[2:] or None
@@ -213,7 +226,7 @@ def ui():
             br = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'])
             try:
                 g = Game(br, '&map=maze_wind&ch=1&party=xiaoman,ayun&lv=4&flags=c1_maze_in,c1_maze_couple,c1_maze_again,c1_maze_ayun'); g.home = g.js('[game.eng.player.x,game.eng.player.z]'); g.run(None, 1); base = g.js('__T.left()')
-                for f in (t_tutorial, t_flee, t_auto, t_jin, t_boss2, t_repeat, t_normal, t_win_easy, t_lose, t_boss):   # 会换图的放后面
+                for f in (t_tutorial, t_flee, t_auto, t_jin, t_boss2, t_repeat, t_quips, t_normal, t_win_easy, t_lose, t_boss):   # 会换图的放后面
                     if only and f.__name__[2:] not in only: continue
                     t = time.time(); print(f'── {f.__doc__.splitlines()[0] if f.__doc__ else f.__name__[2:]} ──', flush=True); g.rings = 0
                     try: f(g, base)

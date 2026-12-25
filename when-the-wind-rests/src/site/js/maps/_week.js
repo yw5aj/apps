@@ -1,17 +1,6 @@
 // 尾声「一个星期」：七张明信片大小的套色小画，一句一张，跟着旁白换。
 import { font, cue } from './_coast.js'
-import { rngOf } from '../engine/env.js'
-
-const C = { ink: '#1c1a1a', paper: '#f3ecdc', blue: '#1f3a5f', sky: '#7fa3bd', red: '#c8402f', yel: '#e0a83a', moss: '#5d7a52', wood: '#8a6a48' }, W = 560, H = 350
-let R = rngOf(1)
-// 刀味线：两头尖、略抖
-const cut = (x, a, b, c, d, w = 4, col = C.ink) => { const dx = c - a, dy = d - b, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, m = .4 + R() * .2, j = () => (R() - .5) * 1.4; x.fillStyle = col; x.beginPath(); x.moveTo(a, b); x.lineTo(a + dx * m + nx * w / 2 + j(), b + dy * m + ny * w / 2 + j()); x.lineTo(c, d); x.lineTo(a + dx * m - nx * w / 2 + j(), b + dy * m - ny * w / 2 + j()); x.fill() }
-/** 套色块：色版比墨线错开一点点 */
-const shape = (x, p, fill, w = 4) => { x.save(); x.translate(2.5, -2); x.fillStyle = fill; x.beginPath(); p.forEach(q => x.lineTo(...q)); x.closePath(); x.fill(); x.restore(); if (w) p.forEach((q, i) => { const n = p[(i + 1) % p.length]; cut(x, q[0], q[1], n[0], n[1], w) }) }
-const disc = (x, a, b, r, fill, w = 4, sy = 1) => shape(x, Array.from({ length: 22 }, (_, i) => { const t = i / 22 * 6.283; return [a + Math.cos(t) * r, b + Math.sin(t) * r * sy] }), fill, w)
-const waves = (x, y0, y1, col = C.blue) => { for (let y = y0; y < y1; y += 12) for (let a = 20 + R() * 40; a < W - 40; a += 46 + R() * 40) cut(x, a, y, a + 26 + R() * 24, y + (R() - .5) * 3, 3.2, col) }
-const hills = (x, y, col, s = 1) => shape(x, [[0, y], [60, y - 50 * s], [110, y - 26 * s], [180, y - 78 * s], [250, y - 30 * s], [330, y - 92 * s], [410, y - 36 * s], [470, y - 62 * s], [560, y - 18 * s], [560, y + 6], [0, y + 6]], col, 3.4)
-const man = (x, a, b, s = 1, o = {}) => { x.save(); x.translate(a, b); x.scale(s, s); shape(x, o.sit ? [[-16, -44], [16, -44], [18, -4], [40, -4], [40, 26], [28, 26], [27, 8], [-16, 8]] : [[-15, -44], [15, -44], [18, 0], [12, 34], [2, 34], [0, 6], [-3, 34], [-13, 34], [-18, 0]], o.col || '#59646e'); disc(x, 0, -62, 19, '#f0cfb0', 3.4); shape(x, [[-20, -64], [-14, -84], [4, -92], [18, -80], [20, -62], [8, -72], [-8, -70]], C.ink, 0); x.restore() }
+import { C, W, H, cut, shape, disc, waves, hills, man, seed, rnd as R } from '../ui/prints.js'
 
 const PICS = [
   ['礼拜五', x => { hills(x, 120, C.sky, .7); for (let i = 0; i < 5; i++) { const a = 60 + i * 66; shape(x, [[a, 214], [a + 58, 214], [a + 50, 262], [a + 8, 262]], C.wood); for (let k = 0; k < 4; k++) disc(x, a + 12 + k * 12, 206 - (k % 2) * 8, 11, [C.moss, C.red, C.yel, C.moss, '#7a5a8a'][i], 2.6) } shape(x, [[40, 264], [400, 264], [400, 280], [40, 280]], '#c9b28a'); shape(x, [[18, 226], [54, 226], [54, 262], [18, 262]], C.red); x.fillStyle = C.paper; x.font = font(20, 1); x.fillText('钱', 27, 252); man(x, 470, 250, 1.25); shape(x, [[436, 192], [506, 192], [498, 232], [444, 232]], C.wood); for (let k = 0; k < 5; k++) disc(x, 446 + k * 12, 186 - (k % 2) * 7, 11, C.moss, 2.6) }],
@@ -28,7 +17,7 @@ export async function weekMontage(g) {
   box.animate?.([{ opacity: 0 }, { opacity: 1 }], 500)
   let last = null
   const show = i => {
-    R = rngOf(i * 31 + 5); const s = Math.min(innerWidth * .9 / (W + 40), innerHeight * .56 / (H + 76)), k = s * Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = (W + 40) * k; c.height = (H + 76) * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, W + 40, H + 76); x.save(); x.translate(20, 20); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.fillStyle = '#efe4c8'; x.fillRect(0, 0, W, H); PICS[i][1](x); x.globalAlpha = .07; x.fillStyle = C.ink; for (let q = 0; q < 1500; q++) x.fillRect(R() * W, R() * H, 1.4, 1.4); x.restore(); x.strokeStyle = C.ink; x.lineWidth = 2.5; x.strokeRect(20, 20, W, H); x.fillStyle = C.ink; x.font = font(24, 1); x.fillText(PICS[i][0], 24, H + 54); x.fillStyle = C.red; x.font = font(18); x.fillText('大理', W - 24, H + 53)
+    seed(i * 31 + 5); const s = Math.min(innerWidth * .9 / (W + 40), innerHeight * .56 / (H + 76)), k = s * Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = (W + 40) * k; c.height = (H + 76) * k; const x = c.getContext('2d'); x.scale(k, k); x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, W + 40, H + 76); x.save(); x.translate(20, 20); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.fillStyle = '#efe4c8'; x.fillRect(0, 0, W, H); PICS[i][1](x); x.globalAlpha = .07; x.fillStyle = C.ink; for (let q = 0; q < 1500; q++) x.fillRect(R() * W, R() * H, 1.4, 1.4); x.restore(); x.strokeStyle = C.ink; x.lineWidth = 2.5; x.strokeRect(20, 20, W, H); x.fillStyle = C.ink; x.font = font(24, 1); x.fillText(PICS[i][0], 24, H + 54); x.fillStyle = C.red; x.font = font(18); x.fillText('大理', W - 24, H + 53)
     c.style.cssText = `position:absolute;width:${(W + 40) * s}px;height:${(H + 76) * s}px;box-shadow:0 8px 30px #0008;transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .4s;transform:translate(30%,18%) rotate(9deg);opacity:0`; box.append(c); requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `rotate(${(i % 2 ? 1.6 : -1.8)}deg)`; c.style.opacity = 1 })); const o = last; if (o) { o.style.transform += ' translate(-12%,4%)'; setTimeout(() => o.remove(), 620) } last = c; g.ui.snd('paper', { vol: .6 })
   }
   show(0); const stop = cue(g, [[/^礼拜六/, () => show(1)], [/^礼拜天/, () => show(2)], [/^礼拜一。/, () => show(3)], [/就一个字：响/, () => show(4)], [/^礼拜二/, () => show(5)], [/^礼拜三/, () => show(6)]])
