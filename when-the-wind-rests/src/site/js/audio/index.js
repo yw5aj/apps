@@ -1,8 +1,9 @@
 // 声音总入口。用法见 docs/AUDIO.md
 //   audio.unlock()（必须在用户手势里）→ audio.music('theme') → audio.sfx('page') → audio.ambience(['town','birds'])
 import { clamp, runSync } from './dsp.js';
-import { Mixer, SongPlayer, FrozenPlayer, bank, irNeed, LOOK } from './player.js';
+import { Mixer, SongPlayer, FrozenPlayer, TrackPlayer, bank, irNeed, LOOK } from './player.js';
 import { SONGS, getSong } from './songs/index.js';
+import { grab } from '../net.js';
 import { SFX, clearSfxMemo, renderSfx } from './sfx.js';
 import { AMB, AmbLayer } from './ambience.js';
 
@@ -104,6 +105,17 @@ class GameAudio {
   stop(fade = 1.5) { this._seq++; this._want = null; this.curId = null; if (this.cur) { this.cur.fadeOut(fade); this.cur = null; } }
   /** 提前渲染乐曲的音色（切图、进战斗前调用最好） */
   async preload(ids) { bank.fast++; try { for (const x of [].concat(ids)) { const c = getSong(resolve('music', x) || x); if (!c) { warn('没有曲子 ' + x); continue; } const w = new Map(); for (const e of c.events) { const n = bank.constructor.need(e, c.song.tracks); w.set(n.key, n); } await Promise.all([...w.values()].map((n) => bank.request(n, 1).done)); } } finally { bank.fast--; } }
+  /** 阿坤那首歌的现成伴奏（有人唱、真的停下来）。第一次要解码，提前叫一声；没有声音时返回 undefined */
+  async akunTrack() {
+    if (!this.ctx) return; if (this._akun) return this._akun;
+    const { mp3, len, gain } = await grab(new URL('./akun_track.js', import.meta.url).href), s = atob(mp3), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const buf = await new Promise((ok, no) => { const p = this.ctx.decodeAudioData(u.buffer, ok, no); p?.catch?.(no); });
+    return (this._akun = { buf, gain, len, skip: buf.duration - len > 0.02 ? 0.025 : 0 }); // 有的浏览器不去掉 mp3 开头补的那 25 毫秒
+  }
+  /** 放一段现成的伴奏，时钟照样走 beatClock。放完或 stop() 就丢掉 */
+  async playTrack(tr) {
+    this._seq++; this._want = null; if (this.cur) this.cur.fadeOut(0.4); this.curId = 'game_akun'; const p = this.cur = new TrackPlayer(this.mx, tr), at = this.ctx.currentTime + 0.35; p.start(at); this._akun = null; return at;
+  }
   /** 短句（victory/defeat）：压住背景音乐放一次，再浮回来。返回播完的 Promise */
   async jingle(id) { if (!this.ctx) return; const c = getSong(resolve('music', id) || id); if (!c) return warn('没有曲子 ' + id); const p = new SongPlayer(this.mx, c, { gain: 1 / 0.35 }); await p.prepare(9); this.duck(true); p.start(this.ctx.currentTime + 0.05, 0); p.pump(Infinity); return new Promise((r) => setTimeout(() => { this.duck(false); p.fadeOut(1); r(); }, c.length * 1000)); }
 

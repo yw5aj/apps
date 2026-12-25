@@ -253,3 +253,16 @@ export class FrozenPlayer extends SongPlayer {
   }
 }
 export { LOOK, irNeed };
+
+/** 放一整段录好的伴奏。接口跟 SongPlayer 对得上（time / pump / fadeOut / setLayers） */
+export class TrackPlayer {
+  constructor(mx, tr) {
+    this.ctx = mx.ctx; this.c = { id: 'game_akun', bpm: 88, song: { meter: 4 }, meter: 4, length: tr.len }; const X = this.ctx;
+    this.src = X.createBufferSource(); this.src.buffer = tr.buf; this.skip = tr.skip; this.g = X.createGain(); this.g.gain.value = tr.gain / 0.84 * 0.87; // 0.87：主歌跟原来的曲子一样响。 录的时候已经过了一遍总音量和“空气感”，这里抵掉
+    const f = X.createBiquadFilter(); f.type = 'highshelf'; f.frequency.value = 3800; f.gain.value = -4.5; this.src.connect(f).connect(this.g).connect(mx.music);
+  }
+  start(at) { this.t0 = at; this.src.start(at, this.skip); this.playing = true; this.src.onended = () => { this.playing = false; this.g.disconnect(); }; }
+  time(at = this.ctx.currentTime) { return at - this.t0; }
+  pump() {} setLayers() {}
+  fadeOut(sec = 1) { const t = this.ctx.currentTime; if (!this.playing) return; this.g.gain.setTargetAtTime(0, t, Math.max(0.01, sec / 3)); try { this.src.stop(t + sec * 1.6); } catch {} }
+}

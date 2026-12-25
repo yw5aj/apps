@@ -886,6 +886,7 @@ export default String.raw`
 #demo
 !call akun_demo
 阿坤：空的那下，千万别填。
+阿坤：副歌最后还有一回，要空很久。你就停着，等我。
 #go
 !move akun @stage walk
 !anim akun strum loop

@@ -85,7 +85,7 @@ async function akunDemo(game) {
   B.forEach(b => b.classList.add('on')); await game.hold(.7); el.classList.add('bye'); setTimeout(() => el.remove(), 500)
 }
 function drumOn(game) {
-  game.audio.preload?.(['game_akun'])
+  game.audio.akunTrack?.().catch(() => {})
   const c = new THREE.Group(), m = (g, col, y, o = {}) => { const q = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: .7, ...o })); q.position.y = y; q.castShadow = true; c.add(q); return q }
   m(new THREE.CylinderGeometry(.15, .09, .2, 14), '#8a5233', .1); m(new THREE.CylinderGeometry(.075, .11, .15, 14), '#7a4529', -.07); m(new THREE.CylinderGeometry(.152, .152, .025, 16), '#f0e2c4', .205); m(new THREE.TorusGeometry(.152, .012, 6, 18).rotateX(1.57), '#c8402f', .18)
   c.position.set(0, -.12, .24); c.rotation.x = .5; drum = c; game.eng.player.char?.attach?.('chest', c); game.eng.player.play('strum', { loop: true })?.catch?.(() => {}); setTimeout(() => game.eng.player.unhold(), 900)
