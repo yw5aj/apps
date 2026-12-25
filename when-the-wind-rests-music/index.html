@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-version" content="1.0">
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-version" content="1.1">
 <meta name="app-date" content="2026-12-25">
 <title>没写完的那首 · 听各个部分</title>
 <style>
@@ -21,32 +21,32 @@ canvas{display:block;width:100%;height:246px;background:#0f1522;border-radius:10
 <canvas id="cv" role="img" aria-label="鼓谱：从右往左走，三行是咚、哒、拍；咚和哒连在一起是齐；虚线框是空"></canvas>
 <div id="say" aria-live="off"></div>
 <div class="row"><button id="play">放</button><input id="pos" type="range" min="0" max="1000" value="0" aria-label="进度"></div>
-<div class="g g2" style="margin-top:8px"><button id="slow" aria-pressed="false">慢放 0.75 倍</button><button id="loop" aria-pressed="false">循环这一段</button></div>
+<div class="g g3" style="margin-top:8px"><button id="slow" aria-pressed="false">慢放 0.75 倍</button><button id="cell" aria-pressed="false">循环这一句</button><button id="loop" aria-pressed="false">循环这一段</button></div>
 <h2>跳到哪一段</h2><div class="g g3" id="jump"></div>
 <div id="mix"><h2>开关每个部分</h2><div class="g g3" id="stems"></div><div class="g g3" id="pre" style="margin-top:7px"></div></div>
 <p class="note" id="note"></p>
 </main>
-<script src="info.js"></script>
+<script>const VER=/github\.io$/.test(location.hostname)?'?v=2':'';document.write('<script src="info.js'+VER+'"><\/script>')</script>
 <script>
 const $=i=>document.getElementById(i),SR=.75
 const SONG=[['night','夜市版','慢一点，带摇摆'],['wind','起风版','快，七拍和四拍换着来'],['akun','阿坤那版','有人唱，真的停下来'],['yuan','原曲','没有停顿'],['learn','只学那句鼓点','数四下开始，来四遍']]
 const STEM=[['drums','该打的鼓','#c8402f'],['rhythm','节奏','#e0a83a'],['harmony','贝斯和和声','#6f9b72'],['melody','旋律','#4f86b8'],['crowd','人声和拍手','#d9a7a0']],LANE=['咚','哒','拍'],LC=['#c8402f','#4f86b8','#6f9b72']
 const NOTE={night:'慢放是照 0.75 倍的速度重新弹了一遍，音高不变。',wind:'慢放是照 0.75 倍的速度重新弹了一遍，音高不变。',akun:'慢放是把录音拉长，音高不变，鼓声会稍微软一点。',yuan:'慢放是把录音拉长，音高不变，鼓声会稍微软一点。',learn:'这一条鼓和伴奏是录在一起的，不能分开。'}
-let ac,cur='night',slow=false,loop=false,src=[],G={},t0=0,at=0,on=false,busy=0,B={},span=null,on5={drums:1,rhythm:1,harmony:1,melody:1,crowd:1}
+let ac,cur='night',slow=false,loop=0,src=[],G={},t0=0,at=0,on=false,busy=0,B={},span=null,on5={drums:1,rhythm:1,harmony:1,melody:1,crowd:1}
 const I=()=>INFO[cur],len=()=>I().len,rate=()=>slow?SR:1,key=()=>cur+(slow?'_slow':'')
 const now=()=>{if(!on)return at;let t=Math.max(at,(ac.currentTime-t0)*rate());if(span){const[a,b]=span;if(t>=b)t=a+(t-a)%(b-a)}return Math.min(len(),t)}
 /* 声音文件：用到哪首再取哪首；只留现在这一首解开的，手机内存才够 */
-const got={};function fetchSnd(k){return got[k]||(got[k]=new Promise((ok,no)=>{if(window.SND&&SND[k])return ok(SND[k]);const s=document.createElement('script');s.src=k+'.js';s.onload=()=>ok(SND[k]);s.onerror=()=>{delete got[k];s.remove();no(Error('没取到 '+k))};document.head.append(s)}))}
+const got={};function fetchSnd(k){return got[k]||(got[k]=new Promise((ok,no)=>{if(window.SND&&SND[k])return ok(SND[k]);const s=document.createElement('script');s.src=k+'.js'+VER;s.onload=()=>ok(SND[k]);s.onerror=()=>{delete got[k];s.remove();no(Error('没取到 '+k))};document.head.append(s)}))}
 async function load(k){if(B.k===k)return B;const d=await fetchSnd(k),o={k,g:d.g,len:d.len,b:{}};for(const q in d.s){const s=atob(d.s[q]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);o.b[q]=await new Promise((ok,no)=>{const p=ac.decodeAudioData(a.buffer,ok,no);p&&p.catch&&p.catch(no)})}o.skip=Object.values(o.b)[0].duration-d.len>.02?.025:0;return o}
 function halt(){at=now();on=false;for(const s of src)try{s.stop()}catch{}src=[];span=null}
 function stop(){halt();busy++;ui()}
 async function start(t=at){const my=++busy;halt();at=t;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)({sampleRate:32000});const w=ac.state!=='running'?ac.resume():0;$('play').textContent='等一下';$('play').disabled=true;await w;if(B.k!==key())B={};const b=await load(key());if(my!==busy)return;B=b}catch(e){if(my===busy){ui();$('say').textContent='声音没取到，再点一次';fail=performance.now()}return}
- const T=ac.currentTime+.08,m=ac.createGain();m.gain.value=B.g;m.connect(ac.destination);if(loop){const p=segs(),i=segAt(t);span=[p[i].t,p[i+1]?p[i+1].t:Math.min(len(),B.len*rate())]}
+ const T=ac.currentTime+.08,m=ac.createGain();m.gain.value=B.g;m.connect(ac.destination);if(loop){const p=segs(),i=segAt(t),c=loop===2&&I().cells&&I().cells.find(c=>t>=c[0]-1e-3&&t<c[1]-1e-3);span=c?c.slice():[p[i].t,p[i+1]?p[i+1].t:Math.min(len(),B.len*rate())]}
  src=Object.keys(B.b).map(q=>{const s=ac.createBufferSource(),g=G[q]=ac.createGain();s.buffer=B.b[q];g.gain.value=q==='all'||on5[q]?1:0;s.connect(g).connect(m);if(span){s.loop=true;s.loopStart=span[0]/rate()+B.skip;s.loopEnd=span[1]/rate()+B.skip}s.start(T,t/rate()+B.skip);return s});t0=T-t/rate();on=true;ui()}
 let fail=0
 const go=t=>{on||busy&&$('play').disabled?start(t):(at=t,start(t))}
 const segs=()=>I().parts.filter(p=>!p.jump),segAt=t=>{const p=segs();let i=0;while(p[i+1]&&p[i+1].t<=t+1e-3)i++;return i}
-function pick(k){if(k===cur){if(!on)start();return}const was=on;halt();cur=k;at=0;busy++;build();ui();start(0)}
+function pick(k){if(k===cur){if(!on)start();return}const was=on;halt();cur=k;at=0;busy++;if(loop===2&&!I().cells)loop=0;build();ui();start(0)}
 SONG.forEach(([k,n,s])=>{const b=document.createElement('button');b.dataset.k=k;if(k==='learn')b.className='wide';b.append(n);const m=document.createElement('small');m.textContent=s;b.append(m);b.onclick=()=>pick(k);$('songs').append(b)})
 STEM.forEach(([k,n,c])=>{const b=document.createElement('button');b.dataset.k=k;const d=document.createElement('span');d.className='dot';d.style.background=c;b.append(d,n);b.onclick=()=>{on5[k]=on5[k]?0:1;gains()};$('stems').append(b)})
 const only=(...q)=>{for(const k in on5)on5[k]=q.includes(k)?1:0;gains()}
@@ -56,10 +56,10 @@ function gains(){if(on)for(const k in G)if(k in on5)G[k].gain.setTargetAtTime(on
 function build(){$('jump').replaceChildren();I().parts.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.name;b.dataset.i=i;b.onclick=()=>start(p.jump?p.t:p.id==='hold'?Math.max(0,(I().rests.find(r=>r.big)||p).t-2):p.t);$('jump').append(b)});$('mix').hidden=cur==='learn';$('note').textContent=NOTE[cur];MT=null;HT=null}
 $('play').onclick=()=>on?stop():start(at>=len()-.3?0:at)
 $('slow').onclick=()=>{const was=on||$('play').disabled,t=now();halt();busy++;at=t;slow=!slow;ui();if(was)start(t)}
-$('loop').onclick=()=>{const was=on,t=now();loop=!loop;if(was)start(t);else ui()}
+const lp=m=>{const was=on,t=now();loop=loop===m?0:m;if(was)start(t);else ui()};$('loop').onclick=()=>lp(1);$('cell').onclick=()=>lp(2)
 let drag=false;$('pos').oninput=()=>{drag=true};$('pos').onchange=()=>{drag=false;const t=$('pos').value/1000*len();on?start(t):(at=t)}
 document.addEventListener('visibilitychange',()=>{if(ac&&on&&!document.hidden&&ac.state!=='running')ac.resume()})
-function ui(){document.querySelectorAll('#songs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));document.querySelectorAll('#stems button').forEach(b=>b.setAttribute('aria-pressed',!!on5[b.dataset.k]));$('slow').setAttribute('aria-pressed',slow);$('loop').setAttribute('aria-pressed',loop);$('play').textContent=on?'停':'放';$('play').disabled=false}
+function ui(){document.querySelectorAll('#songs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));document.querySelectorAll('#stems button').forEach(b=>b.setAttribute('aria-pressed',!!on5[b.dataset.k]));$('slow').setAttribute('aria-pressed',slow);$('loop').setAttribute('aria-pressed',loop===1);$('cell').setAttribute('aria-pressed',loop===2);$('cell').disabled=!I().cells;$('play').textContent=on?'停':'放';$('play').disabled=false}
 /* 小节和拍子的刻度；同一时刻的咚和哒并成"齐" */
 let MT=null,HT=null
 function ticks(){if(MT)return MT;MT=[];const m=I().meters;m.forEach((a,i)=>{const e=m[i+1]?m[i+1].t:len();for(let t=a.t,n=0;t<e-1e-3;t+=a.beat,n++)MT.push({t,b:n%a.num,num:a.num,grp:a.grp,beat:a.beat})});return MT}

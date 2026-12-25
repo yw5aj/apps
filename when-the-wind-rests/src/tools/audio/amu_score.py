@@ -1,6 +1,7 @@
 """《没写完的那首》夜市版 / 起风版：小节、速度、鼓谱、空拍。纯数据，不发声。
 amu_song.py 用它排伴奏，也用它写 site/js/ui/mini/amu_chart.js。
-鼓谱记法：每格一个十六分音符。o=咚 x=哒 p=拍 B=齐(咚+哒) _=空（大家一起停的那一拍的开头） .=没有"""
+鼓谱记法：每格一个十六分音符。o=咚 x=哒 p=拍 B=齐(咚+哒) _=空（大家一起停的那一拍的开头） .=没有
+规矩：每一段只有一个基本律动，一直重复，同样的旋律配同样的打法；只在一段（或八小节）的最后一小节加花。后面再来的段落用同一个律动，只多打几下"""
 import json, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 CHART = os.path.join(ROOT, 'site/js/ui/mini/amu_chart.js')
@@ -39,45 +40,42 @@ class Song:
 
 # ───────────────── 夜市版：102 拍，十六分带摇摆 ─────────────────
 N = ['intro'] * 4 + ['verse'] * 8 + ['chorus'] * 8 + ['solo'] * 4 + ['loop'] * 8 + ['chorus2'] * 8 + ['hold'] + ['tail'] * 5
-NP = '''................ ................ o.......o.x..... o..x....o.x...x.
-o..x..o...x.o.x. o..x..o.p..xo.x. o..x..o..xo.x.o. x..o..x.p..oxox. o.xo..x.p.ox..o. x.ox..o.p.xo..x. o..x..o..x..o..x ..o..x..p.oxoxB.
-o..x..x.o.x.p.x. o.o.x..._...o.x. o.xo..x.o.xo.pox oxo.x..._...oxox o.xo.xo.o.x.pox. oxo.x.oxB...oxox o.xo..x.o.xox.px oxo.x.x.B..B..B.
-................ ................ ................ ................
-................ ................ ................ ................ ....p.......p... ....p.......p... ....p.......p.p. ....p...oxoxoxB.
-B.xo..o.o.xop.ox oxo.x.ox_...oxox B.xo.xo.o.x.oxox oxo.x.ox_...o.xo o.xo.xo.xo.xo.xo .xo.xo.xoxo.B.B. B.xoxoxo.xoxoxox oxo.x.ox........
-............o.x.
-B.xo.xo.o.xop.ox oxo.x.oxo.x.pox. o.xo.xo.xo.xo.xo ..B..B..oxoxoxo. B...............'''.split()
+# 主歌律动 VA VB；副歌律动 CA CB（就是阿木信里那句：咚　咚哒　咚咚哒（空）咚哒）；花副歌 DA DB＝CA CB 每下前后多补几下
+VA, VB, VF = 'o..x..o.p..x..o.', 'o..x..o.p.oxo.x.', 'o..x..o.oxoxoxB.'
+CA, CB, CF = 'o..x..o.o.x.p.x.', 'o.o.x..._...o.x.', 'o.o.x...B..B..B.'
+DA, DB, DE = 'B.xo..o.o.x.p.ox', 'oxo.x..._...oxox', 'B.xo..o.o.x.p.ox'
+Z = '.' * 16
+NP = [Z, Z, VA, VB] + [VA, VB] * 3 + [VA, VF] + [CA, CB] * 3 + [CA, CF] + [Z] * 4 + [Z] * 4 + ['....p.......p...'] * 3 + ['....p...oxoxoxB.'] + [DA, DB] * 3 + [DA, 'oxo.x...........'] + ['............o.x.'] + [DA, 'oxo.x...p...oxox', DE, 'oxo.x...oxoxoxo.', 'B...............']
 assert len(N) == len(NP), (len(N), len(NP))
 night = Song('night', '没写完的那首 · 夜市版', 102, .58, list(zip(N, NP)),
              dict(intro='前奏', verse='主歌', chorus='副歌', solo='玩花：随便打', loop='玩花：整条街跟上来', chorus2='副歌（花）', hold='大空', tail='尾'),
              lambda n: (4, n // 4), {}, 2.4)
 c1, c2 = night.first('chorus'), night.first('chorus2')
-for b in (c1 + 1, c1 + 3, c2 + 1): night.rest(b, 8, 4)
-night.rest(c2 + 3, 8, 4)
+for b in (c1 + 1, c1 + 3, c1 + 5, c2 + 1, c2 + 3, c2 + 5): night.rest(b, 8, 4)
 night.rest(c2 + 7, 8, 20, True)
 s0, l0 = night.first('solo'), night.first('loop')
 night.solo = dict(rec=[round(night.at(night.bar(s0)), 4), round(night.at(night.bar(l0)), 4)], loop=[round(night.at(night.bar(l0)), 4), round(night.at(night.bar(c2)), 4)], bars=4, bpm=102)
 
 # ───────────────── 起风版：168 拍，八分音符一直不变，7/8 和 4/4 交替 ─────────────────
-W = [('intro', x) for x in '.............. .............. .............. ................ o...x...o.x... o...x...o.x... o...x...o.x... o...x...o.x.o.x.'.split()]
-W += [('verse', x) for x in '''o.x...x.o.x... o...x.o.o.x... o.x...x.o.x... o...x.o.p...o.x.
-o.x...x.o.x.x. o...x.o.o.x.p. o.x...x.o.x.x. o.x.o.x.p.oxo.x.
-o.x...o.x...o. x...o.x...o.x. ..o.x...o.x... o.x...o.x...B...
-o.xox.x.o.x.p. o.x.oxo.o.x... o.xox.x.o.x.p. oxo.x.oxo.x.B.B.'''.split()]
-W += [('turn', 'B.....B.....B...')]
-W += [('half', x) for x in 'o.....x...o.x... o...x...xox.o.x. o...o...x...oxox ........o...x... o..x..x...oxo.x. o...x...oxoxo.x. o...o...x.oxoxox o.o.x.x.oxoxoxo.'.split()]
-W += [('chorus', x) for x in 'o.....x.o.x...x. o.o.x.ox_...o.x. o...x.o.o.x.p.x. o.o.x.x.B...o.x. o.x..x..o.x.o.x. oxo.x.ox_...oxo. o.x.p.o.x.p.o.x. B.....B.....B...'.split()]
-W += [('three', x) for x in 'o...x.o...x.o...x.o.x.x. o.x.x.o.x.x.o.x.x.o.x.x. o.x.o.x.p...o.x.o.x.p... o.x.x.o.xox.B...B...B... B.....B...'.split()]
-W += [('verse2', x) for x in 'o.xox.x.o.x.x. oxo.x.o.o.x.p. o.xox.x.o.xox. o.x.o.x.oxoxoxo. B.x.o.x.o.xox. x.o.x.o.xox.p. B.x.o.x.o.xox. oxoxo.x.B...B.B.'.split()]
-W += [('chorus2', x) for x in 'B.....x.o.xox.x. o.o.x.ox_...oxo. B...x.oxo.x.p.x. oxo.x.x.B...oxo. B.x..x..o.xox.x. oxo.x.ox_...oxo. o.o.x.x.o.o.x.ox'.split()]
+# 主歌律动 7+7+7+8：三个七拍打法一模一样，八拍那小节多一个"拍"。慢一半的副歌：标志句拉长，四小节一句。冲回来：四小节一句 a 空 a 齐
+G7, G8 = 'o.x.x...o.x.x.', 'o.x.x...o.x.p.x.'; H7, H8 = 'oxo.x...o.xox.', 'oxo.x...o.xop.x.'
+FA, FB, FC = 'o.....x.o.x...x.', 'o.o.x..._...o.x.', 'o.o.x...B...o.x.'; KA, KB, KC = 'B.....x.o.xox.x.', 'oxo.x..._...oxo.', 'oxo.x...B...oxo.'
+T3 = 'o.x.x.o.x.x.o...x...p...'; HIT = 'B.....B.....B...'
+W = [('intro', x) for x in ['.' * 14] * 3 + ['.' * 16] + ['o...x...o.x.x.'] * 3 + ['o...x...o.x.p.x.']]
+W += [('verse', x) for x in ([G7] * 3 + [G8]) * 3 + [G7] * 3 + ['o.x.x...oxo.B.B.']] + [('turn', HIT)]
+W += [('half', x) for x in ['o.....x...o.x...', 'o...x.....o.x...', 'o...o...x...o.x.', '........o...x...'] + ['o.....x...o.x...', 'o...x.....o.x...', 'o...o...x...o.x.', '........oxoxoxo.']]
+W += [('chorus', x) for x in [FA, FB, FA, FC, FA, FB, FA, HIT]]
+W += [('three', x) for x in [T3] * 3 + ['o.x.x.o.x.x.B...B...B...', 'B.....B...']]
+W += [('verse2', x) for x in [H7] * 3 + [H8] + [H7] * 3 + ['oxo.x...oxo.B.B.']]
+W += [('chorus2', x) for x in [KA, KB, KA, KC, KA, KB, KA]]
 W += [('hold', '.' * 16)] * 4
-W += [('tail', x) for x in 'B..x..x.o.xox.x. oxo.x.oxo.x.p.x. B.x.oxo.x.oxo.x. oxo.x.x.B...oxo. B..x..o..x..oxo. oxo.x.oxo.x.oxo. oxoxo.x.oxoxo.x. o.o.x.x.oxoxoxo.'.split()]
+W += [('tail', x) for x in [KA, KC, KA, KC, KA, KC, KA, 'oxo.x.x.oxoxoxo.']]
 W += [('end', 'B.....B.....B...'), ('end', 'B...............')]
 wind = Song('wind', '没写完的那首 · 起风版', 168, .5, W,
             dict(intro='前奏', verse='主歌 7+7+7+8', turn='一起砸', half='副歌：慢一半', chorus='副歌：冲回来', three='突然变三拍', verse2='主歌再来', chorus2='副歌（高一个调）', hold='大空', tail='尾', end='收'),
             lambda n: {14: (2, 7), 16: (4, 4), 24: (6, 4), 10: (2, 5)}[n], {14: [2, 2, 3], 10: [3, 2]}, 1.6)
 h, f, g = wind.first('half'), wind.first('chorus'), wind.first('chorus2')
-wind.rest(h + 3, 0, 8); wind.rest(f + 1, 8, 4); wind.rest(f + 5, 8, 4); wind.rest(g + 1, 8, 4); wind.rest(g + 5, 8, 4)
+wind.rest(h + 3, 0, 8); wind.rest(h + 7, 0, 8); wind.rest(f + 1, 8, 4); wind.rest(f + 5, 8, 4); wind.rest(g + 1, 8, 4); wind.rest(g + 5, 8, 4)
 wind.rest(wind.first('hold'), 0, 64, True)
 
 L = ['下关的风吹了一整夜', '吹翻谁家晾着的蓝', '你说等等，等风停了就走', '我说好啊，反正也不急']

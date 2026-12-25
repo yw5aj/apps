@@ -263,7 +263,8 @@ def mix(B, target, verbose=True):
         if T.hp: y = sosfilt(butter(2, T.hp, 'hp', fs=sr, output='sos'), y, axis=0).astype(f32)
         if T.lp: y = sosfilt(butter(2, T.lp, 'lp', fs=sr, output='sos'), y, axis=0).astype(f32)
         if T.air: y = shelf(y, 3800, 4.5)
-        L = mom(y); g = db(T.lev - np.percentile(L[L > L.max() - 20], 80)); y = y * g      # 各轨先对到要的响度
+        L = mom(y); g = db(T.lev - np.percentile(L[L > L.max() - 20], 80)); y = y * g
+        if id in DUCK: y = y * duck(B, *DUCK[id])[:, None]      # 各轨先对到要的响度
         O[T.stem] += y; W.setdefault((T.stem, T.space), np.zeros((n, 2), f32))[:] += y * T.send
     for (st, sp), w in W.items():
         ir = IR.get(sp)
@@ -279,15 +280,25 @@ def mix(B, target, verbose=True):
     acc = sum(O[k] for k in STEMS[1:])
     if verbose: print(f'   {B.s.id} 总响度 {lufs(acc):.1f} 峰值 {np.abs(acc).max():.3f} 限幅最多压 {20 * np.log10((G / g0).min()):.1f}dB 压到 1dB 以上的时间 {100 * (G / g0 < .89).mean():.1f}%', {k: round(float(lufs(O[k])), 1) for k in STEMS if np.abs(O[k]).max() > 1e-4})
     return O, acc
+DUCK = dict(bass=(7, .085, .10), kick=(3.5, .05, .06), ep=(2, .06, .08), gtr=(2, .05, .06))   # 她打"咚"的那一下，低的东西让一让：[让几 dB, 让多久, 多快回来]
+def duck(B, d, hold, back):
+    e = np.zeros(B.n, f32); h, k, a = int(hold * sr), int(back * 3 * sr), int(.004 * sr); w = np.concatenate([np.linspace(0, 1, a), np.ones(h), np.exp(-np.arange(k) / sr / back)]).astype(f32)
+    for p, l in B.s.notes:
+        if l == 0: i = int(B.s.at(p) * sr) - a; j = max(0, -i); m = min(len(w), B.n - i); e[i + j:i + m] = np.maximum(e[i + j:i + m], w[j:m])
+    return 10 ** (-d * e / 20)
 def chartdrum(B):
     """她该打的鼓（只进听歌页的分轨，不进游戏伴奏）：音色跟游戏里打出来的一样"""
-    for id, lev, pan in (('dong', 0, -.12), ('da', 0, .12), ('pai', 0, 0)): B.track('_' + id, 'drums', DRUMLEV, pan=pan, send=.1)
+    for id, lev, pan in (('dong', DRUMLEV + 3, -.12), ('da', DRUMLEV + 2, .12), ('pai', DRUMLEV, 0)): B.track('_' + id, 'drums', lev, pan=pan, send=.08, hp=70 if id == 'dong' else 0)
     for p, l in B.s.notes:
-        if l < 2: B.put('_' + ['dong', 'da'][l], bank.need('sfx', ['dong', 'da'][l]), p, 1., rate=[.8, 1.45][l], pw=1, trim=0)
+        if l == 0:
+            for k, i, v, rate in DONG: B.put('_dong', bank.need(k, i), p, v, rate=rate, pw=1, trim=0)
+        elif l == 1: B.put('_da', bank.need('sfx', 'da'), p, 1., rate=1.45, pw=1, trim=0)
     r = np.random.default_rng(8)
     for p, l in B.s.notes:
         if l == 2: c = clap(r, 3); j = int((B.s.at(p) - .03) * sr); B.t['_pai'].y[j:j + len(c)] += c
-DRUMLEV = -20
+DRUMLEV = -19
+# 咚＝低的鼓身（少一点，手机放不出来）＋ 掌根拍在鼓皮上的中音 ＋ 一点点脆的音头
+DONG = [('sfx', 'dong', .35, .8), ('drum', 'tone', 1.0, 1.5), ('drum', 'tap', .7, .8)]
 import amu_arr   # 两版的编曲
 def write(id, acc):
     k = .84 / float(np.abs(acc).max()); f = f'/tmp/amu/{id}'; (np.clip(acc * k, -1, 1) * 32767).astype('<i2').tofile(f + '.raw')
