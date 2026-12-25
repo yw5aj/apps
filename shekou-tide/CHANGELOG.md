@@ -2,6 +2,7 @@
 
 版本号写在 `index.html` 顶部的 `app-version` / `app-date`，`style.css`、`game.js`、`three.js` 后面的 `?v=` 要跟着改。**每次改代码都要升一版，并在这里加一行。**
 在标题画面切回来会自动换新版；正在玩的时候只提示，点了才换。存档在浏览器里，换设备用手机里的存档码搬。
+源码在 `src/`，打包和发布的步骤见 `src/README.md`。
 同一个游戏在 claude.ai 上也有一份，两边要分别更新。
 地图数据 © OpenStreetMap contributors（ODbL）。`three.js` 是 three.js r180（MIT）。
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>潮起蛇口</title>
+<meta name="claude:search" content="A 3D open-world driving and adventure game in Chinese, set in a stylised Shekou waterfront: drive any car or boat, run missions, races and side gigs, dodge patrols, and explore a ship plaza, cruise terminal and seaside park. Sandbox game in the spirit of city crime-caper games, without guns. Keyboard, gamepad and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="js/ui/style.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1622;color:#fff;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 12vh;background:linear-gradient(#10233a,#c8644a 62%,#f0b27a 63%,#16324a 63.4%,#0b1622);z-index:50;transition:opacity .8s}
+#boot h1{font-size:clamp(44px,11vw,120px);margin:0 0 4vh;font-weight:900;letter-spacing:.06em;text-shadow:0 4px 30px #0008}
+#boot .bar{width:min(520px,80vw);height:6px;background:#fff3;border-radius:3px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:#ffd9a0;transition:width .25s}
+#boot p{font-size:15px;opacity:.9;min-height:1.6em;margin:12px 0 0;text-align:center}
+#boot p.bad{opacity:1;font-size:17px;line-height:1.7;max-width:34em;background:#0b1622d9;padding:14px 20px;border-radius:8px;white-space:pre-line;user-select:text;-webkit-user-select:text}
+#boot .sea{position:absolute;left:0;bottom:0;width:100%;height:37%;overflow:hidden;pointer-events:none}   /* transform only: the compositor keeps it moving while shaders compile on the main thread */
+#boot .sea i{position:absolute;left:0;top:calc(var(--n)*15px - 3px);width:calc(100% + 240px);height:9px;opacity:calc(.5 - var(--n)*.09);background:radial-gradient(60px 7px at 60px 9px,#0000 92%,#ffd9a0 96%,#0000) 0 0/120px 9px repeat-x;will-change:transform;animation:tide calc(3.4s + var(--n)*1.1s) linear infinite}#boot .sea i:nth-child(2n){animation-direction:reverse}
+@keyframes tide{to{transform:translate3d(-240px,0,0)}}
+#boot h1,#boot .bar,#boot p{position:relative;z-index:1}
+</style>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.js","three/addons/":"./js/vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="boot"><div class="sea" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div><h1>潮起蛇口</h1><div class="bar"><i id="bootbar"></i></div><p id="bootmsg">正在涨潮…</p></div>
+<script>
+// Runs before the game and without modules, so that even an old browser says what is wrong instead of standing at “正在涨潮”.
+(function () {
+  var msg = document.getElementById('bootmsg'), say = window.__bootFail = function (t) { msg.textContent = t; msg.className = 'bad'; };
+  function gl2() { try { var g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
+  if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) return say('这个浏览器版本太旧，打不开《潮起蛇口》。\n请把 Chrome（或系统里的 Android System WebView）更新到最新版；iPhone 需要 iOS 16.4 以上。');
+  if (!gl2()) return say('这里用不了 WebGL 2，画不出 3D 画面。\n在应用里打开的，请点右上角菜单，选“在 Chrome 中打开”。\n已经在 Chrome 里的，请更新到最新版，在设置 → 系统里打开“图形加速”，再重启浏览器。');
+  window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') say('游戏文件没有下载完整。请检查网络，然后刷新页面。'); }, true);
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

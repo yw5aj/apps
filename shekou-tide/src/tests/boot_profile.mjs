@@ -1,0 +1,12 @@
+// Where does the loading time go? CPU self time per system (from the profiler, so other processes on this machine do not distort it) and the hottest functions.
+//   node tests/boot_profile.mjs [query]
+import { launch } from './lib.mjs';
+const g = await launch({ width: 915, height: 412, dpr: 3, touch: true, wait: false, query: 'x=1', init: 'window.__stop = 1' }); await g.page.goto('about:blank');
+const cdp = await g.page.context().newCDPSession(g.page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
+await g.page.goto(g.url.replace('x=1', process.argv[2] || 'q=medium&auto=1&notitle=1&seed=7&touch=1')); await g.page.waitForFunction(() => window.__game?.ready, null, { timeout: 400000 });
+const { profile } = await cdp.send('Profiler.stop'), by = new Map(profile.nodes.map((n) => [n.id, n])), par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n.id);
+const sys = {}, fn = {}, incl = {}; const owner = (id) => { let o = null; for (let i = id; i; i = par.get(i)) { const f = by.get(i).callFrame; if (/^create[A-Z]|^warmup/.test(f.functionName) && !/vendor|core\/(input|settings|coll)/.test(f.url)) o = f.functionName + ' ' + f.url.split('/js/')[1]; } return o || by.get(id).callFrame.functionName; };
+const own = new Map(); profile.samples.forEach((id, i) => { const ms = profile.timeDeltas[i] / 1000, f = by.get(id).callFrame, k = `${f.functionName || 'anon'} ${f.url.split('/js/')[1] || ''}:${f.lineNumber + 1}`; fn[k] = (fn[k] || 0) + ms; let o = own.get(id); if (o === undefined) own.set(id, o = owner(id)); sys[o] = (sys[o] || 0) + ms; const seen = new Set(); for (let j = id; j; j = par.get(j)) { const c = by.get(j).callFrame, q = `${c.functionName || 'anon'} ${c.url.split('/js/')[1] || ''}:${c.lineNumber + 1}`; if (!seen.has(q)) { seen.add(q); incl[q] = (incl[q] || 0) + ms; } } });
+const lines = {}; for (const n of profile.nodes) for (const p of n.positionTicks || []) if (n.callFrame.url.includes('/js/') && !n.callFrame.url.includes('vendor')) { const k = n.callFrame.url.split('/js/')[1] + ':' + p.line; lines[k] = (lines[k] || 0) + p.ticks; }
+const show = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${v.toFixed(0).padStart(6)} ${k}`).join('\n');
+console.log('— inclusive per system (ms)\n' + show(sys, 34) + '\n— self\n' + show(fn, 40) + '\n— hottest lines (samples)\n' + show(lines, 30) + '\n— inclusive\n' + show(incl, 110)); await g.close();

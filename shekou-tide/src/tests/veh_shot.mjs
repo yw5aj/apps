@@ -1,0 +1,4 @@
+// node tests/veh_shot.mjs '{"name":{…show() options…}, …}'  → shots/veh_<name>.jpg
+import fs from 'node:fs'; import { launch } from './lib.mjs';
+const jobs = JSON.parse(process.argv[2]); const g = await launch({ query: 'q=low&auto=1&notitle=1&norender=1&only=none' }); const n0 = g.logs.length;
+try { await g.page.goto(new URL('/tests/veh_preview.html', g.url).href); await g.page.waitForFunction(() => window.ready, null, { timeout: 120000 }); for (const [k, o] of Object.entries(jobs)) { const u = await g.page.evaluate((o) => window.show(o), o); fs.writeFileSync(new URL(`../shots/veh_${k}.jpg`, import.meta.url), Buffer.from(u.split(',')[1], 'base64')); console.log('veh_' + k); } } catch (e) { console.log(String(e).slice(0, 1500)); } console.log(g.logs.slice(n0, n0 + 12).join('\n').slice(0, 4000)); await g.close();

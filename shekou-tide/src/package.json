@@ -1,0 +1,20 @@
+{
+  "name": "shekou-tide",
+  "version": "0.3.0",
+  "description": "潮起蛇口",
+  "scripts": {
+    "build": "node build.mjs . dist",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

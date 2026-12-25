@@ -1,0 +1,19 @@
+// Node world for actor tests: real map + colliders + characters, a scripted input and simple vehicles. No renderer.
+import * as THREE from 'three'; import { createBus } from '../js/core/events.js'; import { createColliders } from '../js/core/colliders.js'; import { makeRng } from '../js/core/util.js';
+import { MAP } from '../js/data/map.js'; import { createMapQuery } from '../js/data/mapq.js'; import { createCharacters } from '../js/actors/characters.js';
+export const mapq = createMapQuery(MAP); export { MAP, THREE };
+export function world({ quality = 'high', buildings = true, tod = 17 } = {}) {
+  const down = new Set(), hit = new Set(), axis = { moveX: 0, moveY: 0, throttle: 0, brake: 0, steer: 0, lookX: 0, lookY: 0 };
+  const input = { axis, down: (n) => down.has(n), pressed: (n) => hit.has(n), consume: (n) => hit.delete(n), hold(n, v = true) { v ? down.add(n) : down.delete(n); }, tap(n) { hit.add(n); } };
+  const camera = new THREE.PerspectiveCamera(60, 1.7, 0.1, 3000), scene = new THREE.Scene(), Q = { low: 18, medium: 32, high: 60 }[quality];
+  const ctx = { THREE, scene, camera, MAP, mapq, bus: createBus(), input, colliders: createColliders(), clock: { t: 0, dt: 0, frame: 0 }, focus: new THREE.Vector3(), tod, weather: { rain: 0, cloud: 0, wet: 0 }, sun: { night: 0 }, quality: { name: quality, pedMax: Q }, rng: makeRng, rand: makeRng(5), settings: {}, state: { mode: 'play' }, MAPseed: 1 };
+  if (buildings) for (const b of MAP.buildings) if (b.kind !== 'canopy') ctx.colliders.addPoly(b.poly, { h: b.h || 10, y0: 0, tag: 'building' });
+  ctx.characters = createCharacters(ctx); ctx.vehicles = fleet(ctx); camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0); camera.updateMatrixWorld();
+  ctx.face = (yaw) => { camera.position.set(ctx.focus.x - Math.sin(yaw) * 6, ctx.focus.y + 3, ctx.focus.z - Math.cos(yaw) * 6); camera.lookAt(ctx.focus.x, ctx.focus.y + 1.4, ctx.focus.z); camera.updateMatrixWorld(); };
+  ctx.run = (secs, fn, dt = 1 / 60) => { const n = Math.round(secs / dt); for (let i = 0; i < n; i++) { ctx.clock.t += dt; ctx.clock.dt = dt; ctx.clock.frame++; ctx.vehicles.update(dt); ctx.player?.update(dt); ctx.peds?.update(dt); hit.clear(); if (fn?.(i * dt) === false) return i * dt; } return secs; };
+  return ctx;
+}
+function fleet(ctx) {
+  const list = []; return { list, update(dt) { for (const v of list) { v.pos.x += v.vel.x * dt; v.pos.z += v.vel.z * dt; v.group.position.copy(v.pos); v.group.rotation.y = v.yaw; } }, spawn(type, o) { const group = new THREE.Group(); ctx.scene.add(group); const v = { id: list.length + 1, type, name: type, spec: { name: type }, group, pos: new THREE.Vector3(o.x, o.y ?? 0, o.z), vel: new THREE.Vector3(), yaw: o.yaw || 0, yawRate: 0, get speed() { return this.vel.x * Math.sin(this.yaw) + this.vel.z * Math.cos(this.yaw); }, input: { throttle: 0, brake: 0, steer: 0, handbrake: false, boost: false }, driver: o.driver ?? null, health: 100, halfW: o.halfW ?? 0.9, halfL: o.halfL ?? 2.3, h: 1.5, isBoat: !!o.boat, isBike: !!o.bike, seats: null, locked: !!o.locked, openDoor() { this.door = true; } }; v.seats = [{ parent: group, x: 0.36, y: 0.5, z: 0.1, yaw: 0, kind: o.boat ? 'helm' : 'drive' }, { parent: group, x: -0.36, y: 0.5, z: 0.1, yaw: 0, kind: 'passenger' }]; group.position.copy(v.pos); group.rotation.y = v.yaw; list.push(v); return v; }, remove(v) { v.removed = true; const i = list.indexOf(v); if (i >= 0) list.splice(i, 1); ctx.bus.emit('vehicle:remove', { v }); } };
+}
+export function runner() { let bad = 0; const t = async (name, fn) => { const t0 = performance.now(); try { const r = await fn(); console.log('ok   ' + name + (r ? ' — ' + r : '') + ` (${Math.round(performance.now() - t0)} ms)`); } catch (e) { bad++; console.log('FAIL ' + name + '\n     ' + (e.stack || e).split('\n').slice(0, 4).join('\n     ')); } }; t.end = () => { console.log(bad ? bad + ' FAILED' : 'ALL OK'); process.exit(bad ? 1 : 0); }; return t; }

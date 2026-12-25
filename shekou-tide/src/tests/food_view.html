@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><canvas id="c" width="1280" height="800"></canvas>
+<script type="importmap">{"imports":{"three":"../js/vendor/three.module.js","three/addons/":"../js/vendor/addons/"}}</script>
+<script type="module">
+// Close-up viewer for dishes: window.show({ids, cols, gap, dist, yaw, pitch, night})
+import * as THREE from 'three'; import { dishGroup } from '../js/game/food_dishes.js'; import { makeFood, U } from '../js/game/food_kit.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture, mats = { food: makeFood(), glass: makeFood({ glass: true }) };
+window.show = ({ ids, cols = 4, gap = 0.34, dist = 0.9, yaw = 0.25, pitch = 0.75, fov = 30, night = 0, ty = 0.03, w = 1280, h = 800 }) => {
+  r.setSize(w, h, false); U.uNight.value = night; U.uTime.value = 2; const s = new THREE.Scene(); s.background = new THREE.Color(night ? '#1a1512' : '#cfc6b6'); s.environment = env; s.environmentIntensity = night ? 0.12 : 0.42; const sun = new THREE.DirectionalLight('#fff0d8', night ? 0.1 : 1.7); sun.position.set(1.2, 2, 0.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.002; Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, far: 6 }); s.add(sun);
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: night ? '#6a4a34' : '#a87c58', roughness: 0.6 })); gr.receiveShadow = true; s.add(gr); const rows = Math.ceil(ids.length / cols), info = {};
+  ids.forEach((id, i) => { const g = dishGroup(id, mats); g.position.set(((i % cols) - (Math.min(cols, ids.length) - 1) / 2) * gap, 0, (Math.floor(i / cols) - (rows - 1) / 2) * gap); g.traverse((m) => { if (m.isMesh && m.material !== mats.glass) m.castShadow = true; }); info[id] = g.tris; s.add(g); });
+  const c = new THREE.PerspectiveCamera(fov, w / h, 0.01, 40); c.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); c.lookAt(0, ty, 0); r.render(s, c); return [r.domElement.toDataURL('image/jpeg', 0.92), info];
+}; window.ready = true;
+</script></body></html>

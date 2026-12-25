@@ -1,0 +1,26 @@
+// Scripted driver laps real city roads (real map, real heights and kerbs, building walls) and reports how the cars cope. Node only.
+import { MAP } from '../js/data/map.js'; import { createMapQuery } from '../js/data/mapq.js'; import { createColliders } from '../js/core/colliders.js';
+import { makeSim, step, SPECS } from '../js/actors/vehiclePhysics.js'; import { clamp, wrapPi } from '../js/core/util.js'; import { H, fwd, speed } from './veh_sim.mjs';
+const q = createMapQuery(MAP), C = createColliders(); for (const b of MAP.buildings) if (b.kind !== 'canopy' && !b.landmark) C.addPoly(b.poly, { h: b.h });
+const env = { colliders: C, wet: 0, water: () => -1.6, surface: (x, z) => q.surfaceAt(x, z, env.y), ground: (x, z, y) => q.surfaceAt(x, z, y) === 'water' ? -9 : q.heightAt(x, z, y) + (q.surfaceAt(x, z, y) === 'sidewalk' ? 0.15 : 0), onCrash: (s, dv) => { s.hits = (s.hits || 0) + 1; s.worst = Math.max(s.worst || 0, dv); } };
+// lap: 太子路 → 望海路 → 太子湾 → cruise terminal → back past the hill
+const P = (id) => MAP.pois.find((p) => p.id === id), stops = ['haishangshijie', 'metro_haishangshijie', 'metro_shekougang', 'metro_taiziwan', 'cruise', 'arts', 'haishangshijie'].map(P).filter(Boolean);
+let line = []; for (let i = 0; i + 1 < stops.length; i++) for (const p of q.route(stops[i].x, stops[i].z, stops[i + 1].x, stops[i + 1].z)) { const l = line.at(-1); if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > 1) line.push(p); }
+// resample, drop U-turn spurs, round the corners the way a driver would
+const rs = []; { let rest = 0; for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], L = Math.hypot(bx - ax, bz - az); let d = rest; while (d < L) { rs.push([ax + (bx - ax) * d / L, az + (bz - az) * d / L]); d += 3; } rest = d - L; } }
+const cut = []; for (const p of rs) { let k = -1; for (let j = Math.max(0, cut.length - 60); j < cut.length - 4; j++) if (Math.hypot(cut[j][0] - p[0], cut[j][1] - p[1]) < 2) { k = j; break; } if (k >= 0) cut.length = k + 1; else cut.push(p); }
+for (let it = 0; it < 14; it++) for (let i = 1; i < cut.length - 1; i++) { cut[i][0] += ((cut[i - 1][0] + cut[i + 1][0]) / 2 - cut[i][0]) * 0.5; cut[i][1] += ((cut[i - 1][1] + cut[i + 1][1]) / 2 - cut[i][1]) * 0.5; }
+let len = 0; for (let i = 1; i < cut.length; i++) len += Math.hypot(cut[i][0] - cut[i - 1][0], cut[i][1] - cut[i - 1][1]);
+function lap(type) {
+  const s = SPECS[type], g = s.grip * 9.81 * 0.72, n = cut.length, V = new Float64Array(n).fill(Math.min(s.vmax, 38)); for (let i = 3; i < n - 3; i++) { const a = Math.atan2(cut[i][0] - cut[i - 3][0], cut[i][1] - cut[i - 3][1]), b = Math.atan2(cut[i + 3][0] - cut[i][0], cut[i + 3][1] - cut[i][1]), k = Math.abs(wrapPi(b - a)) / 9; V[i] = Math.min(V[i], Math.max(4, Math.sqrt(g / Math.max(k, 1e-4)))); } for (let i = n - 2; i >= 0; i--) V[i] = Math.min(V[i], Math.sqrt(V[i + 1] ** 2 + 2 * s.brake * 0.55 * 3));
+  const sim = makeSim(s, { x: cut[0][0], z: cut[0][1], y: q.heightAt(cut[0][0], cut[0][1], 1), yaw: Math.atan2(cut[2][0] - cut[0][0], cut[2][1] - cut[0][1]) }); let i = 0, t = 0, off = 0, dev = 0, devN = 0, top = 0, still = 0, air = 0, beta = 0, flips = 0; const t0 = performance.now();
+  while (i < n - 4 && t < 900) {
+    env.y = sim.y; for (let k = 0; k < 14 && i < n - 2; k++) { if (Math.hypot(cut[i + 1][0] - sim.x, cut[i + 1][1] - sim.z) < Math.hypot(cut[i][0] - sim.x, cut[i][1] - sim.z)) i++; else break; }
+    const sp = speed(sim), j = Math.min(n - 1, i + Math.ceil((4 + sp * 0.42) / 3)), a = wrapPi(Math.atan2(cut[j][0] - sim.x, cut[j][1] - sim.z) - sim.yaw), vt = Math.min(V[i], V[Math.min(n - 1, i + 2)]), e = fwd(sim) - vt; sim.input.steer = clamp(-a * (2.6 - clamp(sp / 45) * 1.1) - sim.w * -0.12, -1, 1); sim.input.throttle = e < 0 ? clamp(-e * 0.5 + 0.2) : 0; sim.input.brake = e > 0.8 ? clamp(e * 0.25) : 0;
+    step(sim, H, env); t += H; const d = Math.hypot(cut[i][0] - sim.x, cut[i][1] - sim.z); dev = Math.max(dev, d); devN += d; if (!['road'].includes(sim.surface)) off += H; top = Math.max(top, sp); still = sp < 0.5 && t > 3 ? still + H : 0; if (still > 6) break; if (!sim.onGround) air += H; if (sp > 6) beta = Math.max(beta, Math.abs(sim.beta)); if (sim.flipped) flips++; if (sim.sinkT > 0) break;
+  }
+  return { type, done: i >= n - 4, secs: +t.toFixed(1), avgKmh: +(len / t * 3.6).toFixed(1), topKmh: +(top * 3.6).toFixed(0), offRoadPct: +(off / t * 100).toFixed(1), meanDevM: +(devN / (t / H)).toFixed(2), maxDevM: +dev.toFixed(1), crashes: sim.hits || 0, worst: +(sim.worst || 0).toFixed(1), airS: +air.toFixed(2), maxSlipDeg: +(beta * 57.3).toFixed(0), flips, cpuPerSimSec: +((performance.now() - t0) / t).toFixed(2) + ' ms' };
+}
+console.log(`lap ${(len / 1000).toFixed(2)} km, ${cut.length} points`); let bad = 0; const R = {};
+for (const k of ['sedan', 'sport', 'van', 'suv', 'taxi', 'ebike', 'truck', 'bus']) { const r = R[k] = lap(k); const good = r.done && r.flips === 0 && r.crashes <= (k === 'bus' || k === 'truck' ? 8 : 3) && r.maxSlipDeg < 30; if (!good) bad++; console.log(good ? '  ok ' : 'FAIL ', JSON.stringify(r)); }
+if (!(R.sport.secs < R.sedan.secs && R.sedan.secs < R.van.secs)) { bad++; console.log('FAIL  order GT < sedan < van'); } console.log(bad ? `${bad} failed` : 'lap test passed'); if (bad) process.exitCode = 1;
