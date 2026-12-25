@@ -6,18 +6,19 @@ const PREFIX = 'dengfengting.'
 export const SLOTS = ['auto', '1', '2', '3']
 
 // ---------- 安全的本地存储 ----------
-const mem = new Map()
+const mem = new Map(), dirty = new Set()   // dirty：没写进手机、只在内存里的，读的时候以它为准
 export const storage = {
   ok: true,
   get(k) {
+    if (dirty.has(k)) return mem.get(k)
     try { const v = localStorage.getItem(PREFIX + k); if (v != null) return v } catch { this.ok = false }
     return mem.has(k) ? mem.get(k) : null
   },
   set(k, v) {
     mem.set(k, v)
-    try { localStorage.setItem(PREFIX + k, v); return true } catch { this.ok = false; return false }
+    try { localStorage.setItem(PREFIX + k, v); dirty.delete(k); this.ok = !dirty.size; return true } catch { dirty.add(k); this.ok = false; return false }
   },
-  del(k) { mem.delete(k); try { localStorage.removeItem(PREFIX + k) } catch { this.ok = false } },
+  del(k) { mem.delete(k); dirty.delete(k); try { localStorage.removeItem(PREFIX + k) } catch { this.ok = false } },
 }
 try { localStorage.setItem(PREFIX + 'probe', '1'); localStorage.removeItem(PREFIX + 'probe') } catch { storage.ok = false }
 

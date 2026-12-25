@@ -134,10 +134,10 @@ export class Actor {
   _arrive() { if (this._end) { this.x = this._end.x; this.z = this._end.z; this.vel = 0; this._end = null }   // 直接走到的点（凳子之类）：停准，别滑出去、别被凳子顶开
     if (this._to) { const s = this._seat = this._to; this._to = null; this.x = s.x; this.z = s.z; this.vel = 0 } const r = this._res; this.path = null; this._res = null; r?.(true) }
   /** 沿路径给出期望速度方向 */
-  _steer() {
+  _steer() {   // 拐弯可以早一点切，前提是切过去的那条直线走得通
     if (!this.path) return null
     let t = this.path[0], dx = t.x - this.x, dz = t.z - this.z, d = Math.hypot(dx, dz)
-    while (d < (this.path.length > 1 ? 0.22 : 0.06)) { this.path.shift(); if (!this.path.length) { this._arrive(); return null } t = this.path[0]; dx = t.x - this.x; dz = t.z - this.z; d = Math.hypot(dx, dz) }
+    while (d < 0.06 || d < 0.22 && this.path.length > 1 && (this.direct || this.path[1].d || this.eng.nav.los(this, this.path[1]))) { this.path.shift(); if (!this.path.length) { this._arrive(); return null } t = this.path[0]; dx = t.x - this.x; dz = t.z - this.z; d = Math.hypot(dx, dz) }
     return { x: dx / d, z: dz / d, d, last: this.path.length === 1 }
   }
   /** 走路时前头有人就侧着让一下，别从人身上过去（剧情里真要穿过她的那几下用 thru） */

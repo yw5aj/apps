@@ -71,7 +71,9 @@ export function createUI(root, opts = {}) {
   ui.frame = project => { for (const r of live) track(r); ui.hud.frame(project) }
 
   // ---------- 自动存档提示 ----------
-  ui.savedMark = () => { root.querySelector('.savedot')?.remove(); const e = h('div.savedot', '自动存好了'); root.append(e); setTimeout(() => e.remove(), 1500)
+  let warned = false
+  ui.savedMark = (ok = true) => { root.querySelector('.savedot')?.remove(); const e = h('div.savedot', ok ? '自动存好了' : '没存进手机'); root.append(e); setTimeout(() => e.remove(), 1500)
+    if (!ok && !warned) { warned = true; ui.toast('手机存不下了，关掉就没了。去邮包的"存档"里抄一份存档码', 6500) }
     if (S.ch >= 1 && storage.ok && !storage.get('codehint')) { storage.set('codehint', '1'); setTimeout(() => ui.toast('进度存在这个浏览器里。想换设备，去邮包的"存档"里抄存档码', 6500), 1600) }   // 只说一次
   }
 

@@ -85,9 +85,10 @@ export function chatter(game, root) {
 // ───────── 途中闲话 ─────────
 /** 走进一片区域，头上冒个"…"，按互动就聊；每条一次 */
 export function skit(ctx, id, who, x, z, r = 2.2, cond) {
-  if (S.seen[id] || (cond && !test(cond))) return
-  const g = window.game, it = ctx.interact({ id, x, z, r, label: '听听', name: '……', y: 1.9, turn: false, once: true }); it.stop = true
-  ctx.onUpdate(() => { if (S.seen[id] && it.on) it.on = false; const a = g?.stage?.find(who); if (a && it.on && Math.hypot(ctx.eng.player.x - x, ctx.eng.player.z - z) < r + 1) { it.x = a.x; it.z = a.z } else { it.x = x; it.z = z } })
+  if (S.seen[id]) return
+  const may = () => !S.seen[id] && (!cond || test(cond))   // 条件边玩边看：人就在这张图里时才满足的也算
+  const g = window.game, it = ctx.interact({ id, x, z, r, label: '听听', name: '……', y: 1.9, turn: false, once: true }); it.stop = true; it.on = may()
+  ctx.onUpdate(() => { it.on = may(); const a = g?.stage?.find(who); if (a && it.on && Math.hypot(ctx.eng.player.x - x, ctx.eng.player.z - z) < r + 1) { it.x = a.x; it.z = a.z } else { it.x = x; it.z = z } })
   return it
 }
 

@@ -22,7 +22,7 @@ export class Input extends Emitter {
       this.emit('key', k)
     })
     on(window, 'keyup', e => this.keys.delete(e.code))
-    on(window, 'blur', () => { this.keys.clear(); this._endStick(); this.pt.clear() })
+    on(window, 'blur', () => { this.keys.clear(); this._endStick(); this.pt.clear(); this.hold = null })
     const c = this.canvas; c.style.touchAction = 'none'
     on(c, 'contextmenu', e => e.preventDefault())
     on(c, 'pointerdown', e => this._down(e)); on(window, 'pointermove', e => this._move(e)); on(window, 'pointerup', e => this._up(e)); on(window, 'pointercancel', e => this._up(e, true))

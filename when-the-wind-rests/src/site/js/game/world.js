@@ -89,7 +89,7 @@ export function createWorld(game) {
   function quietSave() { if (game.mode === 'explore' && S.map && !game.story.running && !game.mapDef?.noSave) doSave() }
   const leave = () => { if (!busy) quietSave() }                   // 切去回消息、关页面：当场存一下，不等下一个存档点
   document.addEventListener('visibilitychange', () => { if (document.hidden) leave() }); addEventListener('pagehide', leave)
-  function doSave() { wantSave = false; syncPos(); save('auto') }
+  function doSave() { wantSave = false; syncPos(); return save('auto') }
 
   // ---------- 剧本开始/结束 ----------
   // 剧情垫底层：没有对话框时，点一下/空格跳过等待，长按快进
@@ -113,7 +113,7 @@ export function createWorld(game) {
     if (e) { const ops = game.story.scenes.get(e.scene)?.ops.slice(0, 16) || []; ui.hud.show('story'); syncPos(); if (!game.mapDef?.noSave) doSave(); return arrive(e, ops.some(o => o.t === 'cmd' && o.name === 'fade' && o.args[0] === 'in')) }
     if (ui.isBlack() && !busy) await ui.fade('in', 0.5)
     ui.hud.show('story'); ui.hud.refresh(); ui.hud.party()
-    if (wantSave && game.mode === 'explore') { doSave(); ui.savedMark() }
+    if (wantSave && game.mode === 'explore') ui.savedMark(doSave())
     else if (!busy) quietSave()   // 看完一段戏就悄悄存一下：手机切走再回来，不用从进图那场重看
     if (!busy) { lock(false); eng.cam?.release?.(1) }            // 演出里推过去的镜头一律还给主角（没推过就什么也不做）
   }
@@ -215,7 +215,7 @@ export function createWorld(game) {
 
   return {
     gotoMap, quietSave, interact, lock, walkTo, storyLayer, syncPos, mapDef, pick, storyStart, storyEnd, free,
-    autosave() { if (game.story.running || game.mode !== 'explore') wantSave = true; else { doSave(); ui.savedMark() } },
+    autosave() { if (game.story.running || game.mode !== 'explore') wantSave = true; else ui.savedMark(doSave()) },
     escape() { escaped = true },
     get last() { return last },
   }

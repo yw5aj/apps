@@ -23,6 +23,15 @@
 <canvas id="gl"></canvas>
 <div id="ui"></div>
 <div id="boot"><div class="bx"><div class="lbl">有信慢递</div><div class="bar"><i></i></div><div class="st"><span>在找墨水</span><b></b></div></div></div>
-<script type="module" src="./js/main.js"></script>
+<script>
+// 入口文件没下来：隔一会儿再试，试三次还不行就请玩家刷新。（别的文件由 js/net.js 重试）
+function mainFail() {
+  const n = mainFail.n = (mainFail.n || 0) + 1, st = document.querySelector('#boot .st span'); if (!st) return
+  if (n > 3) { st.textContent = '风把信号吹断了，'; const b = document.createElement('button'); b.textContent = '刷新一下'; b.style.cssText = 'font:inherit;padding:6px 16px;border:0;border-radius:3px;background:#c8402f;color:#fff'; b.onclick = () => location.reload(); st.append(b); return }
+  st.textContent = '信号不好，再试一次'
+  setTimeout(() => { const s = document.createElement('script'); s.type = 'module'; s.onerror = mainFail; s.src = document.getElementById('main').getAttribute('src') + '?r=' + n; document.body.append(s) }, 700 * n * n)
+}
+</script>
+<script type="module" id="main" src="./js/main.js" onerror="mainFail()"></script>
 </body>
 </html>

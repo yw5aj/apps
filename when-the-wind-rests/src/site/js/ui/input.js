@@ -24,7 +24,7 @@ window.addEventListener('keydown', e => {
   const top = stack[stack.length - 1], k = keyOf(e)
   if (!top) { if (globalKey?.(k, e)) { e.preventDefault(); e.stopImmediatePropagation() } return }
   if (top.passive) return
-  if (typing(e)) { if (e.key === 'Escape') top.key?.('back', e); e.stopImmediatePropagation(); return }
+  if (typing(e)) { const t = e.target, out = t.selectionStart === t.selectionEnd && (e.key === 'ArrowUp' && !t.selectionStart ? 'up' : e.key === 'ArrowDown' && t.selectionStart === t.value.length ? 'down' : ''); if (e.key === 'Escape') top.key?.('back', e); else if (out && !e.isComposing && top.key?.(out, e)) e.preventDefault(); e.stopImmediatePropagation(); return }
   e.stopImmediatePropagation()
   if (e.ctrlKey && e.key !== 'Control' || e.metaKey) return
   if (e.repeat && (k === 'ok' || k === 'back') && !top.repeat) { e.preventDefault(); return }
@@ -39,14 +39,14 @@ window.addEventListener('pointerdown', () => document.documentElement.classList.
 /** 空间焦点：在 root 里的 .nav 元素间按方向找最近的。root 可以是函数（内容会换的页面） */
 export function spatial(root) {
   const get = () => typeof root === 'function' ? root() : root
-  const list = () => [...get().querySelectorAll('.nav')].filter(e => !e.disabled && e.offsetParent)
+  const list = () => [...get().querySelectorAll('.nav')].filter(e => !e.disabled && (e.offsetParent || e.ownerSVGElement && e.getClientRects().length))   // 地图上的地名是 svg，没有 offsetParent
   const cur = () => { const a = document.activeElement; return get().contains(a) && a.classList.contains('nav') ? a : null }
   const focus = e => { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }
   return {
     focusFirst(sel) { const l = list(); focus((sel && l.find(e => e.matches(sel))) || l[0]) },
     key(k) {
       const c = cur()
-      if (k === 'ok') { if (c) c.click(); else this.focusFirst(); return true }
+      if (k === 'ok') { if (c) c.click ? c.click() : c.dispatchEvent(new MouseEvent('click', { bubbles: true })); else this.focusFirst(); return true }
       const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[k]
       if (!d) return false
       if (!c) { this.focusFirst(); return true }
