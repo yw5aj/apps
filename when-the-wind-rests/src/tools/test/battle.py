@@ -122,7 +122,7 @@ def t_tutorial(g, base):
 def t_normal(g, base):
     """走到明雷身上开打，不是直接调函数"""
     g.party(4, inv={'kucha': 1, 'rushan': 2, 'fengche': 1}, jm={'zhouyi': ['kailu']}); b0 = g.js('__T.snap()'); g.js("__T.go(()=>new Promise(r=>{const o=game.battle;game.battle=async(...a)=>{const x=await o(...a);game.battle=o;r(x);return x}}),11)")
-    g.js("()=>{const e=game.eng.enemies.get('e1');e.cool=0;game.eng.player.teleport(e.x+.4,e.z)}"); ok(g.run("!!document.querySelector('.bt')", 6), '普通战：碰到纸怪就开打')
+    g.js("()=>{const e=game.eng.enemies.get('e1');e.cool=0;game.eng.player.teleport(e.x+.4,e.z)}"); ok(any(g.run("!!document.querySelector('.bt')", .5) or time.sleep(.3) for _ in range(30)), '普通战：碰到纸怪就开打')
     first = [{'kind': 'skill', 'id': 'zharan', 'target': 'e0'}, {'kind': 'item', 'id': 'rushan', 'target': 'p0'}, {'kind': 'item', 'id': 'kucha', 'target': 'p0'}, {'kind': 'burn', 'id': 'kailu'}]; done = []
     def pick(i):   # 先把招、吃、焚各点一遍，再正常打
         me = g.js('__T.b.actor.id'); u = g.js('__T.b.actor.uid')

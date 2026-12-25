@@ -10,4 +10,4 @@ export async function runMinigame(game, id, opts = {}) {
 }
 // 懒加载内置的四个
 const lazy = (id, path) => registerMinigame(id, async (g, o) => (await grab(new URL(path, import.meta.url).href, { must: true })).default(g, o))
-lazy('shoudao', '../ui/mini/shoudao.js'); lazy('akun', '../ui/mini/akun.js'); lazy('print', '../ui/mini/print.js'); lazy('futureletter', '../ui/mini/futureletter.js')
+lazy('shoudao', '../ui/mini/shoudao.js'); lazy('akun', '../ui/mini/akun.js'); lazy('print', '../ui/mini/print.js'); lazy('futureletter', '../ui/mini/futureletter.js'); lazy('amu', '../ui/mini/amu.js')

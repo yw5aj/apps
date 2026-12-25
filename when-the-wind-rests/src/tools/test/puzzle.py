@@ -1,4 +1,4 @@
-"""四座迷宫和小游戏，像玩家一样真的走完。python3 tools/test/puzzle.py [wind dye fog hotel shoudao pr akun ride wipe letter zharan]，不写就全跑"""
+"""四座迷宫和小游戏，像玩家一样真的走完。python3 tools/test/puzzle.py [wind dye fog hotel shoudao pr akun amu ride wipe letter zharan]，不写就全跑"""
 import sys, time; from puzzle_lib import *
 
 def wind(b, patch=None):
@@ -195,6 +195,68 @@ def akun(b, patch=None):
     r, k = play(True); ok(r and r['score'] > .9 and r['filled'] == 0, '阿坤：照着打，几乎全准，空的那几下都忍住了', (r, k)); ok(g.f('c1_song') and g.f('song') and 'stamp_akun' in g.js('game.S.stamps') and g.f('mini_akun') > .9, '阿坤：歌唱完，歌名、邮票、旗标都有'); g.walks('阿坤（玩得好）'); L1 = g.js('game.eng.lights.lampFactor')
     g.js("void game.startScene('ch1_letter')"); r, k = play(False); ok(r and r['score'] < .6 and r['filled'] >= 1, '阿坤：半首不动、半首乱敲，也唱得完，分数低、记得填了空', (r, k)); ok(abs((g.js('game.eng.lights.lampFactor') or 1) - (L1 or 1)) < .05, '阿坤：唱砸了，街灯也还回原来的亮度', (st0, L1, g.js('game.eng.lights.lampFactor'))); g.walks('阿坤（乱敲）'); g.close()
 
+# 阿木那四关要的手：按走带时间排好按键（虚拟时间里每一下都准）；W.see 记下画布上写了什么字、贴了几张谱
+AMU = r"""()=>{const W=window.__W,K=['KeyF','KeyJ','Space'],KY=['f','j',' ']
+ W.key=l=>dispatchEvent(new KeyboardEvent('keydown',{key:KY[l],code:K[l],bubbles:true,cancelable:true}))
+ W.off=()=>{(W.ids||[]).forEach(clearTimeout);W.ids=[]}
+ W.at=(t,f)=>{const d=(t-game.amu.t)*1000;if(d>0)W.ids.push(setTimeout(f,d))}
+ W.auto=(how='')=>{W.off();const s=game.amu.shift||0;game.amu.level.J.notes.forEach((n,i)=>{const e=how==='rough'?((i*37)%100-50)/1000:0,l=how==='wrong'&&i%2?(n.lane+1)%3:n.lane;if(!n.st)W.at(n.t+s+e,()=>W.key(l))})}
+ W.mash=()=>{W.off();const end=game.amu.level.end;let i=0;for(let t=game.amu.t+.2;t<end;t+=.13)W.at(t,()=>W.key(i++%3))}
+ const P=CanvasRenderingContext2D.prototype,ft=P.fillText,di=P.drawImage;W.see={t:new Set(),im:0};P.fillText=function(s,...a){if(this.canvas.classList.contains('cv'))W.see.t.add(String(s));return ft.call(this,s,...a)};P.drawImage=function(c,...a){if(this.canvas.classList.contains('cv')&&c.width<c.height*3&&c.width>c.height*1.3)W.see.im++;return di.call(this,c,...a)}
+ W.look=()=>{const r=[[...W.see.t],W.see.im];W.see.t.clear();W.see.im=0;return r}
+ const e=game.eng,sp=e.step.bind(e);let k=0;e.step=(d,r)=>{if(++k%6===0)sp(d,r)}}"""
+class Amu(Game):
+    """直接开 ?play=amu，跟她点开链接一样（不快进）"""
+    def open(s, q=''): s.flags = 'shot=1&q=low'; super().open(q)
+    def v(s, x): return s.btn(f'.amu [data-v="{x}"]')
+    def on(s, id): return s.run(f"game.amu?.level?.id==='{id}'&&game.amu.mode==='play'", 30)
+    def to(s, t): return s.run(f'game.amu.t>={t}', 200)
+    def cal(s, off): s.on('cal'); s.js("o=>{__W.off();game.amu.level.beats.forEach((b,i)=>__W.at(b+(Array.isArray(o)?o[i%o.length]:o),()=>__W.key(1)))}", off); s.run("document.querySelector('.amu .pp')", 20); s.run('0', .6)
+    def over(s): s.run("document.querySelector('.amu .rs')", 200); s.run('0', .8); return s.js("(()=>{const o={},r=document.querySelector('.amu .rs');if(!r)return null;const n=[...r.querySelectorAll('.r1 b')].map(b=>+b.textContent);return {acc:parseInt(r.querySelector('.big').textContent),p:n[0],g:n[1],m:n[2],t:r.textContent}})()")
+
+def amu(b, patch=None):
+    g = Amu(b, '阿木', '&play=amu', (412, 860), patch); g.js(AMU); busy = "!!document.querySelector('.mini.ak:not(.bye)')"
+    for _ in range(40):
+        if g.run("document.querySelector('.amu .mn')", 1): break
+        g.pg.keyboard.press('Space')
+    g.run('0', .5)   # 刚冒出来的头三分之一秒点了不算（怕点着台词顺手点进一关）
+    ok(g.js("document.querySelectorAll('.amu .lv').length") == 4 and not g.js(busy), '阿木：打开就到选关，四关都在；没在打的时候可以换新版')
+    # 对拍
+    g.v('echo'); g.cal([.0, .2, -.15, .3]); ok(g.saw('没对上'), '阿木：对拍打得乱，请她再来一回')
+    # 先跳过、再从选关页重新对（用手指点）：得出来的数不许被“没对过拍先减 25 毫秒”带偏
+    g.v('skip'); g.on('echo'); g.pg.keyboard.press('Escape'); g.run('0', 1); g.v('quit'); g.run('0', .5); g.v('cal'); g.js("()=>{const k=__W.key;__W.key=()=>document.querySelector('.amu').dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',clientX:90,clientY:700,bubbles:true,cancelable:true}));__W.k0=k}"); g.cal(.06); g.js('()=>{__W.key=__W.k0}'); ok(abs((g.js('game.amu.shift') or 0) - .06) < .003, '阿木：跳过对拍以后用手指重新对，不差那 25 毫秒', g.js('game.amu.shift')); g.v('re'); g.cal(.06); ok(abs((g.js('game.amu.shift') or 0) - .06) < .003, '阿木：每下晚 60 毫秒，对拍得出 60 毫秒', g.js('game.amu.shift')); g.v('ok'); g.run('0', .5)
+    J = g.js("""async()=>{const {Judge:J}=await import(new URL('js/ui/mini/amu_core.js',document.baseURI).href),N=[{t:1,lane:0},{t:1.156,lane:1},{t:2,lane:0}],o={shift:0,wrongOk:true};let a=new J(N,o);a.press(0,1.1);a.press(1,1.156);a.press(0,2);const s=a.stat();a=new J(N,o);a.press(1,.99);a.press(0,1.03);const w=a.stat();a=new J(N,o);a.sweep(1.2);a.press(0,1.05);const v=a.stat();a=new J(N,{});for(let i=0;i<9;i++)a._track(.08);a.press(0,1.08);return [[s.perfect,s.miss,s.wrong,s.extra],[w.perfect,w.wrong,w.extra],[v.good,v.extra],Math.round(a.stat().bias*1000)]}""")
+    ok(J[0] == [2, 1, 0, 0] and J[1] == [1, 0, 1] and J[2] == [1, 0] and abs(J[3]) < 5, '阿木：晚一下只算漏一下、打错马上改对还给分、掉帧先记的漏能收回、没对拍时延迟不算成“拖”', J)
+    g.v('echo')
+    # 一：他一句你一句
+    g.on('echo'); g.js("__W.auto()"); P = g.js("game.amu.level.plan.P.map(p=>({c:p.call,t:p.turn,s:p.show,e:p.end,n:p.notes.length}))"); ok(g.js(busy) and len(P) == 10 and P[0]['n'] <= 5 and max(p['n'] for p in P) >= 13, '阿木一：十句，从五下长到十几下', [p['n'] for p in P])
+    seen = []
+    for p in P[:6]: g.to(p['c'] + .1); g.js('__W.look()'); g.to(p['t'] - .4); seen += g.js('__W.look()')[0]
+    ok(not {'咚', '哒', '拍'} & set(seen) and '听' in seen, '阿木一：他打的时候，屏幕上没写打的是哪面鼓', seen); g.to(P[5]['s'] + .5); ok({'咚', '哒', '拍', '他', '你'} <= set(g.js('__W.look()')[0]), '阿木一：还完一句，两行对比亮出来')
+    r = g.over(); ok(r and r['acc'] == 100 and r['m'] == 0 and '一个不差' in r['t'], '阿木一：照原样还，全准', r); ok('60' not in r['t'] and '不抢不拖' in r['t'], '阿木一：手机的延迟没算到她头上', r)
+    g.v('again'); g.on('echo'); g.js("__W.auto('wrong')"); g.to(P[2]['t'] + .6); g.js('__W.off()'); g.pg.keyboard.press('Escape'); g.run('0', 1); t = g.js('game.amu.t'); g.run('0', 5); ok(g.js("game.amu.mode") == 'pause' and g.js('game.amu.t') == t, '阿木一：按暂停就真停'); g.v('go'); g.on('echo')
+    ok(g.js('game.amu.t') < P[2]['c'], '阿木一：接着打，从这一句开头重来', (g.js('game.amu.t'), P[2])); g.js("__W.auto('wrong')"); r = g.over(); ok(r and '打错鼓' in r['t'] and 45 < r['acc'] < 75, '阿木一：一半打错鼓，节奏对也只给一点分，能打完', r); g.v('menu')
+    # 二：各打各的
+    g.run('0', .5); g.v('poly'); g.on('poly'); g.js("__W.auto()"); S = g.js("game.amu.level.plan.S.map(s=>[s.id,s.play,s.dark,s.end])"); ok([s[0] for s in S] == ['3:2', '4:3', '3:4', '5:4', 'mix'], '阿木二：三对二、四对三、换边、五对四、来回换')
+    r = g.over(); ok(r and r['acc'] == 100, '阿木二：照着打全准', r); g.v('again'); g.on('poly'); g.js('__W.mash()'); r = g.over(); ok(r and r['acc'] < 50, '阿木二：乱敲能打完，分数低', r); g.v('menu')
+    # 三：夜市
+    def big(id):
+        q = g.js("(()=>{const p=game.amu.level.plan;return p.big.map(r=>[r.t,r.back])})()")[-1]; g.to(q[0] + .55); g.js('__W.look()'); g.to(q[1] - .02); a = g.js('__W.look()'); ok(a[1] == 0 and not [x for x in a[0] if x.strip()], f'阿木{id}：大空里没有谱、没有字，第一下不提前露面', a); return q
+    g.run('0', .5); g.v('night'); g.on('night'); so = g.js('game.amu.level.plan.solo'); g.js("__W.auto()"); L = so['rec'][1] - so['rec'][0]
+    ok(g.js("(()=>{const l=[-9,-9,-9];let p=[-9,-1];return game.amu.level.J.notes.every(n=>{const a=n.t-l[n.lane]>=.109,b=n.t-p[0]<.002||n.lane===p[1]||n.t-p[0]>=.074;l[n.lane]=n.t;p=[n.t,n.lane];return a&&b})})()"), '阿木三：两个拇指打得到（同手 ≥110 毫秒，左右 ≥75 毫秒）')
+    g.js("r=>{for(const[t,l]of[[.5,0],[1.25,1],[3,2]])__W.at(r+t+.06,()=>__W.key(l));__W.at(r+0.02,()=>__W.key(0))}", so['rec'][0]); g.to(so['loop'][0] + .5); H = g.js("game.amu.level.rec.map(h=>[h.lane,+h.p.toFixed(3)])"); C = g.js("a=>game.amu.deck.cues.filter(c=>c.far>.4&&c.v===2).map(c=>+(c.t-a).toFixed(3))", so['loop'][0])
+    ok(H == [[0, 0], [0, .5], [1, 1.25], [2, 3]] and len(C) == round((so['loop'][1] - so['loop'][0]) / L) and abs(C[0] - 3) < .002 and abs(C[1] - 3 - L) < .002, '阿木三：随便打的录下来了，按小节位置循环放', (H, C))
+    big('三'); r = g.over(); ok(r and r['acc'] >= 99 and '正正好好' in r['t'] and '这面鼓，你留着吧' in r['t'] and '留了 4 下' in r['t'], '阿木三：照着打全准，大空进得准，有那句特别的', r)
+    g.v('again'); g.on('night'); g.js('__W.off()'); g.to(so['loop'][0] + .3); ok(g.js("game.amu.deck.cues.filter(c=>c.fill).length") > 10 and g.js('game.amu.level.rec.length') == 0, '阿木三：玩花一下没打，阿木垫上'); r = g.over(); ok(r and r['acc'] == 0 and r['p'] == 0 and '没动手' in r['t'], '阿木三：整首不动也能完', r); g.v('menu')
+    # 四：起风。中途切走再回来
+    g.run('0', .5); g.v('wind'); g.on('wind'); g.js("__W.auto('rough')"); g.to(40); g.js("()=>{__W.off();Object.defineProperty(document,'hidden',{configurable:true,get:()=>!!__W.hid});__W.hid=1;document.dispatchEvent(new Event('visibilitychange'))}"); t = g.js('game.amu.t'); g.run('0', 20); g.js("()=>{__W.hid=0;document.dispatchEvent(new Event('visibilitychange'))}"); g.run('0', 1)
+    ok(g.js('game.amu.mode') == 'pause' and g.js('game.amu.t') == t, '阿木四：切走就停，回来还在原处', (t, g.js('game.amu.t'))); g.js('()=>{__W.hid=1}'); g.v('go'); g.run('0', 4); ok(g.js('game.amu.mode') == 'pause', '阿木四：点了接着打又马上切走，不会在后台自己打下去'); g.js('()=>{__W.hid=0}'); t = g.js('game.amu.t'); g.v('go'); g.on('wind'); ok(t - 3.5 < g.js('game.amu.t') < t - 1.5, '阿木四：接着打，往回倒两秒', g.js('game.amu.t')); g.js("__W.auto('rough')"); big('四'); r = g.over(); ok(r and r['m'] <= 3 and 70 < r['acc'] < 100, '阿木四：打得有点毛，几乎不漏，准和好分得开', r)
+    g.v('again'); g.on('wind'); g.js('()=>{history.back()}'); g.pg.wait_for_timeout(300); g.run('0', 1); ok(g.js('game.amu?.mode') == 'pause', '阿木四：正打着按手机的返回键，只是暂停'); g.v('go'); g.on('wind'); g.js('__W.mash()'); r = g.over(); ok(r and r['acc'] < 45, '阿木四：乱敲能打完，分数低', r); g.v('menu'); g.run('0', .6)
+    ok(g.js("[...document.querySelectorAll('.amu .lv em')].length") == 4 and not g.js(busy), '阿木：选关那里记着每关最好的一回'); 
+    try: g.v('leave'); g.run('0', 3)
+    except Exception: pass                                       # 一点就换页，手里的 evaluate 会断
+    g.pg.wait_for_url(lambda u: 'play=' not in u, timeout=20000); ok(True, '阿木：能去玩整个游戏'); g.close()
+
 def ride(b, patch=None):
     g = Game(b, '骑车', '&map=erhai_road&flags=c2_market&ch=2&party=xiaoman,ayun&lv=5', patch=patch); g.js('__W.mini()'); card = lambda: g.run("document.querySelector('.ridecard')||!__W.now", 260)
     mini(g, 'ride1'); ok(g.run("game.ride&&game.ride.s>3", 30), '骑车：进图就上车开跑'); m0 = g.js('game.S.money'); held = set()
@@ -271,7 +333,7 @@ def zharan(b, patch=None):
     r = play(True); ok(r and r['rec']['d'] == 4 and r['rec']['t'] > .85 and len(g.js('game.S.cloths')) == 1 and g.f('cloth_n') == 1, '扎染：纯键盘挑花样、勒紧、浸四道、拆线，布进了图鉴', r); g.walks('扎染（玩得好）')
     r = play(False); ok(r and r['rec']['d'] == 1 and r['rec']['t'] < .4 and len(g.js('game.S.cloths')) == 2, '扎染：松手太早、只浸一道，也算一块布', r); g.walks('扎染（乱来）'); g.close()
 
-SEG = [wind, dye, fog, hotel, shoudao, pr, akun, ride, wipe, letter, zharan]
+SEG = [wind, dye, fog, hotel, shoudao, pr, akun, amu, ride, wipe, letter, zharan]
 # 改坏验证：BREAK=1 python3 tools/test/puzzle.py fog dye letter —— 只在内存里改源码，这几段应该变红
 BREAK = {'fog': {'js/engine/actors.js': [('this.eng.nav.los(this, this.path[1])', 'true')]},                                  # 拐角又切早了
          'dye': {'js/maps/_maze_logic.js': [('air: c => (c.wet ? { ...c, v: Math.min(c.v + 1, AIR_MAX), wet: false }', 'air: c => (c.wet ? { ...c, wet: false }')]},   # 晾了不加深

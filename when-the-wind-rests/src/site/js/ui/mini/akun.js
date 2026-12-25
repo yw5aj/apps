@@ -126,22 +126,24 @@ export default async function akun(game) {
 }
 
 // ───────── 拿真街当舞台 ─────────
-/** 灯的亮度跟着唱得好不好走；人从街两头走过来停下。返回 {tick, hit, end} */
-const CROWD = ['tourist1', 'tourist2', 'tourist3', 'tourist4', 'villager1', 'villager2', 'villager3', 'villager4', 'child1', 'child2']
-function liveStreet(game) {
-  const { eng } = game, L = eng.lights, tall = innerHeight > innerWidth, ak = game.stage.find('akun'), me = eng.player, f0 = L.lampFactor ?? 1; let cur = .3, bump = 0, said = 0, n = 0
-  game.stage.setLift(false); eng.cam.focus({ x: tall ? 3.55 : 3.7, y: .2, z: tall ? 1.5 : .5 }, { dist: tall ? 9.2 : 11, pitch: 31, horizon: .15, time: 2.4 }); ak?.play('sing', { loop: true }); ak?.face?.(-.05)
+/** 灯的亮度跟着唱得好不好走；人从街两头走过来停下。返回 {tick, hit, hold, end}
+ * 别的小游戏也能用（ui/mini/amu.js）：who=台上那个人（会 sing），cam=镜头，spots=听众站位；说明见下面默认值 */
+export const CROWD = ['tourist1', 'tourist2', 'tourist3', 'tourist4', 'villager1', 'villager2', 'villager3', 'villager4', 'child1', 'child2']
+export function liveStreet(game, { who = 'akun', cam, spots, at0 = .06 } = {}) {
+  const { eng } = game, L = eng.lights, tall = innerHeight > innerWidth, ak = game.stage.find(who), me = eng.player, f0 = L.lampFactor ?? 1; let cur = .3, bump = 0, said = 0, n = 0
+  game.stage.setLift(false); const cm = cam || { x: tall ? 3.55 : 3.7, y: .2, z: tall ? 1.5 : .5, dist: tall ? 9.2 : 11, pitch: 31, horizon: .15, time: 2.4 }; eng.cam.focus({ x: cm.x, y: cm.y, z: cm.z }, { dist: cm.dist, pitch: cm.pitch, horizon: cm.horizon, time: cm.time }); ak?.play('sing', { loop: true }); ak?.face?.(-.05)
   // 从两头走来的听众：[站哪儿 x, z, 从哪头来, 角色]
-  const SPOT = tall ? [[1.5, 1.5, -1, 'tourist1'], [5.5, 1.3, 1, 'villager2'], [2.3, 2.4, -1, 'child1'], [4.9, 2.3, 1, 'tourist2'], [1.3, 2.9, -1, 'villager4'], [5.9, 2.7, 1, 'tourist3'], [3.0, 3.4, -1, 'villager1'], [4.3, 3.5, 1, 'tourist4'], [2.0, 4.0, -1, 'villager3'], [5.3, 4.0, 1, 'child2']]
-    : [[.5, .9, -1, 'tourist1'], [6.6, .7, 1, 'villager2'], [-.3, 1.9, -1, 'villager4'], [7.3, 1.7, 1, 'tourist2'], [1.0, 2.3, -1, 'child1'], [6.2, 2.2, 1, 'tourist3'], [-1.2, .8, -1, 'villager1'], [8.1, .6, 1, 'tourist4'], [.1, 3.2, -1, 'villager3'], [6.9, 3.2, 1, 'child2']]
+  const SPOT = spots || (tall ? [[1.5, 1.5, -1, 'tourist1'], [5.5, 1.3, 1, 'villager2'], [2.3, 2.4, -1, 'child1'], [4.9, 2.3, 1, 'tourist2'], [1.3, 2.9, -1, 'villager4'], [5.9, 2.7, 1, 'tourist3'], [3.0, 3.4, -1, 'villager1'], [4.3, 3.5, 1, 'tourist4'], [2.0, 4.0, -1, 'villager3'], [5.3, 4.0, 1, 'child2']]
+    : [[.5, .9, -1, 'tourist1'], [6.6, .7, 1, 'villager2'], [-.3, 1.9, -1, 'villager4'], [7.3, 1.7, 1, 'tourist2'], [1.0, 2.3, -1, 'child1'], [6.2, 2.2, 1, 'tourist3'], [-1.2, .8, -1, 'villager1'], [8.1, .6, 1, 'tourist4'], [.1, 3.2, -1, 'villager3'], [6.9, 3.2, 1, 'child2']])
   const come = i => { const [x, z, sd, ch] = SPOT[i], id = 'aud' + i; if (eng.npcs.get(id)) return; const a = eng.addNpc({ id, char: ch, opts: { palette: (i * 3 + 1) % 4 }, x: x + sd * 7.5, z: z + 1.2, face: sd < 0 ? 'e' : 'w', talk: false, solid: false }); a.crowd = true; a.moveTo(x, z, { direct: true, speed: 1.5 }).then(() => a.lookAt(ak || me)) }
   return {
     tick(k, hush, combo, fr = 1) {
       const want = hush > .1 ? .03 : .3 + .95 * k; cur += (want - cur) * (1 - (hush > .1 ? .78 : .94) ** fr); bump *= .88 ** fr; L.lampFactor = cur + bump
-      while (n < SPOT.length && k > .06 + n / SPOT.length * .8) come(n++)
+      while (n < SPOT.length && k > at0 + n / SPOT.length * .8) come(n++)
       if (combo && combo % 16 === 0 && combo !== said) { said = combo; for (const a of eng.npcs.values()) if (a.crowd && !a.path && Math.random() < .5) a.play('cheer', { loop: false }) }
     },
     hit(lane) { bump = Math.min(.3, bump + .12); eng.fx.burst('ring', { x: me.x + (lane ? .12 : -.12), y: me.pos.y + .75, z: me.z + .25 }, { n: 1, scale: .5 }) },
+    lamp(v = .1) { bump = Math.min(.36, bump + v) },
     hold(on) { if (on) { ak?.unhold?.(); ak?.char?.face?.('closed') } else ak?.play('sing', { loop: true }) },
     end() { L.lampFactor = f0; ak?.unhold?.() },
   }

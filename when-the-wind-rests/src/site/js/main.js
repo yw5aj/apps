@@ -226,13 +226,14 @@ async function boot() {
   const FILL = { night: .3, moon: .3, dusk: .2, office: .18, seabed: .3, seabed_sit: .34, seabed_rain: .3 }; eng.on('tod', n => charMod?.setFill?.(FILL[n] ?? (String(n).startsWith('paper') ? .2 : .12)))
   if (opts.shot) { window.__step = (dt = 1 / 60, n = 1) => { for (let i = 0; i < n; i++) eng.step(dt, i === n - 1) } } else eng.start()
 
-  // 单独打鼓：?play=akun（存档只在内存里，见 state.js 的 TRY）
-  if (Q.get('play') === 'akun') {
+  // 单独打鼓：?play=akun（阿坤那首）、?play=amu（阿木的四关）。存档只在内存里，见 state.js 的 TRY
+  const play = Q.get('play'); if (play === 'akun' || play === 'amu') {
     S.ch = S.flags.ch = 1; for (const f of ['c1_print', 'c1_boss', 'c1_letter', 'c1_akun']) setFlag(f, 1); join('xiaoman', 4)
     const mg = game.minigame; game.minigame = async (id, o) => { const r = await mg(id, o); if (id === 'akun') ui.toast(`准头 ${Math.round(Math.min(1, r.score) * 100)}%，${r.filled ? `空的那下填了 ${r.filled} 回` : '空的那下，一回都没填'}`, 5000); return r }
+    registerCall('amu_on', async () => (await grab(new URL('./ui/mini/amu.js', import.meta.url).href, { must: true })).amuOn(game))
     registerCall('play_leave', () => { location.href = location.pathname })
     game.setOutfit('postbag'); addEventListener('pointerdown', () => ui.unlockAudio(), { once: true }); addEventListener('keydown', () => ui.unlockAudio(), { once: true })
-    S.seen.ch1_letter = 1; await game.gotoMap('oldtown', 'akun_night', { fromStory: true, quiet: true }); hideBoot(); window.__ready = true; return void await game.startScene('play_akun')
+    S.seen.ch1_letter = 1; await game.gotoMap('oldtown', 'akun_night', { fromStory: true, quiet: true }); hideBoot(); window.__ready = true; return void await game.startScene('play_' + play)
   }
   // 直达：?map= / ?scene=
   if (Q.has('map') || Q.has('scene')) {

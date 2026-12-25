@@ -898,4 +898,17 @@ export default String.raw`
 * 去玩整个游戏 -> leave
 #leave
 !call play_leave
+
+// 阿木的四关打鼓（网址后面加 ?play=amu）。选关、结果都在小游戏里
+@scene play_amu
+!show xiaoman 1.6 0.5
+!turn xiaoman e
+!call amu_on
+!call drum_on drum
+!cam focus @akun_cam 12.5 0.01
+!fade in 0.8
+阿木：阿坤那首，听说你打得挺松快。
+阿木：那是我五年前写的。来，试试现在的。
+!minigame amu
+!call play_leave
 `

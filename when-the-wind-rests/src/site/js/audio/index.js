@@ -6,6 +6,7 @@ import { SONGS, getSong } from './songs/index.js';
 import { grab } from '../net.js';
 import { SFX, clearSfxMemo, renderSfx } from './sfx.js';
 import { AMB, AmbLayer } from './ambience.js';
+import { INST } from './instruments.js';
 
 /**
  * 全部别名集中在这里。值可以是：
@@ -32,6 +33,12 @@ export const ALIAS = {
     flower: 'skill_flower', snow: 'skill_snow', moon: 'skill_moon', get: 'item', reward: 'item',
   },
 };
+/** 录好的伴奏（tools/audio/*_song.py 生成）。地址要写成完整的字面量，打包脚本靠它找文件 */
+const TRACKS = {
+  akun: { id: 'game_akun', bpm: 88, url: () => new URL('./akun_track.js', import.meta.url).href },
+  night: { id: 'amu_night', bpm: 0, url: () => new URL('./amu_track_night.js', import.meta.url).href },
+  wind: { id: 'amu_wind', bpm: 0, url: () => new URL('./amu_track_wind.js', import.meta.url).href },
+};
 const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
 const hasCtx = () => globalThis.AudioContext || globalThis.webkitAudioContext;
 const warned = new Set(), warn = (m) => { warned.add(m); }; // 未知 id 静默降级，只记在 audio.unknown 里备查
@@ -50,6 +57,8 @@ class GameAudio {
       get latency() { const c = self.ctx, x = c ? clamp(c.outputLatency || c.baseLatency || 0, 0, 0.5) : 0; return (this._lt = this._lt == null ? x : this._lt + (x - this._lt) * 0.05); }, // 有的手机报的数一直在跳，抹平它
       /** ctx.currentTime 是一格一格往前跳的（缓冲越大跳得越远），拿 performance.now() 补成连续的 */
       get now() { const p = performance.now() / 1000, d = self.ctx.currentTime - p; if (this._of == null || d > this._of || this._of - d > 0.4) { this._of = d; this._go = null; this._w = null; } else { const w = this._w ||= [p, d, d]; w[2] = Math.max(w[2], d); if (p - w[0] > .5) { const m = Math.max(w[1], w[2]); w[0] = p; w[1] = w[2]; w[2] = d; if (this._of - m > .012) this._go = m; } if (this._go != null) { const g = Math.min(.05, p - (this._lp || p)) * .4; if (this._of - this._go <= g) { this._of = this._go; this._go = null; } else this._of -= g; } } this._lp = p; return p + this._of; }, // 声卡停顿过一下：慢慢追回去，不跳
+      /** 声卡停过又走起来（切后台、暂停）以后叫一声：别慢慢追，直接重新对 */
+      relock() { this._of = null; this._go = null; this._w = null; },
       get t() { return self.cur ? self.cur.time(this.now - this.latency) : 0; },
       get beat() { return this.t * this.bpm / 60; }, get bar() { return Math.floor(this.beat / (self.cur?.c.meter || 4)); }, get phase() { return this.beat % 1; }, get length() { return self.cur?.c.length || 0; },
       /** 把 performance.now()（如触摸事件 e.timeStamp）换算成歌曲时间 */
@@ -105,16 +114,38 @@ class GameAudio {
   stop(fade = 1.5) { this._seq++; this._want = null; this.curId = null; if (this.cur) { this.cur.fadeOut(fade); this.cur = null; } }
   /** 提前渲染乐曲的音色（切图、进战斗前调用最好） */
   async preload(ids) { bank.fast++; try { for (const x of [].concat(ids)) { const c = getSong(resolve('music', x) || x); if (!c) { warn('没有曲子 ' + x); continue; } const w = new Map(); for (const e of c.events) { const n = bank.constructor.need(e, c.song.tracks); w.set(n.key, n); } await Promise.all([...w.values()].map((n) => bank.request(n, 1).done)); } } finally { bank.fast--; } }
-  /** 阿坤那首歌的现成伴奏（有人唱、真的停下来）。第一次要解码，提前叫一声；没有声音时返回 undefined */
-  async akunTrack() {
-    if (!this.ctx) return; if (this._akun) return this._akun;
-    const { mp3, len, gain } = await grab(new URL('./akun_track.js', import.meta.url).href), s = atob(mp3), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    const buf = await new Promise((ok, no) => { const p = this.ctx.decodeAudioData(u.buffer, ok, no); p?.catch?.(no); });
-    return (this._akun = { buf, gain, len, skip: buf.duration - len > 0.02 ? 0.025 : 0 }); // 有的浏览器不去掉 mp3 开头补的那 25 毫秒
+  /** 现成的伴奏（有人唱、有真的停顿）。name 见 TRACKS。第一次要下载、解码，提前叫一声；没有声音时返回 undefined。同一时间只留一首（解开以后有几十 MB） */
+  track(name) {
+    const T = own(TRACKS, name); if (!T) { warn('没有伴奏 ' + name); return Promise.resolve(); } if (!this.ctx) return Promise.resolve();
+    if (this._trk?.name === name) return this._trk.p;
+    const p = (async () => {
+      const { mp3, len, gain } = await grab(T.url()), s = atob(mp3), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      const buf = await new Promise((ok, no) => { const p = this.ctx.decodeAudioData(u.buffer, ok, no); p?.catch?.(no); });
+      return { name, id: T.id, bpm: T.bpm, buf, gain, len, skip: buf.duration - len > 0.02 ? 0.025 : 0 }; // 有的浏览器不去掉 mp3 开头补的那 25 毫秒
+    })(), q = (this._trk = { name, p }); p.catch(() => { if (this._trk === q) this._trk = null; }); return p;
   }
-  /** 放一段现成的伴奏，时钟照样走 beatClock。放完或 stop() 就丢掉 */
-  async playTrack(tr) {
-    this._seq++; this._want = null; if (this.cur) this.cur.fadeOut(0.4); this.curId = 'game_akun'; const p = this.cur = new TrackPlayer(this.mx, tr), at = this.ctx.currentTime + 0.35; p.start(at); this._akun = null; return at;
+  akunTrack() { return this.track('akun'); }
+  /** 不再放了：把解开的那首丢掉 */
+  dropTrack() { this._trk = null; }
+  /** 放一段现成的伴奏，时钟照样走 beatClock。from：从第几秒放起；keep：放完还要再放（重来、暂停），先别丢。返回开始那一刻的 ctx 时间 */
+  async playTrack(tr, { from = 0, lead = 0.35, keep = false } = {}) {
+    this._seq++; this._want = null; if (this.cur) this.cur.fadeOut(0.4); this.curId = tr.id; const p = this.cur = new TrackPlayer(this.mx, tr), at = this.ctx.currentTime + lead; p.start(at, from); if (!keep) this._trk = null; return at;
+  }
+  _hitNeed(id) { return own(SFX, id) ? this._sfxNeed(id, 0) : own(INST, id) ? bank.constructor.need({ drum: id, rr: 0 }) : null; }
+  /** 打鼓用的声音先备好（合成 + 两条路的小巷混响），免得第一下哑掉或者卡一下 */
+  async readyHits(ids) { if (!this.ctx) return; await Promise.all([...ids.map((x) => this._hitNeed(x)), irNeed('alley', this.ctx.sampleRate), irNeed('alley', this.fx.sampleRate)].filter(Boolean).map((n) => bank.request(n, 0).done)); this.mx.reverb('alley', 'sfx'); this.fm.reverb('alley', 'sfx'); }
+  /**
+   * 打一下。id 是音效名或鼓件名（instruments.js 的 DRUMS）。不给 at：立刻从低延迟那条路响，不去重、不限数（两手同时、快速连点都要响）。
+   * at（audio.ctx 的绝对秒数）：跟音乐走同一条路，准点排上。返回 {stop()}
+   */
+  hit(id, { at, vol = 1, rate = 1, pan = 0, far = 0 } = {}) {
+    const X = at === undefined ? this.fx : this.ctx, M = at === undefined ? this.fm : this.mx; if (!X || X.state !== 'running') return;
+    const need = this._hitNeed(id); if (!need) { warn('没有鼓 ' + id); return; } const d = bank.get(need.key); if (!d) { bank.request(need, 0); return; }
+    const s = X.createBufferSource(), g = X.createGain(); s.buffer = bank.buffer(X, d); s.playbackRate.value = rate; g.gain.value = vol * (own(SFX, id) ? Math.pow(10, (SFX[id].vol + 6) / 20) : INST[id].trim); s.connect(g);
+    let out = g; if (pan) { out = X.createStereoPanner(); out.pan.value = clamp(pan, -1, 1); g.connect(out); } out.connect(M.sfx);
+    const r = X.createGain(); r.gain.value = far || 0.1; out.connect(r).connect(M.reverb('alley', 'sfx'));
+    s.onended = () => { g.disconnect(); out.disconnect(); r.disconnect(); }; s.start(Math.max(at ?? 0, X.currentTime));
+    return { stop: () => { try { g.gain.setTargetAtTime(0, X.currentTime, 0.012); s.stop(X.currentTime + 0.08); } catch {} } };
   }
   /** 短句（victory/defeat）：压住背景音乐放一次，再浮回来。返回播完的 Promise */
   async jingle(id) { if (!this.ctx) return; const c = getSong(resolve('music', id) || id); if (!c) return warn('没有曲子 ' + id); const p = new SongPlayer(this.mx, c, { gain: 1 / 0.35 }); await p.prepare(9); this.duck(true); p.start(this.ctx.currentTime + 0.05, 0); p.pump(Infinity); return new Promise((r) => setTimeout(() => { this.duck(false); p.fadeOut(1); r(); }, c.length * 1000)); }

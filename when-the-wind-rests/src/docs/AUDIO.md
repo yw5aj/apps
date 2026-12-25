@@ -85,6 +85,8 @@ audio.beatClock.t / .beat / .bar / .phase / .bpm / .at(e.timeStamp)   // 已扣�
 
 打鼓时放的不是现场合成的 `game_akun`，是 `js/audio/akun_track.js`（1.2 MB 的现成伴奏：加了唱、拍手和真的停顿）。它由 `tools/audio/akun_song.py` 从 `game_akun` 生成；改了曲子、鼓点或 `HOLD` 要重跑。取不到时退回 `game_akun`，不停顿。
 
+现成伴奏都走 `audio.track(名字)`（`akun` `night` `wind`，表在 `index.js` 的 `TRACKS`）+ `audio.playTrack(tr, {from, lead, keep})`；打鼓用 `audio.hit(音效或鼓件名, {at, vol, rate, pan, far})`：不给 `at` 立刻从低延迟那条路响，给了就按 `audio.ctx` 的秒数准点排上。
+
 **game_akun** 的段落、速度（88）、副歌鼓点和 `ui/mini/akun.js` 的谱面对齐，改一边要改另一边。`akunChart`（4 轨，从主旋律挑音，间隔 ≥0.33 秒）是备用谱，目前小游戏没用它。
 
 ## 环境声（35）
