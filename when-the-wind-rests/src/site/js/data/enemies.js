@@ -32,7 +32,7 @@ export const ENEMIES = {
     init: (b, e) => { e.mem.fuse = 3; },
     moves: {
       cui: { name: '还剩{fuse}', kind: 'cui', to: 'one', power: .4, cui: 6, say: ['要超时了要超时了', '骑手已接单！骑手已接单！'] },
-      zha: { name: '超时！！', kind: 'heavy', to: 'all', power: 1.55, cui: 20, say: ['您的订单已超时！！！'], do: (b, e) => b.escape(e, '炸成了一地小票') },
+      zha: { name: '超时！！', kind: 'heavy', to: 'all', power: 1.55, cui: 20, say: ['您的订单已超时！！！'], do: (b, e) => { b.blown = true; b.escape(e, '炸成了一地小票'); } },
     },
     plan: (b, e) => (--e.mem.fuse <= 0 ? 'zha' : 'cui'), replan: (b, e) => (e.mem.fuse <= 0 ? 'zha' : 'cui'),
     onBreak: (b, e) => { e.mem.fuse += 2; }, badge: e => '⏳' + Math.max(0, e.mem.fuse) },
@@ -206,7 +206,7 @@ export const ENEMIES = {
     },
     plan: (b, e) => (turn(e) % 2 ? 'tie' : 'xu'),
     onPartyAct: (b, e, a) => { if (a.loud && !e.loose && !b.over) { b.say(e, '嘘！！'); b.counter(e, a.src, .7, ['jing', 1]); } } },
-  haoping: { name: '好评', el: 'hua', hp: .95, atk: .85, spd: 94, knots: 3, tip: '给同伴一颗颗发星星，攒到五颗就集体刷屏。打它一下掉一颗。',
+  haoping: { name: '好评', el: 'hua', hp: .95, atk: .85, spd: 94, knots: 3, tip: '给同伴一颗颗发星星，攒到四颗就集体刷屏。打它一下掉一颗。',
     last: ['亲，其实一般。', '第一次有人问我：你觉得呢？'],
     init: (b, e) => { e.mem.star = 1; },
     moves: {

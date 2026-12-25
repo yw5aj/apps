@@ -1,12 +1,12 @@
 // 战斗纯逻辑测试：node tools/test/battle_core.mjs   （battle.py 会调用它）
-// 每条一行 ✓/✗。△ 已知问题 = 游戏真 bug，断言写的是该有的样子；没修之前不拦发版（跟 puzzle.py 一样），修好了会变 ✓。
+// 每条一行 ✓/✗。bug() 是 1.24 修过的毛病，名字写的是当时的样子，断言是该有的样子。
 import { Battle, SKILLS, COMBOS, ITEMS, JIAMA, TROOPS, ENEMIES, STATUS, TUNE } from '../../site/js/battle/core.js';
 import { SETS } from '../../site/js/data/jiama.js';
 import { run, partyFor } from '../battle/sim.mjs';
 
 let pass = 0, fail = 0, known = 0;
 const ok = (c, name, d) => { c ? pass++ : fail++; console.log((c ? '✓ ' : '✗ ') + name + (c || d === undefined ? '' : '　→ ' + (typeof d === 'string' ? d : JSON.stringify(d)))); return !!c; };
-const bug = (c, name, d) => { if (c) { pass++; console.log('✓ ' + name + '（已知问题已修好，可以改回普通检查）'); } else { known++; console.log('△ 已知问题：' + name + (d === undefined ? '' : '　→ ' + (typeof d === 'string' ? d : JSON.stringify(d)))); } };
+const bug = (c, name, d) => ok(c, '修过的毛病没回来：' + name, d);
 const near = (a, b, e = .011) => Math.abs(a - b) <= e;
 const guard = (name, f) => { try { f(); } catch (e) { ok(false, name + ' 抛错', String(e.stack).split('\n').slice(0, 3).join(' | ')); } };
 
@@ -126,7 +126,7 @@ guard('逃跑', () => {
 });
 guard('敌人自述', () => {
   const T = Object.fromEntries(Object.entries(ENEMIES).map(([k, d]) => [k, d.tip])), b1 = mk({ foes: ['haoping', 'daka'], hpx: 400 }), e = b1.enemies[0]; let stars = 0, n = 0; while (n++ < 9) { const m = e.intent.id; if (m === 'shua') { stars = e.mem.star; break; } foeAct(b1, e); }
-  bug(stars === 5, `好评说「攒到五颗就刷屏」，实际 ${stars} 颗就刷（enemies.js haoping.plan 的 star >= 4）`, T.haoping);
+  ok(stars === 4 && /四颗/.test(T.haoping), '好评：攒到四颗刷屏，说明也是四颗');
   const s = mk({ foes: ['songchigan'] }), se = s.enemies[0]; ok(near(mul(s, Z(s), se), .4), '松弛感：打它只有四成伤'); act(s, Z(s), { kind: 'rest' }); ok(se.loose, '松弛感：真的歇一下，它就松');
   const d = mk({ foes: ['daka', 'cui'], hpx: 400 }), de = d.enemies[0]; act(d, Z(d), { kind: 'skill', id: 'gongpai', target: de.uid }); act(d, Z(d), { kind: 'skill', id: 'gongpai', target: de.uid }); ok(de.intent?.id === 'chi', '打卡：轮到它之前打两下，它迟到');
   const r = mk({ foes: ['ribao'] }), re = r.enemies[0]; act(r, Z(r), { kind: 'rest' }); ok(re.intent.id === 'wu', '日报：都歇着，没得写'); foeAct(r, re); ok(re.loose, '日报：今日无事，自己松了');
@@ -232,7 +232,7 @@ const J = {
   shushen: [['全队少受一成', '各挡一次'], both([{}, (b, _, c) => { const r = hitZ(b, M(b)) / hitZ(c, M(c)); return [near(r, .9, .03), r]; }], [{}, (b, burn) => { burn(); const l = foeAct(b, E(b), 'jin'); return [!dmg(l) && l.filter(e => e.t === 'block').length === 3, l.length]; }])],
   lushen: [['逃跑必成', '多一成', '作废', '轻的'], both([{ rng: .999 }, (b, _, c) => { act(b, Z(b), { kind: 'flee' }); const w = jm('lushen', {}, q => { q.enemies.forEach(e => { e.down = true; }); q.over = 'win'; return q.result().exp; }); return [b.over === 'fled' && w >= 110, w]; }], [{ foes: ['zaima'] }, (b, burn) => { b.setIntent(E(b), 'shuoshi'); burn(); return [E(b).intent.id === 'zaima1', E(b).intent.id]; }])],
   mishen: [['一成机会打空', '困一回合', '半轮'], both([{}, b => { b.rng = () => .09; const a = dmg(foeAct(b, E(b), 'zai', Z(b)), 'p0'); b.rng = () => .11; return [!a && dmg(foeAct(b, E(b), 'zai', Z(b)), 'p0') > 0, a]; }], [{}, (b, burn) => { burn('e0'); const x = jm('mishen', { foes: ['luoquan'], boss: 1 }, (q, bn) => pushed(q, E(q), () => bn('e0'))); return [give(b, E(b)) === null && near(x, .5, .05), x]; }])],
-  shanshen: [['不到三十', '两成五', '两回合少受三成', '还一次手'], both([{}, (b, _, c) => { Z(b).bang = Z(c).bang = 29; const a = hitZ(b) / hitZ(c); Z(b).bang = Z(c).bang = 30; const d = hitZ(b) / hitZ(c); return [near(a, .75, .03) && near(d, 1, .03), [a, d]]; }], [{}, (b, burn) => { burn(); return [b.party.every(p => p.st.hu) && b.party.every(p => p.st.shoudao) && has(foeAct(b, E(b), 'zai', Z(b)), 'riposte'), 0]; }])],
+  shanshen: [['不到三十', '两成五', '两回合少受三成', '还一次手'], both([{}, (b, _, c) => { Z(b).bang = Z(c).bang = 29; const a = hitZ(b) / hitZ(c); Z(b).bang = Z(c).bang = 30; const d = hitZ(b) / hitZ(c); return [near(a, .75, .03) && near(d, 1, .03), [a, d]]; }], [{}, (b, burn) => { burn(); return [b.party.every(p => p.st.hu) && b.party.every(p => p.st.huan) && has(foeAct(b, E(b), 'zai', Z(b)), 'riposte'), 0]; }])],
   xiaoren: [['少四成', '七五折'], both([{}, b => { foeAct(b, E(b), 'zai', Z(b)); return [Z(b).bang === Math.round(12 * .6), Z(b).bang]; }], [{}, (b, burn, c) => { burn('e0'); for (let i = 0; i < 5; i++) foeAct(b, E(b), 'zai', M(b)); M(b).bang = M(c).bang; const r = hitZ(b, M(b)) / hitZ(c, M(c)); return [near(r, .75, .03), r]; }])],
   jinma: [['六十以上', '两成', '翻倍'], both([{}, (b, _, c) => { const f = (x, g) => x.factor(Z(x), E(x), { el: null, power: 1, bang: g }).m; return [near(f(b, 60) / f(c, 60), 1.2) && near(f(b, 59) / f(c, 59), 1), 0]; }], [{ hpx: 400 }, (b, burn, c) => { burn(); const f = x => { const n = dmg(act(x, M(x), { kind: 'skill', id: 'banshou', target: 'e0' })); M(x).bang = 0; return n; }, r = [f(b) / f(c), f(b) / f(c)]; return [near(r[0], 2, .02) && near(r[1], 1, .02), r]; }])],
   biji: [['八分', '十二', '降五十', '闲加一'], both([{}, b => { half(b); Z(b).bang = 65; const h = Z(b).hp; act(b, Z(b), { kind: 'rest' }); return [Z(b).bang === 3 && near((Z(b).hp - h) / Z(b).maxHp, .18), Z(b).bang]; }], [{}, (b, burn) => { b.party.forEach(p => { p.bang = 70; }); burn(); return [b.party.every(p => p.bang === 20) && b.xian === 1, b.xian]; }])],
@@ -245,7 +245,7 @@ const J = {
 guard('小人被砍价盖掉', () => { const b = mk({ jm: { zhouyi: ['xiaoren'] }, hpx: 400 }); give(b, Z(b)); b.playerAct({ kind: 'burn', id: 'xiaoren', target: 'e0' }); act(b, M(b), { kind: 'skill', id: 'kanjia', target: 'e0' }); for (let i = 0; i < 3; i++) foeAct(b, E(b), 'zai', Y(b)); bug(!!E(b).st.kan, '焚「小人」写整场七五折，之后小满再「讨价还价」，三回合后折扣整个没了（core.js addStatus 用短的盖掉长的）'); });
 guard('开路自己', () => { const b = mk({ jm: { zhouyi: ['kailu'] } }), z = Z(b), c = mk(); const f = (x, burn) => { give(x, Z(x)); if (burn) x.playerAct({ kind: 'burn', id: 'kailu' }); x.playerAct({ kind: 'skill', id: 'gongpai', target: 'e0' }); return Z(x).av / x.gap(Z(x)); }, r = [f(b, 1), f(c, 0)]; bug(r[0] < r[1] - .3, '焚「开路」写全队往前赶大半轮，焚的人自己一点没赶到（core.js delay 对正在行动的人无效）', r); });
 guard('路神对头目', () => { const b = mk({ foes: ['luoquan'], boss: 1, jm: { zhouyi: ['lushen'] } }); b.setIntent(E(b), 'doutingxia'); give(b, Z(b)); b.playerAct({ kind: 'burn', id: 'lushen' }); bug(E(b).intent.id !== 'doutingxia' || /头目/.test(JIAMA.lushen.bdesc), '焚「路神」写敌人的打算全部作废，对头目只是推后一点，大招照放，描述没提（core.js scramble）'); });
-guard('山神还手', () => { const b = mk({ jm: { zhouyi: ['shanshen'] }, hpx: 400 }); give(b, Z(b)); b.playerAct({ kind: 'burn', id: 'shanshen' }); const n = [0, 0, 0].map(() => has(foeAct(b, E(b), 'zai', M(b)), 'riposte', e => e.u === 'p0') ? 1 : 0).reduce((a, c) => a + c); bug(n === 1, `焚「山神」写各还一次手，实际把单体攻击全引到第一个人身上，三下还了 ${n} 次、别人一次没还（jiama.js shanshen 借用了「收到」）`); });
+guard('山神还手', () => { const b = mk({ jm: { zhouyi: ['shanshen'] }, hpx: 400 }); give(b, Z(b)); b.playerAct({ kind: 'burn', id: 'shanshen' }); const n = [0, 0, 0].map(() => has(foeAct(b, E(b), 'zai', M(b)), 'riposte', e => e.u === 'p1') ? 1 : 0).reduce((a, c) => a + c); ok(n === 1 && !Z(b).st.shoudao, '焚「山神」：谁挨打谁还手，一人只还一次，不把攻击引到别人身上', n); });
 guard('加成是加还是乘', () => {
   const b = mk({ jm: { zhouyi: ['zhuihun'] } }), c = mk(); E(b).loose = E(c).loose = true; const r = mul(b, Z(b), E(b)) / mul(c, Z(c), E(c)); bug(near(r, 1.25), `「追魂」写对松动的多打两成五，实际只多 ${Math.round((r - 1) * 100)}%（core.js factor 里 1.5+0.25，不是 ×1.25）`);
   const d = mk({ jm: { zhouyi: ['fengbo', 'huashen', 'xueshan'] } }), q = mul(d, Z(d), E(d), 'yue') / mul(mk(), Z(c), E(mk()), 'yue'); bug(near(q, 1.2), `凑对「风花雪月·三缺一」写打中弱点多打两成，实际多 ${Math.round((q - 1) * 100)}%（同一处，1.35+0.2）`);

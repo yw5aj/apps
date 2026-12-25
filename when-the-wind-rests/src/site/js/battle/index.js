@@ -50,7 +50,7 @@ export async function startBattle(eng, o) {
       else if (!res.fled) {
         try { audio?.jingle?.('defeat') } catch { } const e0 = b.boss || b.enemies[0], left = b.boss ? [b.boss] : b.enemies.filter(e => !e.down), pct = Math.ceil(left.reduce((s, e) => s + e.hp / e.maxHp, 0) / left.length * 100); if (troop.boss && e0.def.phases) resume = Math.max(resume, res.phase)
         pick = await ui.result({ win: false, tip: why(b, troop), near: troop.boss ? pct <= 15 ? `就差一口气了，它只剩${pct}%。` : null : left.length === 1 && b.enemies.length > 1 ? '就剩最后一个了。' : null, keep: resume ? `它没跑。从第${'一二三四'[resume]}段接着打，心力回满。` : null, easyFirst: tries >= 1 && diff !== 'easy', canEasy: diff !== 'easy', leave: '先不打了' })
-      } else if (own) useUp(inv, res.used)
+      } else if (own) { useUp(inv, res.used); S.flags.tea = res.tea }
       await o.onEvent?.({ t: 'end', b, res })
     } finally { try { audio?.setMuffle?.(0, .3) } catch { } view.dispose(); ui.dispose(); trimFoes(kinds) }
     if (pick === 'easy') diff = 'easy'; if (pick === 'retry' || pick === 'easy') { tries++; continue } return { ...res, escaped: !res.win, difficulty: diff, tries }

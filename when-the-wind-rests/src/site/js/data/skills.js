@@ -23,7 +23,7 @@ export const SKILLS = {
     desc: '摆好架势到下回合：单体攻击都冲他来，伤害减四成五，每挨一下还一下。', flavor: '条件反射，十年功力。',
     do: (b, u) => b.addStatus(u, 'shoudao', 1) },
   paiqi: { who: 'zhouyi', name: '排期', el: 'yue', to: 'enemy', power: .6, bang: 20, time: .9, lv: 3, fx: 'calendar',
-    desc: '把它的行动往后推大半轮。急单的倒计时也加一。', flavor: '「这个排到下周。」「哪个下周？」「下周。」',
+    desc: '把它的行动往后推大半轮（头目小半轮）。急单的倒计时也加一。', flavor: '「这个排到下周。」「哪个下周？」「下周。」',
     do: (b, u, ts) => ts.forEach(t => { b.delay(t, .65); if ('fuse' in t.mem) { t.mem.fuse++; b.refreshIntent(t); } }) },
   shuaiguo: { who: 'zhouyi', name: '甩锅', el: null, to: 'enemy', bang: 20, time: .75, lv: 5, fx: 'pot',
     desc: '让它这回合的招打向自己人。没有别人时打自己。头目只会被甩掉一半力道。', flavor: '锅是圆的，所以能滚。',
@@ -98,7 +98,7 @@ export const SKILLS = {
 // ───────── 合击：在其中任一人的回合发动，另外的人得醒着、站着 ─────────
 export const COMBOS = {
   luxian: { name: '最优路线', who: ['zhouyi', 'xiaoman'], els: ['yue', 'hua'], to: 'enemy', power: 1.5, hits: 2, bang: 10, xian: 2, time: 1.1, lv: 3, fx: 'route', delay: .5,
-    desc: '周逸指路，小满踩油门。月、花两段，打完它往后退半轮。', flavor: '「前方直行！」「前方是河！」' },
+    desc: '周逸指路，小满踩油门。月、花两段，打完它往后退半轮（头目少些）。', flavor: '「前方直行！」「前方是河！」' },
   liangbu: { name: '晾布', who: ['xiaoman', 'ayun'], els: ['hua', 'feng'], to: 'enemies', power: .85, hits: 2, bang: 10, xian: 2, time: 1.1, lv: 4, fx: 'cloth', stain: 1,
     desc: '一整排湿布迎风抖开。花、风两段打全体，每个浸一次。', flavor: '在周城，这叫天气好。' },
   haidiyue: { name: '海底月', who: ['zhouyi', 'ayun'], els: ['yue', 'feng'], to: 'enemy', power: 1.35, hits: 2, bang: 10, xian: 2, time: 1.1, lv: 4, fx: 'seamoon', drain: .3,
@@ -124,6 +124,7 @@ export const STATUS = {
   jing:    { ch: '嘘', name: '静音', bad: true, desc: '只能普攻、歇、吃东西。' },
   ding:    { ch: '定', name: '定', bad: true, desc: '被叫停了。一回合动不了。' },
   dian:    { ch: '点', name: '被点歌', bad: true, desc: '下回合得重复上一招，否则涨绷十八。' },
+  huan:    { ch: '还', name: '还手', desc: '谁打他，他当场还一下。' },
   shoudao: { ch: '收', name: '收到', desc: '替大家挨打，减伤，挨一下还一下。' },
   san:     { ch: '伞', name: '伞', desc: '完全挡下一次攻击。' },
   hu:      { ch: '护', name: '护', desc: '受伤减三成。' },

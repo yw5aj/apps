@@ -119,20 +119,21 @@ export class Battle {
   }
   pass(u) { this.endTurn(u, 1); return null; }
   endTurn(u, time = 1) {
-    if (u.st.kuai) time *= .5; if (!u.mem.pulled) u.av = this.gap(u) * time; u.mem.pulled = false;
+    if (u.st.kuai) time *= .5; if (!u.mem.pulled) u.av = this.gap(u) * Math.max(0, time + (u.mem.ahead || 0)); u.mem.pulled = false; u.mem.ahead = 0;
     for (const k of Object.keys(u.st)) { const s = u.st[k]; if (s.fresh) { s.fresh = false; continue; } if (s.n < 9 && --s.n <= 0) this.clearStatus(u, k); }
     this.actor = null; this.checkOver();
   }
   /** 预测行动顺序。opt.time=当前行动者所选招式耗时；opt.delay={uid:轮数} */
   order(n = 9, opt = {}) {
     const q = this.units.filter(u => !u.down).map(u => ({ u, av: u.av + (opt.delay?.[u.uid] || 0) * this.gap(u), g: this.gap(u) })), out = [];
-    if (this.actor && !this.actor.down) { out.push(this.actor.uid); const a = q.find(x => x.u === this.actor); a.av = a.g * (opt.time ?? 1) * (this.actor.st.kuai ? .5 : 1); }
+    if (this.actor && !this.actor.down) { out.push(this.actor.uid); const a = q.find(x => x.u === this.actor); a.av = a.g * Math.max(0, (opt.time ?? 1) * (this.actor.st.kuai ? .5 : 1) + (this.actor.mem.ahead || 0)); }
     while (out.length < n && q.length) { const x = q.reduce((a, c) => (c.av < a.av - 1e-6 ? c : a)); out.push(x.u.uid); const d = x.av; q.forEach(y => { y.av -= d; }); x.av = x.g; }
     return out;
   }
   delay(u, turns) {
     if (u.down) return; const k = u.side === 'e' && turns > 0 ? turns * (1 + this.pas('delayPow')) * (u.boss ? .6 : 1) : turns;
-    u.av = Math.max(0, u.av + this.gap(u) * k); this.emit({ t: 'delay', u: u.uid, k });
+    if (u === this.actor && k < 0) u.mem.ahead = (u.mem.ahead || 0) + k; else u.av = Math.max(0, u.av + this.gap(u) * k); // 正轮到他：记着，这一手打完再往前赶
+    this.emit({ t: 'delay', u: u.uid, k });
   }
   pull(u) { if (u.down || u.collapsed) return; u.av = 0; if (u === this.actor) u.mem.pulled = true; this.emit({ t: 'delay', u: u.uid, k: -1 }); }
   haste(e, v) { e.mem.haste = Math.min(.8, (e.mem.haste || 0) + v); this.emit({ t: 'buff', u: e.uid, k: 'haste' }); }
@@ -147,11 +148,11 @@ export class Battle {
   addBang(u, n, src) {
     if (u.down || !n || u.side === 'e' || (u.collapsed && n > 0)) return; const a = u.bang; u.bang = clamp(Math.round(u.bang + n), 0, 100);
     if (u.bang !== a) this.emit({ t: 'bang', u: u.uid, n: u.bang - a, v: u.bang, src });
-    if (u.bang >= 100 && !u.collapsed) { u.collapsed = Math.max(1, TUNE.collapseTurns - this.pas('collapseShort', u)); ['shoudao', 'zhang'].forEach(k => this.clearStatus(u, k)); this.stat.beng++; this.emit({ t: 'collapse', u: u.uid }); }
+    if (u.bang >= 100 && !u.collapsed) { u.collapsed = Math.max(1, TUNE.collapseTurns - this.pas('collapseShort', u)); ['shoudao', 'huan', 'zhang'].forEach(k => this.clearStatus(u, k)); this.stat.beng++; this.emit({ t: 'collapse', u: u.uid }); }
   }
   wake(u) { u.collapsed = 0; u.bang = TUNE.wakeBang; this.emit({ t: 'wake', u: u.uid, v: u.bang }); }
   addXian(n) { const a = this.xian; this.xian = clamp(a + n, 0, TUNE.xianMax); if (a !== this.xian) this.emit({ t: 'xian', n: this.xian - a, v: this.xian }); }
-  addStatus(u, k, n = 1, v = 1) { if (u.down) return; u.st[k] = { n, v, fresh: u === this.actor && n < 9 }; this.emit({ t: 'st', u: u.uid, k, n, v }); }
+  addStatus(u, k, n = 1, v = 1) { if (u.down) return; n = Math.max(n, u.st[k]?.n || 0); u.st[k] = { n, v, fresh: u === this.actor && n < 9 }; this.emit({ t: 'st', u: u.uid, k, n, v }); }
   clearStatus(u, k) { if (u.st[k]) { delete u.st[k]; this.emit({ t: 'unst', u: u.uid, k }); } }
   addStain(t, n) { const v = clamp((t.st.ran?.v || 0) + n, 0, 3); t.st.ran = { n: 99, v }; this.emit({ t: 'st', u: t.uid, k: 'ran', v, n: 99 }); }
   cleanse(u) { ['kun', 'fan', 'jing', 'ding', 'dian'].forEach(k => this.clearStatus(u, k)); }
@@ -201,7 +202,7 @@ export class Battle {
     let m = power * src.atk;
     if (!flat) { m *= 1 + TUNE.tenseMax * bang / 100; if (bang >= 60) m *= 1 + this.pas('tenseAtk', src); if (src.st.jin) m *= 2; }
     if (el) m *= 1 + this.pas('el' + el[0].toUpperCase() + el.slice(1), src); if (el === 'feng' && this.field?.id === 'dingfeng') m *= .5;
-    if (weak) m *= TUNE.weak + this.pas('weakDmg', src); if (res) m *= res.mul; if (t.loose) m *= TUNE.loose + this.pas('looseDmg', src);
+    if (weak) m *= TUNE.weak * (1 + this.pas('weakDmg', src)); if (res) m *= res.mul; if (t.loose) m *= TUNE.loose * (1 + this.pas('looseDmg', src));
     m *= 1 + .12 * (t.st.ran?.v || 0); const soft = t.def.dmgTaken?.(this, t) ?? 1; m *= soft * (1 + (this.tired || 0)); if (t.st.hu) m *= .7;
     const open = !t.loose && !!t.def.open?.(t); if (open) m *= 1.6; return { m: m * TUNE.atkGrade[grade], weak, res: res || (soft < 1 ? { mul: soft, why: t.def.softWhy || '硬' } : null), open };
   }
@@ -250,7 +251,7 @@ export class Battle {
   cannot(u, a) {
     if (a.kind === 'rest') return null;
     if (a.kind === 'flee') return this.troop.noFlee || this.enemies.some(e => e.boss) ? '这一场，走不了' : null;
-    if (a.kind === 'item') { if (!(this.count(a.id) > 0)) return '没有了'; return ITEMS[a.id].key && this.enemies.some(e => e.boss) ? '这一场，走不了' : null; }
+    if (a.kind === 'item') { if (!(this.count(a.id) > 0)) return '没有了'; if (ITEMS[a.id].revive) { const t = this.unit(a.target), hurt = p => p.down || p.collapsed; if (t ? !hurt(t) : !this.party.some(hurt)) return '好好的，不用抹'; } return ITEMS[a.id].key && (this.troop.noFlee || this.enemies.some(e => e.boss)) ? '这一场，走不了' : null; }
     if (a.kind === 'burn') return !this.cardsOf(u).includes(a.id) ? '没带这张' : this.burnt.includes(this.burntKey(u, a.id)) ? '已经焚了' : this.burnedThisTurn ? '一回合焚一张' : null;
     const s = a.kind === 'combo' ? COMBOS[a.id] : SKILLS[a.id]; if (u.st.jing && !s.basic) return '嘘——'; if (this.cost(a) > this.xian) return '闲不够';
     if (a.kind === 'combo') for (const id of s.who) { const h = this.hero(id); if (!h || h.lv < s.lv) return '还没这个默契'; if (h.down || h.collapsed || h.st.kun || h.st.ding) return h.name + '起不来'; }
@@ -282,10 +283,10 @@ export class Battle {
     if (s) out.bang = this.bangCost(u, s); if (a.kind === 'rest') out.bang = TUNE.rest.bang - this.pas('restBang', u); if (a.id === 'fadai') out.bang = -80; if (a.id === 'xiaban') out.bang = -100;
     const src = a.kind === 'item' && ITEMS[a.id].el ? { el: ITEMS[a.id].el, power: 1.5, flat: true } : s?.power ? s : null; const lead = a.kind === 'combo' ? this.lead(s) : u;
     for (const t of this.targets(u, a)) {
-      if (t.side !== 'e') continue; const dl = s?.delay || { paiqi: .65, yujuxue: .2, chuihai: .3 }[a.id] || 0; let br = false;
+      if (t.side !== 'e') continue; const dl = s?.delay || { paiqi: .65, yujuxue: .2, chuihai: .3 }[a.id] || 0; let br = false; const qi = t.st.qi;
       if (src) {
         const pre = s?.pre?.(this, u, t) || {}, els = src.els || [src.el], hits = src.hits || 1, seen = {}; let n = 0, weak = false, res = null, kn = (src.knot || 0) + (pre.knot || 0) + (!src.flat && lead.bang >= TUNE.tight ? 1 : 0), open = false;
-        for (let i = 0; i < hits; i++) { const el = els[i % els.length], f = this.factor(lead, t, { el, power: pre.power ?? src.power, basic: src.basic, flat: src.flat }); n += f.m; open ||= f.open; if (f.res) res = f.res.why; if (f.weak) { weak = true; if (!seen[el]) { seen[el] = 1; kn += (1 + this.pas('weakKnot', u)) * (f.open ? 2 : 1); } } }
+        for (let i = 0; i < hits; i++) { const el = els[i % els.length], f = this.factor(lead, t, { el, power: pre.power ?? src.power, basic: src.basic, flat: src.flat }); n += f.m; open ||= f.open; if (f.res) res = f.res.why; if (f.weak) { weak = true; delete t.st.qi; if (!seen[el]) { seen[el] = 1; kn += (1 + this.pas('weakKnot', u)) * (f.open ? 2 : 1); } } } if (qi) t.st.qi = qi; // 「对齐」只管头一下
         if (a.kind === 'item') kn = Math.max(1, kn); if (a.kind === 'skill' && u.st.zhang && s.power) n += (u.mem.zhang || 0) * 1.5;
         br = !t.loose && !t.def.noKnot && kn >= t.knots; out.hits[t.uid] = { n: Math.round(n), weak, res, kill: n >= t.hp && !t.def.unbeatable, breaks: br, knots: t.def.noKnot || t.loose ? 0 : Math.min(kn, t.knots), open };
       }
@@ -297,8 +298,8 @@ export class Battle {
   playerAct(a, grade = 1) {
     const u = this.actor; if (!u || u.side !== 'p' || this.over) return; const why = this.cannot(u, a); if (why) return this.emit({ t: 'deny', why });
     const s = a.kind === 'combo' ? COMBOS[a.id] : a.kind === 'skill' ? SKILLS[a.id] : null, ts = this.targets(u, a);
-    this.emit({ t: 'act', u: u.uid, a, name: s?.name || { rest: '歇', flee: '走为上', item: ITEMS[a.id]?.name, burn: '焚·' + JIAMA[a.id]?.name }[a.kind], targets: ts.map(t => t.uid), fx: s?.fx || a.kind, grade, attack: this.isAttack(a) }); if (a.kind === 'combo') { this.stat.he++; if (grade === 2) { this.emit({ t: 'moqi', u: u.uid }); this.addXian(1); } }
-    if (a.kind !== 'item' && grade === 2 && this.isAttack(a) && ++this.stat.zhun % 3 === 0) { this.emit({ t: 'streak', u: u.uid, n: this.stat.zhun }); this.addXian(1); }
+    this.emit({ t: 'act', u: u.uid, a, name: s?.name || { rest: '歇', flee: '走为上', item: ITEMS[a.id]?.name, burn: '焚·' + JIAMA[a.id]?.name }[a.kind], targets: ts.map(t => t.uid), fx: s?.fx || a.kind, grade, attack: this.isAttack(a) }); let plus = 0; if (a.kind === 'combo') { this.stat.he++; if (grade === 2) { this.emit({ t: 'moqi', u: u.uid }); plus++; } }
+    if (a.kind !== 'item' && grade === 2 && this.isAttack(a) && ++this.stat.zhun % 3 === 0) { this.emit({ t: 'streak', u: u.uid, n: this.stat.zhun }); plus++; } // 先付闲再加，满格时才不会白加
     if (a.kind === 'burn') { // 不占回合
       this.stat.fen++; this.burnt.push(this.burntKey(u, a.id)); this.burnedThisTurn = true; JIAMA[a.id].burn(this, u, ts[0]); this.checkOver(); return;
     }
@@ -312,7 +313,7 @@ export class Battle {
       const it = ITEMS[a.id], free = this.snack(u, a.id); if (!it.key) this.used[a.id] = (this.used[a.id] || 0) + 1; didHit = !!it.el;
       it.use(this, u, ts, (u.id === 'xiaoman' ? 1.5 : 1) * (1 + this.pas('itemPow', u))); if (it.taste) this.sip(u, it.taste); if (this.over) return; if (free) { u.mem.snack = true; return; }
     } else {
-      const c = this.cost(a); if (a.kind === 'combo') this.lastCombo = a.id; if (c) this.addXian(-c); const L = a.kind === 'combo' ? this.lead(s) : null, src = L ? Object.assign(Object.create(u), L, { id: u.id }) : u;
+      const c = this.cost(a); if (a.kind === 'combo') this.lastCombo = a.id; if (c) this.addXian(-c); if (plus) this.addXian(plus); const L = a.kind === 'combo' ? this.lead(s) : null, src = L ? Object.assign(Object.create(u), L, { id: u.id }) : u;
       if (s.power) {
         didHit = true; const debt = u.st.zhang && !L ? Math.round((u.mem.zhang || 0) * 1.5) : 0;
         for (const t of ts) if (!t.down) this.strike(src, t, s, grade);
@@ -350,7 +351,7 @@ export class Battle {
     if (this.tea.length === 3) { this.tea = []; this.teaCeremony(u); }
   }
   teaCeremony(u) { this.stat.cha++; this.emit({ t: 'tea' }); this.party.forEach(p => { this.heal(p, .4, u); this.addBang(p, -40); this.cleanse(p); this.addStatus(p, 'hu', 2); }); this.addXian(2); }
-  itemHit(u, t, el, power) { this.strike(u, t, { el, power, name: '丢东西', flat: true, knot: this.weakTo(t, el) ? 0 : 1 }, 1); }
+  itemHit(u, t, el, power) { this.strike(u, t, { el, power, name: '丢东西', flat: true, knot: this.factor(u, t, { el, power, flat: true }).weak ? 0 : 1 }, 1); }
   burnHit(u, t, el, power) { if (t && !t.down) this.strike(u, t, { el, power: power * 1.25, name: '焚甲马', flat: true }, 1); }
   weakTo(t, el) { return weakOf(t.el) === el; }
   pilfer(u, t) { if (t.mem.pilfered >= 2 || this.over) return; t.mem.pilfered = (t.mem.pilfered || 0) + 1; if (this.rng() < .4) return this.gainLoot(t); const m = 3 + Math.round(this.troop.lv * (1 + this.rng())); this.loot.money += m; this.emit({ t: 'steal', u: t.uid, money: m }); }
@@ -397,8 +398,8 @@ export class Battle {
         for (const t of aim.rand ? [l[Math.floor(this.rng() * l.length)]] : l) {
           if (t.side === 'p') { if (this.rng() < this.pas('dodge', t)) { this.emit({ t: 'dodge', u: t.uid, why: '打空' }); continue; } if (t.st.san) { this.clearStatus(t, 'san'); this.emit({ t: 'block', u: t.uid }); continue; } }
           const n = Math.max(1, Math.round(Math.min(this.enemyDmg(e, t, m.power, m, grade) * (.93 + this.rng() * .14), t.maxHp * this.diff.cap))); this.hurt(t, n, { src: e, el: e.el, hit: h, hits: m.hits || 1, grade, heavy: m.kind === 'heavy' });
-          if (t.side !== 'p') continue; const led = this.party.find(p => p.st.zhang && !p.down); if (led) led.mem.zhang = (led.mem.zhang || 0) + n;
-          if (h === 0 && !t.down) { if (TUNE.defRelax[grade]) this.addBang(t, TUNE.defRelax[grade]); if (t.st.shoudao && !t.collapsed) this.riposte(t, e); } if (e.down) break;
+          if (t.side !== 'p') continue; this.owe(n);
+          if (h === 0 && !t.down) { if (TUNE.defRelax[grade]) this.addBang(t, TUNE.defRelax[grade]); if (t.st.shoudao && !t.collapsed) this.riposte(t, e); else if (t.st.huan && !t.collapsed) { this.clearStatus(t, 'huan'); this.riposte(t, e); } } if (e.down) break;
         }
       }
       if (m.cui && !this.over && !e.down) this.press(e, live(), m.cui, grade); if (m.st && !this.over) live().forEach(t => t.side === 'p' && this.addStatus(t, m.st[0], m.st[1]));
@@ -411,10 +412,12 @@ export class Battle {
     const v = n * this.diff.cui * (grade === 2 ? .5 : 1); let back = false;
     for (const t of ts) { if (t.side === 'e') this.delay(t, .25); else if (t.st.yidu) { this.emit({ t: 'dodge', u: t.uid, why: '已读' }); back = true; } else this.addBang(t, Math.round(v * (1 - this.pas('cuiRes', t))), 'cui'); } if (back && !e.def.noKnot) this.knock(e, 1);
   }
+  /** 小满的账：不管打在谁身上都记 */
+  owe(n) { const led = this.party.find(p => p.st.zhang && !p.down); if (led) led.mem.zhang = (led.mem.zhang || 0) + n; }
   riposte(t, e) { this.emit({ t: 'riposte', u: t.uid, to: e.uid }); this.strike(t, e, { el: 'yue', power: .85, name: '收到' }, 1); }
   counter(e, t, power, st) {
     if (this.over || e.down || t.down) return; this.emit({ t: 'counter', u: e.uid, to: t.uid }); if (t.st.san) { this.clearStatus(t, 'san'); this.emit({ t: 'block', u: t.uid }); return; }
-    this.hurt(t, Math.max(1, Math.round(this.enemyDmg(e, t, power, null, 1))), { src: e, el: e.el }); if (st && !t.down) { this.addStatus(t, ...st); if (t.st[st[0]]) t.st[st[0]].fresh = true; }
+    this.owe(this.hurt(t, Math.max(1, Math.round(this.enemyDmg(e, t, power, null, 1))), { src: e, el: e.el })); if (st && !t.down) { this.addStatus(t, ...st); if (t.st[st[0]]) t.st[st[0]].fresh = true; }
   }
 
   // ───── 结算 ─────
@@ -423,7 +426,7 @@ export class Battle {
     this.party.forEach(p => { r.hp[p.id] = Math.round(win ? Math.max(p.hp, p.maxHp * .3) : Math.max(1, p.hp)); }); if (!win) return r;
     const s = this.stat; r.style = [!s.beng && !s.dao && '谁也没崩', s.zhun >= 5 && '手很准', s.song >= Math.max(2, this.troop.foes.length) && '个个打松', s.he >= 2 && '有默契', s.cha && '喝了三道茶'].filter(Boolean).slice(0, 3); // 打得漂亮：每样心得多一成
     const base = this.troop.exp * (1 + this.pas('expUp') + r.style.length * .1); r.exp = Math.round(base); this.party.forEach(p => { r.expEach[p.id] = expFor(base, this.troop.lv, p.lv); });
-    r.drops = { ...this.loot.items }; for (const [id, p] of this.troop.drops || []) for (let k = s.cha && !this.troop.boss ? 2 : 1; k--;) if (this.rng() < p) r.drops[id] = (r.drops[id] || 0) + 1; // 小怪战喝齐三道茶：掉落翻倍
+    r.drops = { ...this.loot.items }; if (!this.blown) for (const [id, p] of this.troop.drops || []) for (let k = s.cha && !this.troop.boss ? 2 : 1; k--;) if (this.rng() < p) r.drops[id] = (r.drops[id] || 0) + 1; // 小怪战喝齐三道茶：掉落翻倍
     r.money = this.loot.money; return r;
   }
 }
