@@ -3,10 +3,10 @@ import { clamp, rng } from '../dom.js'
 import { LANE } from './amu_core.js'
 
 export const COL = ['#d24a36', '#3f78b8', '#e0a83a'], DEEP = ['#a83424', '#1f3a5f', '#a87418'], CREAM = '#f3ecdc', GOLD = '#ffd070', INK = '#1c1a1a'
-// 每样声音由几层叠成：[音效或鼓件, 变速, 音量]。手机喇叭放不出很低的音，咚里垫一点音头，外放也听得出是咚
+// 每样声音由几层叠成：[音效或鼓件, 变速, 音量]。手机喇叭放不出很低的音，咚主要靠掌根拍皮的中音和一点音头。配方和 tools/audio/amu_song.py 的 DONG 一致，改一边要改另一边
 export const VOICE = {
-  0: [['dong', .8, 1.15], ['tone', 1.5, 1.2]], 1: [['da', 1.45, 2.5]], 2: [['clap', .95, .8], ['tamb', 1.1, .3]],
-  his: [['dong', .72, 1.1], ['tone', 1.25, 1.5]], her: [['da', 1.55, 2.6]],
+  0: [['dong', .8, .72], ['tone', 1.5, 1.47], ['tap', .8, .63]], 1: [['da', 1.45, 2.5]], 2: [['clap', .95, .8], ['tamb', 1.1, .3]],
+  his: [['dong', .72, .9], ['tone', 1.25, 1.7], ['tap', .62, .5]], her: [['da', 1.55, 2.6]],
   tick: [['tick', 1, .5]], tock: [['tock', 1, .38]], sh: [['shaker', 1, .2]], sh2: [['shaker', 1, .1]], ling: [['pengling', .75, .3]],
 }
 export const HITS = [...new Set(Object.values(VOICE).flat().map(v => v[0]))]
