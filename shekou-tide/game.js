@@ -402,10 +402,10 @@ var init_sky_palette = __esm({
       [-18, "zen", "0c1a3c", 1, "182c56", 1, "35466f", 1, "4b4668", 1, "37406a", 1, "2c3760", 1, "141d3a", 1, "ff6a2c", 0, 0.86, 1, 34e-5, 1.12, 0],
       [-9, "zen", "10265a", 1, "20407c", 1, "44608f", 1, "7a6184", 1, "5a4f7e", 1, "3a4878", 1, "1b2a50", 1, "ff6a2c", 0, 0.84, 1, 33e-5, 1.12, 0.1],
       [-4.5, "zen", "1a4288", 1, "3a70b6", 1, "7a8fc0", 1, "ffa866", 1.05, "f58a78", 1, "7f78b0", 1, "37497e", 1, "ff6a2c", 0, 0.85, 1.1, 33e-5, 1.1, 0.4],
-      [-1.2, "zen", "30589a", 1, "6f8fc4", 1, "ae98b8", 1, "ff8f4c", 1.25, "ff7d62", 1.35, "d890a6", 1, "5c679a", 1, "ff6d34", 0.35, 0.86, 1.1, 34e-5, 1.08, 1],
-      [2, "zen", "3d6cae", 1, "8fa9cc", 1, "cbaab2", 1, "ff9c4c", 1.25, "ffa05c", 1.7, "f0b4a4", 1.05, "7d7fa4", 1, "ff7c3a", 2, 0.86, 1.05, 36e-5, 1.04, 0.55],
-      [6.5, "zen", "467bbf", 1, "9dbcd8", 1, "d8c4b8", 1, "ffba70", 1.2, "ffd09a", 1.7, "f6d6c0", 1.1, "98a0b8", 1, "ffa05a", 3.6, 0.9, 1, 3e-4, 1.06, 0.15],
-      [14, "zen", "3b7cc8", 1, "8cbbe0", 1, "cfd9d8", 1, "ffdfb0", 1.1, "ffeccc", 1.5, "fbf0e4", 1.2, "a9b6c8", 1, "ffc88e", 4.4, 0.92, 0.95, 23e-5, 1.06, 0],
+      [-1.2, "zen", "30589a", 1, "6f8fc4", 1, "ae98b8", 1, "ff8f4c", 1.25, "ff7d62", 1.35, "d890a6", 1, "5c679a", 1, "ff6d34", 0.35, 1, 1.1, 34e-5, 1.08, 1],
+      [2, "zen", "3d6cae", 1, "8fa9cc", 1, "cbaab2", 1, "ff9c4c", 1.25, "ffa05c", 1.7, "f0b4a4", 1.05, "7d7fa4", 1, "ff7c3a", 2, 1.26, 1.05, 36e-5, 1.04, 0.55],
+      [6.5, "zen", "467bbf", 1, "9dbcd8", 1, "d8c4b8", 1, "ffba70", 1.2, "ffd09a", 1.7, "f6d6c0", 1.1, "98a0b8", 1, "ffa05a", 3.6, 1.3, 1, 3e-4, 1.06, 0.15],
+      [14, "zen", "3b7cc8", 1, "8cbbe0", 1, "cfd9d8", 1, "ffdfb0", 1.1, "ffeccc", 1.5, "fbf0e4", 1.2, "a9b6c8", 1, "ffc88e", 4.4, 1.02, 0.95, 23e-5, 1.06, 0],
       [30, "zen", "2c70c4", 1, "78b2e2", 1, "c3dbe4", 1, "eaf0ea", 1.15, "ffffff", 1.4, "ffffff", 1.25, "b0c2d4", 1, "ffe9ce", 4.7, 0.95, 0.92, 19e-5, 1.06, 0],
       [55, "zen", "276ac0", 1, "70aee0", 1, "bbd9e6", 1, "d6e8ec", 1.1, "ffffff", 1.45, "ffffff", 1.3, "b4c6d8", 1, "fff3e4", 4.8, 0.95, 0.9, 17e-5, 1.06, 0]
     ].map((r) => ({ el: r[0], zen: hex(r[2], r[3]), mid: hex(r[4], r[5]), hor: hex(r[6], r[7]), horS: hex(r[8], r[9]), clS: hex(r[10], r[11]), clA: hex(r[12], r[13]), clD: hex(r[14], r[15]), sunC: hex(r[16]), sunI: r[17], hemi: r[18], env: r[19], haze: r[20], exposure: r[21], belt: r[22] }));
@@ -536,11 +536,11 @@ function patchChunks(atmData, glowTex) {
   C8.fog_fragment = `#ifdef USE_FOG
   #ifdef SEE_THROUGH
     #ifdef SEE_SLOPES   // landmarks: awnings and parasols dissolve; upright walls and flat decks only where they really cover the player
-      float seeN = abs( ( vec4( normal, 0.0 ) * viewMatrix ).y ), seeW = max( smoothstep( 0.95, 0.985, seeN ), ( 1.0 - smoothstep( 0.15, 0.3, seeN ) ) * ( 1.0 - SEE_CLOTH ) );
+      float seeN = abs( ( vec4( normal, 0.0 ) * viewMatrix ).y ), seeW = max( smoothstep( 0.95, 0.985, seeN ), ( 1.0 - smoothstep( 0.15, 0.3, seeN ) ) * ( 1.0 - SEE_CLOTH ) ), seeOn = 1.0 - smoothstep( 0.3, 0.55, seeN ) * step( cameraPosition.y + vFogRay.y, uAtm[ 9 ].y + 0.35 );   // a lawn or deck no higher than the player's head hides nothing
     #else
-      const float seeW = 0.0;
+      const float seeW = 0.0, seeOn = 1.0;
     #endif
-    if ( uAtm[ 9 ].w > 0.0 && dot( vFogRay, vFogRay ) < 220.0 && seeThrough( cameraPosition + vFogRay, seeW ) > fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+    if ( uAtm[ 9 ].w > 0.0 && dot( vFogRay, vFogRay ) < 220.0 && seeOn * seeThrough( cameraPosition + vFogRay, seeW ) > fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
   #endif
   if ( uAtm[ 3 ].w > 0.5 ) {
     float fogDist = length( vFogRay );
@@ -1196,18 +1196,19 @@ function createRain(scene, uniforms, quality) {
     g.instanceCount = n;
     return g;
   };
-  const u = { uAtm: uniforms.uAtm, uGlowMap: uniforms.uGlowMap, uTime: uniforms.uTime, uAmount: { value: 0 }, uVel: { value: new THREE5.Vector3(1.5, -15, 0.8) }, uOff: { value: new THREE5.Vector3() }, uCam: { value: new THREE5.Vector3() }, uSky: { value: new THREE5.Color() }, uFloor: { value: 0 }, uPx: { value: 15e-4 } };
+  const u = { uAtm: uniforms.uAtm, uGlowMap: uniforms.uGlowMap, uTime: uniforms.uTime, uAmount: { value: 0 }, uVel: { value: new THREE5.Vector3(1.5, -15, 0.8) }, uOff: { value: new THREE5.Vector3() }, uCam: { value: new THREE5.Vector3() }, uSky: { value: new THREE5.Color() }, uFloor: { value: 0 }, uPx: { value: 15e-4 }, uIn: { value: new THREE5.Vector4(0, 0, 0, 0) }, uInR: { value: new THREE5.Vector4(0, 1, 0, 0) } };
   const lamp = `uniform vec4 uAtm[ ${ATM_VEC4} ]; uniform sampler2D uGlowMap; vec3 lampAt( vec3 p ) { vec3 l = texture2D( uGlowMap, ( p.xz - uAtm[ 5 ].xy ) * uAtm[ 5 ].zw ).rgb; return l * l * uAtm[ 4 ].w; }`;
   const streak = new THREE5.ShaderMaterial({
     uniforms: u,
     transparent: true,
     depthWrite: false,
     side: THREE5.DoubleSide,
-    vertexShader: `attribute vec4 aSeed; uniform float uTime, uAmount, uPx; uniform vec3 uVel, uOff, uCam, uSky; varying float vA; varying vec2 vQ; varying vec3 vC; ${lamp}
+    vertexShader: `attribute vec4 aSeed; uniform vec4 uIn, uInR; uniform float uTime, uAmount, uPx; uniform vec3 uVel, uOff, uCam, uSky; varying float vA; varying vec2 vQ; varying vec3 vC; ${lamp}
       const vec3 B = vec3( 34.0, 20.0, 34.0 );
       void main() { float k = 0.85 + 0.3 * aSeed.w; vec3 v = uVel * k; vec3 p = mod( aSeed.xyz * B + uOff * k - uCam, B ) - B * 0.5; p.y += 3.0; float d = length( p );
         vec3 dir = normalize( v ), side = normalize( cross( dir, normalize( p ) + 1e-4 ) ); float len = ( 0.35 + 0.5 * aSeed.w ) * length( v ) / 15.0, w = max( 0.0035, d * uPx );
         vec3 q = p + dir * ( position.y - 0.5 ) * len + side * position.x * w; vA = step( aSeed.w * 0.97, uAmount + 0.05 ) * smoothstep( 0.5, 2.5, d ) * smoothstep( 17.0, 9.0, d ) * min( 1.0, 0.0045 / w + 0.35 ); vQ = position.xy;
+        if ( uInR.z > 0.0 ) { vec3 c = p + uCam - uIn.xyz; if ( c.y < uIn.w && abs( c.x * uInR.y - c.z * uInR.x ) < uInR.z && abs( c.x * uInR.x + c.z * uInR.y ) < uInR.w ) vA = 0.0; }   // dry under the roof of the bus or car you sit in
         vC = uSky + lampAt( q + uCam ) * 0.55 * exp( - max( q.y + uCam.y - 4.0, 0.0 ) * 0.25 ); gl_Position = projectionMatrix * viewMatrix * vec4( q + uCam, 1.0 ); if ( vA <= 0.0 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); }`,
     fragmentShader: `varying float vA; varying vec2 vQ; varying vec3 vC; void main() { float a = max( 0.0, 1.0 - vQ.x * vQ.x ) * smoothstep( 0.0, 0.35, vQ.y ) * smoothstep( 1.0, 0.7, vQ.y ); gl_FragColor = vec4( vC, a * vA * 0.6 ); }`
   });
@@ -1244,6 +1245,16 @@ function createRain(scene, uniforms, quality) {
       const h2 = 22 * gale;
       u.uVel.value.set(V0.x + (w ? w.x * h2 : 0), V0.y - 3 * gale, V0.z + (w ? w.z * h2 : 0));
       a.geometry.instanceCount = Math.min(max12, Math.round(count * (1 + 1.3 * gale)));
+    },
+    /** The vehicle whose roof is over the camera, or null. */
+    under(v) {
+      const r = u.uInR.value;
+      if (!v) {
+        r.z = 0;
+        return;
+      }
+      u.uIn.value.set(v.pos.x, v.pos.y, v.pos.z, v.h + 0.6);
+      r.set(Math.sin(v.yaw), Math.cos(v.yaw), v.halfW + 0.25, v.halfL + 0.25);
     },
     setQuality(q) {
       a.geometry.instanceCount = count = COUNT[q] || 1800;
@@ -1648,8 +1659,8 @@ function createSky(ctx) {
       atm2[29] = -0.055 / n;
       atm2[30] = c / n;
     } else atm2[27] = 0;
-    const sf = ctx.cam?.sight, cp = camera.position;
-    see += ((sf?.r || 0) - see) * Math.min(1, dt * 6 + (sf?.r ? 0 : 1));
+    const sf = ctx.cam?.sight, cp = camera.position, want = ctx.food?.play?.game ? 0 : sf?.r || 0;
+    see += (want - see) * Math.min(1, dt * 6 + (want ? 0 : 1));
     atm2[39] = see < 0.05 ? 0 : see;
     if (sf) {
       atm2[36] = sf.x;
@@ -1748,6 +1759,10 @@ function createSky(ctx) {
       if (!below) refreshEnv(dt);
       const fx = ctx.focus.x, fz = ctx.focus.z, fy = ctx.ground?.standHeight?.(fx, fz, ctx.focus.y + 1) ?? 0;
       rain.setWind(ctx.seasons?.wind);
+      {
+        const s = ctx.buses?.ride?.s;
+        rain.under(s && s.view !== "outside" && !(s.v.model?.bus?.two && s.ly > 1.6) ? s.v : null);
+      }
       rain.update(dt, below ? 0 : ctx.weather.rain, camera, look, ctx.weather.rain > 0.02 ? Math.max(0, Number.isFinite(fy) ? fy : 0) - (fy > 0.05 && fy < 0.3 ? 0.15 : 0) : 0, covered(c.x, c.y, c.z), h2);
     },
     dispose() {
@@ -3096,7 +3111,7 @@ vec2 gRings( vec2 p ) { vec2 n = vec2( 0.0 ); for ( int i = 0; i < 2; i ++ ) { v
   vec4 gMac = texture( uGMacro, gp / 23.0 ), gMac2 = texture( uGMacro, gp.yx / 147.0 + 0.17 ); vec2 au = gp / 2.4; vec4 gA = texture( uGA, vec3( au, 0.0 ) ), gB = texture( uGB, vec3( au, 0.0 ) ); float gGl = texture( uGlyph, mu ).r;
   vec3 gN0 = vec3( 0.0, 1.0, 0.0 ), mc = vec3( 0.0 ); float ma = 0.0, gRough = 0.85; vec2 gNm = gB.xy * 2.0 - 1.0; bool paint = false;
   if ( mk == 1 ) { ma = gBand( mu.x, vKind.y, mfw.x ); paint = true; }
-  else if ( mk == 2 ) { float t = mod( mu.y, vKind.z ) - vKind.z * 0.5; ma = gBand( mu.x, vKind.w, mfw.x ) * ( mfw.y > vKind.z * 0.5 ? vKind.y / vKind.z : gBand( t, vKind.y * 0.5, mfw.y ) ); paint = true; }
+  else if ( mk == 2 ) { float t = mod( mu.y, vKind.z ) - vKind.z * 0.5; ma = gBand( mu.x, abs( vKind.w ), mfw.x ) * ( mfw.y > vKind.z * 0.5 ? vKind.y / vKind.z : gBand( t, vKind.y * 0.5, mfw.y ) ); paint = true; }
   else if ( mk == 3 ) { float t = fract( mu.x / 0.9 ) * 0.9 - 0.45; ma = ( mfw.x > 0.8 ? 0.5 : gBand( t, 0.225, mfw.x ) ) * gBand( mu.y, vKind.z, mfw.y ); paint = true; }
   else if ( mk == 4 ) { float w = max( fwidth( gGl ), 0.02 ); ma = smoothstep( 0.5 - w, 0.5 + w, gGl ); paint = true; }
   else if ( mk == 5 ) {                                                              // wheel tracks polished dark, a drip line of oil between them
@@ -3116,7 +3131,7 @@ vec2 gRings( vec2 p ) { vec2 n = vec2( 0.0 ); for ( int i = 0; i < 2; i ++ ) { v
   else { vec2 g = fract( mu / 0.06 ) - 0.5; float b = smoothstep( 0.32, 0.22, length( g ) ); ma = 1.0; mc = vec3( 0.50, 0.32, 0.06 ) * ( 0.72 + 0.4 * gMac.b ) * mix( 0.82, 1.12, gPix > 0.03 ? 0.4 : b ); gRough = 0.72; gNm = g * b * -1.2 * step( gPix, 0.03 ); }
   if ( paint ) {                                                                     // thermoplastic: chipped where the stone stands proud, greyed by tyres
     float chip = gN( gp * 9.0 ) * 0.45 + gA.a * 0.55, age = 0.34 + 0.5 * gMac2.b * gMac.g, wear = smoothstep( age - 0.10, age + 0.16, chip + 0.22 ); ma *= mix( 0.86, wear, smoothstep( 0.09, 0.015, gPix ) * 0.85 );
-    vec3 base = ( mk == 1 || mk == 10 ) && vKind.w < 0.0 ? vec3( 0.66, 0.40, 0.045 ) : vec3( 0.70, 0.69, 0.665 ); mc = base * ( 0.74 + 0.34 * gMac.g ) * ( 0.9 + 0.2 * gA.a ); gRough = 0.66; gNm *= 0.5;
+    vec3 base = ( mk == 1 || mk == 2 || mk == 10 ) && vKind.w < 0.0 ? vec3( 0.66, 0.40, 0.045 ) : vec3( 0.70, 0.69, 0.665 ); mc = base * ( 0.74 + 0.34 * gMac.g ) * ( 0.9 + 0.2 * gA.a ); gRough = 0.66; gNm *= 0.5;
   }
   float gPud = 0.0; if ( uWet > 0.01 && ! gInTunnel( vGP ) && mk != 11 ) { gPud = gPuddle( gp, gSd( gp ), gMac.a ) * smoothstep( 0.12, 0.6, uWet ); mc *= 1.0 - 0.36 * uWet; gRough = mix( mix( gRough, 0.24, uWet * 0.8 ), 0.035, gPud ); gNm *= ( 1.0 - 0.5 * uWet ) * ( 1.0 - gPud ); }
   float gFade = 1.0 - smoothstep( 0.012, 0.06, gPix ); vec3 gNW = normalize( gN0 + vec3( gNm.x, 0.0, gNm.y ) * 0.8 * gFade ); if ( gRainOn( gDist ) ) { vec2 rr = gRings( gp ) * 0.2 * uRain; gNW = normalize( gNW + vec3( rr.x, 0.0, rr.y ) ); }
@@ -3325,7 +3340,7 @@ function buildMarks(MAP2, mapq, F10, yards = []) {
           const a = A5.deg >= 3 ? solid() : 0, b = B4.deg >= 3 ? solid() : 0;
           if (a) strip(along(e, s0, s0 + a), 0, 0.11, [1, 0.075, 0, -1]);
           if (b) strip(along(e, s1 - b, s1), 0, 0.11, [1, 0.075, 0, -1]);
-          strip(along(e, s0 + a, s1 - b), 0, 0.11, [2, 4, 10, 0.075]);
+          strip(along(e, s0 + a, s1 - b), 0, 0.11, [2, 4, 10, -0.075]);
         }
       }
       for (const dir of [1, -1]) {
@@ -3462,9 +3477,9 @@ function buildMarks(MAP2, mapq, F10, yards = []) {
       const ox = Math.cos(a.a), oz = Math.sin(a.a), d = a.back + 7 + r() * 9, off = Math.min(a.w - 1.6, 1.9 + k % 2 * 3.2) + r() * 0.5, x = n.x + ox * d + oz * off, z = n.z + oz * d - ox * off, R7 = 0.3 + r() * 0.55;
       if (F10.roadDist(x, z) < -0.9 && !F10.onMedian(x, z)) rect2(x, z, ox, oz, R7 * 2, R7 * 2, [8, R7, Math.floor(r() * 60), 0]);
     }
-    const R0 = Math.min(...arms.map((a) => a.back)), ang = arms[0].a, dx = Math.cos(ang), dz = Math.sin(ang);
+    const R02 = Math.min(...arms.map((a) => a.back)), ang = arms[0].a, dx = Math.cos(ang), dz = Math.sin(ang);
     for (let k = 0; k < (big ? 3 : 1); k++) {
-      const q = r() * 6.28, d = 1.5 + r() * Math.max(1, R0 * 0.8), x = n.x + Math.cos(q) * d, z = n.z + Math.sin(q) * d;
+      const q = r() * 6.28, d = 1.5 + r() * Math.max(1, R02 * 0.8), x = n.x + Math.cos(q) * d, z = n.z + Math.sin(q) * d;
       if (F10.roadDist(x, z) < -0.8 && !F10.onMedian(x, z)) rect2(x, z, dx, dz, 0.88, 0.88, [7, 0.34, 0, 0]);
     }
     if (big && r() < 0.5) {
@@ -4521,12 +4536,12 @@ function createGround(ctx) {
     }
     return h2;
   }
-  const NAMES2 = ["road", "sidewalk", "plaza", "grass", "forest", "plaza", "plaza", "sand", "sand", "sidewalk", "sidewalk", "grass", "pier"];
+  const NAMES3 = ["road", "sidewalk", "plaza", "grass", "forest", "plaza", "plaza", "sand", "sand", "sidewalk", "sidewalk", "grass", "pier"];
   function surfaceAt(x, z, yHint) {
     if (yHint !== void 0 && yHint < 7 && mapq.inTunnel(x, z)) return "road";
     if (field.waterDist(x, z) < 0) return standHeight(x, z, yHint) > -1.2 && !mapq.waterAt(x, z) || built.bridgeHeight(x, z) > 0 ? "pier" : "water";
     if (field.roadDist(x, z) <= 0) return field.onMedian(x, z) ? "grass" : "road";
-    return NAMES2[field.classAt(x, z)] || "plaza";
+    return NAMES3[field.classAt(x, z)] || "plaza";
   }
   return {
     root,
@@ -4624,6 +4639,7 @@ function createLod(ctx, F10, mats, mirror, root, flatGeo) {
   }
   const lod = { regions, marks: [], cells: [], built: 0 };
   let lx = 1e9, lz = 1e9;
+  const SEEN = { low: 430, medium: 800 }[ctx.quality.name] || 1e9;
   const gap = (r, x, z) => Math.hypot(Math.max(0, Math.abs(x - r.x) - HALF3), Math.max(0, Math.abs(z - r.z) - HALF3)), clear = (m, x, z) => {
     const s = m.userData.sphere || m.geometry.boundingSphere;
     return Math.hypot(x - s.center.x, z - s.center.z) - s.radius;
@@ -4682,18 +4698,20 @@ function createLod(ctx, F10, mats, mirror, root, flatGeo) {
         } });
       }
     }
+    const reach3 = SEEN + 60 * Math.round(Math.max(0, ctx.camera.position.y - 6) / 4);
     for (const G12 of regions.values()) {
       let key = 0, bit = 1;
       for (const r of G12.list) {
         r.on = !!r.mesh && r.d < T11[0];
         if (r.mesh) r.mesh.visible = r.on;
-        if (r.on) key += bit;
+        r.cut = !r.on && !r.hill && r.d > reach3 + (r.cut ? -25 : 25);
+        if (r.on || r.cut) key += bit * (r.cut ? 1024 : 1);
         bit *= 2;
       }
       if (key === G12.shown) continue;
       G12.shown = key;
       let n = 0;
-      for (const r of G12.list) if (!r.on) {
+      for (const r of G12.list) if (!r.on && !r.cut) {
         G12.live.set(G12.full.subarray(r.i0, r.i1), n);
         n += r.i1 - r.i0;
       }
@@ -5973,7 +5991,7 @@ vec3 roomColor(vec2 p, vec3 S, vec3 d, vec3 h, float use, float lit, vec3 lightC
     if (use > 1.5 && use < 2.5) { float tile = tileId < 0. ? floor(h.x * 7.99) : tileId; vec2 uv = vec2((tile + clamp(b.x, .01, .99)) * uShopRect.x, uShopRect.y + clamp(b.y, .01, .99) * uShopRect.z); col = texture2D(uAtlas, uv).rgb * 1.25; }
     else { float dx = b.x - .2 - .6 * h.x; col *= 1. - .55 * step(abs(dx), .11) * step(b.y, .72); vec2 a = abs(b - vec2(fract(h.x * 7.) * .6 + .2, .62)); col = mix(col, h * .6 + .1, step(a.x, .1) * step(a.y, .11)); }
   } else if (t == ty) { if (d.y > 0.) { col = vec3(.8); if (use > .5) { vec2 g = fract(hp.xz / vec2(1.8, 2.4)); col += 3. * lit * step(abs(g.x - .5), .1) * step(abs(g.y - .5), .3); } else col += 4. * lit * smoothstep(.45, .2, length(hp.xz - vec2(S.x * .5, S.z * .5))); } else col = mix(vec3(.3, .2, .13), vec3(.45, .43, .4), step(.5, h.x)); }
-  else { col = wall * .8; if (use > 1.5 && use < 2.5) { float tile = tileId < 0. ? floor(fract(h.x * 7.3) * 7.99) : tileId; vec2 b = vec2(fract(hp.z / 5.6), hp.y / S.y); col = texture2D(uAtlas, vec2((tile + clamp(b.x, .01, .99)) * uShopRect.x, uShopRect.y + clamp(b.y, .01, .99) * uShopRect.z)).rgb; } }
+  else { col = wall * .8; if (use > 1.5 && use < 2.5) { float tile = tileId < 0. ? floor(fract(h.x * 7.3) * 7.99) : tileId; vec2 b = vec2(fract((d.x > 0. ? -hp.z : hp.z) / 5.6), hp.y / S.y);   /* the right-hand wall runs the other way, or its lettering is mirrored */ col = texture2D(uAtlas, vec2((tile + clamp(b.x, .01, .99)) * uShopRect.x, uShopRect.y + clamp(b.y, .01, .99) * uShopRect.z)).rgb; } }
   float tf = S.z * .5 * inv.z;                                                  // one furniture plane: sofas, desks, plants
   if (tf < t && !(use > 1.5 && use < 2.5)) { vec3 f = vec3(p, 0.) + d * tf; float cx = f.x / 1.1, id = floor(cx), r = h21(rid + id * 7.3), hh = .35 + .75 * r * r; float fx = fract(cx); if (r > .28 && f.y < hh && fx > .06 && fx < .94) col = mix(vec3(.12, .1, .09), h23(rid + id).rgb * .42, .6); float pl = length(vec2((fx - .5) * 1.1, (f.y - 1.25)) * vec2(1.5, 1.)); if (r > .82 && pl < .42 + .12 * sin(f.x * 37. + f.y * 23.)) col = vec3(.05, .13, .04); }
   float dl = length(hp - vec3(S.x * .5, S.y * .92, S.z * .45)); float fall = 1.7 / (1. + .3 * dl * dl);
@@ -6200,7 +6218,7 @@ function drawSign(g, x, y, w, h2, [name, sub2, style, bg, ink, ic], i) {
   g.fillStyle = g.strokeStyle = ink;
   if (style === "neon" || style === "letters") {
     g.shadowColor = ink;
-    g.shadowBlur = style === "neon" ? 14 : 7;
+    g.shadowBlur = style === "neon" ? 14 : 3;
   }
   icon(g, ic, left ? 46 : w - 46, h2 / 2, 25);
   const tx2 = left ? iw + 14 : 20, tw = w - iw - 38;
@@ -6705,7 +6723,7 @@ varying vec4 vC2; flat varying vec4 vM2; varying vec2 vUv2; varying vec3 vWN2; $
       else if (pt > 5.5 && pt < 6.5) dc *= .72 + .45 * nz.g;
       else if (pt < .5 && em < .5) dc *= .86 + .24 * nz.g;
       if (em > .5) {
-        if (em < 1.5) dEm = dc * uNight * uSign * (1.5 + .5 * ph) * (ph > .97 ? .75 + .25 * step(.2, fract(sin(floor(uTime * 9.)) * 43.)) : 1.) + dc * .06;
+        if (em < 1.5) { dEm = dc * uNight * uSign * (1.5 + .5 * ph) * (ph > .97 ? .75 + .25 * step(.2, fract(sin(floor(uTime * 9.)) * 43.)) : 1.); dEm *= min(1., .8 / max(dot(dEm, vec3(.21, .72, .07)), 1e-3)); dEm += dc * .06; }   // white strokes stay below the bloom so that they stay strokes; reds and greens may still glow
         else if (em < 2.5) dEm = vec3(1., .68, .36) * 2.4 * uNight; else if (em < 3.5) dEm = vec3(1., .05, .03) * (.12 + 3.2 * smoothstep(.55, 1., sin(uTime * 2.2 + ph * 1.5)) * smoothstep(.15, .6, uNight));
         else if (em < 4.5) { float wv = .5 + .5 * sin(uTime * .3 + vWP2.y * .05 + ph * 40.); dEm = mix(vec3(1., .82, .58), .5 + .5 * cos(6.2832 * (vec3(0., .33, .62) + ph * 3. + vWP2.y * .006 + uTime * .013)), step(.35, ph)) * (.7 + 1.2 * wv) * uNight * 1.3; }
         else if (em < 5.5) dEm = vec3(.86, .94, 1.) * 2. * uNight;
@@ -8072,22 +8090,22 @@ function hipRoof(B4, rc, y, type, { eave = 0.6, pitch = 0.5, gable = false } = {
   hz += eave;
   const h2 = hz * pitch, rl = gable ? hx2 : hx2 - hz, y0 = y - eave * pitch + 0.12;
   const p2 = (a, b, yy) => [X + a * ux - b * uz, yy, Z + a * uz + b * ux], k = 1 / Math.hypot(1, pitch);
-  const A5 = p2(-hx2, -hz, y0), C8 = p2(hx2, -hz, y0), D7 = p2(hx2, hz, y0), E3 = p2(-hx2, hz, y0), R0 = p2(-rl, 0, y0 + h2), R1 = p2(rl, 0, y0 + h2);
+  const A5 = p2(-hx2, -hz, y0), C8 = p2(hx2, -hz, y0), D7 = p2(hx2, hz, y0), E3 = p2(-hx2, hz, y0), R02 = p2(-rl, 0, y0 + h2), R1 = p2(rl, 0, y0 + h2);
   const face = (pts, nx, nz, ax, az) => W7.roofTris(pts, pts.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2], [nx * pitch * k, k, nz * pitch * k], type, B4.id, B4.obb.cx, B4.obb.cz, 1, ax, az);
-  face([E3, D7, R1, R0], -uz, ux, ux, uz);
-  face([C8, A5, R0, R1], uz, -ux, -ux, -uz);
+  face([E3, D7, R1, R02], -uz, ux, ux, uz);
+  face([C8, A5, R02, R1], uz, -ux, -ux, -uz);
   if (gable) {
     for (const [a, b, s] of [[D7, C8, 1], [A5, E3, -1]]) {
-      const r = s > 0 ? R1 : R0, n = [ux * s, 0, uz * s];
+      const r = s > 0 ? R1 : R02, n = [ux * s, 0, uz * s];
       W7.dquad([a, b, r, r].map((v) => [v[0] - n[0] * eave, v[1], v[2] - n[2] * eave]), n, B4.wallSt);
     }
   } else {
     face([D7, C8, R1], ux, uz, -uz, ux);
-    face([A5, E3, R0], -ux, -uz, uz, -ux);
+    face([A5, E3, R02], -ux, -uz, uz, -ux);
   }
   for (const [a, b, n] of [[E3, D7, [-uz, 0, ux]], [D7, C8, [ux, 0, uz]], [C8, A5, [uz, 0, -ux]], [A5, E3, [-ux, 0, -uz]]]) if (!gable || Math.abs(n[0] * ux + n[2] * uz) < 0.5) W7.dquad([[a[0], y0 - 0.18, a[2]], [b[0], y0 - 0.18, b[2]], b, a], n, ST.white);
   W7.dquad([[A5[0], y0 - 0.18, A5[2]], [C8[0], y0 - 0.18, C8[2]], [D7[0], y0 - 0.18, D7[2]], [E3[0], y0 - 0.18, E3[2]]], [0, -1, 0], ST.white);
-  const cap2 = frame(R0[0], R0[2], ux, uz, 0);
+  const cap2 = frame(R02[0], R02[2], ux, uz, 0);
   if (rl > 0.3) W7.box(cap2, 0, rl * 2, y0 + h2 - 0.06, y0 + h2 + 0.1, -0.12, 0.12, type === "slate" ? ST.dark : S2(150, 74, 48, 0.8), 31);
 }
 function villa(B4) {
@@ -8670,6 +8688,19 @@ function createBuildings(ctx) {
     const j = rng.int(0, i);
     [signs[i], signs[j]] = [signs[j], signs[i]];
   }
+  {
+    const r = makeRng(515), n = signs.length;
+    for (let k = 0; k < 11; k++) {
+      const d = signs.slice(0, n), last2 = signs.slice(-9);
+      do
+        for (let i = n - 1; i > 0; i--) {
+          const j = r.int(0, i);
+          [d[i], d[j]] = [d[j], d[i]];
+        }
+      while (d.slice(0, 9).some((v) => last2.includes(v)));
+      signs.push(...d);
+    }
+  }
   const fac = createFacadeMaterial({ bldTex, atlasTex: atlas2, shopRect: new THREE20.Vector4(...SHOP_RECT, 0), shared, rng, rooms: quality?.name !== "low" }), mats = createDetailMaterials({ atlasTex: atlas2, noiseTex: fac.uniforms.uNoise.value, shared });
   const glow2 = (x, z, r, c, i) => ctx.sky?.addGlow?.(x, z, r, c, i), errors = [];
   const fronts = [], gen = (o, W7, lvl) => {
@@ -8694,6 +8725,7 @@ function createBuildings(ctx) {
     group.add(m);
     return m;
   };
+  const farParts = [], farR = { low: 150, medium: 480 }[quality?.name] || 1e9, SHELL = quality?.name === "low" ? 300 : SHELL0;
   let shellTris = 0;
   const shellMap = /* @__PURE__ */ new Map(), chunks = /* @__PURE__ */ new Map(), of = (map, s, o) => {
     const i = Math.floor(o.cx / s), j = Math.floor(o.cz / s), k = i * 4096 + j;
@@ -8712,13 +8744,12 @@ function createBuildings(ctx) {
     for (const o of c.items) r = Math.max(r, Math.hypot(Math.abs(o.cx - c.x) + o.obb.hx, Math.abs(o.cz - c.z) + o.obb.hz));
     c.r = r;
   }
-  const farParts = [], farR = { low: 260, medium: 560 }[quality?.name] || 1e9;
   for (const c of shellMap.values()) {
     const W7 = new Writers("shell");
     for (const o of c.items) gen(o, W7, "shell");
     mesh2(W7.shell, fac.material, "bld-shell", cast);
     const dm = mesh2(W7.detail, mats.detail, "bld-shell-detail", cast && hi);
-    if (dm) farParts.push({ m: dm, x: c.x, z: c.z });
+    if (dm) farParts.push({ m: dm, x: c.x, z: c.z, h: SHELL / 2, R: farR });
     mesh2(W7.screen, mats.screen, "bld-shell-screen", false);
     shellTris += W7.shell.tris + W7.detail.tris + W7.screen.tris;
   }
@@ -8732,7 +8763,12 @@ function createBuildings(ctx) {
     for (const l of by.values()) {
       const w = new Writers("mid");
       containers(w, l, rng);
-      mesh2(w.detail, mats.detail, "bld-containers", cast);
+      const m = mesh2(w.detail, mats.detail, "bld-containers", cast);
+      if (m && farR < 1e9) {
+        m.geometry.computeBoundingSphere();
+        const q = m.geometry.boundingSphere;
+        farParts.push({ m, x: q.center.x, z: q.center.z, h: q.radius * 0.7, R: farR * 2 + 100 });
+      }
       shellTris += w.detail.tris;
     }
   }
@@ -8751,22 +8787,27 @@ function createBuildings(ctx) {
     const dx = Math.max(0, Math.abs(x - c.x) - CHUNK2 / 2), dz = Math.max(0, Math.abs(z - c.z) - CHUNK2 / 2);
     return Math.hypot(dx, dz);
   };
+  const wall = (c, x, z) => {
+    let m = 1e9;
+    for (const o of c.items) m = Math.min(m, Math.hypot(x - o.cx, z - o.cz) - Math.hypot(o.obb.hx, o.obb.hz));
+    return Math.max(0, m);
+  };
   function plan2(x, z) {
-    for (const f2 of farParts) f2.m.visible = Math.hypot(Math.max(0, Math.abs(x - f2.x) - SHELL / 2), Math.max(0, Math.abs(z - f2.z) - SHELL / 2)) < farR;
+    for (const f2 of farParts) f2.m.visible = Math.hypot(Math.max(0, Math.abs(x - f2.x) - f2.h), Math.max(0, Math.abs(z - f2.z) - f2.h)) < f2.R;
     queue.length = 0;
     for (const c of list) {
       const d = distTo(c, x, z);
       c.d = d;
       for (const [lvl, R7] of [["mid", range[0]], ["near", range[1]]]) {
-        const on = d < R7;
+        const d3 = lvl === "near" && !hi && c.d < R7 * 1.7 ? wall(c, x, z) : c.d, on = d3 < R7;
         if (c[lvl]) {
-          const vis = d < R7 * 1.08;
-          for (const m of c[lvl]) m.visible = vis && (m.material !== mats.screen || d < R7 * 0.6);
+          const vis = d3 < R7 * 1.08;
+          for (const m of c[lvl]) m.visible = vis && (m.material !== mats.screen || d3 < R7 * 0.6);
           if (lvl === "near" && hi) {
-            for (const m of c.near || []) if (m.material !== mats.screen) m.castShadow = d < 26;
+            for (const m of c.near || []) if (m.material !== mats.screen) m.castShadow = d3 < 26;
           }
-          if (d > R7 * 1.7) drop3(c, lvl);
-        } else if (on && !(job && job.c === c && job.lvl === lvl)) queue.push({ c, lvl, i: 0, W: null, d: d + (lvl === "near" ? 0 : 40) });
+          if (d3 > R7 * 1.7) drop3(c, lvl);
+        } else if (on && !(job && job.c === c && job.lvl === lvl)) queue.push({ c, lvl, i: 0, W: null, d: d3 + (lvl === "near" ? 0 : 40) });
       }
     }
     queue.sort((a, b) => a.d - b.d);
@@ -8865,7 +8906,7 @@ function createBuildings(ctx) {
   api.bootMs = Math.round(performance.now() - t0);
   return api;
 }
-var RANGE, SHELL, CHUNK2, ROW;
+var RANGE, SHELL0, CHUNK2, ROW;
 var init_buildings = __esm({
   "js/world/buildings.js"() {
     init_plan();
@@ -8876,8 +8917,8 @@ var init_buildings = __esm({
     init_buildings_write();
     init_buildings_parts();
     init_buildings_kinds();
-    RANGE = { low: [180, 52], medium: [290, 105], high: [600, 175], ultra: [900, 240] };
-    SHELL = 520;
+    RANGE = { low: [135, 45], medium: [290, 105], high: [600, 175], ultra: [900, 240] };
+    SHELL0 = 520;
     CHUNK2 = 190;
     ROW = 20;
   }
@@ -9397,7 +9438,9 @@ Surf surface(vec3 col,vec4 m,float p){
       vec3 wall=h1<.4?vec3(.78,.74,.66):h1<.7?vec3(.62,.68,.68):vec3(.72,.55,.42), c; float glowUp=0.;
       if(t==ty){ if(d.y>0.){ c=vec3(.82); vec2 g2=fract(hp.xz/vec2(2.,1.6)); glowUp=step(abs(g2.x-.5),.32)*step(abs(g2.y-.5),.06); } else c=mix(vec3(.42,.3,.2),vec3(.5,.49,.46),step(.45,h2))*(.85+.2*h12(floor(hp.xz*vec2(5.,1.)))); }
       else { vec2 b=t==tz?hp.xy:hp.zy; c=wall; 
-        if(street&&h3>.5){ float rw=floor(b.y/.42), it=h12(vec2(floor(b.x/.16),rw)+rid); float on=step(.25,b.y)*step(b.y,2.35)*step(.12,fract(b.x/1.5)); vec3 good=.18+.7*vec3(h12(vec2(it*91.,1.)),h12(vec2(it*37.,2.)),h12(vec2(it*53.,3.))); good=mix(vec3(dot(good,vec3(.33))),good,.55); c=mix(c,mix(vec3(.2,.17,.14),good,step(fract(b.y/.42),.3+.5*it)*step(.1,fract(b.x/.16))),on); }
+        if(street&&h3<.36){ // lobby: timber slats over a stone plinth, a lit cove and a round clock or logo
+          float sl=step(.42,fract(b.x*5.)); c=mix(vec3(.46,.31,.19)*(.8+.35*h12(vec2(floor(b.x*5.),h2))),vec3(.13,.09,.06),1.-sl); c=mix(c,vec3(.66,.65,.62),step(b.y,.95)); glowUp+=.55*smoothstep(.16,0.,abs(b.y-2.9)); float cl=length(vec2(mod(b.x+h1*2.,6.)-3.,b.y-1.95)); c=mix(c,h2<.5?vec3(.85,.83,.78):vec3(.07,.4,.42),step(cl,.42)); }
+        else if(street&&h3>.68){ float rw=floor(b.y/.42), it=h12(vec2(floor(b.x/.16),rw)+rid); float on=step(.25,b.y)*step(b.y,2.35)*step(.12,fract(b.x/1.5)); vec3 good=.18+.7*vec3(h12(vec2(it*91.,1.)),h12(vec2(it*37.,2.)),h12(vec2(it*53.,3.))); good=mix(vec3(dot(good,vec3(.33))),good,.55); c=mix(c,mix(vec3(.2,.17,.14),good,step(fract(b.y/.42),.3+.5*it)*step(.1,fract(b.x/.16))),on); }
         else { vec2 a=abs(vec2(mod(b.x,2.4)-1.2,b.y-1.75)); float fr=step(a.x,.62)*step(a.y,.46), inr=step(a.x,.56)*step(a.y,.4); c=mix(c,vec3(.12),fr); c=mix(c,mix(vec3(.75,.42,.25),vec3(.2,.42,.5),smoothstep(-.3,.4,b.y-1.75+.2*sin(b.x*5.+h2*9.))),inr); } c*=.82+.18*smoothstep(0.,1.2,b.y); }
       float tf=S.z*.42/d.z; if(tf<t){ vec3 q3=vec3(rp,0.)+d*tf; float w=1.5, k=floor(q3.x/w), r=h12(vec2(k,3.)+rid*7.), x=q3.x-(k+.5)*w; 
         if(r<.42){ if(q3.y<.78&&abs(x)<.62&&(q3.y>.7||abs(abs(x)-.55)<.04)) c=vec3(.3,.2,.13); else if(q3.y<1.02&&q3.y>.78&&abs(x+.2)<.17) c=vec3(h12(vec2(k,1.)),.4,.35)*.8; }
@@ -9424,7 +9467,8 @@ Surf surface(vec3 col,vec4 m,float p){
     float win=1.-smoothstep(-a,a,sd), frame=(1.-smoothstep(-a,a,sd-.07))-win; float seam=ln(u.x,5.1,.006,fw.x); s.c*=(.95+.08*g)*(1.-.08*seam); s.c=mix(s.c,vec3(.4,.33,.2),frame*.75); float rn=h12(vec2(ci,floor(p*77.))); vec3 gl=mix(vec3(.03,.05,.065),vec3(.3,.26,.2),step(.7,rn)*.5*step(0.,f.y+.1)); s.c=mix(s.c,gl,win); s.rough=mix(s.rough,.07,win); 
     s.em=vec3(1.,.7,.38)*win*uNight*step(rn,.78)*(.75+.5*rn)*1.15; s.bump=frame*.02-win*.02; }
   else if(id==8){ // planted roof / hedge
-    float a=vn(u*1.1),b=vn(u*5.),c=vn(u*23.); s.c*=.45+.5*a+.4*b*(1.-far*.6)+.35*c*(1.-far); s.c=mix(s.c,s.c*vec3(1.5,1.15,.6),smoothstep(.6,.9,vn(u*.45+p*13.))*.5); s.bump=(b*.06+c*.03)*(1.-far); }
+    float a=vn(u*1.1),b=vn(u*5.),c=vn(u*23.); s.c*=.45+.5*a+.4*b*(1.-far*.6)+.35*c*(1.-far); s.c=mix(s.c,s.c*vec3(1.5,1.15,.6),smoothstep(.6,.9,vn(u*.45+p*13.))*.5); s.bump=(b*.06+c*.03)*(1.-far);
+    float nr=1.-smoothstep(.012,.045,fw.x), bl=vn(vec2(u.x*64.,u.y*21.))*vn(vec2(u.y*58.+7.,u.x*17.)), mow=smoothstep(.46,.54,abs(fract(u.x/5.2)-.5)*2.); s.c*=mix(1.,.5+1.7*bl,nr*.85)*(.93+.14*mow); s.bump+=bl*.02*nr; }   // blades and mowing stripes close by
   else if(id==9){ float k=step(.5,fract(u.x/.64)); float aa=clamp((abs(fract(u.x/.64*2.)-.5)-.5+fw.x*3.)/(fw.x*3.),0.,1.); k=mix(k,.5,max(aa*.0,smoothstep(.15,.5,fw.x))); s.c=mix(s.c,vec3(.86,.83,.74),k); s.em=s.c*uNight*e*.8; }
   else if(id==10){ vec2 sz=vec2(.24,.075); float row=floor(u.y/sz.y); vec2 q=vec2(u.x+mod(row,2.)*.12,u.y); float gr=max(ln(q.x,sz.x,.006,fw.x),ln(q.y,sz.y,.006,fw.y)); s.c=mix(s.c*(.65+.6*h12(floor(q/sz)+3.)),vec3(.5,.47,.42),gr*.8); s.bump=-gr*.006; }
   else if(id==11){ // horizontal fins over dark glass
@@ -10912,7 +10956,7 @@ function buildPlaza(site, shipF) {
     G12.add(b[0], 0.95, b[1], "#ffcf8f", 0.8);
     D7.box(b[0] + 0.9, 0, b[1] + 0.6, 0.08, 1.05, 0.08, M2.dark);
     D7.box(b[0] + 0.9, 1, b[1] + 0.6, 0.72, 0.46, 0.04, M2.navy, { yaw: -Math.PI / 2, pitch: -0.4 });
-    S14.put(S14.text("船没动", { h: 64, fg: "#ffe2ae" }), b[0] + 0.86, 1.23, b[1] + 0.6, -Math.PI / 2, 0.55, 0.2, { em: 0.5, tilt: -0.4 });
+    S14.put(S14.text("明华轮", { h: 64, fg: "#ffe2ae" }), b[0] + 0.86, 1.23, b[1] + 0.6, -Math.PI / 2, 0.55, 0.2, { em: 0.5, tilt: -0.4 });
     places.dig = { x: dig[0], z: dig[1], yaw: -Math.PI / 2 };
   }
   for (let z = -75; z <= 75; z += 18) for (const e of [-1, 1]) {
@@ -11455,11 +11499,11 @@ function buildCruise(site) {
     const r = ray(hall, C8, a) ?? 50;
     for (const [k, y] of [[0.86, 14.4], [0.62, 20.5]]) site.lights.push({ p: [C8[0] + Math.cos(a) * r * k, y, C8[1] + Math.sin(a) * r * k], c: [0.75, 0.88, 1], r: 13 });
   }
-  const NA = 120, R0 = Array.from({ length: NA }, (_, i) => {
+  const NA = 120, R02 = Array.from({ length: NA }, (_, i) => {
     const a = i / NA * Math.PI * 2;
     return Math.max(ray(hall, C8, a) ?? 0, ray(can, C8, a) ?? 0);
   });
-  let R7 = R0;
+  let R7 = R02;
   for (let k = 0; k < 3; k++) R7 = R7.map((r, i) => (R7[(i + NA - 1) % NA] + r * 2 + R7[(i + 1) % NA]) / 4);
   const Rm = R7.reduce((a, b) => a + b) / NA;
   const rAt = (u) => {
@@ -11604,6 +11648,7 @@ function buildCruise(site) {
   {
     const e = longestEdge(H7, (nx) => nx > 0.8), y = Math.atan2(e.nx, e.nz), F22 = frame2((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, y);
     S14.put(S14.text("蛇口邮轮中心", { h: 150, fg: "#f6fbff", weight: 900, space: 0.12 }), 0, 6.8, 0.7, 0, 24, 3.7, { em: 1.1, day: 0.1, m: F22.m });
+    places.cruise_sign = { x: F22.cx, z: F22.cz, y: 8, yaw: y };
   }
   for (const p3 of MAP2.piers) if (p3.kind === "cruise") {
     const P22 = p3.poly, n = P22.length;
@@ -12525,7 +12570,7 @@ function buildClub(site) {
 }
 function buildMarina(site, mats) {
   const { base: B4, detail: D7, fine: N2, glows: G12, decks, colliders: K3, places, where, MAP: MAP2, ctx, updaters, group } = site, rng = ctx.rng(4242), lo = ctx.quality?.name === "low", deckS = mat("#b89670", 0.7, 0, 0, PAT2.planks, 0.6), berths2 = [];
-  const ROWS2 = [
+  const ROWS3 = [
     { a: [60.1, -143.7], b: [321.1, -197.2], f: [[26, 1, 19], [53, 1, 19], [79.7, 1, 19.3], [106.2, 1, 19], [133, 1, 19], [159.8, 1, 18.5], [186.2, 1, 19], [212.8, 1, 18.5], [26, -1, 19.5], [53, -1, 19.5], [79.7, -1, 20], [106.2, -1, 19.5], [133, -1, 19.5], [159.8, -1, 19], [186.2, -1, 20.3], [212.8, -1, 20], [239.5, -1, 20], [265, -1, 20]] },
     { a: [74.2, -71], b: [331.2, -123], f: [[16.6, 1, 18.5], [31, 1, 18.5], [45.5, 1, 18.5], [59.2, 1, 18.5], [72.6, 1, 18.5], [98.8, 1, 18.5], [112.3, 1, 18.5], [125.7, 1, 19], [139.2, 1, 18.5], [152.3, 1, 19], [166, 1, 19], [179.4, 1, 19], [192.6, 1, 19], [205.9, 1, 18.5], [219.3, 1, 19], [233.7, 1, 18.5], [248.4, 1, 19.5], [14.9, -1, 18], [30.5, -1, 21.7], [45.8, -1, 21.7], [61.2, -1, 21.5], [75.4, -1, 21.5], [89.8, -1, 21.7], [104.7, -1, 10], [118.5, -1, 19], [132.9, -1, 15.5], [147, -1, 21.5], [161.4, -1, 21], [175.8, -1, 21], [190.5, -1, 21], [204.7, -1, 21], [218.8, -1, 21], [248.2, -1, 21.5], [261, -1, 10]] },
     { a: [159.7, 5.2], b: [317.3, -26], f: [[12.2, 1, 23.5], [29, 1, 23.5], [45.8, 1, 23.5], [62.3, 1, 23.5], [79, 1, 23.8], [95.4, 1, 23.5], [112.2, 1, 23.5], [128.8, 1, 23.5], [145.2, 1, 22.5], [160, 1, 22], [32, -1, 29], [45, -1, 10.5], [70.6, -1, 29.5], [83.3, -1, 29.5], [94, -1, 26.5], [105.2, -1, 26.5], [116.4, -1, 27.5], [139.2, -1, 17.5], [150.9, -1, 10]] }
@@ -12540,7 +12585,7 @@ function buildMarina(site, mats) {
     board2(F10, 0, 0, 3.6, 92);
     decks.add(F10.poly([[-1.8, -46], [1.8, -46], [1.8, 46], [-1.8, 46]]), PY, { tag: "pontoon" });
   }
-  ROWS2.forEach((r, ri) => {
+  ROWS3.forEach((r, ri) => {
     const L5 = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), yaw = Math.atan2(r.b[0] - r.a[0], r.b[1] - r.a[1]), F10 = frame2(...r.a, yaw), w = 3.6;
     board2(F10, 0, L5 / 2, w, L5 + 1);
     decks.add(F10.poly([[-w / 2, -1], [w / 2, -1], [w / 2, L5 + 0.5], [-w / 2, L5 + 0.5]]), PY, { tag: "pontoon" });
@@ -12950,6 +12995,59 @@ function buildBingji(site) {
     }
     N2.cyl(x + 0.32, 0.73, z - 0.3, 0.05, 0.05, 0.16, 7, M2.steel);
     K3.addBox(...F10(x, z), 0.45, 0.45, F10.yaw, { h: 5.7, tag: "table" });
+  }
+  const mural = S14.tile("bj-mural", 460, 200, (g, w, h2) => {
+    const sky = g.createLinearGradient(0, 0, 0, h2);
+    sky.addColorStop(0, "#f2a65e");
+    sky.addColorStop(0.55, "#f6d7a0");
+    sky.addColorStop(0.56, "#2f8f8a");
+    sky.addColorStop(1, "#155a63");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h2);
+    g.fillStyle = "#e8483a";
+    g.beginPath();
+    g.arc(96, 84, 34, 0, 7);
+    g.fill();
+    g.fillStyle = "#fbf6e8";
+    g.beginPath();
+    g.moveTo(180, 92);
+    g.lineTo(420, 92);
+    g.lineTo(396, 122);
+    g.lineTo(206, 122);
+    g.closePath();
+    g.fill();
+    g.fillRect(236, 72, 130, 20);
+    g.fillRect(256, 56, 84, 16);
+    g.fillStyle = "#1c3e6e";
+    g.fillRect(286, 34, 24, 22);
+    g.fillRect(196, 112, 206, 4);
+    g.strokeStyle = "#ffffffb0";
+    g.lineWidth = 3;
+    for (let r = 0; r < 4; r++) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 6) g.lineTo(x, 134 + r * 14 + Math.sin(x * 0.06 + r * 1.7) * 4);
+      g.stroke();
+    }
+    g.fillStyle = "#fff3d6";
+    g.font = '900 30px "Noto Serif CJK SC","Songti SC",serif';
+    g.fillText("一碗糖水，等潮起", 26, 188);
+  });
+  for (const s of [-1, 1]) {
+    S14.put(mural, s * (W7 / 2 + 0.03), 4.75, -1.35, s * Math.PI / 2, 4.6, 2, { em: 0.25, m: F10.m });
+    D7.box(s * (W7 / 2 + 0.03), 3.66, -1.35, 0.07, 0.07, 4.75, wood);
+    D7.box(s * (W7 / 2 + 0.03), 5.76, -1.35, 0.07, 0.07, 4.75, wood);
+  }
+  {
+    const x = -W7 / 2 - 0.03;
+    S14.put(menu2, x, 1.75, -0.6, -Math.PI / 2, 2.35, 1.36, { em: 0.35, m: F10.m });
+    D7.box(x - 0.02, 1, -0.6, 0.08, 0.07, 2.5, wood);
+    D7.box(x - 0.02, 2.44, -0.6, 0.08, 0.07, 2.5, wood);
+    D7.box(x - 0.22, 2.3, -3.1, 0.42, 0.62, 0.9, M2.offWhite);
+    D7.cyl(x - 0.44, 2.6, -3.1, 0.02, 0.02, 0.02, 5, M2.dark);
+    for (const [z, c] of [[-2.2, M2.green], [-3.3, mat("#c2407a", 0.9, 0, 0, PAT2.green, 0.9)], [1.3, M2.greenDark]]) {
+      D7.cyl(x - 0.32, 0, z, 0.22, 0.17, 0.42, 9, mat("#a4492c", 0.8));
+      D7.cyl(x - 0.32, 0.4, z, 0.36, 0.16, 0.62, 8, c);
+    }
   }
   for (let i = 0; i < 3; i++) D7.cyl(W7 / 2 + 0.35, 0, -3.4 + i * 0.5, 0.17, 0.17, 0.85, 9, mat(i % 2 ? "#8a9399" : "#5f7f8c", 0.5, 0.3));
   for (let i = 0; i < 4; i++) D7.box(W7 / 2 + 0.45, 0.32 * i, -1.5 + i % 2 * 0.05, 0.5, 0.3, 0.62, mat(["#c8452f", "#2f7bbd", "#c8452f", "#e2a52e"][i], 0.7));
@@ -14397,6 +14495,172 @@ function createLayout(MAP2, mapq, { seed = 7, foliage = 1, avoid = {} } = {}) {
     }
   }
   {
+    const r4 = makeRng(6161), rooms = [];
+    const room = (name, x0, z0, yaw, build2, [hw, hl] = [11, 13]) => {
+      const s = Math.sin(yaw), c = Math.cos(yaw);
+      let cx = x0, cz = z0, top = -1;
+      for (let a = -18; a <= 18; a += 4.5) for (let b = -18; b <= 18; b += 4.5) {
+        let n2 = -(Math.abs(a) + Math.abs(b)) * 0.3;
+        const X = x0 + a, Z = z0 + b;
+        for (let u = -hw; u <= hw; u += hw / 2) for (let v = -hl; v <= hl; v += hl / 3) if (!touches(X + c * u + s * v, Z - s * u + c * v, 1.2, ROAD | BUILD | WET | TAKEN | KEEP)) n2++;
+        if (n2 > top) {
+          top = n2;
+          cx = X;
+          cz = Z;
+        }
+      }
+      const P9 = (u, v) => [cx + c * u + s * v, cz - s * u + c * v];
+      let n = 0;
+      const p2 = (kind, u, v, a = 0, o = {}) => {
+        const [x, z] = P9(u, v);
+        if (caps.some((k) => (k.x - x) ** 2 + (k.z - z) ** 2 < 2.2) || mapq.surfaceAt(x, z) === "grass" && kind === "treepit") return null;
+        const it = put3(kind, x, z, yaw + a, { walk: false, ...o });
+        if (it) n++;
+        return it;
+      };
+      const tree2 = (kind, u, v) => {
+        const it = p2(kind, u, v, r4() * TAU, { s: r4.range(0.86, 1.08), tint: "leaf", zone: "plaza" });
+        if (it) put3("treepit", it.x, it.z, yaw, { force: true, nomark: true, walk: false });
+        return it;
+      };
+      const tub = (u, v, a = 0) => {
+        const it = p2("planter", u, v, a);
+        if (it) {
+          const q = yaw + a;
+          it.kids = [-0.5, 0, 0.5].map((k, i) => put3(i === 1 ? "broad" : "blooms", it.x + Math.sin(q) * k, it.z + Math.cos(q) * k, i * 2, { force: true, nomark: true, y: it.y + 0.48, s: i === 1 ? 0.65 : 0.72, tint: "leaf" }));
+        }
+        return it;
+      };
+      const table4 = (u, v, col, seats = 4) => {
+        if (!p2("table", u, v, r4() * TAU, { r: 1.35 })) return;
+        const [x, z] = P9(u, v), a0 = r4() * TAU, o = { over: true, nomark: true, walk: false }, t = r4.pick(STO);
+        if (col) put3("parasol", x, z, a0, { ...o, tint: col });
+        for (let i = 0; i < seats; i++) {
+          const a = a0 + i / seats * TAU + r4.range(-0.2, 0.2);
+          put3("stool", x + Math.cos(a) * 0.98, z + Math.sin(a) * 0.98, a, { ...o, tint: t });
+        }
+      };
+      const seat3 = (u, v, a) => p2("bench", u, v, a), lampAt = (u, v) => p2("promlamp", u, v);
+      const market = (len, col) => {
+        const kinds = ["fruitstall", "flowerstand", "ricecart", "dessertcart", "wokstand", "fruitstall", "ricecart", "flowerstand"];
+        let k = 0;
+        for (let v = -len / 2 + 2; v <= len / 2 - 2; v += 4.6) for (const sd of [-1, 1]) p2(kinds[(k++ * 3 + (sd > 0 ? 1 : 0)) % kinds.length], sd * 5.4, v, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+        for (let v = -len / 2 + 4; v <= len / 2 - 3; v += 7.5) table4(r4.range(-0.5, 0.5), v, (v * 2 | 0) % 3 ? col : r4.pick(PAR), r4.int(3, 5));
+        for (let v = -len / 2; v <= len / 2 + 0.1; v += len / 3) for (const sd of [-1, 1]) p2("lanternpole", sd * 3.4, v);
+        for (const sd of [-1, 1]) {
+          p2("balloons", sd * 3, len / 2 + 2.4);
+          p2("sodacrates", sd * 6, -len / 2 - 1.2);
+        }
+        p2("bin", 0, -len / 2 - 1, 0);
+      };
+      build2({ p: p2, tree: tree2, tub, table: table4, seat: seat3, lampAt, market });
+      rooms.push({ name, x: cx, z: cz, n });
+    };
+    const grove = (hw, hl, st, kinds, extra) => (R8) => {
+      let k = 0;
+      for (let v = -hl; v <= hl + 0.1; v += st) for (const sd of [-1, 1]) R8.tree(kinds[k++ % kinds.length], sd * hw, v);
+      for (let v = -hl + st / 2; v < hl; v += st) for (const sd of [-1, 1]) R8.seat(sd * (hw - 0.6), v, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+      for (const a of [0, 1, 2, 3, 4, 5]) {
+        const t = a / 6 * TAU;
+        R8.tub(Math.cos(t) * 3.4, Math.sin(t) * 3.4, -t);
+      }
+      R8.tree(kinds[0], 0, 0);
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) R8.lampAt(u * (hw - 3), v * (hl - 2));
+      R8.p("bin", hw - 2.2, -hl + 1, 0);
+      R8.p("bin", -hw + 2.2, hl - 1, Math.PI);
+      extra?.(R8);
+    };
+    room("望海里口袋广场", -225, -95, 0.35, grove(12, 14, 7, ["flame", "camphor"], (R8) => {
+      for (const [u, v] of [[-7, -9], [-3, -11], [6, 9], [2, 11]]) R8.table(u, v, "#2f8f6d");
+      R8.p("flowerstand", 7.5, -9, -Math.PI / 2);
+      R8.p("dessertcart", -7.5, 8.5, Math.PI / 2);
+    }));
+    room("隧道口小憩", -185, -110, 0.35, (R8) => {
+      for (const v of [-8, 0, 8]) {
+        R8.tree("banyan", 0, v);
+        for (const sd of [-1, 1]) R8.seat(sd * 2.4, v, sd > 0 ? Math.PI / 2 : -Math.PI / 2);
+      }
+      R8.lampAt(3.5, -4);
+      R8.lampAt(-3.5, 4);
+      R8.p("vending", 5, 9, Math.PI);
+    }, [4, 9]);
+    room("船头市集", 285, -985, 0.1, (R8) => R8.market(28, "#d8452f"), [6.5, 15]);
+    room("船头树阵", 305, -940, 0.1, grove(10, 10.5, 7, ["royal", "royal", "flame"]));
+    room("滨海草坪市集", 645, -495, 1.45, (R8) => {
+      R8.market(26, "#2f6fb0");
+      for (const v of [-15, -8, -1, 6, 13]) for (const sd of [-1, 1]) R8.tree("coconut", sd * 11, v);
+      for (const v of [-11, 3]) for (const sd of [-1, 1]) R8.seat(sd * 9.5, v, sd > 0 ? -Math.PI / 2 : Math.PI / 2);
+    }, [11, 15]);
+    room("太子路林下", -410, -730, 0.2, grove(11, 12, 6.5, ["camphor", "flame"], (R8) => {
+      for (const [u, v] of [[-6, -8], [6, -8], [6, 8], [-6, 8]]) R8.table(u, v, "#e9b13a");
+    }));
+    room("船厂大排档", -850, -65, 0, (R8) => {
+      R8.market(32, "#e9b13a");
+      for (const v of [-18, -9, 0, 9, 18]) for (const sd of [-1, 1]) R8.tree(sd > 0 ? "banyan" : "flame", sd * 14, v);
+      for (const v of [-13, 13]) for (const sd of [-1, 1]) R8.lampAt(sd * 10, v);
+      for (const v of [-6, -4.8, -3.6, -2.4]) R8.p("ebike", 10.5, v, Math.PI / 2, { tint: r4.pick(EB) });
+    }, [13, 18]);
+    room("邮轮候船花园", -365, 730, 0.35, grove(10.5, 13, 6.5, ["royal", "flame"], (R8) => {
+      for (const [u, v] of [[-5, -9], [5, 9]]) R8.table(u, v, "#2f6fb0");
+      R8.p("ricecart", 6, -9, -Math.PI / 2);
+    }));
+    room("滨海大厦前庭", -435, 765, 0.6, grove(8.5, 9, 6, ["royal", "camphor"]));
+    warnings.rooms = rooms;
+  }
+  {
+    const r5 = makeRng(8080);
+    let k = 0;
+    for (const b of MAP2.buildings) {
+      if (b.kind !== "villa" && b.kind !== "townhouse" || b.landmark || b.base > 0.5) continue;
+      const n = b.poly.length;
+      let cx = 0, cz = 0, best = null;
+      for (const [x, z] of b.poly) {
+        cx += x / n;
+        cz += z / n;
+      }
+      for (let i = 0; i < n; i++) {
+        const [ax, az] = b.poly[i], [bx2, bz2] = b.poly[(i + 1) % n], l2 = Math.hypot(bx2 - ax, bz2 - az);
+        if (l2 < 6) continue;
+        const dx2 = (bx2 - ax) / l2, dz2 = (bz2 - az) / l2, mx2 = (ax + bx2) / 2, mz2 = (az + bz2) / 2;
+        let nx2 = -dz2, nz2 = dx2;
+        if ((mx2 - cx) * nx2 + (mz2 - cz) * nz2 < 0) {
+          nx2 = -nx2;
+          nz2 = -nz2;
+        }
+        if (mapq.surfaceAt(mx2 + nx2 * 5, mz2 + nz2 * 5) !== "grass") continue;
+        const e = mapq.nearestEdge(mx2, mz2), sc = l2 * 0.4 - e.dist + ((e.x - mx2) * nx2 + (e.z - mz2) * nz2) / (e.dist || 1) * 8;
+        if (!best || sc > best.sc) best = { sc, mx: mx2, mz: mz2, dx: dx2, dz: dz2, nx: nx2, nz: nz2, l: l2 };
+      }
+      if (!best) continue;
+      const { mx, mz, dx, dz, nx, nz, l } = best, at4 = (u, v) => [mx + dx * u + nx * v, mz + dz * u + nz * v], D7 = 6.2, half2 = Math.min(9, l / 2 + 1), along2 = yawTo(dx, dz) + Math.PI / 2, kind = r5() < 0.4 ? "bougainhedge" : "hedge", lawn = (p2) => mapq.surfaceAt(...p2) === "grass";
+      k++;
+      for (let u = -half2; u <= half2; u += 2.02) {
+        if (Math.abs(u) < 1.5) continue;
+        const p2 = at4(u, D7);
+        if (lawn(p2)) put3(kind, ...p2, along2, { r: 0.45, walk: false });
+      }
+      for (const u of [-1.7, 1.7]) {
+        const p2 = at4(u, D7 - 1);
+        if (lawn(p2)) put3("broad", ...p2, r5() * TAU, { tint: "leaf" });
+      }
+      for (let i = 0; i < 4; i++) {
+        const p2 = at4((i - 1.5) * l / 4.5, 1.6);
+        if (lawn(p2)) put3(r5.pick(["blooms", "strap", "bougain", "blooms"]), ...p2, r5() * TAU, { s: r5.range(0.8, 1.2), tint: "leaf" });
+      }
+      if (k % 2) {
+        const p2 = at4(half2 * 0.55, 3.8);
+        if (lawn(p2) && !touches(...p2, 1.6, ROAD | BUILD | WET | TAKEN | KEEP)) {
+          put3("parasol", ...p2, r5() * TAU, { tint: r5.pick(["#f3efe4", "#2f8f6d", "#c94f7c", "#2f6fb0"]) });
+          put3("table", ...p2, 0, { over: true, nomark: true });
+          for (let i = 0; i < 3; i++) {
+            const q = i * 2.1 + 0.4;
+            put3("stool", p2[0] + Math.cos(q) * 0.98, p2[1] + Math.sin(q) * 0.98, q, { over: true, nomark: true, tint: "#f3efe4" });
+          }
+        }
+      }
+    }
+  }
+  {
     const n = {};
     for (const it of items) if (it.kind === "bike" && it.row && it.row * 7 % 6 === 0) {
       it.kind = "whalee";
@@ -15524,7 +15788,8 @@ function foliageMaterial(map, uniforms, { atc = false } = {}) {
           { // light glowing through the leaves when looking towards the sun
             vec3 L = directionalLights[0].direction; float back = pow(clamp(dot(-geometryViewDir, L) * 0.5 + 0.5, 0.0, 1.0), 3.0); float wrap = clamp(0.45 - 0.55 * dot(normal, L), 0.0, 1.0);
             reflectedLight.directDiffuse += vLeaf * directionalLights[0].color * diffuseColor.rgb * vec3(1.15, 1.1, 0.45) * (0.10 * wrap + 0.22 * back * wrap); }
-        #endif`);
+        #endif
+        reflectedLight.directSpecular *= mix(1.0, 0.3 + 0.5 * uWet, vLeaf); reflectedLight.indirectSpecular *= mix(1.0, 0.12 + 0.5 * uWet, vLeaf);   // puffed normals that turn away from the lens would shine white at the rim`);
   };
   m.customProgramCacheKey = () => "shekou-foliage" + atc;
   return m;
@@ -16074,7 +16339,7 @@ function paint2(c) {
     for (let i = 0; i < 3; i++) {
       const k = ["#1f77b8", "#2f9a62", "#d9682c"][i], y = 12 + i * 96;
       rr(c, 10, y, 58, 34, 5, k);
-      txt(c, ["潮1", "湾6", "港12"][i], 39, y + 18, 20, "#fff");
+      txt(c, ["潮1", "湾2", "海3"][i], 39, y + 18, 20, "#fff");
       c.fillStyle = k;
       c.fillRect(14, y + 48, 228, 4);
       for (let j = 0; j < 10; j++) {
@@ -16125,7 +16390,7 @@ function paint2(c) {
       c.stroke();
     }
   }
-  const boards = [["#1f6f8b", "船没动，是海走了", "老港新貌 · 围挡施工"], ["#2f8f6d", "前方施工 请绕行", "给您添堵，给城市加分"], ["#d9e2e2", "海珀置业", "潮头，有位"], ["#e4a23a", "慢一点 看看海", "太子湾片区改造"]];
+  const boards = [["#1f6f8b", "这里以前是水边", "老港新貌 · 围挡施工"], ["#2f8f6d", "前方施工 请绕行", "给您添堵，给城市加分"], ["#d9e2e2", "海珀置业", "潮头，有位"], ["#e4a23a", "慢一点 看看海", "太子湾片区改造"]];
   boards.forEach(([bg, a, b], i) => panel(c, "board" + i, (w, h2) => {
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h2);
@@ -17498,6 +17763,7 @@ function propMaterial(map, u) {
 }
 function plateMaterial(map, u) {
   const m = new THREE34.MeshStandardMaterial({ map, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.6 });
+  m.defines.SEE_THROUGH = "";
   m.onBeforeCompile = (s) => {
     s.uniforms.uNight = u.uNight;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aRect;").replace("#include <uv_vertex>", "#include <uv_vertex>\n vMapUv = aRect.xy + uv * aRect.zw;");
@@ -17635,6 +17901,40 @@ function createProps(ctx) {
   };
   const probe = [];
   for (const it of items) if (it.kind !== "ramp" && !it.K.arm && it.zone !== "forest" && colliders.circle(it.x, it.z, Math.min(0.9, it.K.foot || 0.2), it.y + 0.3, probe, 1.4).length) it.state = 3;
+  {
+    const v = ctx.landmarks?.places?.cruise_sign;
+    if (v) {
+      const s = Math.sin(v.yaw), c = Math.cos(v.yaw);
+      for (const it of items) if (it.K.tree && it.state === 0) {
+        const dx = it.x - v.x, dz = it.z - v.z, f2 = dx * s + dz * c, l = dx * c - dz * s;
+        if (f2 > 0 && f2 < 46 && Math.abs(l) < 13 + f2 * 0.12) it.state = 3;
+      }
+    }
+  }
+  {
+    const LOOSE = /* @__PURE__ */ new Set(["newsbox", "bike", "whalee", "ebike", "boxes", "barrier", "cone", "planter", "adbox", "ball", "bench", "ebox", "bin", "hydrant", "rail", "fruitstall", "ricecart", "flowerstand", "dessertcart", "crate"]), land2 = /* @__PURE__ */ new Map(), key2 = (x, z) => (Math.floor(x / 12) + 500) * 4096 + Math.floor(z / 12) + 500;
+    for (const c of ctx.ground?.crossings || []) for (const sd of [-1, 1]) {
+      const x = c.x + c.dx * sd * (c.len / 2 + 1.4), z = c.z + c.dz * sd * (c.len / 2 + 1.4);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const k = key2(x + a * 12, z + b * 12), l = land2.get(k);
+        if (l) l.push([x, z, c]);
+        else land2.set(k, [[x, z, c]]);
+      }
+    }
+    for (const it of items) if (it.state === 0 && LOOSE.has(it.kind)) for (const [x, z, c] of land2.get(key2(it.x, it.z)) || []) {
+      const u = (it.x - x) * c.dx + (it.z - z) * c.dz, v = (it.z - z) * c.dx - (it.x - x) * c.dz, r = Math.min(1.2, it.K.foot || 0.3);
+      if (Math.abs(u) < 2.2 + r && Math.abs(v) < 1.7 + r) {
+        it.state = 3;
+        for (const k of it.kids || []) if (k) k.state = 3;
+        break;
+      }
+    }
+    const hyd = [];
+    for (const it of items) if (it.state === 0 && it.kind === "hydrant") {
+      if (hyd.some((h2) => (h2.x - it.x) ** 2 + (h2.z - it.z) ** 2 < 900)) it.state = 3;
+      else hyd.push(it);
+    }
+  }
   for (const it of items) if (it.state === 0) addCollider(it);
   for (const r of L5.ramps) {
     const s = Math.sin(r.yaw), c = Math.cos(r.yaw), o = { y0: r.y - 1, tag: "ramp", breakable: false }, e = r.len / 2 - 0.1, w = r.w / 2 + 0.05;
@@ -17664,7 +17964,7 @@ function createProps(ctx) {
     return l;
   }
   const CAST2 = hi ? ["bike", "whalee", "ebike", "lamp", "busstop", "parasol", "hoarding", "fruitstall", "ricecart", "ramp"] : low ? [] : ["parasol", "busstop", "ramp", "fruitstall", "ricecart"];
-  const R0 = low ? 12 : hi ? 40 : 24, R1 = low ? 40 : hi ? 105 : 72, SEE2 = low ? 0.5 : hi ? 1 : 0.8, bigScale = low ? 0.5 : hi ? 0.95 : 0.8;
+  const R02 = low ? 12 : hi ? 40 : 24, R1 = low ? 40 : hi ? 105 : 72, SEE2 = low ? 0.5 : hi ? 1 : 0.8, bigScale = low ? 0.5 : hi ? 0.95 : 0.8;
   for (const k of Object.keys(count)) {
     const board2 = k.startsWith("hoarding"), K3 = KINDS2[board2 ? "hoarding" : k], n = count[k];
     if (K3.tree) {
@@ -17708,7 +18008,7 @@ function createProps(ctx) {
     m.name = "props-impostors";
     group.add(m);
     if (hi) return;
-    const M0 = m.instanceMatrix.array.slice(), C0 = m.instanceColor.array.slice(), R02 = rect2.slice(), S0 = size.slice();
+    const M0 = m.instanceMatrix.array.slice(), C0 = m.instanceColor.array.slice(), R03 = rect2.slice(), S0 = size.slice();
     let ax = 1e9, az = 1e9;
     const M11 = m.instanceMatrix.array, K3 = m.instanceColor.array, copy = (d, q, i, n, k) => {
       for (let c = 0; c < k; c++) d[n * k + c] = q[i * k + c];
@@ -17724,7 +18024,7 @@ function createProps(ctx) {
         if ((t.x - x) ** 2 + (t.z - z) ** 2 > far) continue;
         copy(M11, M0, i, n, 16);
         copy(K3, C0, i, n, 3);
-        copy(rect2, R02, i, n, 4);
+        copy(rect2, R03, i, n, 4);
         copy(size, S0, i, n, 2);
         n++;
       }
@@ -17856,7 +18156,7 @@ function createProps(ctx) {
   function addTree(it, d) {
     if (d > R1) return;
     const l = layers.get(it.k);
-    push(d < R0 && l.n < l.cap ? l : layers.get(it.k + "1"), it, 1);
+    push(d < R02 && l.n < l.cap ? l : layers.get(it.k + "1"), it, 1);
   }
   function flush(l, from) {
     const m = l.m, n = l.n - from;
@@ -21098,7 +21398,10 @@ function createCrowd(ctx, host) {
     if (tr.spots) return tr.spots;
     const l = [];
     for (const b of benches) for (let i = 0; i < 6; i++) l.push({ x: b.x * 1.07, z: b.z - 1.1 + i * 0.44, yaw: -b.x * Math.PI / 2, sit: true, who: null });
-    for (let c = -1; c <= 1; c++) for (const d of [-7.4, -5.2, -3.6, -1.2, 0.9, 3.3, 5.1, 7.5]) for (const s of [-1, 1]) l.push({ x: s * 0.42, z: c * CAR + d + s * 0.35, yaw: s > 0 ? Math.PI / 2 : -Math.PI / 2, strap: (d * 10 | 0) % 2 === 0, who: null });
+    for (let c = -1; c <= 1; c++) for (const d of [-7.4, -5.2, -3.6, -1.2, 0.9, 3.3, 5.1, 7.5]) for (const s of [-1, 1]) {
+      const strap2 = (d * 10 | 0) % 2 === 0, z0 = c * CAR + d + s * 0.35, e = c * CAR - CAR / 2 + 1.2, z = strap2 ? e + Math.round((z0 - e) / 1.1) * 1.1 - s * 0.12 : z0;
+      l.push({ x: s * 0.42, z, yaw: s > 0 ? Math.PI / 2 : -Math.PI / 2, strap: strap2, who: null });
+    }
     return tr.spots = l;
   }
   function fillTrain(tr, near4 = 0, n = Q8[1]) {
@@ -21232,7 +21535,7 @@ function createCrowd(ctx, host) {
       }
     }
     if (cop.miss) return;
-    let left = 5.7 * dt;
+    let left = 3.7 * dt;
     while (left > 0 && copI + 1 < trail.length) {
       const n = trail[copI + 1];
       if (n.t) break;
@@ -21254,7 +21557,7 @@ function createCrowd(ctx, host) {
         left = 0;
       }
     }
-    cop.char.setAnim("run", 5.7);
+    cop.char.setAnim("run", 3.7);
     cop.place();
     cop.char.update(dt);
     const D7 = Math.hypot(cop.pos.x - p2.x, cop.pos.z - p2.z);
@@ -21389,6 +21692,13 @@ function createCrowd(ctx, host) {
       for (let i = agents.length - 1; i >= 0; i--) {
         const a = agents[i];
         if (!a) continue;
+        {
+          const w = a.tr ? a.char.group.getWorldPosition(v) : a.pos, e = ctx.camera.position, hid = Math.hypot(w.x - e.x, w.z - e.z) < (a.tr ? 0.95 : 0.5) + (a.hid ? 0.12 : 0) && Math.abs(e.y - w.y - 1) < 1.3;
+          if (hid !== !!a.hid) {
+            a.hid = hid;
+            a.char.setVisible(!hid);
+          }
+        }
         if (a.lookT > 0 && (a.lookT -= dt) <= 0) a.char.headLook(null);
         step3(a, dt, ph2);
       }
@@ -21439,7 +21749,7 @@ var init_crowd = __esm({
     init_station();
     ({ YC: YC3, YP: YP3, HX: HX3, HZ: HZ3, GATE_Z: GATE_Z3, BANK0: BANK03, RUN_P: RUN_P3, TX: TX3, DOOR_Z: DOOR_Z3, BELT: BELT2 } = plan_exports);
     ROLES = ["office", "office", "office", "youth", "youth", "student", "tourist", "parent", "grandparent", "expat", "worker", "jogger"];
-    TALK = ["刚走一班？没事，坐下一班。", "这站的墙我看了十年，还是像船。", "手机还剩百分之三，命比它硬。", "早高峰？这不算，这叫热身。", "别挤别挤，海又不会跑。", "你说下一站还是下下站来着？", "我妈说坐过站也是一种旅行。", "闸机比我家门还认识我。"];
+    TALK = ["刚走一班？没事，坐下一班。", "这站的墙我看了十年，还是像船。", "手机还剩百分之三，长话短说。", "早高峰？这不算，这叫热身。", "别挤别挤，后面还有一班。", "你说下一站还是下下站来着？", "坐过站了。对面坐回去呗，又不加钱。", "闸机比我家门还认识我。"];
   }
 });
 
@@ -21612,7 +21922,7 @@ function createMetro(ctx) {
   setScreens(screens.uv);
   U2.uScreen.value = screens.tex;
   for (const q of street.list) addWalls(q.walls);
-  let T11 = 100 + (ctx.rand?.() ?? 0.3) * 200, common = null, zone = null, hall = null, exit = null, ride = null, dip = 0, crowd = null, scrT = 0, prompt = null, near4 = null, hole = null, busy = false, seat3 = null, paid = false, tapT = 0, lostItem = null, wasWanted = 0, fading = 0, runT = 0, warnT = 0;
+  let T11 = 100 + (ctx.rand?.() ?? 0.3) * 200, common = null, zone = null, hall = null, exit = null, ride = null, dip = 0, crowd = null, scrT = 0, prompt = null, near4 = null, hole = null, busy = false, seat3 = null, paid = false, tapT = 0, lostItem = null, wasWanted = 0, fading = 0, runT = 0, warnT = 0, flight2 = 0;
   const local = { x: 0, z: 0 }, P9 = () => ctx.player, sound = createSound(ctx), chars = () => ctx.characters?.make;
   function addWalls(list) {
     for (const w of list) {
@@ -21812,7 +22122,7 @@ ${en}` : text, dur });
     ctx.state.transit = { kind: "metro", line: null, next: null };
     api.visited.add(e.st);
     bus.emit("zone:quiet", {});
-    if (ctx.wanted?.level > 0) crowd?.pursue(ctx.wanted.seen || ctx.wanted.level > 1 ? 2.6 : 5);
+    if (ctx.wanted?.level > 0) crowd?.pursue(ctx.wanted.seen || ctx.wanted.level > 1 ? 5 : 7);
     bus.emit("metro:enter", { station: e.st, exit: e.id });
     if (!api.told) {
       api.told = true;
@@ -21865,7 +22175,7 @@ ${en}` : text, dur });
         t.key = key2;
         t.off = null;
         crowd?.fillTrain(t, clamp(P9().pos.z - hall.z, -26, 26) * (d === "s" ? -1 : 1), void 0);
-        if (q.tau < -3 && P9().pos.y < -31) say(`开往${towards(hall.id, d).end}方向的列车即将进站，请先下后上。`, "Train arriving. Please stand clear of the doors.", 3.6);
+        if (q.tau < -3 && P9().pos.y < -31 && !ride) say(`开往${towards(hall.id, d).end}方向的列车即将进站，请先下后上。`, "Train arriving. Please stand clear of the doors.", 3.6);
       }
       pose(t, d === "s", hall.x + side(d) * TX4, hall.z + q.off, q.door, d);
       t.v = q.v;
@@ -22224,7 +22534,7 @@ ${en}` : text, dur });
       A5?.char.headLook(P9());
       return true;
     }
-    A5?.say(pick4(["小伙子，上回是上回。两块钱，汽水瓶子卖两个就有。", "闸机我能关，良心我关不了。去凑两块吧。"]), 4);
+    A5?.say(pick4(["小伙子，上回是上回。两块钱，汽水瓶子卖两个就有。", "上回放你进去，我写了张检讨。去凑两块吧。"]), 4);
     toast("余额不足，车费 ¥2");
     return false;
   }
@@ -22249,7 +22559,7 @@ ${en}` : text, dur });
         L5.held = true;
         L5.s.who = null;
         lostMesh.visible = false;
-        bus.emit("subtitle", { who: "阿潮", text: LOST[L5.i][1] + " 交给失物招领吧。", dur: 4 });
+        bus.emit("subtitle", { who: "林潮", text: LOST[L5.i][1] + " 交给失物招领吧。", dur: 4 });
         ctx.audio?.play?.("pickup");
       } };
       else {
@@ -22486,6 +22796,7 @@ ${en}` : text, dur });
   }
   function belts(dt, p2, pos, below) {
     if (!p2.grounded || p2.state !== "foot") return;
+    flight2 = 0;
     let d = -1, w = 0, dx = 0, dz = 0, run3 = 0;
     if (below) {
       const b = bankAt(pos.x - hall.x, pos.z - hall.z);
@@ -22515,6 +22826,7 @@ ${en}` : text, dur });
       }
     }
     if (d < 0) return;
+    flight2 = 1;
     const k = lane(w);
     if (!k) return;
     if (d < 0.05 && k > 0 || d > run3 - 0.05 && k < 0) {
@@ -22678,7 +22990,7 @@ ${en}` : text, dur });
       return zone === "train" ? seat3 ? 1.5 : 1.75 : D7 * 0.94;
     },
     shoulder(s) {
-      return zone === "train" ? s * 0.45 : s;
+      return zone === "train" ? s * 0.45 : flight2 ? s * 0.12 : s;
     },
     clampCam(a, b) {
       fitCam(a, b);
@@ -24050,6 +24362,8 @@ var init_char_anim = __esm({
         c[C4.jaw] = 0.7 * bump(T11, 1.15, 0.2) + 0.15 * sm(2, 2.2, T11) * max2(0, sin2(T11 * 9));
         c[RA + 8] = 0.9;
         c[RA + 4] = 0.9;
+        c[C4.smile] = 0.75 * (1 - up);
+        c[C4.brow] += 0.35;
       },
       /** Driving: hips at the seat origin, hands on a virtual wheel. st.steer −1..1, wheel from st.wheel {y,z,r,tilt}. */
       drive(c, st, sk) {
@@ -24518,10 +24832,13 @@ var init_char_anim = __esm({
         c[RA + 8] = 1.2;
         c[C4.jaw] = 0.3 + 0.4 * abs2(sin2(st.T * 8));
       },
-      strap(c, st) {
-        arm(c, RA, 2.52, 0.2, 0, 0.42 + 0.03 * sin2(st.T * 1.1 + st.u * 6), 0, 0, 0, 1.1);
-        c[RA + 9] = 0;
+      strap(c, st, sk) {
+        const k = sk.k;
+        reach(c, RA, -0.12 * k, Math.min(st.strapH ?? 1.5, 1.86 * k) + 8e-3 * sin2(st.T * 1.1 + st.u * 6), 0.17 * k, 0.35);
+        c[RA + 4] = 0;
+        c[RA + 8] = 1.35;
       },
+      // fist round a strap at a fixed height above the floor
       /** Fishing rod in both hands: st.rod 0..1 = how hard something pulls, st.rodSide −1..1 = leaning into it. */
       rod(c, st, sk) {
         const k = sk.k, q = st.rod || 0, e = st.rodSide || 0, w = 0.012 * sin2(st.T * (3 + q * 26));
@@ -24971,7 +25288,7 @@ function headGrid(lod, f2) {
   }
   return { nu, rows, lons, mr: rows.findIndex((r) => abs4(r - mEl) < 1e-6), mEl };
 }
-function addHead(mb, sk, face, lod, o = {}) {
+function* headSteps(mb, sk, face, lod, o = {}) {
   const f2 = { ...FACE0, ...face }, s = 0.01 * sk.hs * 1.015, cy = sk.h - 11 * s, cz = 0.012 * sk.hs, cast = caster(f2), G12 = headGrid(lod, f2), r = sk.rest, ex = 3.2 * f2.eyeGap, ey = EYE_Y - f2.kid * 0.9, er = 1.5 * f2.eye;
   const H7 = { s, cy, cz, cast, f: f2, hat: !!o.hat, X: (x) => x * s, Y: (y) => cy + y * s, Z: (z) => cz + z * s }, hitZ = (x, y) => surfZ(cast, x, y), ez = hitZ(ex, ey) - er * 0.5;
   const piv = (b, x, y, z) => {
@@ -25024,6 +25341,7 @@ function addHead(mb, sk, face, lod, o = {}) {
     p2.w[1] = jw;
     p2.w[2] = nk * 0.5;
   }, { wrapU: true, pole0: true, pole1: true, slot: S8.skin, slot2: S8.lip, layer: L.FACE, pat: true, skip: lod < 2 ? (i, j) => rowOf[j][0] === rowOf[j + 1][0] : void 0 });
+  yield;
   if (lod < 2) {
     const my = MOUTH_Y * f2.long, zAt2 = (a) => hitZ(a * mw, my + f2.smile * 0.5 * a * a) - 0.72 - 0.35 * a * a;
     mb.grid(8, 3, (u, v, p2) => {
@@ -25048,6 +25366,7 @@ function addHead(mb, sk, face, lod, o = {}) {
     }, { slot: S8.white, layer: L.plain, flip: true, rough: -0.35 });
   }
   for (const g of [1, -1]) {
+    yield;
     const bone2 = g > 0 ? B.eyeL : B.eyeR;
     if (lod < 2) mb.ball(H7.X(g * ex), H7.Y(ey), H7.Z(ez), er * s, er * s, er * s, [16, 8][lod], [10, 6][lod], { slot: S8.white, slot2: S8.iris, layer: L.EYE, fn: (u, v, p2) => {
       p2.b[0] = p2.b[1] = bone2;
@@ -25999,8 +26318,15 @@ function stripeLeg(m, b, g, lod, t, f0, base) {
   leg(m, b, g, lod, f0, 1, { ...base, slot: t.side, layer: t.sideLayer ?? L.plain, pat: false, arc: 0.62, ease: (v) => base.ease(v) + 28e-4 });
 }
 function buildPerson(spec, lod) {
+  const g = personSteps(spec, lod);
+  let r;
+  while (!(r = g.next()).done) ;
+  return r.value;
+}
+function* personSteps(spec, lod) {
   const sk = makeSkeleton(spec.body), b = makeBody(sk, spec.body), m = new MeshBuilder(), t = spec.top, bt = spec.bottom;
-  const H7 = addHead(m, sk, spec.face, lod, { hat: spec.hat && spec.hat !== "headband" });
+  const H7 = yield* headSteps(m, sk, spec.face, lod, { hat: spec.hat && spec.hat !== "headband" });
+  yield;
   H7.drape = t.kind !== "hoodie";
   (HAIR[spec.hair] || HAIR.none)(m, H7, lod);
   if (spec.hat) HAT[spec.hat](m, H7, lod, spec.hatOpt);
@@ -26008,19 +26334,25 @@ function buildPerson(spec, lod) {
     const [n, o] = Array.isArray(w) ? w : [w];
     WEAR[n](m, H7, lod, o);
   }
+  yield;
   const G12 = TOPS[t.kind](m, b, lod, t);
+  yield;
   BOTTOMS[bt.kind](m, b, lod, { ...bt, hem: t.kind === "dress" ? t.len : void 0, under: !(t.tuck || t.innerOpt?.tuck || t.innerTuck) });
+  yield;
   for (const g of SIDES) {
     hand(m, b, g, lod, spec.gloves ? { slot: S8.black } : {});
     if (spec.sock && lod < 2) leg(m, b, g, lod, 0.06, spec.sock, { slot: S8.sock, layer: L.knit, ease: 4e-3, cuff: 2e-3 });
     shoe(m, b, g, lod, spec.shoe || "sneaker");
+    yield;
   }
   const first = m.idx.length;
   for (const x of spec.extra || []) {
     const [n, o] = Array.isArray(x) ? x : [x];
     BAGS[n](m, b, lod, G12, o || {});
   }
+  yield;
   if (lod === 2) sk.clear = clearance(m, b, G12, first, (spec.extra || []).some((x) => /backpack|camera/.test(x)));
+  yield;
   return { geometry: m.build(), sk, verts: m.n, tris: m.idx.length / 3 };
 }
 var PI6, abs6, sin6, cos6, SIDES, O, bone, TOPS, BOTTOMS, BAGS;
@@ -26146,12 +26478,9 @@ var init_char_outfits = __esm({
         return G12;
       },
       tank(m, b, lod, t) {
-        const G12 = trunk(b, { y0: b.y(-0.02), y1: b.y(0.83), ease: 0.01, slope: 0.25, dip: 0.07 * b.k });
-        neckSkin(m, b, lod, 0.45);
-        emitTrunk(m, G12, lod, { layer: L.mesh, ...t });
-        for (const g of SIDES) skinArm(m, b, g, lod, -0.09);
-        return G12;
+        return TOPS.tee(m, b, lod, { layer: L.mesh, ...t, sleeve: 0, slope: 0.25, dip: 0.065, hem: -0.02 });
       }
+      // 背心: whole shoulders with a scooped neck, so the arms join the body
     };
     BOTTOMS = {
       pants(m, b, lod, t) {
@@ -26890,7 +27219,7 @@ __export(characters_exports, {
 });
 import * as THREE45 from "three";
 function createCharacters(ctx) {
-  const q = ctx.quality?.name || "high", MAX6 = { low: 72, medium: 100, high: 150, ultra: 200 }[q] || 150, SLOTS = { low: 2, medium: 4, high: 8, ultra: 14 }[q] || 8, NEAR3 = { low: 7, medium: 10, high: 15, ultra: 22 }[q] || 15, MID = { low: 24, medium: 32, high: 48, ultra: 70 }[q] || 48;
+  const q = ctx.quality?.name || "high", MAX6 = { low: 72, medium: 100, high: 150, ultra: 200 }[q] || 150, SLOTS = { low: 2, medium: 4, high: 8, ultra: 14 }[q] || 8, NEAR4 = { low: 7, medium: 10, high: 15, ultra: 22 }[q] || 15, MID = { low: 24, medium: 32, high: 48, ultra: 70 }[q] || 48;
   const tex2 = (w, h2) => {
     const t = new THREE45.DataTexture(new Float32Array(w * h2 * 4), w, h2, THREE45.RGBAFormat, THREE45.FloatType);
     t.minFilter = t.magFilter = THREE45.NearestFilter;
@@ -26920,22 +27249,50 @@ function createCharacters(ctx) {
   }
   function ensure(a, lod) {
     if (a.geo[lod] !== null) return a.born[lod] < turn2 ? a.geo[lod] : null;
-    if (budget <= 0) return null;
-    budget--;
-    a.born[lod] = turn2;
-    if (lod === 1) {
-      const p3 = buildPerson(a.spec, 1);
-      a.geo[1] = batch.addGeometry(p3.geometry);
-      p3.geometry.dispose();
+    if (lod === 0 && !freeSlot()) return null;
+    if (ctx.budget && !atOnce && ctx.state?.mode !== "title") {
+      if (!sewing) {
+        sewing = ctx.budget.add("person", personSteps(a.spec, lod), { priority: 6, done: (p2) => {
+          sewing = null;
+          fit2(a, lod, p2);
+        }, fail: () => {
+          sewing = null;
+          a.geo[lod] = void 0;
+        } });
+      }
       return null;
     }
+    if (budget <= 0) return null;
+    budget--;
+    fit2(a, lod, buildPerson(a.spec, lod));
+    return null;
+  }
+  let sewing = null, atOnce = false;
+  const freeSlot = () => {
+    if (slots.length < SLOTS) return true;
+    for (const s of slots) if (s.a.used < clock4 - 0.6) return true;
+    return false;
+  };
+  function fit2(a, lod, p2) {
+    a.born[lod] = turn2;
+    if (a.geo[lod] !== null) {
+      p2.geometry.dispose();
+      return;
+    }
+    if (lod === 1) {
+      a.geo[1] = batch.addGeometry(p2.geometry);
+      p2.geometry.dispose();
+      return;
+    }
     let s = slots.length < SLOTS ? null : slots.reduce((m, x) => x.a.used < m.a.used ? x : m, slots[0]);
-    if (s && s.a.used >= clock4 - 0.6) return null;
-    const p2 = buildPerson(a.spec, 0);
+    if (s && s.a.used >= clock4 - 0.6) {
+      p2.geometry.dispose();
+      return;
+    }
     if (p2.verts > V0 || p2.tris * 3 > I0) {
       a.geo[0] = void 0;
       p2.geometry.dispose();
-      return null;
+      return;
     }
     if (!s) {
       s = { id: batch.addGeometry(p2.geometry, V0, I0), a };
@@ -26949,7 +27306,6 @@ function createCharacters(ctx) {
     a.geo[0] = s.id;
     a.used = clock4;
     p2.geometry.dispose();
-    return null;
   }
   const propGeo = (name, far) => {
     const k = name + (far ? 1 : 0);
@@ -27001,6 +27357,7 @@ function createCharacters(ctx) {
     writeInst(pid, row, 0.4, 0);
     batch.setMatrixAt(id, ZERO);
     const u = Math.abs(Math.sin(seed * 12.9898 + 4.1)) * 43758.5453 % 1, rig = new Rig(a.sk), an = new Animator(a.sk, gait || spec.gait, u);
+    an.st.strapH = 1.53 / spec.scale;
     const c = {
       spec,
       role: spec.role,
@@ -27120,7 +27477,7 @@ function createCharacters(ctx) {
       update(dt, force) {
         if (!c.alive) return;
         c.acc += dt;
-        const every = c.lod === 2 ? 3 : c.lod === 1 && c.dist > NEAR3 * 1.7 ? 2 : 1;
+        const every = c.lod === 2 ? 3 : c.lod === 1 && c.dist > NEAR4 * 1.7 ? 2 : 1;
         if (!force && ++c.skipN % every) return;
         const d = c.acc;
         c.acc = 0;
@@ -27129,7 +27486,7 @@ function createCharacters(ctx) {
         if (c.blinkT < 0) c.blinkT = 1.6 + Math.random() * 3.6;
         rig.blink = c.blinkT < 0.16 ? Math.sin(c.blinkT / 0.16 * Math.PI) * 0.88 : 0;
         rig.breath = Math.sin(an.st.T * (1.5 + Math.min(2.4, an.st.speed * 0.5)));
-        let ty = 0, tp = 0, on = 0;
+        let ty = 0, tp = 0, on = 0, gale = 0;
         if (c.look && c.lod < 2) {
           const h2 = c.look.pos || c.look;
           group.getWorldPosition(_v3);
@@ -27156,10 +27513,20 @@ function createCharacters(ctx) {
           out2[C4.jaw] = Math.max(out2[C4.jaw], 0.2 + 0.6 * Math.abs(Math.sin(an.st.T * 8.7) * Math.sin(an.st.T * 5.1 + 1)));
         }
         if (c.mood) out2[C4.brow] += c.mood;
+        const W7 = ctx.seasons?.wind;
+        if (W7 && W7.strength > 0.4 && !c.seat && (an.name === "idle" || isLoco(an.name))) {
+          const y = group.rotation.y, k = Math.min(1, (W7.strength - 0.4) * 2.6), into = -(Math.sin(y) * W7.x + Math.cos(y) * W7.z), side2 = Math.cos(y) * W7.x - Math.sin(y) * W7.z, g = k * (0.8 + 0.2 * Math.sin(an.st.T * 2.7 + u * 9));
+          out2[C4.crx] += g * (0.34 * Math.max(0, into) - 0.1 * Math.max(0, -into));
+          out2[C4.crz] += g * 0.2 * side2;
+          out2[C4.drx] += g * 0.16 * Math.max(0, into);
+          out2[C4.squint] = Math.max(out2[C4.squint], g * 0.8);
+          gale = g;
+        }
         if (c.groundAt && c.lod < 2 && out2[C4.legLocal] < 0.5) plantFeet(c, out2);
         const st = an.st, v = st.speed * (isLoco(an.name) ? 1 : 0);
         rig.hairX = damp(rig.hairX, Math.min(0.55, v * 0.075) + 0.05 * Math.sin(st.phase * 12.57) * Math.min(1, v), 7, d);
         rig.hairZ = damp(rig.hairZ, 0.1 * Math.sin(st.phase * 6.28) * Math.min(1.4, v * 0.5), 9, d);
+        if (gale) rig.hairX = damp(rig.hairX, 0.5 + 0.12 * Math.sin(st.T * 13 + u * 6), 9, d);
         rig.solve(out2);
         rig.write(bones.image.data, row * ROW2 * 4);
         bones.needsUpdate = true;
@@ -27245,7 +27612,7 @@ function createCharacters(ctx) {
         if (c.prop) batch.setMatrixAt(c.propInst, ZERO);
         continue;
       }
-      const hy = c.lod === 0 ? 1.15 : 0.9, wants = near4 < N0 && c.dist < NEAR3 * hy * (c.priority ? 1.5 : 1) ? 0 : mids < N1 && c.dist < MID * (c.lod <= 1 ? 1.12 : 0.92) ? 1 : 2;
+      const hy = c.lod === 0 ? 1.15 : 0.9, wants = near4 < N0 && c.dist < NEAR4 * hy * (c.priority ? 1.5 : 1) ? 0 : mids < N1 && c.dist < MID * (c.lod <= 1 ? 1.12 : 0.92) ? 1 : 2;
       if (wants === 0) near4++;
       else if (wants === 1) mids++;
       if (c.arch.geo[0] !== null && wants === 0) c.arch.used = clock4;
@@ -27285,6 +27652,7 @@ function createCharacters(ctx) {
     batch._visibilityChanged = true;
   };
   function prewarm(roles, lod = 0) {
+    atOnce = true;
     for (const r of roles) {
       const a = arch2(personSpec(r, 1));
       a.used = clock4;
@@ -27292,11 +27660,24 @@ function createCharacters(ctx) {
       if (lod < 2) ensure(a, 1);
       if (lod === 0) ensure(a, 0);
     }
+    atOnce = false;
   }
+  const sew = (list2) => ctx.budget?.add("wardrobe", function* () {
+    for (const o of list2) {
+      const spec = personSpec(o.role, o.seed ?? 1, o.outfit);
+      if (archs.has(spec.key)) continue;
+      const far = yield* personSteps(spec, 2);
+      yield;
+      if (!archs.has(spec.key)) archs.set(spec.key, { key: spec.key, spec, sk: far.sk, geo: [null, null, batch.addGeometry(far.geometry)], born: [0, 0, 0], used: 0 });
+      far.geometry.dispose();
+      yield;
+    }
+  });
+  ctx.bus?.on?.("game:ready", () => sew(ROLES2.flatMap((role) => [0, 1, 2, 3, 4, 5].map((variant) => ({ role, outfit: { variant } })))));
   void _m2;
   void queue;
   void SEAT_H;
-  return { make, prewarm, list, batch, roles: ROLES2, cast: Object.keys(CAST), castInfo: CAST, uniforms: mat3.uniforms, capacity: MAX6, free: () => freeRows.length, setLod, flush, stats: () => ({ people: list.length, archetypes: archs.size, nearSlots: slots.length }), update() {
+  return { make, prewarm, sew, list, batch, roles: ROLES2, cast: Object.keys(CAST), castInfo: CAST, uniforms: mat3.uniforms, capacity: MAX6, free: () => freeRows.length, setLod, flush, stats: () => ({ people: list.length, archetypes: archs.size, nearSlots: slots.length }), update() {
   } };
 }
 var _m2, _v3, _q2, _s2, ZERO, PROP_POSE;
@@ -29357,9 +29738,9 @@ function patch2(m, { dents, glass, own }) {
     if (glass) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float carF = pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 3.0 ); diffuseColor.a = clamp( opacity + carF * 0.55 + max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ) * 0.35, 0.0, 0.96 );
 if ( vMt.z * 255.0 > 11.5 ) { outgoingLight *= 0.35; diffuseColor.a = clamp( 0.05 + carF * 0.28, 0.0, 0.5 ); }
 if ( uWetC > 0.04 ) { // rain on the panes: standing beads and a few that run
-  vec2 dg = vec2( vObj.x + vObj.z, vObj.y ); float dfw = 1.0 - smoothstep( 0.012, 0.04, length( fwidth( dg ) ) ), bead = 0.0, lit = 0.0;
-  if ( dfw > 0.0 ) { for ( int k = 0; k < 3; k ++ ) { float sc = k == 0 ? 27.0 : k == 1 ? 46.0 : 15.0; vec2 q = dg * vec2( sc, k == 2 ? sc * 0.42 : sc ); float col = floor( q.x ); if ( k == 2 ) q.y += uTimeC * ( 0.35 + 0.9 * carH( vec3( col, 5.0, 1.0 ) ) ); vec2 id = floor( q ), f = fract( q ) - 0.5; float h = carH( vec3( id, 3.0 + float( k ) ) ), on = step( 1.0 - 0.62 * uWetC * ( k == 2 ? 0.45 : 1.0 ), h ); f -= ( vec2( carH( vec3( id, 9.0 ) ), carH( vec3( id, 12.0 ) ) ) - 0.5 ) * 0.5; float r = 0.12 + 0.16 * fract( h * 17.0 ), d = length( k == 2 ? f * vec2( 1.0, f.y > 0.0 ? 0.32 : 1.0 ) : f ), m = on * smoothstep( r, r * 0.7, d ); bead = max( bead, m ); lit = max( lit, m * smoothstep( - 0.6, 0.9, f.y / r ) ); } }
-  bead *= dfw; outgoingLight = mix( outgoingLight, vec3( 0.62, 0.68, 0.72 ) * mix( 0.62, 0.16, uNightC ) * ( 0.25 + lit * 1.25 ), bead ); diffuseColor.a = mix( diffuseColor.a, 0.5, bead ); }
+  vec2 dg = vec2( vObj.x + vObj.z, vObj.y ); float dfw = 1.0 - smoothstep( 0.006, 0.02, length( fwidth( dg ) ) ), bead = 0.0, lit = 0.0;
+  if ( dfw > 0.0 ) { for ( int k = 0; k < 3; k ++ ) { float sc = k == 0 ? 52.0 : k == 1 ? 88.0 : 40.0; vec2 q = dg * vec2( sc, k == 2 ? sc * 0.22 : sc ); float col = floor( q.x ); if ( k == 2 ) q.y += uTimeC * ( 0.35 + 0.9 * carH( vec3( col, 5.0, 1.0 ) ) ); vec2 id = floor( q ), f = fract( q ) - 0.5; float h = carH( vec3( id, 3.0 + float( k ) ) ), on = step( 1.0 - 0.62 * uWetC * ( k == 2 ? 0.45 : 1.0 ), h ); f -= ( vec2( carH( vec3( id, 9.0 ) ), carH( vec3( id, 12.0 ) ) ) - 0.5 ) * 0.5; float r = 0.12 + 0.16 * fract( h * 17.0 ), d = length( k == 2 ? f * vec2( 1.0, f.y > 0.0 ? 0.32 : 1.0 ) : f ), m = on * smoothstep( r, r * 0.7, d ); bead = max( bead, m ); lit = max( lit, m * smoothstep( - 0.6, 0.9, f.y / r ) ); } }
+  bead *= dfw; outgoingLight = mix( outgoingLight, vec3( 0.62, 0.68, 0.72 ) * mix( 0.62, 0.16, uNightC ) * ( 0.25 + lit * 1.25 ), bead ); diffuseColor.a = mix( diffuseColor.a, 0.34, bead ); }
 #include <opaque_fragment>`);
     else s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + FRAG_COLOR).replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp( carRough, 0.04, 1.0 );").replace("#include <metalnessmap_fragment>", "float metalnessFactor = carMetal;").replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
  if ( vHurt > 0.12 ) { vec3 hp = vObj * 9.0; vec3 hn = vec3( carN( hp ), carN( hp + 17.3 ), carN( hp + 41.7 ) ) - 0.5; normal = normalize( normal + hn * min( vHurt, 1.0 ) * 1.5 ); }`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += carEmit;").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat *= carCoat;\n#endif");
@@ -29946,11 +30327,11 @@ function buildBus(two) {
       b.box(x2, RY + 0.02, z, 4e-3, 0.17, 0.03, 2e-3, C5.strap);
       b.at([move(x2, RY - 0.135, z), rotY(i * 2.4 % 0.5 - 0.25)], () => {
         const P9 = [];
-        for (let k = 0; k <= 14; k++) {
-          const a = k / 14 * 2 * PI8;
+        for (let k = 0; k <= 22; k++) {
+          const a = k / 22 * 2 * PI8;
           P9.push([sin8(a) * 0.05 * (1 + 0.25 * cos8(a)), cos8(a) * 0.055, 0]);
         }
-        b.tube(P9, 85e-4, C5.ring, 5, false);
+        b.tube(P9, 85e-4, C5.ring, 6, false);
         b.box(0, 0.062, 0, 0.05, 0.03, 0.035, 8e-3, C5.dark);
       });
     }
@@ -30471,15 +30852,23 @@ function bike(type, o) {
     b.part = 0;
     const wS = o.shieldW, sh = (u, v) => {
       const x = (u * 2 - 1) * wS * (0.72 + 0.28 * S9(v * PI9 * 0.8 + 0.4));
-      return [x, 0.3 + v * (o.barY - 0.42), zf - 0.24 - v * 0.17 - (u * 2 - 1) ** 2 * 0.09];
+      return [x, 0.3 + v * (o.barY - 0.42), zf - 0.24 - v * 0.17 - (u * 2 - 1) ** 2 * 0.045];
     };
     b.sheet(hi ? 8 : 4, hi ? 6 : 3, sh, MAT.paint, { dir: [0, 0, 1] });
     b.sheet(hi ? 8 : 4, hi ? 6 : 3, (u, v) => {
       const p2 = sh(u, v);
-      p2[2] -= 0.02;
+      p2[2] -= 0.045;
       return p2;
     }, MAT.plastic, { dir: [0, 0, -1] });
-    b.box(0, 0.285, zf - 0.47, wS * 1.55, 0.06, 0.46, 0.025, MAT.plastic);
+    {
+      const e = [];
+      for (let i = 0; i <= 8; i++) e.push(sh(0, i / 8));
+      for (let i = 1; i < 6; i++) e.push(sh(i / 6, 1));
+      for (let i = 8; i >= 0; i--) e.push(sh(1, i / 8));
+      b.tube(e.map(([x, y, z]) => [x, y, z - 0.022]), 0.022, hi ? o.rim || MAT.dark : MAT.dark, hi ? 6 : 4);
+    }
+    b.box(0, 0.285, zf - 0.5, wS * 2.05, 0.06, 0.6, 0.025, MAT.plastic);
+    if (hi) for (let i = -2; i <= 2; i++) b.box(i * wS * 0.36, 0.318, zf - 0.52, 0.02, 0.012, 0.42, 5e-3, MAT.rubber);
     b.box(0, 0.23, 0, 0.16, 0.09, s.wb * 0.6, 0.03, MAT.dark);
     const tl = curve2(o.tail), tw = curve2(o.tailW);
     b.sheet(hi ? 12 : 5, hi ? 10 : 6, (u, v) => {
@@ -30991,7 +31380,7 @@ var init_vehicleModels = __esm({
       }
       b.box(0, 0.77, -0.64, 0.34, 0.02, 0.4, 8e-3, MAT.dark);
     } });
-    D5.scooter = () => bike("scooter", { barY: 1.02, lampY: 0.98, lampDz: 0.02, tailY: 0.62, seatY: 0.78, seatZ: -0.06, seatL: 0.62, seatMat: MAT.seatTan, shieldW: 0.25, z1: 0.08, z0: -0.86, tail: [[-0.86, 0.56], [-0.6, 0.7], [-0.1, 0.72], [0.08, 0.7]], tailW: [[-0.86, 0.07], [-0.55, 0.2], [-0.1, 0.16], [0.08, 0.13]], under: (z) => 0.3 - Math.min(0, z) * 0.12, extra: ({ b, hi }) => {
+    D5.scooter = () => bike("scooter", { barY: 1.02, lampY: 0.98, lampDz: 0.02, tailY: 0.62, seatY: 0.78, seatZ: -0.06, seatL: 0.62, seatMat: MAT.seatTan, rim: MAT.chrome, shieldW: 0.29, z1: 0.08, z0: -0.86, tail: [[-0.86, 0.56], [-0.6, 0.7], [-0.1, 0.72], [0.08, 0.7]], tailW: [[-0.86, 0.07], [-0.55, 0.2], [-0.1, 0.16], [0.08, 0.13]], under: (z) => 0.3 - Math.min(0, z) * 0.12, extra: ({ b, hi }) => {
       b.tube([[-0.17, 0.98, -0.62], [-0.15, 0.86, -0.9], [0.15, 0.86, -0.9], [0.17, 0.98, -0.62]].map(([x, y, z]) => [x, y - 0.06, z]), 0.012, MAT.chrome, 6);
       b.sym(() => hi && b.box(0.2, 0.52, -0.5, 0.012, 0.03, 0.34, 5e-3, MAT.chrome));
       if (hi) b.tube([[-0.13, 0.26, -0.2], [-0.15, 0.24, -0.5], [-0.15, 0.3, -0.84]], (t) => 0.025 + t * 0.018, MAT.chrome, 8);
@@ -31175,10 +31564,36 @@ var init_vehicleModels = __esm({
         });
         b.tube([[0, 8.2, 2], [0, 11, 1.6]], 0.08, MAT.white, 6);
         b.box(0, 9.9, 1.8, 2.2, 0.1, 0.3, 0.04, MAT.white);
-        if (hi) {
-          card2(b, "ferryName", W7 * 0.915, 5.3 - 0.35, -4, 8, 0.8, "x", P9);
-          card2(b, "ferryName", -W7 * 0.915, 4.95, -4, 8, 0.8, "-x", P9);
-          for (let i = 0; i < 12; i++) b.sym(() => b.box(W7 * 0.94, 3.9, -13.4 + i * 1.95, 0.06, 1.1, 0.12, 0.02, P9));
+        {
+          card2(b, "ferryName", W7 * 0.957, 2.92, -3, 8, 0.72, "x", P9);
+          card2(b, "ferryName", -W7 * 0.957, 2.92, -3, 8, 0.72, "-x", P9);
+          if (hi) for (let i = 0; i < 12; i++) b.sym(() => b.box(W7 * 0.94, 3.9, -13.4 + i * 1.95, 0.06, 1.1, 0.12, 0.02, P9));
+          if (hi) for (let i = 0; i < 9; i++) b.sym(() => b.box(W7 * 0.752, 6.2, -11 + i * 1.9, 0.06, 1, 0.1, 0.02, P9));
+          const rq = hi ? 5 : 3, rail = (pts, y, h2 = 1) => {
+            for (const k of hi ? [1, 0.55] : [1]) b.tube(pts.map(([x, z]) => [x, y + h2 * k, z]), k === 1 ? 0.035 : 0.02, MAT.white, rq);
+            for (let i = 0; i + 1 < pts.length; i++) {
+              const [ax, az] = pts[i], [bx2, bz2] = pts[i + 1], m = Math.max(1, Math.round(Math.hypot(bx2 - ax, bz2 - az) / (hi ? 1.3 : 3)));
+              for (let q = 0; q <= m; q++) b.tube([[ax + (bx2 - ax) * q / m, y, az + (bz2 - az) * q / m], [ax + (bx2 - ax) * q / m, y + h2, az + (bz2 - az) * q / m]], 0.022, MAT.white, rq - 1 || 3);
+            }
+          };
+          rail([[W7 * 0.9, 10], [W7 * 0.88, 13.3], [-W7 * 0.88, 13.3], [-W7 * 0.9, 10]], 2.5);
+          rail([[W7 * 0.8, 5.7], [W7 * 0.78, 9.2], [-W7 * 0.78, 9.2], [-W7 * 0.8, 5.7]], 4.95);
+          rail([[W7 * 0.68, 0.4], [W7 * 0.68, -12], [-W7 * 0.68, -12], [-W7 * 0.68, 0.4]], 7.1);
+          b.sym(() => {
+            b.box(3.3, 2.75, 13.9, 1.3, 0.12, 1.5, 0.04, MAT.plastic);
+            b.box(3.3, 3, 14.9, 0.5, 0.35, 0.3, 0.06, MAT.dark);
+            for (const z of [-12, -4, 4, 10]) b.at([move(W7 * 0.98, 1.75, z)], () => b.lathe([[-0.16, 0.12], [-0.16, 0.34], [0.16, 0.34], [0.16, 0.12]], hi ? 10 : 6, MAT.rubber, { axis: "x" }));
+          });
+          const CL = [14174266, 15778363, 3108762, 16052712, 4165466, 8019888], who = (x, y, z, i) => {
+            const c = mat2(CL[i % 6], 0.85);
+            b.ellipsoid(x, y + 1.12, z, 0.21, 0.34, 0.14, c, hi ? 8 : 5, hi ? 6 : 4, 0.85);
+            b.ellipsoid(x, y + 0.45, z, 0.16, 0.47, 0.12, mat2(2831424, 0.9), hi ? 7 : 4, 4, 0.8);
+            b.ellipsoid(x, y + 1.62, z, 0.1, 0.13, 0.11, mat2([13208936, 14725260][i % 2], 0.7), hi ? 8 : 5, hi ? 6 : 4);
+            if (hi) b.ellipsoid(x, y + 1.67, z - 0.02, 0.112, 0.11, 0.12, mat2(1315087, 0.8), 7, 5);
+          };
+          [[2.9, 2.5, 12.7], [2.2, 2.5, 12.9], [-1.4, 2.5, 12.8], [-3.2, 2.5, 11.8]].forEach((q, i) => who(...q, i));
+          [[2.6, 4.95, 8.7], [1.7, 4.95, 8.8], [-0.4, 4.95, 8.7], [-2.7, 4.95, 7.6]].forEach((q, i) => who(...q, i + 2));
+          if (hi) [[2.6, 7.1, -3], [2.6, 7.1, -4], [-2.6, 7.1, -6.4], [2.5, 7.1, -8.6], [-2.6, 7.1, -2]].forEach((q, i) => who(...q, i + 3));
         }
         void n;
         return b;
@@ -33338,7 +33753,7 @@ function createPlayer(ctx) {
       S14.enter = null;
       S14.climb = null;
       S14.nearCar = null;
-      S14.scanC = 0.6;
+      S14.scanC = m ? 0.6 : 2;
       S14.own = null;
       S14.lean = S14.acc = 0;
       vel.set(0, 0, 0);
@@ -33575,11 +33990,11 @@ var BARKS;
 var init_char_barks = __esm({
   "js/actors/char_barks.js"() {
     BARKS = {
-      idle: ["今天风好舒服。", "这船到底开不开的？", "晚上去哪吃？", "又涨潮了。", "我妈说这里以前全是海。", "拍好看点，别只拍船。", "再走两步就到了，真的。", "这个点出门就是散步，不算运动。", "海风吹得我发型都没了。", "周末人真多。", "你闻到没，有人在煎肠粉。", "导航说往海里走。", "明天一定早起。", "我就看看，不买。", "停车比开车难。", "冬天？这叫凉快的夏天。", "那边灯亮了，好看。", "等下喷泉几点？", "走慢点，鞋是新的。"],
+      idle: ["今天风好舒服。", "这船到底开不开的？", "晚上去哪吃？", "又涨潮了。", "我妈说这里以前全是海。", "拍好看点，别只拍船。", "再走两步就到了，真的。", "这个点出门就是散步，不算运动。", "海风吹得我发型都没了。", "周末人真多。", "你闻到没，有人在煎肠粉。", "导航说到了，门呢？", "明天一定早起。", "我就看看，不买。", "停车比开车难。", "冬天？这叫凉快的夏天。", "那边灯亮了，好看。", "等下喷泉几点？", "走慢点，鞋是新的。"],
       office: ["需求又改了。", "方案很好，再出三版。", "我在地铁上，信号不好。", "对齐一下，再对齐一下。", "今天不加班，今天通宵。", "老板说很简单。", "这个会可以是一条消息。", "咖啡是第几杯了？", "周报我写成散文了。"],
       jogger: ["还有三公里！", "别跟我说话，我在喘。", "配速掉了掉了。", "跑完就可以吃宵夜。", "膝盖，坚持住！", "这风，顶着跑不动。"],
       tourist: ["这船真在城里啊！", "帮我拍一张，要显腿长。", "攻略说这里必打卡。", "左边一点，再左，掉水里了。", "原来海在这么远。", "明信片拍得比真的蓝。", "再拍一张，刚才我眨眼了。", "地图拿反了吧？"],
-      grandparent: ["我年轻时在这钓过鱼。", "后生仔，慢慢行。", "海没走远，是人走得快。", "以前这里哪有路，全是蚝。", "孙子教我用这个手机，教到他生气。", "早上太极，晚上广场舞，好忙的。", "糖水要趁热，人要趁早。", "当年这船可风光了。"],
+      grandparent: ["我年轻时在这钓过鱼。", "后生仔，慢慢行。", "以前在这儿洗脚，现在洗脚要坐地铁。", "以前这里哪有路，全是蚝。", "孙子教我用这个手机，教到他生气。", "早上太极，晚上广场舞，好忙的。", "糖水要趁热，排队要趁早。", "当年这船可风光了。"],
       kid: ["我要吃冰淇淋！", "那个船是真的吗？", "我数到三你就追我！", "叔叔你车好酷！", "作业？什么作业？", "海里有没有恐龙？", "我不困！", "我可以自己走，你抱我。"],
       parent: ["慢点跑！", "最后一次，说好了啊。", "他今天已经最后一次五次了。", "水壶呢？水壶呢？", "我们再坐五分钟就回家。", "别捡，放下，放下！"],
       expat: ["哇，好靓！", "我中文一点点，糖水很多点。", "老板，不要香菜，谢谢！", "这里像家，但是吃得更好。", "请问，船几点开？", "我住八年了，还是迷路。"],
@@ -33594,16 +34009,16 @@ var init_char_barks = __esm({
       vendor: ["靓女靓仔，试一碗？", "绿豆沙、双皮奶，热的冰的都有！", "最后两碗，卖完收档。", "多给你一勺，下次再来。"],
       queue: ["炳记的糖水要排的，值得。", "前面还有几个？", "别插队啊大哥。", "我要芝麻糊，再加汤圆。", "听说月底要关门？不会吧。", "闻着味都饱了一半。", "老板今天又穿花衬衫。", "排队的人越多，越好吃。"],
       photo: ["来，三、二、一！", "船别动……哦它本来就不动。", "逆光也有逆光的美。", "你往后退，再退，别掉水里。", "头发，头发！", "这张能当头像。"],
-      dodge: ["哇！看路啊！", "你驾照是抽奖抽的？", "人行道！这是人行道！", "赶着投胎……赶着吃饭啊？", "慢点！糖水都洒了！", "我的老天爷！", "有没有搞错！", "差一点点！就一点点！", "刹车在左边那个！", "后生仔，命要紧啊！", "我还没买票你就让我飞？", "哎哟，吓得我瘦两斤。"],
+      dodge: ["哇！看路啊！", "绿灯是我的！我的！", "人行道！这是人行道！", "这么赶，收衣服啊？", "慢点！糖水都洒了！", "我的老天爷！", "有没有搞错！", "差一点点！就一点点！", "刹车在左边那个！", "后生仔，慢点行啊！", "我还没买票你就让我飞？", "哎哟，吓得我瘦两斤。"],
       hit: ["哎哟——！", "我没事！我的面子有事！", "手机没碎吧？", "你给我站住！", "腰！我的腰！", "今天出门没看黄历。", "赔我奶茶！", "我飞得还挺好看的吧？", "记住你车牌了！大概记住了。", "这次算了，下次真的不算了。"],
-      horn: ["按什么按，我又不聋。", "让让让，马上让。", "喇叭大了不起啊？", "急什么，绿灯又不会跑。", "好好好，你先你先。", "我耳朵！"],
+      horn: ["按什么按，我又不聋。", "让让让，马上让。", "喇叭大了不起啊？", "绿灯还有八秒，够你念首诗。", "好好好，你先你先。", "我耳朵！"],
       crash: ["哇，撞得好响！", "快拍快拍！", "这下保险公司要忙了。", "人没事吧？", "技术可以啊，专挑硬的撞。", "那个保险杠我捡到了。", "这叫停车？", "要不要帮你叫拖车？"],
       drift: ["好！再来一个！", "漂亮！！", "这才叫转弯！", "收徒吗大佬？", "哇，轮胎好香……不对，好呛。", "我宣布你是蛇口车神！", "稳！太稳了！", "拍到了拍到了！", "靓仔，再漂一次！"],
       air: ["飞了！他飞了！", "有翅膀的吗这车？", "落地给满分！", "我是不是眼花？"],
       smash: ["我的摊子！", "塌了塌了！", "那是公家的！", "东西乱飞啊！", "赔钱赔钱！"],
       rain: ["下雨了，收衫！", "早说带伞嘛。", "快跑快跑！", "雨打在海上，好看。", "等雨停还是冲？", "新鞋啊，偏偏今天。"],
       eject: ["喂！我的车！", "你、你、你有礼貌但没道理！", "我还没解安全带呢！", "借？那什么时候还？", "油是刚加满的啊！", "我副驾还有半个菠萝包！", "有话好说，车留下！", "小心点开！那是我老婆的车！"],
-      flee: ["闪啦闪啦！", "不关我事！", "救命啊，有人开车不看路！", "跑！别拿手机了，跑！", "妈呀！"],
+      flee: ["闪啦闪啦！", "不关我事！", "哇！有人开车不看路！", "跑！别拿手机了，跑！", "妈呀！"],
       bump: ["哎，看着点。", "靓仔，撞到人了。", "借过说一声嘛。", "走路别看手机啊。", "不好意思不好意思。"],
       greet: ["你好你好。", "阿潮？回来啦！", "炳叔的侄子是吧？", "吃了没？", "后生仔精神啊。", "嗨。", "去码头是吧，直走。"],
       splash: ["有人下水了！", "大冬天游泳，厉害。", "泳姿不错！"],
@@ -35227,8 +35642,8 @@ function createLaneGraph(MAP2) {
     if (best) best.l.stops.push({ s: best.s, name: best.name });
   }
   const laneSegs = segs.filter((s) => s.kind === "lane");
-  const CELL6 = 40, grid = /* @__PURE__ */ new Map();
-  const gk = (x, z) => Math.floor(x / CELL6) * 4099 + Math.floor(z / CELL6);
+  const CELL7 = 40, grid = /* @__PURE__ */ new Map();
+  const gk = (x, z) => Math.floor(x / CELL7) * 4099 + Math.floor(z / CELL7);
   for (const s of laneSegs) for (let u = 0; ; u += 10) {
     segAt(s, Math.min(u, s.len), P9);
     const k = gk(P9.x, P9.z);
@@ -35237,24 +35652,44 @@ function createLaneGraph(MAP2) {
     c.add(s);
     if (u >= s.len) break;
   }
+  for (const s of laneSegs) {
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+    for (let k = 0; k < s.xs.length; k++) {
+      a = Math.min(a, s.xs[k]);
+      b = Math.max(b, s.xs[k]);
+      c = Math.min(c, s.zs[k]);
+      d = Math.max(d, s.zs[k]);
+    }
+    s.box = [a, b, c, d];
+    s.asked = 0;
+  }
+  let asked = 0;
   const nearestLane = (x, z, yaw, r = 40, filter) => {
-    let best = null, bd = 1e9;
-    const R7 = Math.ceil(r / CELL6), hx2 = yaw === void 0 ? 0 : Math.sin(yaw), hz = yaw === void 0 ? 0 : Math.cos(yaw), seen = /* @__PURE__ */ new Set();
-    for (let i = -R7; i <= R7; i++) for (let j = -R7; j <= R7; j++) for (const s of grid.get(gk(x + i * CELL6, z + j * CELL6)) || []) {
-      if (seen.has(s) || filter && !filter(s)) continue;
-      seen.add(s);
-      for (let k = 1; k < s.xs.length; k++) {
-        const ax = s.xs[k - 1], az = s.zs[k - 1], dx = s.xs[k] - ax, dz = s.zs[k] - az, L5 = dx * dx + dz * dz || 1e-9, t = clamp(((x - ax) * dx + (z - az) * dz) / L5);
-        const px = ax + dx * t, pz = az + dz * t;
-        let d = Math.hypot(x - px, z - pz);
-        if (yaw !== void 0) d += (1 - (dx * hx2 + dz * hz) / Math.sqrt(L5)) * 6;
-        if (d < bd) {
-          bd = d;
-          const l = Math.sqrt(L5);
-          best = { seg: s, s: s.cum[k - 1] + t * l, x: px, z: pz, dist: Math.hypot(x - px, z - pz), lat: ((x - px) * -dz + (z - pz) * dx) / l, fx: dx / l, fz: dz / l };
+    let bs = null, bk = 0, bt = 0, bd = 1e9;
+    const R7 = Math.ceil(r / CELL7), hx2 = yaw === void 0 ? 0 : Math.sin(yaw), hz = yaw === void 0 ? 0 : Math.cos(yaw), me = ++asked;
+    for (let i = -R7; i <= R7; i++) for (let j = -R7; j <= R7; j++) {
+      const cell = grid.get(gk(x + i * CELL7, z + j * CELL7));
+      if (cell) for (const s of cell) {
+        if (s.asked === me) continue;
+        s.asked = me;
+        const b = s.box, ox = Math.max(b[0] - x, 0, x - b[1]), oz = Math.max(b[2] - z, 0, z - b[3]);
+        if (ox * ox + oz * oz >= bd * bd || filter && !filter(s)) continue;
+        for (let k = 1; k < s.xs.length; k++) {
+          const ax2 = s.xs[k - 1], az2 = s.zs[k - 1], dx2 = s.xs[k] - ax2, dz2 = s.zs[k] - az2, L5 = dx2 * dx2 + dz2 * dz2 || 1e-9, t = clamp(((x - ax2) * dx2 + (z - az2) * dz2) / L5), ex = x - ax2 - dx2 * t, ez = z - az2 - dz2 * t;
+          let d = Math.sqrt(ex * ex + ez * ez);
+          if (d >= bd) continue;
+          if (yaw !== void 0) d += (1 - (dx2 * hx2 + dz2 * hz) / Math.sqrt(L5)) * 6;
+          if (d < bd) {
+            bd = d;
+            bs = s;
+            bk = k;
+            bt = t;
+          }
         }
       }
     }
+    if (!bs) return null;
+    const ax = bs.xs[bk - 1], az = bs.zs[bk - 1], dx = bs.xs[bk] - ax, dz = bs.zs[bk] - az, l = Math.sqrt(dx * dx + dz * dz || 1e-9), px = ax + dx * bt, pz = az + dz * bt, best = { seg: bs, s: bs.cum[bk - 1] + bt * l, x: px, z: pz, dist: Math.hypot(x - px, z - pz), lat: ((x - px) * -dz + (z - pz) * dx) / l, fx: dx / l, fz: dz / l };
     return best && best.dist <= r ? best : null;
   };
   return { nodes, links, segs, laneSegs, segAt, conflictsOf, clockState, nearestLane, turnOf };
@@ -35821,16 +36256,16 @@ var BARKS2;
 var init_traffic_barks = __esm({
   "js/actors/traffic_barks.js"() {
     BARKS2 = {
-      tap: ["哎哎，亲密接触要先打招呼！", "兄弟，保险杠也有感情的。", "轻点儿，刚打的蜡。", "你这是停车还是盖章？", "碰一下可以，别上瘾。"],
-      angry: ["下来下来，我们聊聊人生！", "你驾照是抽奖抽的吧？", "我这车才开了三天！三天！", "来，你来说说，哪边是右？", "我不生气，我就是嗓门大！", "你看这个坑，能养金鱼了！", "我妈都没这么撞过我！"],
-      flee: ["惹不起惹不起，我先走了。", "救命，碰碰车开上路了！", "我还有外卖没签收呢，再见！", "今天黄历说不宜出门，准。"],
+      tap: ["哎哎，贴这么近，想跟我回家啊？", "兄弟，保险杠不是拿来打招呼的。", "轻点儿，刚打的蜡。", "你这是停车还是盖章？", "碰一下可以，别上瘾。"],
+      angry: ["下来下来，我们讲两句！", "你驾照是抽奖抽的吧？", "我这车才开了三天！三天！", "来，你来说说，哪边是右？", "我不生气，我就是嗓门大！", "你看这个坑，能养金鱼了！", "我妈都没这么撞过我！"],
+      flee: ["惹不起惹不起，我先走了。", "妈呀，碰碰车开上路了！", "我还有外卖没签收呢，再见！", "今天黄历说不宜出门，准。"],
       chase: ["站住！赔我漆！", "别跑！我也是练过的！", "今天我跟你杠上了！", "你等着，我油门也不是摆设！"],
       giveup: ["算了算了，油钱比漆贵。", "跑得真快……不追了，省点电。", "行，你赢了，我回家吃饭。"],
       calm: ["没事没事，人没事就行。", "小刮小蹭，岁岁平安。", "我先靠边缓一缓。"],
       robbed: ["喂！那是我的车！喂——", "你倒是把我的豆浆还我啊！", "记得加油！……不对，还我车！", "后排还有我刚买的菜！", "开慢点啊！首付还没还完！", "导航别关！我还不认识路！"],
       blocked: ["往前走走嘛大哥，红灯都绿两轮了。", "您这是在路中间野餐？", "劳驾，借个道。", "前面是没油了还是没醒？"],
       cutoff: ["会不会打灯啊！", "你插队我不说，你倒是谢谢我啊！", "吓死我了，奶茶都洒了！"],
-      jaywalk: ["靓仔，斑马线在那边！", "走路看路，手机又不会跑。", "你走你走，我不赶时间，才怪。"]
+      jaywalk: ["靓仔，斑马线在那边！", "走路看路，手机等下再看。", "你走你走，我不赶时间，才怪。"]
     };
   }
 });
@@ -38097,7 +38532,18 @@ function createPassenger(ctx) {
             S14.lz += dz;
             S14.ly = damp(S14.ly, y, 14, dt);
           } else if (dx) S14.vx = 0;
-          else S14.vz = 0;
+          else if (dz && mag > 0.05) {
+            let k = 0;
+            for (const q of SLIDE) {
+              if (inside2(S14.lx + q, S14.lz + dz, S14.ly) !== null) {
+                k = q;
+                break;
+              }
+            }
+            const nx = S14.lx + Math.sign(k) * Math.min(Math.abs(k), 1.5 * dt);
+            if (k && (inside2(nx, S14.lz, S14.ly) !== null || inside2(S14.lx, S14.lz, S14.ly) === null)) S14.lx = nx;
+            else S14.vz = 0;
+          } else S14.vz = 0;
         }
         const v2 = Math.hypot(S14.vx, S14.vz);
         S14.walk = v2;
@@ -38328,10 +38774,11 @@ function createPassenger(ctx) {
   };
   return api;
 }
-var WHEEL2;
+var SLIDE, WHEEL2;
 var init_buses_ride = __esm({
   "js/game/buses_ride.js"() {
     init_util();
+    SLIDE = [0.12, -0.12, 0.24, -0.24, 0.36, -0.36, 0.5, -0.5, 0.65, -0.65];
     WHEEL2 = { y: 0.33, z: 0.4, r: 0.17, tilt: 0.4, floor: -0.45, feet: 0.42 };
   }
 });
@@ -38909,8 +39356,8 @@ var init_buses_view = __esm({
     CSS = `.bus-hud{position:absolute;left:50%;bottom:calc(22px + var(--sb,0px));transform:translateX(-50%);width:min(620px,92vw);background:rgba(7,36,43,.82);border-radius:7px;padding:9px 16px 10px;color:#f7f3e8;font-weight:700;text-shadow:none;transition:opacity .25s}
 .bus-hud.off{opacity:0;pointer-events:none}.bus-hud .r1{display:flex;align-items:center;gap:11px;font-size:18px;line-height:1.3}.bus-hud .no{padding:2px 9px;border-radius:5px;color:#fff;font-weight:900}.bus-hud .nx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bus-hud .nx small{font-size:13px;opacity:.75;font-weight:600;margin-right:6px}.bus-hud .et{font-size:15px;color:#ffd27a;white-space:nowrap}
 .bus-hud .ln{position:relative;height:14px;margin:7px 4px 6px}.bus-hud .ln i{position:absolute;top:6px;height:3px;border-radius:2px;left:0;right:0;background:rgba(247,243,232,.25)}.bus-hud .ln i+i{right:auto;width:calc(var(--p)*100%);background:var(--c)}.bus-hud .ln u{position:absolute;top:3.5px;width:8px;height:8px;border-radius:50%;background:#f7f3e8;transform:translateX(-4px);opacity:.55}.bus-hud .ln u.on{opacity:1;background:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.3)}.bus-hud .ln b{position:absolute;top:1px;width:13px;height:13px;border-radius:3px;background:var(--c);border:2px solid #fff;transform:translateX(-8px)}
-.bus-hud .ky{display:flex;flex-wrap:wrap;gap:4px 15px;font-size:13.5px;font-weight:600;opacity:.95}.bus-hud .ky span.hot{color:#ffd27a}.bus-hud .key{background:#f7f3e8;color:#07242b}.touchy .bus-hud .ky .kk{display:none}.touchy .bus-hud{width:min(420px,46vw);bottom:calc(10px + var(--sb,0px));padding:6px 12px}.touchy .bus-hud .r1{font-size:15px}
-.riding .prompt{bottom:calc(150px + var(--sb,0px))}.ride-on .subs{bottom:calc(126px*var(--hs,1) + var(--sb,0px))}`;
+.bus-hud .ky{display:flex;flex-wrap:wrap;gap:4px 15px;font-size:13.5px;font-weight:600;opacity:.95}.bus-hud .ky span.hot{color:#ffd27a}.bus-hud .key{background:#f7f3e8;color:#07242b}.touchy .bus-hud .ky .kk{display:none}.touchy .bus-hud{width:min(420px,46vw);bottom:calc(10px + var(--sb,0px));padding:6px 12px}.touchy .bus-hud .r1{font-size:15px}.touchy .bus-hud .ky{display:none}.portrait.touchy .bus-hud{width:calc(100vw - 28px);bottom:calc(206px + var(--sb,0px))}
+.riding .prompt{bottom:calc(206px*var(--hs,1) + var(--sb,0px))}.ride-on .subs{bottom:calc(126px*var(--hs,1) + var(--sb,0px))}.portrait.touchy.ride-on .subs{bottom:calc(292px + var(--sb,0px))}`;
   }
 });
 
@@ -38947,7 +39394,7 @@ var init_ridehail_text = __esm({
         hello: ["靓仔，上车！我跟你讲个事，你别跟别人讲。", "尾号我都不用问，看你面相就是二七。"],
         quiet: "行，你不说我说。",
         radioSay: "这台主持人是我二姨的邻居的发型师。",
-        talk: [["你知不知道太子路那家烧鹅换老板了？", "换谁了？", "换成鹅的远房亲戚。开玩笑的！……也不一定。"], ["我跟你讲，明华轮晚上会自己亮。", "那是有人开灯。", "谁开？你见过吗？我开夜车十年，没见过。"], ["前面那栋楼，三楼那户，天天吵架。", "你怎么知道？", "我是四楼。"], ["昨天有个客人把假发落我车上了。", "还回去了吗？", "还了。他说不是他的，戴着帽子走的。"], ["海昌街新来了一只猫，会过红绿灯。", "真的假的？", "真的，它等绿灯。人不等。"]],
+        talk: [["你知不知道太子路那家烧鹅换老板了？", "换谁了？", "换成隔壁烧鸭的。这下街坊分两派了。"], ["我跟你讲，明华轮晚上会自己亮。", "那是有人开灯。", "谁开？你见过吗？我开夜车十年，没见过。"], ["前面那栋楼，三楼那户，天天吵架。", "你怎么知道？", "我是四楼。"], ["昨天有个客人把假发落我车上了。", "还回去了吗？", "还了。他说不是他的，戴着帽子走的。"], ["海昌街新来了一只猫，会过红绿灯。", "真的假的？", "真的，它等绿灯。人不等。"]],
         jam: "前面堵成这样，我打赌是有人在拍照。",
         detour: ["我绕一下啊，带你看看我说的那家店。", "计价器呢？", "一口价！放心，八卦不另收费。"],
         bye: "到啦！剩下半个八卦，下次坐我车再讲。",
@@ -38968,7 +39415,7 @@ var init_ridehail_text = __esm({
         jam: "堵车了！太好了……不是，我是说，真遗憾。",
         detour: ["啊，我好像早拐了一个路口。", "没事，能到就行。", "您人真好！导航刚才叹气了，您听见没？"],
         bye: "到了！我做到了！不是，我们做到了！",
-        rate: { 5: "五星！！！我截图了！我妈也截图了！", 3: "三星……我会努力的，我今晚对着墙练起步。", 1: "一星。好的。我先靠边哭两分钟，不影响交通。" }
+        rate: { 5: "五星！！！我截图了！我妈也截图了！", 3: "三星……我会努力的，我今晚对着墙练起步。", 1: "一星。好的。我先靠边缓两分钟，打着双闪。" }
       },
       {
         id: "qiang",
@@ -38981,7 +39428,7 @@ var init_ridehail_text = __esm({
         hello: ["坐稳了，兄弟。我开车，只有两种速度：快，和已经到了。", "尾号七？好数字，我当年就是七号车。"],
         quiet: "懂。车手进弯的时候，也不说话。",
         radioSay: "听，这鼓点，刚好是四挡的转速。",
-        talk: [["看见前面那个弯没有？我当年在这儿超了三台车。", "比赛？", "买菜。都是电动车。"], ["漂移，不是用手，是用心。", "那你用过吗？", "用过一次，心疼了，轮胎八百。"], ["我退役是因为伤病。", "伤哪儿了？", "钱包。"], ["你坐过最快的车是什么？", "地铁。", "……没法比，它不用找车位。"], ["我儿子问我，爸爸你是不是赛车手。", "你怎么说？", "我说是。他说那为什么限速四十还被公交超。"]],
+        talk: [["看见前面那个弯没有？我当年在这儿超了三台车。", "比赛？", "买菜。都是电动车。"], ["漂移，不是用手，是用心。", "那你用过吗？", "用过一次，心疼了，轮胎八百。"], ["我退役那年，是真的扛不住了。", "身体？", "油钱。"], ["你坐过最快的车是什么？", "地铁。", "……没法比，它不用找车位。"], ["我儿子问我，爸爸你是不是赛车手。", "你怎么说？", "我说是。他说那为什么限速四十还被公交超。"]],
         jam: "这种路况，属于安全车时段。",
         detour: ["我走外线，这叫晚进弯，早出弯。", "这叫绕路。", "……术语不同。"],
         bye: "冲线！用时……忽略不计。",
@@ -38999,7 +39446,7 @@ var init_ridehail_text = __esm({
         quiet: "累了吧？睡会儿，到了阿姨叫你。",
         radioSay: "这歌好，我洗碗就听这个，一首歌三个盘子。",
         talk: [["吃饭了没有？", "还没。", "那怎么行！后座袋子里有茶叶蛋，拿两个。"], ["你多大了？有对象没有？", "陈姐，看路。", "我看着呢！路又不用找对象。"], ["我女儿在广州读书，一个星期给我打一次电话。", "说什么？", "说「妈，转我点钱」。声音真好听。"], ["你们年轻人，天天看手机，脖子不酸啊？", "有点。", "前面靠枕我缝的，填的是我先生的旧毛衣。他还在找呢。"], ["今天鱼便宜，我后备箱里有两条。", "活的？", "刚才那下减速带，是它们跳的。"]],
-        jam: "堵就堵吧，正好，我把豆角摘了。……开玩笑的，手在方向盘上。",
+        jam: "堵就堵吧。可惜那把豆角在后备箱，不然都摘完了。",
         detour: ["我绕到菜市场门口一下，就看一眼价钱。", "陈姐……", "好好好，我听你的，豆角明天再说。"],
         bye: "到了，东西别落下。外套穿上！",
         rate: { 5: "五星！下次来，我多煮一个蛋。", 3: "三星？是不是蛋太咸了。", 1: "一星……没事，记得吃饭。" }
@@ -39013,13 +39460,13 @@ var init_ridehail_text = __esm({
         radio: 0,
         about: "十二月还穿短袖",
         hello: ["来了老弟！麻溜上车，外头……外头也不冷啊，你们这叫冬天？", "尾号报一下，没别的意思，就是显得专业。"],
-        quiet: "得，您歇着。我跟方向盘唠。",
+        quiet: "行，你歇着。我跟方向盘唠。",
         radioSay: "这粤语歌我一句听不懂，回回听得直掉眼泪。",
         talk: [["我来蛇口第一年，看见有人十五度穿羽绒服。", "那是冷空气。", "冷空气听了都不好意思。"], ["你们说「等我一阵」，我真以为要刮风。", "哈哈，就是等一会儿。", "那天我把衣服都收了。"], ["我学会一句粤语了：唔该。", "挺标准。", "我用它坐车、吃饭、道歉、吵架，全够用。"], ["老家冬天，车得先哄十分钟才肯着。", "这边呢？", "这边一脚就着，太懂事了，我还有点不习惯。"], ["海边那个大船，怎么开不走呢？", "它退休了。", "嘿，跟我一样，退休了还在路边上班。"]],
         jam: "搁我们那儿，堵车是因为雪；搁这儿，是因为网红奶茶。",
         detour: ["走岔了！没事儿，条条大路通蛇口。", "这条是回头路。", "回头是岸嘛，你看，岸。"],
-        bye: "到地儿了您嘞！慢点儿，唔该！",
-        rate: { 5: "五星！局气！唔该晒！", 3: "三星，凑合。跟我家暖气一样。", 1: "一星，比零下三十度还凉。" }
+        bye: "到地儿了老弟！慢点儿，唔该！",
+        rate: { 5: "五星！敞亮！唔该晒！", 3: "三星，凑合。跟我家暖气一样。", 1: "一星，比零下三十度还凉。" }
       },
       {
         id: "li",
@@ -39052,7 +39499,7 @@ var init_ridehail_text = __esm({
         radioSay: "这是专为后排左侧耳朵调校的低音。",
         talk: [["需要矿泉水吗？有常温、微凉，和「有故事」三种。", "有故事的是什么？", "我忘在车上过了一个夏天。"], ["我们的座椅，按摩档位有十二种。", "第十二种是什么？", "不按。最高境界。"], ["林先生平时出行，追求效率还是仪式感？", "追求便宜。", "……我们尊重每一种奢侈。"], ["这台车零到一百，需要很多年的修养。", "是秒吧？", "是修养。我从来不踩那么深。"], ["上一位客人，在这个座位上签了三个亿。", "真的？", "快递单。字写得很有气势。"]],
         jam: "前方拥堵，已为您升级为「慢享行程」。",
-        detour: ["为您安排了海景路线，不加收景观费。", "谢谢，挺好看。", "您的赞美，我会写进季度总结。"],
+        detour: ["为您安排了海景路线，不加收景观费。", "谢谢，挺好看。", "您这句，我会写进季度总结。"],
         bye: "已抵达。请允许我用眼神为您开门。",
         rate: { 5: "感谢五星。我会低调地骄傲。", 3: "三星。我们会成立一个小组来研究。", 1: "一星。我需要一杯「有故事」的水。" }
       }
@@ -39062,19 +39509,19 @@ var init_ridehail_text = __esm({
       { name: "打瞌睡的程序员", role: "office", seed: 28, say: ["……别合并，别合并……", "啊？到了吗？没到。……呼……", "到了？糟，我梦里刚写完，现在忘了。"] },
       { name: "练台词的演员", role: "student", seed: 35, say: ["「你终于来了。」", "——不是跟你说，我在背词。「我等了你十年。」", "「永别了。」……这句是跟你说的，我下车了。"] },
       { name: "拎一桶虾的阿伯", role: "grandparent", seed: 9, say: ["后生仔，帮我扶一下桶。", "有一只跑了。没事，它自己会叫的。", "谢谢啊！要是在鞋里找到，就送你了。"] },
-      { name: "拿气球的小丑", role: "tourist", seed: 42, say: ["别紧张，我下班了。", "我最怕的？……小孩。他们真的会问为什么。", "送你一个。它漏气，跟我一样。"] },
+      { name: "拿气球的小丑", role: "tourist", seed: 42, say: ["别紧张，我下班了。", "我最怕的？……小孩。他们真的会问为什么。", "送你一个。长颈鹿，也可能是水管。"] },
       { name: "走错车的游客", role: "tourist", seed: 17, say: ["请问这是去机场的车吗？", "不是？哦。……那这是去哪里的？", "这里也挺好。我就在这里旅游吧。"] }
     ];
     APP3 = {
       wanted: ["附近司机看到你的定位在闪红灯，都说自己正在洗车。", "司机留言：等您不赶时间了再说。"],
-      poor: "余额不够。海鸥可以飞，订单不行。",
+      poor: "余额不够。先挣两单，再打车。",
       water: "海鸥只在岸上接单。先回到马路边吧。",
       busy: "已经有一单在路上了。",
       none: "附近没有能靠边的路，走两步再叫。",
       late: "司机等了一分半，被后面的喇叭劝走了。",
       cancel: ["订单取消了。司机说没关系，他刚好想吃碗粉。", "取消成功。海鸥掉头飞走了。"],
       fee: "司机都快到了，收 ¥2 空驶费。",
-      kick: ["师傅|后面那些闪灯的，是来找你的吧？……我上有老下有小，车还有贷款。", "师傅|咱们缘分到这儿。这段不收你钱，祝你跑得快。"],
+      kick: ["师傅|后面那些闪灯的，是来找你的吧？……我这车贷，还有二十八期。", "师傅|咱们就到这儿。这段不收钱，你跑快点。"],
       swap: "你上了别的车，订单自动取消了。",
       far: "你走远了，司机找不到人，订单取消。",
       tail: ["尾号？", "您好，手机尾号报一下？"],
@@ -39245,18 +39692,23 @@ function createRidehail(ctx, K3) {
   }
   function dispatch() {
     const g = J.q.from;
-    let best = null, bs = 1e9;
-    for (let i = 0; i < 70; i++) {
-      const s = rng.pick(graph.laneSegs);
+    let best = null, bs = 1e9, tries = 0;
+    const close = graph.laneSegs.filter((s) => {
+      graph.segAt(s, s.len * 0.5, P9);
+      return dist2(P9, g) < 300;
+    });
+    for (let i = 0; i < 260 && tries < 45; i++) {
+      const s = rng.pick(close.length ? close : graph.laneSegs);
       if (s.len < 26 || s.link.tunnel || s.link.edge.hill || s.link.rank < 1) continue;
       const u = rng.range(8, s.len - 10);
       graph.segAt(s, u, P9);
       const f2 = dist2(P9, pos()), d = dist2(P9, g);
       if (d < 70 || d > 260 || f2 < 60 || f2 < 215 && ctx.traffic.visible(P9.x, P9.z)) continue;
       if (!ctx.traffic.laneRoom(s, u, 12) || ctx.vehicles.list.some((o) => dist2(o.pos, P9) < o.halfL + 6)) continue;
+      tries++;
       const r = path(s.link, u, g.link, g.s);
       if (!r || r.len > 700 || r.len < 60 || r.r[1] && !turnTo(s, r.r[1]) && s.len - u < 75) continue;
-      const sc = Math.abs(r.len - 210) + rng() * 40;
+      const sc = Math.abs(r.len - 150) + rng() * 40;
       if (sc < bs) {
         bs = sc;
         best = { s, u, x: P9.x, z: P9.z, yaw: Math.atan2(P9.fx, P9.fz), r };
@@ -39280,8 +39732,8 @@ function createRidehail(ctx, K3) {
       return false;
     }
     J.c.temper = 0.3;
-    J.c.hurry = J.D.id === "qiang" ? 1.22 : J.D.id === "lin" ? 0.95 : 1.1;
-    J.tail = plateText(v.plate).replace(/\D/g, "").slice(-3) || "707";
+    J.c.hurry = J.D.id === "qiang" ? 1.5 : J.D.id === "lin" ? 1.2 : 1.36;
+    J.tail = plateText(v.plate).slice(-3);
     J.st = "come";
     J.t = 0;
     toast(`${J.D.name}（${J.D.star.toFixed(1)}★）接单 · ${J.col}${v.name} · 尾号 ${J.tail} · 约${etaT(eta())}`, "taxi");
@@ -39435,7 +39887,7 @@ function createRidehail(ctx, K3) {
     askT++;
     const j = J;
     line(pick4(APP3.tail));
-    const n = +j.tail, wrong = [String((n + 37) % 1e3).padStart(3, "0"), String((n * 7 + 111) % 1e3).padStart(3, "0")].filter((w) => w !== j.tail), opts = [j.tail, wrong[0], "我忘了，但我看你面善"], ord = opts.map((o) => [rng(), o]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+    const wrong = [j.tail[0] + j.tail[2] + (j.tail[1] === j.tail[2] ? "4" : j.tail[1]), "707"].filter((w) => w !== j.tail), opts = [j.tail, wrong[0], "我忘了，但我看你面善"], ord = opts.map((o) => [rng(), o]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
     j.asking = true;
     let r = await ctx.ui.choice("司机探出头：尾号？", ord);
     if (typeof r === "number") r = ord[r];
@@ -39821,11 +40273,11 @@ var init_buses_text = __esm({
   "js/game/buses_text.js"() {
     CHAT = [
       ["大姐|今天菜市场的虾，跳得比我孙子还高。", "阿姨|那你买了没？", "大姐|买了。它现在在我包里跳。"],
-      ["学生|作业写完没？", "同学|写完了。写的是我的名字。"],
+      ["学生|借我支笔。", "同学|我就带了一支。考试你借我的？"],
       ["上班族|喂，我快到了，真的，我已经在路上了。", "旁边的人|你刚上车。"],
       ["阿伯|这路车，三十年前我坐的时候，窗外是滩涂。", "阿伯|现在窗外是房价。"],
       ["小孩|妈妈，海为什么不收门票？", "妈妈|小声点，别让人听见。"],
-      ["情侣|你看左边那栋楼像不像你？", "情侣|哪里像？", "情侣|空置率。"],
+      ["情侣|那栋楼怎么就一户亮灯？", "情侣|在吵架吧。", "情侣|吵架哪舍得开灯。"],
       ["大叔|司机开得真稳，我的豆浆一滴没洒。", "大叔|……是因为我喝完了。"],
       ["阿姨|我坐过站了。", "旁边的人|那您怎么不急？", "阿姨|这车是环线，它会带我回来的。"],
       ["实习生|老板说让我把格局打开。", "实习生|我把饭盒打开了。"],
@@ -39840,18 +40292,18 @@ var init_buses_text = __esm({
       ["新来的|这里冬天冷吗？", "老街坊|冷过一次，大家都拍照了。"],
       ["乘客|谁的榴莲？", "乘客|没有人。", "乘客|那它自己上来的。"],
       ["厨师|我一闻就知道，前面第三个座位的，中午吃了蒜。", "前面第三个|……好吃。"],
-      ["女孩|我换了个新手机壳。", "朋友|手机呢？", "女孩|还是那台，但它心情好多了。"],
+      ["女孩|我换了个新手机壳。", "朋友|手机呢？", "女孩|还是那台。摔起来没那么心疼了。"],
       ["大妈|跳完舞坐车，腿自己还在打拍子。"],
       ["乘客|空调开得像在北极。", "乘客|知足吧，隔壁那路像在热锅。"],
       ["老师|车上背单词的那位同学，abandon 又是第一个？"],
       ["乘客|我数过了，这条路有十七棵歪脖子树。", "乘客|第九棵最歪，像我领导。"]
     ];
-    DECK = ["女孩|风好大！我的刘海离家出走了！", "游客|海是金色的，快拍快拍——拍到我手指了。", "小孩|我是船长！全速前进！", "大叔|双层就是好，连广告牌都得跟我平视。", "情侣|你头发吹到我嘴里了。——甜的吗？——洗发水味。", "阿姨|哎哟，树叶摸了我一下。", "乘客|太阳要掉进海里了。……没事，明天会捞上来的。", "男孩|对面楼里有人在吃火锅！我看见是鸳鸯的！"];
-    DECK_NIGHT = ["女孩|明华轮亮了，像一块不会化的蛋糕。", "乘客|晚风吹得刚刚好，工资也是，刚刚好吹没。", "大叔|对岸的灯，看着近，坐车要两小时。", "游客|这里晚上比白天还醒着。"];
+    DECK = ["女孩|风好大！我的刘海离家出走了！", "游客|海是金色的，快拍快拍——拍到我手指了。", "小孩|我是船长！全速前进！", "大叔|双层就是好，连广告牌都得跟我平视。", "情侣|你头发吹到我嘴里了。——甜的吗？——洗发水味。", "阿姨|哎哟，树叶摸了我一下。", "乘客|太阳下去了。那边的人，才刚起床吧。", "男孩|对面楼里有人在吃火锅！我看见是鸳鸯的！"];
+    DECK_NIGHT = ["女孩|明华轮亮了，像一块不会化的蛋糕。", "乘客|晚风真好。工资也这么走的，一阵就没。", "大叔|对岸的灯，看着近，坐车要两小时。", "游客|这里晚上比白天还醒着。"];
     RAINY = ["乘客|雨刷在跳舞。", "阿姨|谁的伞在滴我的鞋？", "乘客|下雨天坐靠窗，是免费电影。", "学生|早知道带伞了。——带了。——在家里。"];
-    JOLT = ["乘客|哎哟！", "大爷|稳住，稳住！", "阿姨|我的蛋！……还好，是咸的。", "小孩|再来一次！", "乘客|我和扶手，已经是过命的交情了。"];
-    DRIVER = { hello: ["司机|上车往里走，里面有海风……空调。", "司机|扶好坐稳。", "司机|后生仔，早晨。"], night: ["司机|这么晚，回家啊？慢慢来。", "司机|夜班车，就我们几个，像包场。"], broke: ["司机|没零钱？算了，上来吧，下次补。", "司机|两块都没有？……上来，别说是我说的。"], back: ["司机|后门上车的那位！……算了，看在你跑得快。", "司机|前门上，后门下，人生要有顺序。"], wait: ["司机|别跑别跑，等你。", "司机|后面还有一个，等一下。"], wanted: ["司机|外面那些闪灯的，找你的？……我什么都没看见，我在看路。"], stay: ["司机|车还没停稳，急什么，站又不会跑。"], off: ["司机|慢走，看路。", "司机|下车当心电驴。", "司机|再见，明天见。"], kind: ["司机|那位让座的，好样的。"], loop: ["司机|靓仔，你已经坐了一圈了。……没事，我天天坐。"] };
-    SEAT = { ask: ["阿婆|哎呀，人真多……", "阿伯|没事没事，我站得住……大概。", "阿婆|不用管我，我就站两站。"], thanks: [["阿婆|多谢啊后生仔！拿着，利是糖。", "林潮|我自己也有口袋……好，谢谢婆婆。"], ["阿伯|好孩子。我年轻时也让座，让出一个老婆。", "林潮|那我多让几次。"], ["阿婆|坐下来，海都好看一点。", "林潮|站着也不错，看得远。"]], other: ["后生|婆婆您坐，我下站就到。", "女孩|阿伯坐这儿吧，我正好想看风景。", "学生|您坐！我屁股都坐麻了。"], thanks2: ["阿婆|乖！", "阿伯|多谢多谢。"] };
+    JOLT = ["乘客|哎哟！", "大爷|稳住，稳住！", "阿姨|我的蛋！……还好，是咸的。", "小孩|再来一次！", "乘客|我跟这扶手，今天算认识了。"];
+    DRIVER = { hello: ["司机|上车往里走，里面有海风……空调。", "司机|扶好坐稳。", "司机|后生仔，早晨。"], night: ["司机|这么晚，回家啊？慢慢来。", "司机|夜班车，就我们几个，像包场。"], broke: ["司机|没零钱？算了，上来吧，下次补。", "司机|两块都没有？……上来，别说是我说的。"], back: ["司机|后门上车的那位！……算了，看在你跑得快。", "司机|前门上，后门下。写着呢，那么大的字。"], wait: ["司机|别跑别跑，等你。", "司机|后面还有一个，等一下。"], wanted: ["司机|外面那些闪灯的，找你的？……我什么都没看见，我在看路。"], stay: ["司机|车还没停稳，扶好，站住别动。"], off: ["司机|慢走，看路。", "司机|下车当心电驴。", "司机|再见，明天见。"], kind: ["司机|那位让座的，好样的。"], loop: ["司机|靓仔，你已经坐了一圈了。……没事，我天天坐。"] };
+    SEAT = { ask: ["阿婆|哎呀，人真多……", "阿伯|没事没事，我站得住……大概。", "阿婆|不用管我，我就站两站。"], thanks: [["阿婆|多谢啊后生仔！拿着，利是糖。", "林潮|我自己也有口袋……好，谢谢婆婆。"], ["阿伯|好孩子。我年轻时让过一次，让来个老婆。", "林潮|那我多让几次。"], ["阿婆|坐下来，海都好看一点。", "林潮|站着也不错，看得远。"]], other: ["后生|婆婆您坐，我下站就到。", "女孩|阿伯坐这儿吧，我正好想看风景。", "学生|您坐！我屁股都坐麻了。"], thanks2: ["阿婆|乖！", "阿伯|多谢多谢。"] };
     STOLEN = ["乘客|咦，司机换人了？", "阿姨|师傅！你长得不像照片上的师傅！", "大爷|这车是去菜市场的吧？……是吧？", "学生|我可以跟老师说我被公交车绑架了。", "乘客|站都过了！……不过开得挺快。", "阿婆|后生仔，你有没有驾照？……别回头，看路！"];
     STOLEN_OFF = ["乘客|就这里！就这里下！", "阿姨|我要给你打两颗星！", "大爷|多谢啊，下次别来接我。"];
     SAY = {
@@ -39863,13 +40315,13 @@ var init_buses_text = __esm({
     SHIFT2 = {
       jerk: ["乘客|刹车和你有仇吗？", "大姐|我的豆腐！现在是豆花了。", "大爷|我和前面那位，已经是亲戚了。", "乘客|司机大哥，路是平的，你别抖。", "阿婆|我假牙到前排去了，麻烦递一下。", "学生|这不是公交，这是摇奶茶。", "上班族|我刚化的眉毛，现在在额头上。"],
       smooth: ["大爷|稳。像坐在自家沙发上。", "阿姨|我都睡着了，好司机。", "乘客|一杯奶茶放地上，纹丝不动。", "妈妈|宝宝睡着了，多谢师傅。", "学生|我居然写完了一道大题。"],
-      turn: ["乘客|这个弯，把我整个人生都甩出去了。", "大叔|我贴在玻璃上了，外面的人在看我。", "阿姨|靠过来的这位，你贵姓？"],
-      crash: ["乘客|那是别人的车！", "大爷|买票的时候没说有碰碰车项目。", "乘客|保险杠：我尽力了。"],
+      turn: ["乘客|这个弯，我的早餐留在上个路口了。", "大叔|我贴在玻璃上了，外面的人在看我。", "阿姨|靠过来的这位，你贵姓？"],
+      crash: ["乘客|那是别人的车！", "大爷|买票的时候没说有碰碰车项目。", "乘客|保险杠掉了！……哦，那是广告牌。"],
       late: ["上班族|老板刚发了一个「？」。", "乘客|我走路都到了，还顺便吃了碗粉。"],
       early: ["乘客|哇，准点！我得重新认识公交车。", "大姐|今天能赶上鱼蛋出锅。"],
       miss: ["乘客|司机！门开在绿化带上了！", "阿姨|这离站台，还得再坐一次公交。"],
       over: ["乘客|过了过了过了！", "大爷|站台在后面跟我们挥手呢。"],
-      bay: ["乘客|贴得真准，一步就下去了。", "阿婆|这个高度，我膝盖说谢谢。"],
+      bay: ["乘客|贴得真准，一步就下去了。", "阿婆|不用跳，好。天天这样停就好咯。"],
       fast: ["阿姨|师傅，这是公交，不是火箭。", "小孩|超过那辆跑车！超过它！"],
       honk: ["乘客|别按了，他也想走。"],
       full: ["乘客|往里走一走！里面还能再站半个人！", "大叔|再上人，我就要变成贴纸了。"],
@@ -39883,6 +40335,7 @@ var buses_exports = {};
 __export(buses_exports, {
   createBuses: () => createBuses
 });
+import { Vector3 as Vector328 } from "three";
 function createBuses(ctx) {
   if (!ctx.traffic || !ctx.vehicles || !ctx.MAP) return { update() {
   } };
@@ -40012,7 +40465,7 @@ function createBuses(ctx) {
       sfx("chirp", null, { vol: 0.55, pitch: 1.5 });
     } else say(pick4(DRIVER.broke));
     const w = ctx.wanted, hot = (w?.level || 0) > 0, seen = hot && !!w.seen;
-    R7 = { b, t: 0, stops: 0, seenT: seen ? 0 : null, line: b.line };
+    R7 = { b, t: 0, d0: b.dwell, stops: 0, seenT: seen ? 0 : null, line: b.line };
     b.ride = null;
     const ok = ride.start(v, { kind: "bus", lx: i ? -0.7 : -0.45, lz: D7.z - (i ? 0 : 0.25), ly: M11.FL, yaw: i ? Math.PI / 2 : 2.4, zones: M11.zones, strap: true, box: { x0: -1.05, x1: 1.05, z0: -5, z1: 4.95, y0: M11.FL + 0.3, y1: M11.ceil - 0.1 }, open: (s) => M11.two && s.ly + (s.seat ? -0.45 : 0) > 2, near: 1.35, far: 3, out: M11.two ? 15 : 13.5, from: { x: p2.pos.x, y: p2.pos.y, z: p2.pos.z }, onEnd: ended, onLost() {
       toast("车趴窝了，下来走两步");
@@ -40026,7 +40479,7 @@ function createBuses(ctx) {
     ctx.state.transit = { kind: "bus", line: b.line.no, next: b.line.stops[b.next].name, inside: true, hidden: hot && !seen };
     if (hot && !seen) say(DRIVER.wanted[0]);
     else if (i) say(pick4(DRIVER.back));
-    else if (paid) say(pick4((ctx.sun?.night ?? 0) > 0.6 ? DRIVER.night : DRIVER.hello));
+    else if (paid) say(pick4((ctx.sun?.night ?? 0) > 0.6 ? DRIVER.night : (ctx.tod ?? 12) < 10.5 ? DRIVER.hello : DRIVER.hello.slice(0, 2)));
     talkT = 7;
     stat("busRides");
     bus.emit("transit", { kind: "bus", line: b.line.no, on: true });
@@ -40037,6 +40490,10 @@ function createBuses(ctx) {
     if (b) {
       b.ride = null;
       b.mine = null;
+      for (const r of b.riders) if (r.hid) {
+        r.hid = false;
+        r.char?.setVisible(true);
+      }
     }
     R7 = null;
     bell2 = false;
@@ -40065,7 +40522,9 @@ function createBuses(ctx) {
     ride.go([...p2, [0, M11.FL, D7.z], [-0.95, M11.FL, D7.z]], () => {
       if (!R7) return;
       const a = doorPos(b, i, 0.75);
+      const yw = b.v.yaw;
       ride.stop(a, "out");
+      ctx.cam?.face?.(yw);
       say(pick4(DRIVER.off));
       if (b.dwell) b.dwell.done = true;
     });
@@ -40175,6 +40634,8 @@ function createBuses(ctx) {
   function aboard(dt) {
     const b = R7.b, v = b.v, I = ctx.input, L5 = b.line, s = ride.s, st = L5.stops[b.next], M11 = v.model.bus;
     R7.t += dt;
+    if (b.dwell !== R7.d0) R7.d0 = null;
+    else if (R7.d0?.stage === 1 && R7.t > 5 && !door && !seatEv) R7.d0.t = Math.max(R7.d0.t, 20);
     const openNow = b.dwell?.stage === 1 && v.door > 0.7, here = b.dwell ? b.dwell.stop : null, T11 = ctx.state.transit, live2 = ctx.state.mode === "play" && I.enabled !== false && !busyFade;
     if (T11) T11.next = st.name;
     if (T11 && !T11.hidden && (ctx.wanted?.level || 0) > 0 && !ctx.wanted.seen && R7.t > 6) {
@@ -40187,10 +40648,23 @@ function createBuses(ctx) {
     if (!s.seat && !s.move) {
       for (const r of b.riders) if (r.char && r.st !== "sit" && Math.abs(r.y - s.ly) < 0.5) {
         const dx = s.lx - r.x, dz = s.lz - r.z, d = Math.hypot(dx, dz);
-        if (d < 0.36 && d > 1e-3) {
+        if (d < 0.5 && (s.walk || 0) > 0.2) {
+          if (r.st === "stand" && Math.abs(r.x) < 0.34) {
+            r.x += (dx > 0 ? -1 : 1) * 0.02;
+            r.char.group.position.x = r.x;
+          }
+        } else if (d < 0.36 && d > 1e-3) {
           s.lx = clamp(s.lx + dx / d * (0.36 - d) * 0.3, -1, 1);
           s.lz += dz / d * (0.36 - d) * 0.3;
         }
+      }
+    }
+    const cl5 = v.group.worldToLocal(camL.copy(ctx.camera.position));
+    for (const r of b.riders) if (r.char) {
+      const o = r.st === "sit" && r.seat ? r.seat : r, hid = Math.hypot(o.x - cl5.x, o.z - cl5.z) < (r.hid ? 0.5 : 0.42) && Math.abs(cl5.y - o.y - 0.6) < 1.1;
+      if (hid !== !!r.hid) {
+        r.hid = hid;
+        r.char.setVisible(!hid);
       }
     }
     const q = freeSeat(), ask = seatEv?.st === "ask" && s.seat && !s.seat.up;
@@ -40404,11 +40878,15 @@ function createBuses(ctx) {
       }
       return;
     }
-    let hit2 = null, bd = 2.3, di = 0;
+    let hit2 = null, bd = 3.2, di = 0, open = null, od = 11;
     for (const b of service.buses) {
       if (!b.v || b.dwell?.stage !== 1 || b.dwell.done || b.v.door < 0.6) continue;
       for (const i of [0, 1]) {
         const d = near4(b, i);
+        if (d < od) {
+          od = d;
+          open = b;
+        }
         if (d < bd - (i ? 0.5 : 0)) {
           bd = d;
           hit2 = b;
@@ -40426,6 +40904,11 @@ function createBuses(ctx) {
         atStop = null;
         board2(hit2, di);
       }
+      return;
+    }
+    if (open) {
+      atStop = "door";
+      p2.prompt = { key: "move", text: `${open.line.no}路到站了，走到车门口上车 ¥${FARE2}` };
       return;
     }
     if (nearT <= 0) {
@@ -40531,7 +41014,7 @@ function createBuses(ctx) {
   });
   return api;
 }
-var FARE2;
+var FARE2, camL;
 var init_buses = __esm({
   "js/game/buses.js"() {
     init_util();
@@ -40544,6 +41027,7 @@ var init_buses = __esm({
     init_ridehail();
     init_buses_text();
     FARE2 = 2;
+    camL = new Vector328();
   }
 });
 
@@ -41400,13 +41884,14 @@ var sharedbikes_exports = {};
 __export(sharedbikes_exports, {
   createSharedBikes: () => createSharedBikes
 });
+import { Matrix4 as Matrix415 } from "three";
 function createSharedBikes(ctx) {
   const { bus, input } = ctx, props = ctx.props, vehicles = ctx.vehicles, draw2 = createBikeDraw(ctx), rng = makeRng((ctx.rand?.() ?? 0.5) * 1e9 | 0 || 3), pick4 = (a) => a[Math.floor(rng() * a.length)];
   const S14 = { phase: "idle", t: 0, near: null, scanT: 0, prompt: "", want: false, rent: null, report: null, falls: 0, tipped: 0, cool: 0, vx: 0, vz: 0, sp: 0, cat: 0 }, bikes2 = /* @__PURE__ */ new Set(), asides = [], met = /* @__PURE__ */ new Map();
-  let frames = null, cyclists = null, T11 = 0;
+  let frames = null, cyclists = null, T11 = 0, wreck = null;
   const P9 = () => ctx.player, stats = () => ctx.save?.get?.().stats || (ctx.state.stats ||= {}), play = (n, o) => ctx.audio?.play?.(n, o), toast = (text, icon3 = "bike") => bus.emit("toast", { text, icon: icon3 }), sub2 = (who, text) => bus.emit("subtitle", { who, text, dur: 1.3 + text.length * 0.11 }), say = (t) => {
     P9()?.say?.(t);
-    sub2("阿潮", t);
+    sub2("林潮", t);
   };
   const pay = (n, why) => {
     if (!n) return;
@@ -41561,7 +42046,7 @@ function createSharedBikes(ctx) {
     if (ev === "land") {
       if (d.air > 0.12) play("bike_land", { vol: clamp(0.25 + d.v / 9) });
     }
-    if (ev === "tired") sub2("阿潮", pick4(["腿：我请个假。", "不行了，坐下蹬。", "这单车是不是没有电的？"]));
+    if (ev === "tired") sub2("林潮", pick4(["腿：我请个假。", "不行了，坐下蹬。", "这单车是不是没有电的？"]));
     if (ev === "trick") {
       r.tricks++;
       r.score = (r.score || 0) + d.score;
@@ -41589,6 +42074,8 @@ function createSharedBikes(ctx) {
   function finish3({ place, quiet = false } = {}) {
     const r = S14.rent;
     if (!r) return null;
+    wreck?.free();
+    wreck = null;
     const v = r.v, p2 = P9();
     place ||= v && !v.removed ? placeOf(v) : "street";
     const at3 = v ? { x: v.sim.x, y: v.sim.y, z: v.sim.z, yaw: v.sim.yaw } : null, dist2 = r.ride?.dist || 0;
@@ -41628,6 +42115,15 @@ function createSharedBikes(ctx) {
     if (S14.phase === "scan") stopScan();
     if (S14.rent) finish3({ place, quiet });
   };
+  function lie(r, at3, dx, dz) {
+    const m = new Matrix415().makeRotationY(at3.yaw).multiply(new Matrix415().makeRotationZ(1.42));
+    at3.x += dx * 0.8;
+    at3.z += dz * 0.8;
+    m.setPosition(at3.x, floor2(at3.x, at3.z, at3.y + 0.5) + 0.2, at3.z);
+    wreck?.free();
+    wreck = draw2.loose(r.elec);
+    wreck.set(m);
+  }
   function fall(why = "crash") {
     const r = S14.rent, p2 = P9();
     if (S14.phase !== "ride" || !r?.v || S14.t < 0.5) return;
@@ -41647,7 +42143,7 @@ function createSharedBikes(ctx) {
     if (r.item) {
       props.park(r.item, at3);
       props.tumble(r.item, sp * 0.45, dx * 0.6 + rng() * 0.6 - 0.3, dz * 0.6 + rng() * 0.6 - 0.3);
-    }
+    } else lie(r, at3, dx, dz);
     r.at = at3;
     S14.shout = 1.15;
     bus.emit("bike:fall", { why, speed: sp });
@@ -41673,7 +42169,7 @@ function createSharedBikes(ctx) {
     if (r.item) {
       props.park(r.item, at3);
       props.tumble(r.item, sp * 0.7, dx, dz);
-    }
+    } else lie(r, at3, dx / (sp || 1), dz / (sp || 1));
   }
   function remount() {
     const r = S14.rent, p2 = P9();
@@ -41683,6 +42179,8 @@ function createSharedBikes(ctx) {
       const q = props.take(r.item);
       if (q) at3 = { ...q, y: floor2(q.x, q.z, q.y + 0.5) };
     }
+    wreck?.free();
+    wreck = null;
     at3.yaw = wayOut(at3);
     at3.elec = r.elec;
     mount(r.item, at3, r);
@@ -41862,7 +42360,7 @@ function createSharedBikes(ctx) {
       return;
     }
     if (v.sim.sinkT > 0.45) {
-      sub2("阿潮", "车：我不会游泳。");
+      sub2("林潮", "车：我不会游泳。");
       return finish3({ place: placeOf(v) });
     }
     if (S14.cat && r.t > S14.cat && sp < 4 && !r.load) {
@@ -42134,7 +42632,7 @@ var init_sharedbikes = __esm({
     BEEP = 0.34;
     CLICK = 0.6;
     MOUNT = 0.8;
-    FALL = ["车没事！我也……没事！", "地球引力，五星好评。", "刚才那是下车动作。", "谁把地铺这么硬。", "没人看见吧？……都看见了。"];
+    FALL = ["车没事！我也……没事！", "我就下来看看轮胎。", "刚才那是下车动作。", "谁把地铺这么硬。", "没人看见吧？……都看见了。"];
     ASIDE = ["哎，让你先。", "听见啦听见啦。", "骑慢点嘛。", "铃挺好听。", "好嘞，过。"];
     BUMP = ["哎哟，看路！", "慢点慢点！", "我还没买保险呢。", "你铃是摆设吗？"];
   }
@@ -42582,7 +43080,7 @@ var init_seasons_storm = __esm({
       eye: { toast: "风停了。这是台风眼，待会儿还有下半场", msg: ["老魏", "别被它骗了。这叫中场休息，风会从另一边再来。"] },
       back: { toast: "回南风，下半场开始", msg: null },
       ease: { toast: "红色信号降为黄色，风在走了", msg: ["芳姐", "车队点名。零七号，你在哪？"] },
-      after: { toast: "台风过境。全城复工，先扫地", msg: ["湾区气象台", "台风「椰子糖」已离开。感谢它没带走什么要紧的。"] }
+      after: { toast: "台风过境。全城复工，先扫地", msg: ["湾区气象台", "台风「椰子糖」已离开。阳台多出来的衣服，请交楼下保安亭。"] }
     };
     HURRY = ["快走快走，要下大了！", "衣服！我阳台的衣服！", "老板终于放人了！", "地铁还开吗？跑！", "超市只剩榴莲味泡面了。", "停课了，孩子比我还高兴。", "窗户贴了没？米字那种！", "我家猫已经躲床底了。"];
     FLIP = ["我的伞！", "这伞，一次性的。", "伞翻了，人没翻。", "它想飞，让它飞。"];
@@ -42744,9 +43242,9 @@ var init_seasons_spring = __esm({
   "js/game/seasons_spring.js"() {
     DAYS = ["除夕", "大年初一", "大年初三", "大年初五", "大年初七", "初八"];
     STAY = [
-      { id: "guard", role: "patrol", name: "值班的保安老周", at: "plaza", anim: "idle", first: "新年好！今天广场就我一个人站岗，连鸽子都放假了。", lines: ["我跟我女儿视频，让她看看，这么大个广场，现在归我管。", "初八他们回来，会嫌我把地拖得太亮。", "你慢慢逛。整座城，今天不赶时间。", "往年这时候我也想家。后来想通了，总要有人给大家留灯。"] },
+      { id: "guard", role: "patrol", name: "值班的保安老周", at: "plaza", anim: "idle", first: "新年好！今天广场就我一个人站岗，连鸽子都放假了。", lines: ["我跟我女儿视频，让她看看，这么大个广场，现在归我管。", "初八他们回来，会嫌我把地拖得太亮。", "你慢慢逛。整座城，今天不赶时间。", "往年这时候我也想家。今年好，家里人都过来了，在包饺子。"] },
       { id: "pair", role: "tourist", name: "远道来的两口子", two: "expat", at: "seapark", anim: "talk", first: "我们坐了十一个小时车过来看海，结果海边一个人都没有，像包场了。", lines: ["他说深圳的春节最安静，我还不信。现在信了。", "能帮我们拍一张吗？背景不用等人走开，太好了。", "我们打算每年都挑大家回家的时候来。", "晚上海上有烟花，听说是不出声的。挺好，她怕响。"] },
-      { id: "elder", role: "grandparent", name: "散步的阿婆", at: "park", anim: "idle", first: "后生仔，新年快乐！来，这个利是你拿着，不许推。", gift: 88, lines: ["我儿子在国外，三点跟我视频。我提前两个钟头就坐这里等信号。", "以前这里过年，船上的汽笛会一起响。现在静静的，也好听。", "年糕我蒸多了。蒸的时候忘了今年只有我一个。你拿两块。", "你妈妈有没有叫你多穿一件？那我替她叫。"] },
+      { id: "elder", role: "grandparent", name: "散步的阿婆", at: "park", anim: "idle", first: "后生仔，新年快乐！来，这个利是你拿着，不许推。", gift: 88, lines: ["我儿子在国外，三点跟我视频。我提前两个钟头就坐这里等信号。", "以前这里过年，船上的汽笛会一起响。现在静静的，也好听。", "年糕我蒸多了。一蒸就是一大锅，手改不过来。你拿两块。", "你妈妈有没有叫你多穿一件？那我替她叫。"] },
       { id: "rider", role: "rider", name: "没回家的骑手阿顺", at: "bars", anim: "phone", first: "新年快乐！今天的单，三倍钱，零红灯。", lines: ["我妈问我怎么不回。我说路上空，我想多跑两圈。", "有个客人备注写「骑手自己吃」。是一整只烧鸡。", "初五我就飞回去了，机票便宜一半，我算过的。", "路这么宽，我第一次敢骑中间。"] },
       { id: "clerk", role: "vendor", name: "便利店的小林", at: "mall", anim: "idle", first: "欢迎光……哇，今天第一个客人！", lines: ["关东煮我自己吃了一半，别告诉店长。店长也回家了。", "半夜来的人都会多聊两句。平时扫了码就走。", "我把收音机调到有人说话的台，就不觉得空了。", "初八换班，我睡到初十。"] },
       { id: "cleaner", role: "worker", name: "扫街的刘姐", at: "square", anim: "dig", first: "新年好！今天扫地，扫完它真的是干净的。", lines: ["平时扫一遍，回头又有了。这几天，一片叶子能躺一整天。", "我跟我老公说，城市放假的样子，只有我们看得见。", "晚上几个没回家的约好了，一人带一个菜。你来不来？"] }
@@ -44033,13 +44531,13 @@ var init_barks = __esm({
     BARKS3 = {
       小满: {
         crash: ["小满|那声音是车还是你？", "小满|没事，它本来就有个坑。", "小满|保险杠也是耗材。", "小满|你刚跟那根柱子聊了什么？", "小满|我听见钱掉了。"],
-        near: ["小满|贴这么近，他要收你房租。", "小满|哇，这缝我电驴都不敢钻。", "小满|漂亮！我手心出汗了。", "小满|刚才那下我闭眼了。", "小满|后视镜说谢谢你。"],
-        drift: ["小满|轮胎在唱歌，还跑调。", "小满|这弯过得，像抹奶油。", "小满|横着走？你是螃蟹？", "小满|好看！再来一个！"],
+        near: ["小满|贴这么近，他要收你房租。", "小满|哇，这缝我电驴都不敢钻。", "小满|漂亮！我手心出汗了。", "小满|刚才那下我闭眼了。", "小满|后视镜都吓得收起来了。"],
+        drift: ["小满|轮胎在唱歌，还跑调。", "小满|这弯抹得，跟刮肠粉一样。", "小满|横着走？你是螃蟹？", "小满|好看！再来一个！"],
         air: ["小满|飞了飞了飞了！", "小满|这车没买机票啊！", "小满|落地轻点，它膝盖不好。"],
         ped: ["小满|人家起来骂你了，精神真好。", "小满|道歉！开着窗道歉！"],
-        prop: ["小满|那摊子是老张的，他天天换新。", "小满|单车倒成一排，好解压。"],
+        prop: ["小满|那摊子是老张的，他天天换新。", "小满|单车倒了一排。运维要骂人了。"],
         slow: ["小满|旁边有个遛狗的超过你了。", "小满|你在等什么，退休？"],
-        stars: ["小满|巡防来了。微笑，然后踩油门。", "小满|后面那个闪灯的不是圣诞树。"]
+        stars: ["小满|巡防来了。先笑一个，再踩油门。", "小满|后面闪灯那个，不是来给你照路的。"]
       },
       芳姐: {
         crash: ["芳姐|这笔记你头上。", "芳姐|我的车灯三十八一个。", "芳姐|开车，不是打鼓。"],
@@ -44113,12 +44611,12 @@ var init_taxi = __esm({
     init_barks();
     init_util();
     MOODS = [
-      { id: "rush", name: "赶时间", tip: "擦身而过加小费", who: ["拎蛋糕的男人", "拖箱子的姑娘", "拿奖杯的阿伯"], open: ["我快迟到了，迟到的是我自己的婚礼。", "师傅，三分钟，我给你唱首歌。", "再晚一步，他们就开始念我的名字了。"], mid: [["{w}|师傅，黄灯是建议还是命令？", "林潮|是人生。"], ["{w}|前面那辆车是不是在睡觉？", "林潮|可能在做决定。"], ["{w}|你别说话，专心超车。", "林潮|我没说话。", "{w}|那是我在说话。我紧张。"]], good: ["到了！我爱你！不是，我爱她！", "准时！你该去开飞船！"], bad: ["……他们已经切蛋糕了。", "没事，我可以说我在找车位。"], t: 1.12, on: { near: 0.12 } },
-      { id: "calm", name: "求稳", tip: "开得越稳，小费越多", who: ["捧鱼缸的爷爷", "端着模型船的小孩", "抱花瓶的阿姨"], open: ["慢点，鱼在看着你。", "这船我拼了两年，胶水还没干。", "这花瓶是假的，但感情是真的。"], mid: [["{w}|它叫将军，胆子很小。", "林潮|鱼也有胆？", "{w}|你急刹一下就知道了。"], ["{w}|你开车像泡茶，好。", "林潮|谢谢，您像茶。"], ["{w}|前面有个坑，我每天都记着它。", "林潮|我替您躲。"]], good: ["一滴没洒！将军给你敬礼。", "稳！我孙子开车像拆楼。"], bad: ["将军在沙发底下……不是，座位底下。", "胶水没干，现在是抽象派了。"], t: 0.82, on: { jerk: 1 } },
-      { id: "wild", name: "求刺激", tip: "漂移、飞跃都加小费", who: ["失恋的大学生", "刚辞职的白领", "退休的杂技演员"], open: ["随便开！我今天什么都不怕！", "老板说我不够有冲劲。冲！", "我在绳子上走了四十年，路太平了。"], mid: [["{w}|再甩一个！忘掉他！", "林潮|轮胎也有感情的。"], ["{w}|啊——！我辞职信忘了发！", "林潮|现在发，横着发。"], ["{w}|这算什么，我骑过独轮车过鱼塘。", "林潮|鱼怎么说？"]], good: ["活过来了！我要去剪头发！", "好！落地姿势九分！"], bad: ["就这？我洗衣机都比你刺激。", "我平静了。这不是我要的。"], t: 0.95, on: { drift: 0.2, air: 0.3, near: 0.06 } },
-      { id: "right", name: "不左转", tip: "别左转", who: ["转运的生意人", "听指南针的画家"], open: ["今天只能往右，师傅，信我。", "左边的光线不好，绕开左边。"], mid: [["{w}|右转的时候，我心里亮了一下。", "林潮|那是路灯。"], ["{w}|其实我左右不分。", "林潮|……那刚才是？", "{w}|缘分。"]], good: ["全程向右！我要转运了！", "光线完美。你有艺术家的方向盘。"], bad: ["左了……也罢，左有左的活法。", "你把我的构图毁了。"], t: 0.62, on: { left: 1 } },
+      { id: "rush", name: "赶时间", tip: "擦身而过加小费", who: ["拎蛋糕的男人", "拖箱子的姑娘", "拿奖杯的阿伯"], open: ["我快迟到了，迟到的是我自己的婚礼。", "师傅，三分钟，我给你唱首歌。", "再晚一步，他们就开始念我的名字了。"], mid: [["{w}|师傅，黄灯是建议还是命令？", "林潮|是还剩两秒。"], ["{w}|前面那辆车是不是在睡觉？", "林潮|可能在做决定。"], ["{w}|你别说话，专心超车。", "林潮|我没说话。", "{w}|那是我在说话。我紧张。"]], good: ["到了！我爱你！不是，我爱她！", "准时！你该去开飞船！"], bad: ["……他们已经切蛋糕了。", "没事，我可以说我在找车位。"], t: 1.12, on: { near: 0.12 } },
+      { id: "calm", name: "求稳", tip: "开得越稳，小费越多", who: ["捧鱼缸的爷爷", "端着模型船的小孩", "抱花瓶的阿姨"], open: ["慢点，鱼在看着你。", "这船我拼了两年，胶水还没干。", "这花瓶是假的。送人嘛，当真的开。"], mid: [["{w}|它叫将军，胆子很小。", "林潮|鱼也有胆？", "{w}|你急刹一下就知道了。"], ["{w}|你开车像泡茶，好。", "林潮|那您慢慢喝。"], ["{w}|前面有个坑，我每天都记着它。", "林潮|我替您躲。"]], good: ["一滴没洒！将军给你敬礼。", "稳！我孙子开车像拆楼。"], bad: ["将军在沙发底下……不是，座位底下。", "胶水没干，现在是抽象派了。"], t: 0.82, on: { jerk: 1 } },
+      { id: "wild", name: "求刺激", tip: "漂移、飞跃都加小费", who: ["失恋的大学生", "刚辞职的白领", "退休的杂技演员"], open: ["随便开！我今天什么都不怕！", "老板说我不够有冲劲。冲！", "我在绳子上走了四十年，路太平了。"], mid: [["{w}|再甩一个！忘掉他！", "林潮|再甩，轮胎先忘了我。"], ["{w}|啊——！我辞职信忘了发！", "林潮|现在发，横着发。"], ["{w}|这算什么，我骑过独轮车过鱼塘。", "林潮|鱼怎么说？"]], good: ["活过来了！我要去剪头发！", "好！落地姿势九分！"], bad: ["就这？我早上挤地铁都比这刺激。", "我平静了。这不是我要的。"], t: 0.95, on: { drift: 0.2, air: 0.3, near: 0.06 } },
+      { id: "right", name: "不左转", tip: "别左转", who: ["转运的生意人", "听指南针的画家"], open: ["今天只能往右，师傅，信我。", "左边的光线不好，绕开左边。"], mid: [["{w}|右转的时候，我心里亮了一下。", "林潮|那是路灯。"], ["{w}|其实我左右不分。", "林潮|……那刚才是？", "{w}|缘分。"]], good: ["全程向右！我要转运了！", "光线刚好。回去就画，画你后脑勺。"], bad: ["左了……也罢，左有左的活法。", "你把我的构图毁了。"], t: 0.62, on: { left: 1 } },
       { id: "quiet", name: "想安静", tip: "别撞东西，别按喇叭", who: ["刚下夜班的护林员", "写小说的人", "打坐回来的大叔"], open: ["嘘。", "我在想第三章。别让我想起第四章。", "师傅，今天我们用心交流。"], mid: [["{w}|……", "林潮|……", "{w}|聊得真好。"], ["{w}|刚才那句我记下来了。", "林潮|我什么都没说。", "{w}|就是这句。"]], good: ["谢谢你什么都没说。", "第三章写完了。主角是个司机。"], bad: ["我悟到了：下次坐船。", "第三章变成灾难片了。"], t: 0.9, on: { crash: 1, honk: 1 } },
-      { id: "tour", name: "看风景", tip: "靠海边开，别太快", who: ["带相机的老两口", "第一次来的留学生"], open: ["师傅，哪边是海？都是海？好！", "听说这里有一艘不会动的船？"], mid: [["{w}|那艘大船怎么开进来的？", "林潮|它没进来，是海出去了。"], ["{w}|这里以前是什么？", "林潮|水。", "{w}|那里呢？", "林潮|也是水。"], ["{w}|你是本地人吗？", "林潮|刚回来。算半个。", "{w}|那另一半呢？", "林潮|在船上。"]], good: ["拍了三百张！两百张是你后脑勺！", "下次来，还坐你的车。"], bad: ["照片全糊了，也算印象派。", "海我听见了，没看见。"], t: 0.72, on: { slow: 1 } }
+      { id: "tour", name: "看风景", tip: "靠海边开，别太快", who: ["带相机的老两口", "第一次来的留学生"], open: ["师傅，哪边是海？都是海？好！", "听说这里有一艘不会动的船？"], mid: [["{w}|那艘大船怎么开进来的？", "林潮|我小时候也问过。", "{w}|大人怎么说？", "林潮|「吃饭。」"], ["{w}|这里以前是什么？", "林潮|水。", "{w}|那里呢？", "林潮|也是水。"], ["{w}|你是本地人吗？", "林潮|刚回来。算半个。", "{w}|那另一半呢？", "林潮|在船上。"]], good: ["拍了三百张！两百张是你后脑勺！", "下次来，还坐你的车。"], bad: ["照片全糊了，也算印象派。", "海我听见了，没看见。"], t: 0.72, on: { slow: 1 } }
     ];
     taxi = {
       id: "taxi",
@@ -44319,7 +44817,7 @@ function createSeasonGigs(ctx, S14, dress) {
         m.pay(pay, ok ? "赶上了" : "改签");
         m.sfx(ok ? "cash" : "bad");
         m.progress(i + 1, 5, "送走");
-        yield* m.say([ok ? `${name}|${bye}` : `${name}|没事，下一班。家又不会跑。`]);
+        yield* m.say([ok ? `${name}|${bye}` : `${name}|没事，下一班。我妈锅里热着呢。`]);
       }
       yield* m.say(["小满|最后一个也送走了。", "小满|诶，你有没有觉得……街上一下子没声音了？"]);
       S14.afterGig = "empty";
@@ -44345,7 +44843,7 @@ function createSeasonGigs(ctx, S14, dress) {
           yield* m.board("car", "上车");
         }
         yield* m.goto(P9.road("square", P9.at("culture")), { text: "去起点：街心公园", r: 11, stop: true, label: "起点", kind: "race" });
-        yield* m.say(["小满|全城绿灯，全城没人。", "林潮|那不是很没意思？", "小满|你跑完再说这话。"]);
+        yield* m.say(["小满|全城绿灯，一辆车都没有。", "林潮|那不是很没意思？", "小满|你跑完再说这话。"]);
       } },
       { name: "全城", *run(m) {
         const k = m.kit, P9 = m.places, via = ["culture", "mall", "ferry", "grid", "depot", "bars", "plaza", "seapark", "arts", "hotel", "depot", "square"], G12 = P9.gates(P9.routeVia([k.pos, ...via.map((n) => P9.road(n))]), 165).filter((g, i, a) => !i || Math.hypot(g.x - a[i - 1].x, g.z - a[i - 1].z) > 60);
@@ -44354,7 +44852,7 @@ function createSeasonGigs(ctx, S14, dress) {
           L5 += Math.hypot(g.x - q.x, g.z - q.z);
           q = g;
         }
-        m.guard({ cond: () => !k.car, nudge: "小满|车在后面！", grace: 20, hint: "回到车上", fail: "人跑了，车没跑。" });
+        m.guard({ cond: () => !k.car, nudge: "小满|车在后面！", grace: 20, hint: "回到车上", fail: "起点还停着一辆 GT，门开着。" });
         if (ctx.wanted) {
           const was = ctx.wanted.enabled;
           ctx.wanted.enabled = false;
@@ -44624,7 +45122,7 @@ function createSeasonGigs(ctx, S14, dress) {
           m.unmark(e.mk);
           props.removeBody(b);
         }
-        m.show("追上被风卷走的伞和凳子", nx?.mk || null, W7.gust > 0.4 ? "阵风！它们要跑" : "顺着风找，它们不会逆风走");
+        m.show("追上被风卷走的伞和凳子", nx?.mk || null, W7.gust > 0.4 ? "阵风！伞要飞" : "顺着风找，它们不会逆风走");
         m.progress(d.n, 14, "抢回来");
         m.host.gigScore(m, d.n);
         if (k.dist(base) > 420) {
@@ -45013,7 +45511,7 @@ function createSeasons(ctx) {
     if (next === "after" || !next) return true;
     return !!r.def.phases && !r.def.phases.includes(next);
   } });
-  const world = createStormWorld(ctx, S14, surf3, rng), spring2 = createSpringWorld(ctx, S14, dress, fw), gigs = S14.gigs = createSeasonGigs(ctx, S14, dress), chip = createChip(ctx, S14);
+  const world = createStormWorld(ctx, S14, surf3, rng), spring2 = S14.spring = createSpringWorld(ctx, S14, dress, fw), gigs = S14.gigs = createSeasonGigs(ctx, S14, dress), chip = createChip(ctx, S14);
   const toast = (text, icon3, secs) => bus.emit("toast", { text, icon: icon3, secs }), weather = (n, s, lock2 = true) => {
     try {
       ctx.sky?.setWeather?.(n, s, { lock: lock2 });
@@ -45147,6 +45645,7 @@ function createSeasons(ctx) {
     W7.beat = false;
     setLit(ONE);
     dress.set(null);
+    ctx.weather.wet = ctx.weather.rain = 0;
     weather("fair", quiet ? 6 : 0, false);
     const g = ctx.props?.uniforms?.uGale?.value;
     if (g) g.z = 0;
@@ -45160,6 +45659,7 @@ function createSeasons(ctx) {
   }
   function set(mode, { phase, instant = false, force = false } = {}) {
     if (!["normal", "spring", "typhoon"].includes(mode) || pending || !force && !S14.can) return false;
+    if (force && gig()?.def.phases) ctx.missions.quit?.();
     S14.instant = instant;
     if (mode === "normal") {
       if (S14.mode === "normal") return true;
@@ -45736,7 +46236,7 @@ function createSteam(ctx, max12 = 420) {
       void main(){ float kind=floor(aB.x), str=fract(aB.x)*1.02, sd=aB.y, H=aB.z, R=aB.w; float sp=kind<.5?.34:kind<1.5?.2:kind<2.5?.75:1.9; float T=uTime*sp*(.8+.4*h(sd))+h(sd+3.)*7., t=fract(T), id=floor(T)+sd*13.; vec3 p=aA.xyz; float a=h(id)*6.283, q=sqrt(h(id+1.7));
         p.xz+=vec2(cos(a),sin(a))*q*R; float e=pow(t,kind<2.5?.8:1.); p.y+=e*H*(.7+.6*h(id+5.)); vec2 w=uWind*e*H*.5; p.xz+=w+vec2(sin(t*5.+a),cos(t*4.+a*2.))*.05*e*H*(kind<1.5?1.:.6);
         float s; vec3 c; float al; vec3 warm=vec3(1.,.74,.48);
-        if(kind<.5){ s=mix(.35,1.5,t)*aA.w; al=smoothstep(0.,.14,t)*pow(1.-t,1.35)*.5; c=mix(vec3(.96,.97,.98),warm*.98,uNight*.9); }
+        if(kind<.5){ s=mix(.35,1.5,t)*aA.w; al=smoothstep(0.,.14,t)*pow(1.-t,1.35)*.5; c=mix(vec3(1.05,1.06,1.08),vec3(.95,.82,.68),uNight*.9); }
         else if(kind<1.5){ s=mix(.5,2.6,t)*aA.w; al=smoothstep(0.,.1,t)*pow(1.-t,1.2)*.42; c=mix(vec3(.62,.63,.66),warm*.62,uNight*.9); }
         else if(kind<2.5){ s=.012*aA.w*(1.4-t); al=0.; c=vec3(3.4,1.25,.25)*step(.35,h(id+9.))*(1.-t)*(.6+.6*uNight); }
         else { s=aA.w*(1.-.65*t); al=0.; c=mix(vec3(.55,.75,1.5),vec3(2.2,.75,.12),smoothstep(.0,.45,t))*(1.-t)*.55; }
@@ -45744,7 +46244,7 @@ function createSteam(ctx, max12 = 420) {
     fragmentShader: `varying vec2 vQ; varying vec4 vC; varying float vK,vS; uniform float uTime;
       float h2(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
       void main(){ float d=length(vQ); if(d>1.) discard; if(vK>1.5){ float a=vK<2.5?exp(-d*d*5.):pow(1.-d,1.4); gl_FragColor=vec4(vC.rgb*a,0.); return; }
-        float c=cos(vS),s=sin(vS); vec2 q=mat2(c,-s,s,c)*vQ; float n=n2(q*1.7+vS)*.6+n2(q*3.9-vS+uTime*.08)*.4; float a=smoothstep(1.,.1,d)*smoothstep(.02,.95,n)*vC.a*1.7; gl_FragColor=vec4(vC.rgb*a,a); }`
+        float c=cos(vS),s=sin(vS); vec2 q=mat2(c,-s,s,c)*vQ; float n=n2(q*1.7+vS)*.6+n2(q*3.9-vS+uTime*.08)*.4; float a=smoothstep(1.,.1,d)*smoothstep(.02,.95,n)*vC.a*1.7; gl_FragColor=vec4(vC.rgb*a*(vK<.5?.62:1.),vK<.5?a*.3:a); }`
   });
   const mesh2 = new THREE60.Mesh(g, m);
   mesh2.frustumCulled = false;
@@ -45873,14 +46373,14 @@ function prawn(g, x, y, z, k, yaw, o = {}) {
     }
   }, 1, 1, 1, o.pitch || 0, o.roll || 0);
 }
-function noodles(g, R0, y, h2, n, r, s, seed = 3, seg = 4, flat = 1) {
+function noodles(g, R02, y, h2, n, r, s, seed = 3, seg = 4, flat = 1) {
   const R7 = rnd(seed);
   for (let i = 0; i < n; i++) {
-    const a0 = R7(0, TAU8), q = R0 * sqrt6(R7(0.04, 1)) * 0.86, w = R7(0.25, 0.7), P9 = [];
-    const cx = cos10(a0) * (R0 - q) * 0.35, cz = sin10(a0) * (R0 - q) * 0.35, len = R7(2.2, 4.6);
+    const a0 = R7(0, TAU8), q = R02 * sqrt6(R7(0.04, 1)) * 0.86, w = R7(0.25, 0.7), P9 = [];
+    const cx = cos10(a0) * (R02 - q) * 0.35, cz = sin10(a0) * (R02 - q) * 0.35, len = R7(2.2, 4.6);
     for (let k = 0; k <= 8; k++) {
       const t = k / 8, a = a0 + t * len, rr3 = q * (1 - 0.25 * sin10(t * PI22 * w));
-      const X = cx + cos10(a) * rr3, Z = cz + sin10(a) * rr3 * 0.92, dome2 = 1 - (X * X + Z * Z) / (R0 * R0);
+      const X = cx + cos10(a) * rr3, Z = cz + sin10(a) * rr3 * 0.92, dome2 = 1 - (X * X + Z * Z) / (R02 * R02);
       P9.push([X, y + h2 * Math.max(0.05, dome2) * R7(0.55, 1) + 3e-3 * sin10(a * 3 + i), Z]);
     }
     tube(g, P9, r, s, seg, 20, flat);
@@ -46153,7 +46653,7 @@ var init_food_dishes = __esm({
         lathe(w, 0, 0, 0, [[0.092, 0], [0.095, 3e-3], [0.095, 0.045], [0.09, 0.048], [0.086, 0.045], [0.085, 0.014], [5e-4, 0.013]], 34, (j) => j === 3 ? C7.bambooD : C7.bamboo);
         for (const y of [0.012, 0.036]) lathe(w, 0, y, 0, [[0.0955, 0], [0.0975, 3e-3], [0.0955, 6e-3]], 34, C7.bambooD);
         slice(f2, 0, 0.0152, 0, 0.08, C7.paper);
-        const skin = F7("#eed3c2", 0.08, FP2.sheer), pink = F7("#ec9474", 0.1, FP2.sheer);
+        const skin = F7("#f6efe9", 0.08, FP2.sheer), pink = F7("#f3c3ae", 0.1, FP2.sheer);
         for (let i = 0; i < 4; i++) {
           const a = i * TAU8 / 4 + 0.5, x = cos10(a) * 0.04, z = sin10(a) * 0.04;
           f2.at(x, 0.016, z, -a + 0.7, () => {
@@ -46162,7 +46662,7 @@ var init_food_dishes = __esm({
               const rr3 = cos10(ph2) ** 0.62;
               const X = cos10(A5) * (0.031 * rr3 + pl), Z = sin10(A5) * (0.0205 * rr3 + pl), Y = 0.0275 * sin10(ph2) ** 0.85 + 35e-4 * (1 - Math.abs(cos10(A5))) * sin10(ph2) ** 5;
               return [X, Y, Z];
-            }, (u, v) => v < 0.55 && Math.abs(u - 0.75) < 0.2 ? pink : v < 0.5 ? F7("#eeb196", 0.09, FP2.sheer) : skin, { closed: true });
+            }, (u, v) => v < 0.55 && Math.abs(u - 0.75) < 0.2 ? pink : v < 0.5 ? F7("#f4dccf", 0.09, FP2.sheer) : skin, { closed: true });
             f2.grid(40, 2, (u, v) => {
               const A5 = -(0.02 + u * 0.96) * Math.PI, w2 = 16e-4 * sin10(u * 62);
               return [cos10(A5) * 0.0285, 0.02 + v * 85e-4 + 4e-3 * sin10(u * Math.PI), -1e-3 - 4e-3 * sin10(u * Math.PI) + w2 + v * 1e-3];
@@ -46707,6 +47207,7 @@ function menu(K3, x, y, z, yaw, w = 0.62, o = {}) {
     }
   });
   K3.sign(K3.menu(), x + sin11(yaw) * 2e-3, y, z + cos11(yaw) * 2e-3, yaw, w, h2, { em: 0.34, day: 0.06 });
+  if (o.stand) K3.sign(K3.menu(), x - sin11(yaw) * 0.04, y, z - cos11(yaw) * 0.04, yaw + Math.PI, w, h2, { em: 0.34, day: 0.06 });
 }
 function boiler(K3, x, h2, z) {
   K3.d.box(x, h2, z, 0.72, 0.34, 0.5, S11.steel, { skip: "t" });
@@ -47671,7 +48172,7 @@ function teaVerdict(o) {
   if (o.ice === "hot" && o.base === "grape") return "热的青提……好，尊重，祝福。";
   if (o.sugar === "s0") return "不加糖，你是来修行的吗？";
   if (o.ice === "full") return "正常冰，第一口是冰，后面也是冰。";
-  return "这个搭配很稳，稳得像周三。";
+  return "这个搭配稳，一天卖八十杯。";
 }
 function ladleGrade(fill2, line) {
   const d = fill2 - line;
@@ -47722,8 +48223,8 @@ var init_food_data = __esm({
       { id: "coconut", name: "椰子鸡", price: 88, eat: "seat", ware: "pot", buff: "stamina", note: "先喝汤，再吃鸡，最后谁也别抢竹荪。" },
       { id: "friednoodle", name: "豉油皇炒面", price: 20, eat: "seat", ware: "plate", buff: "stamina", note: "锅气上来，隔壁桌自动安静。" },
       { id: "mantis", name: "椒盐濑尿虾", price: 68, eat: "seat", ware: "plate", buff: "spicy", note: "剥得满手油，才算尊重。" },
-      { id: "clams", name: "豉椒炒花甲", price: 35, eat: "seat", ware: "plate", buff: "spicy", note: "壳越堆越高，心事越来越少。" },
-      { id: "congee", name: "鲜虾砂锅粥", price: 48, eat: "seat", ware: "pot", buff: "stamina", note: "半夜一点，它比任何人都懂你。" },
+      { id: "clams", name: "豉椒炒花甲", price: 35, eat: "seat", ware: "plate", buff: "spicy", note: "壳越堆越高，话越讲越大声。" },
+      { id: "congee", name: "鲜虾砂锅粥", price: 48, eat: "seat", ware: "pot", buff: "stamina", note: "半夜一点，整条街就它还冒热气。" },
       { id: "skewer", name: "炭烤羊肉串", price: 15, eat: "hand", prop: "fd_skewer", sips: 5, buff: "spicy", note: "孜然一撒，整条街都回头。" },
       { id: "eggplant", name: "蒜蓉烤茄子", price: 16, eat: "seat", ware: "plate", buff: "spicy", note: "茄子躺平了，然后香了。" },
       { id: "oyster", name: "蒜蓉生蚝", price: 10, eat: "hand", prop: "fd_oyster", sips: 3, buff: "stamina", note: "十元三只，第四只看老板心情。" },
@@ -47750,7 +48251,7 @@ var init_food_data = __esm({
         act: "pull",
         cook: "steam",
         cookT: 3.4,
-        greet: ["加蛋加虾？加人生不行。", "靓仔，鸡蛋自己拿，别跟它对视。", "后面那位别急，粉急不得。", "今天第一屉给你，沾沾早起的光。", "豉油多一点？年轻人，命要硬一点。"],
+        greet: ["加蛋加虾？都加？好，今天出粮啊。", "靓仔，鸡蛋自己拿，拿两只收两只。", "后面那位别急，粉急不得。", "今天第一屉给你，沾沾早起的光。", "豉油多一点？识食。"],
         work: ["拉——开！看，透不透？", "刮三下，一下都不能少。", "这屉完美，我自己都想吃。"],
         pay: ["码在柱子上，柱子不找钱。", "收到。慢慢吃，烫嘴不赔。"],
         regular: ["又是你！多加一只虾，别声张。", "照旧？照旧。你比闹钟还准。", "我就猜你这个点到，粉都拉好了。"],
@@ -47775,9 +48276,9 @@ var init_food_data = __esm({
         act: "fry",
         cook: "sizzle",
         cookT: 2.6,
-        greet: ["甜的还是咸的？想清楚，这关系到我们的友情。", "油条刚出锅，声音听听，脆不脆？", "赶地铁？拿着走，盖子按紧。", "豆浆没兑水，我兑的是良心。", "一根不够的，信我，我看人很准。"],
-        work: ["下锅！别眨眼，它长得快。", "翻身，翻身，做油条也要翻身。", "起锅，沥油，谁也别插队。"],
-        pay: ["四块三块都是缘分。", "收到，明天还是这个点。"],
+        greet: ["甜的还是咸的？想清楚，这关系到我们的友情。", "油条刚出锅，声音听听，脆不脆？", "赶地铁？拿着走，盖子按紧。", "豆浆没兑水。你看，挂碗的。", "一根不够的，信我，我看人很准。"],
+        work: ["下锅！别眨眼，它长得快。", "翻身，翻身，两面都要见光。", "起锅，沥油，谁也别插队。"],
+        pay: ["四块、三块，扫哪个码都行。", "收到，明天还是这个点。"],
         regular: ["老样子，不甜，对吧？我记性好。", "来啦？给你挑根最直的。", "你三天没来，油条都弯了。"],
         closed: "「十点半收档。豆子泡着，明早见。」"
       },
@@ -47826,9 +48327,9 @@ var init_food_data = __esm({
         act: "shake",
         cook: "espresso",
         cookT: 2.8,
-        greet: ["美式，还是很美式？", "今天的豆子有点海风味，真的，仓库在码头。", "赶船吗？赶船给你做快手的。", "不加糖？好，生活自己会加。", "拉花今天是一条鱼，也可能是一片叶子。"],
-        work: ["蒸汽一响，灵魂到岗。", "等我二十五秒，一秒都不能省。", "这杯油脂好看，先拍照再说。"],
-        pay: ["收到，自带杯减的两块在心里。", "谢谢，祝你准点下班。"],
+        greet: ["美式，还是很美式？", "今天的豆子有点海风味，真的，仓库在码头。", "赶船吗？赶船给你做快手的。", "不加糖？糖包放旁边了，我不劝。", "拉花今天是一条鱼，也可能是一片叶子。"],
+        work: ["蒸汽一响，整栋写字楼就醒了。", "等我二十五秒，一秒都不能省。", "这杯油脂好看，先拍照再说。"],
+        pay: ["收到，自带杯减两块。", "谢谢，祝你准点下班。"],
         regular: ["看见你，我手就自己磨豆子了。", "第几杯了？我不问，我只做。", "今天给你画条船，靠岸的那种。"],
         closed: "「七点关机，再喝就睡不着了。」"
       },
@@ -47852,7 +48353,7 @@ var init_food_data = __esm({
         cook: "chop",
         cookT: 2.6,
         greet: ["肥一点还是瘦一点？瘦的说明你没下班。", "饭可以加，汤可以加，加班就算了。", "酸菜解腻，辣椒解气。", "中午这一个钟，全深圳都坐在我这儿。", "猪脚软不软？你问它，它不说话，它化了。"],
-        work: ["当当当——听这刀，准不准？", "卤汁浇下去，饭就不姓白了。", "骨头给你剔了，胶质没剔。"],
+        work: ["当当当——听这刀，准不准？", "卤汁浇下去，饭就不姓白了。", "骨头给你剔了，皮一块没少。"],
         pay: ["收到！纸巾在绳子上，自己扯。", "二十五，快过地铁一趟。"],
         regular: ["靠窗那张凳子，屁股印都是你的。", "你来，我多切一块皮，这是待遇。", "不用开口，多汁多酸菜，走起。"],
         closed: "「卤水在睡觉。十点半叫醒它。」"
@@ -47876,10 +48377,10 @@ var init_food_data = __esm({
         act: "stir",
         cook: "boil",
         cookT: 2.8,
-        greet: ["我不是你二舅，但是你可以叫。", "沙茶酱在左边，别蘸太多，会看不起自己。", "七上八下那是涮，我这个是数。", "牛今早到的，比你早。", "芹菜粒要不要？要，这不是问题。"],
+        greet: ["我不是你二舅，但是你可以叫。", "沙茶酱在左边。先空口吃一块，再蘸。", "七上八下那是涮，我这个是数。", "牛今早到的，比你早。", "芹菜粒要不要？要，这不是问题。"],
         work: ["一、二、三……别跟我说话，我在数。", "七秒！起！", "汤要滚，人要稳。"],
         pay: ["收到。慢点吃，牛不跑了。", "好，多谢，碗放着就行。"],
-        regular: ["外甥来了！加料加料。", "又瘦了？坐下，二舅说了算。", "我刚跟牛说，你今天会来。"],
+        regular: ["外甥来了！加料加料。", "又瘦了？坐下，二舅说了算。", "刚切的。我就说你今天会来。"],
         closed: "「二舅去看牛了。十一点回来。」"
       },
       {
@@ -47903,7 +48404,7 @@ var init_food_data = __esm({
         cook: "boil",
         cookT: 2.8,
         greet: ["我每天骑竹子两个钟，比你骑单车远。", "云吞在底，面在上，先后有道理。", "要多点韭黄吗？年轻人很少说要。", "面不等人，人要等面。", "以前船上的人下来，第一件事就是来这碗。"],
-        work: ["弹起来，坐下去，面就活了。", "过冷河，再回锅，跟人生差不多。", "一口一粒，馅不许漏。"],
+        work: ["弹起来，坐下去，面就活了。", "过冷河，再回锅，少一步都不弹牙。", "一口一粒，馅不许漏。"],
         pay: ["好，零钱罐，叮一声也行，扫一声也行。", "收到，汤要喝完。"],
         regular: ["你坐你坐，凳子我擦过了。", "今天多压了五十下，算你的。", "来得刚好，我正想找人讲以前。"],
         closed: "「标伯骑竹竿去了，十一点见。」"
@@ -47929,7 +48430,7 @@ var init_food_data = __esm({
         cookT: 3,
         order: "app",
         greet: ["手机上点哦，我只负责叫号和微笑。", "今天前面有六杯，其中四杯是同一个人。", "去冰不等于常温，常温不等于热，懂的都懂。", "封口膜今天印的是小浪花，抽到大浪花有好运。", "有人问我什么最好喝，我说，退潮的时候最好喝。"],
-        work: ["摇十五下，手臂比健身房诚实。", "珍珠刚煮好，还有点不服气。", "封口——啵！"],
+        work: ["摇十五下，健身房的钱省了。", "珍珠刚煮好，还有点不服气。", "封口——啵！"],
         pay: ["系统收到啦，小票自己会飞出来。", "下单成功，请留意叫号。"],
         regular: ["又是你！我给你备注了：长得好看。", "你的口味我背得出来，但是要假装不记得。", "今天多给你一根吸管，留着做纪念。"],
         closed: "「退潮啦，明早十点涨回来。」"
@@ -47954,7 +48455,7 @@ var init_food_data = __esm({
         cook: "ladle",
         cookT: 2.6,
         game: "bing",
-        greet: ["坐。糖水不会跑，你别跑。", "少糖？少糖你来糖水铺做什么。", "陈皮比你大两岁，客气点。", "月底收铺……看什么看，喝你的。", "靓仔，手上没事就帮我洗个碗，说笑的，半说笑。"],
+        greet: ["坐。勺子在筒里，自己拿。", "少糖？少糖你来糖水铺做什么。", "陈皮比你大两岁，客气点。", "月底收铺……看什么看，喝你的。", "靓仔，手上没事就帮我洗个碗，说笑的，半说笑。"],
         work: ["火要细，手要慢，嘴可以快。", "这一勺，从锅底舀，底下的才是心意。", "别催，催了它就结块。"],
         pay: ["自己人也要扫码，账才不乱。", "收到。碗记得放回来。"],
         regular: ["又来？家里没碗是吧。", "你的位置，那张红凳子，别人坐我都不让。", "给你多一勺，算是……手抖。"],
@@ -47979,8 +48480,8 @@ var init_food_data = __esm({
         act: "pound",
         cook: "pound",
         cookT: 2.8,
-        greet: ["心情不好？你来捶，我收半价。", "香水柠檬，闻起来像辞职。", "冰够大，话够少，这就是我。", "酸不酸？酸就对了，甜的在隔壁。", "海边喝这个，风都是免费的配料。"],
-        work: ["三十八，三十九，四十！它服了。", "捶它！不是针对它，是针对周一。", "茶冲下去，香得很讲道理。"],
+        greet: ["心情不好？你来捶，我收半价。", "香水柠檬，闻起来像辞职。", "冰够大，话够少，这就是我。", "酸不酸？酸就对了。甜的找炳叔。", "海边喝这个，风都是免费的配料。"],
+        work: ["三十八，三十九，四十！它服了。", "捶它！就当它是周一。", "茶冲下去，闻到没有？"],
         pay: ["收到！杯盖别咬，咬吸管。", "好嘞，酸了别回来找我。"],
         regular: ["给你留了个长得最凶的柠檬。", "老板——不对，我才是老板，坐。", "今天多捶五下，当利息。"],
         closed: "「手酸了，明天十一点继续捶。」"
@@ -48006,7 +48507,7 @@ var init_food_data = __esm({
         cookT: 3,
         greet: ["小朋友先，大朋友也先，都先。", "原味最考功夫，巧克力最考自制力。", "别用手机照它，它会软。", "趁热，一颗一颗掰，不许整张啃。", "三十颗，数过的，少一颗你说。"],
         work: ["翻面！噗噗，听到没有，它在笑。", "香不香？香到我自己都饿。", "出炉，抖一抖，挺起来！"],
-        pay: ["收到，袋子拿好，烫手。", "十四块，三十个快乐。"],
+        pay: ["收到，袋子拿好，烫手。", "十四块三十颗，自己数。"],
         regular: ["又来啦，给你烤焦边的，懂的人才要。", "今天这张最圆，藏着等你的。", "你小时候一定也站在这种摊子前面。"],
         closed: "「炉子歇着，下午一点半再噗。」"
       },
@@ -48028,10 +48529,10 @@ var init_food_data = __esm({
         act: "chop",
         cook: "boil",
         cookT: 3,
-        greet: ["先开椰子，再开话题。", "一个人吃椰子鸡？勇气可嘉，肚子要跟上。", "汤滚了计时器会叫，你别叫。", "沙姜、小青柠、酱油，比例看缘分。", "今天的鸡走路来的，走得还挺快。"],
+        greet: ["先开椰子，再开话题。", "一个人吃椰子鸡？勇气可嘉，肚子要跟上。", "汤滚了计时器会叫，你别叫。", "沙姜、小青柠、酱油，自己调，别学隔壁桌。", "今天的鸡走路来的，走得还挺快。"],
         work: ["砍椰子要快，犹豫就会弹起来。", "椰子水下锅，一滴白水都没有。", "盖上，八分钟，不许偷看。"],
         pay: ["收到，椰子壳可以带走养多肉。", "八十八，好意头。"],
-        regular: ["你的小青柠我多切了两颗。", "老规矩，先喝两碗汤才准动筷。", "今天这锅竹荪多，因为是你。"],
+        regular: ["你的小青柠我多切了两颗。", "老规矩，先喝两碗汤才准动筷。", "今天这锅竹荪多，别让隔壁桌看见。"],
         closed: "「椰子还在路上，晚上五点到。」"
       },
       {
@@ -48079,7 +48580,7 @@ var init_food_data = __esm({
         act: "stir",
         cook: "boil",
         cookT: 3,
-        greet: ["这个点来的，都是有故事的，坐。", "粥要等，二十分钟，正好讲完一件事。", "虾是活的，米是新的，我是困的。", "刚下班？给你个大勺。", "冬菜香菜都放，今晚不忌口。"],
+        greet: ["这个点来的，都没吃晚饭。坐。", "粥要等，二十分钟，正好讲完一件事。", "虾是活的，米是新的，我是困的。", "刚下班？给你个大勺。", "冬菜香菜都放，今晚不忌口。"],
         work: ["顺着一个方向搅，别搅乱了。", "泡泡从大变小，就差不多了。", "开盖——眼镜先摘一下。"],
         pay: ["收到，锅烫，抹布垫着。", "四十八，睡得着。"],
         regular: ["又加班？今天多抓一把虾。", "老板没良心，粥有。坐。", "你一来我就知道，两点了。"],
@@ -48132,8 +48633,8 @@ var init_food_data = __esm({
         cookT: 3,
         greet: ["十元三只，二十元六只，数学我只会这个。", "蒜是手剁的，眼泪是真的。", "蚝很肥，跟我去年一样。", "别数壳，数了就停不下来。", "沙井来的，坐地铁来的，新鲜。"],
         work: ["开壳！它不情愿，我很坚持。", "蒜蓉堆上去，山一样，对，山。", "冒泡了冒泡了，拿稳！"],
-        pay: ["收到，第四只送你，嘘。", "十块，海的味道最便宜的一次。"],
-        regular: ["给你挑了三只最闭得紧的。", "熟人四只，生人三只，规矩。", "壳你留着，我给你打孔做风铃。"],
+        pay: ["收到，第四只送你，嘘。", "十块。不开发票，送张纸巾。"],
+        regular: ["给你挑了三只最闭得紧的。", "熟客四只，生客三只，规矩。", "壳你留着，我给你打孔做风铃。"],
         closed: "「蚝还在海里。晚上七点半见。」"
       }
     ];
@@ -48156,8 +48657,8 @@ var init_food_data = __esm({
       const f2 = (k) => TEA[k].find((x) => x[0] === o[k])?.[1] || "";
       return `${f2("base")}，${f2("sugar")}，${f2("ice")}${o.top === "none" ? "" : "，加" + f2("top")}`;
     };
-    WRONG_CUP = ["咦，这不是我的？我说怎么这么好喝。", "不好意思！我看成 68 了，它倒过来差不多。", "啊？我是昨天的号……那算了。", "我喝了一口。真的就一口。两口。", "名字对不上，但是缘分对得上，对吧？"];
-    WRONG_STAFF = ["诶诶诶！那杯不是你的！回来！", "那位戴耳机的！那杯！放下！", "同学！你拿的是别人的快乐！"];
+    WRONG_CUP = ["咦，这不是我的？我说怎么这么好喝。", "不好意思！我看成 68 了，它倒过来差不多。", "啊？我是昨天的号……那算了。", "我喝了一口。真的就一口。两口。", "不是我的？那我那杯在谁手上？"];
+    WRONG_STAFF = ["诶诶诶！那杯不是你的！回来！", "那位戴耳机的！那杯！放下！", "同学！那杯写着别人名字！"];
     REWARDS = [
       { n: 6, id: "chop", name: "会吃", text: "小满给你发了 ¥88 饭票", money: 88 },
       { n: 14, id: "card", name: "街坊", text: "各家给你抹零，一律打八折" },
@@ -48270,7 +48771,7 @@ function createFinder(ctx) {
   }
 }
 function createSites(ctx, { mats, steam: steam2 }) {
-  const Q8 = ctx.quality?.name || "high", NEAR3 = Q8 === "low" ? 52 : Q8 === "medium" ? 66 : 80, FAR4 = NEAR3 + 45, SHELL2 = Q8 === "low" ? 130 : Q8 === "medium" ? 190 : 260, root = new THREE62.Group();
+  const Q8 = ctx.quality?.name || "high", NEAR4 = Q8 === "low" ? 52 : Q8 === "medium" ? 66 : 80, FAR5 = NEAR4 + 45, SHELL = Q8 === "low" ? 130 : Q8 === "medium" ? 190 : 260, root = new THREE62.Group();
   root.name = "food";
   ctx.scene.add(root);
   const signs = new Signs(2048, 2048), signOn = signs.material(), signOff = signs.material(), f0 = signOff.onBeforeCompile;
@@ -48639,7 +49140,7 @@ function createSites(ctx, { mats, steam: steam2 }) {
     stats,
     finder,
     by: (id) => list.find((s) => s.id === id),
-    NEAR: NEAR3,
+    NEAR: NEAR4,
     shut,
     nearest(x, z, r = 30, fn) {
       let b = null, bd = r;
@@ -48677,8 +49178,8 @@ function createSites(ctx, { mats, steam: steam2 }) {
         for (const s of list) {
           const d0 = s.dist;
           s.dist = Math.hypot(s.x - x, s.z - z);
-          if (d0 - s.dist > 40) s.instant = true;
-          const v = s.dist < SHELL2;
+          s.instant = d0 < 1e8 && d0 - s.dist > 40;
+          const v = s.dist < SHELL;
           if (s.group.visible !== v) s.group.visible = v;
           const o = isOpen(s.P.hours, ctx.tod) && !shut(s.P);
           if (o !== s.open || s.fresh === void 0) {
@@ -48687,8 +49188,8 @@ function createSites(ctx, { mats, steam: steam2 }) {
             apply(s);
             onChange?.(s, o);
           }
-          if (s.dist < NEAR3 && s.open && !s.built && (!todo || s.dist < todo.dist)) todo = s;
-          if (s.built && s.dist > FAR4) {
+          if (s.dist < NEAR4 && s.open && !s.built && (!todo || s.dist < todo.dist)) todo = s;
+          if (s.built && s.dist > FAR5) {
             drop3(s);
             onChange?.(s, s.open);
           }
@@ -49213,7 +49714,7 @@ function createLife(ctx, sites) {
     },
     onChange(s, isOpen2) {
       if (isOpen2 && s.built) {
-        if (!s.v) s.v = hire(s);
+        if (!s.v && !ctx.budget) s.v = hire(s);
         open(s);
         live.add(s);
       } else {
@@ -49449,15 +49950,15 @@ var init_food_ui = __esm({
     CSS2 = `
 .fd-slip{width:min(720px,100%);max-height:100%;overflow-y:auto;background:var(--paint);color:var(--ink);border-radius:6px;pointer-events:auto;touch-action:pan-y;animation:rise .28s cubic-bezier(.2,.9,.3,1);box-shadow:0 14px 40px rgba(4,24,30,.42)}
 .fd-slip header{display:flex;align-items:baseline;gap:14px;padding:13px 22px 11px;background:var(--fc,#8a1f16);color:#fff3d4}.fd-slip header h2{font-size:27px;font-weight:900;letter-spacing:.04em}.fd-slip header span{font-weight:600;font-size:15px;opacity:.95}.fd-slip header em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px}
-.fd-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,280px));justify-content:center;gap:12px;padding:16px 18px 6px}
+.fd-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,214px));justify-content:center;gap:12px;padding:16px 18px 6px}
 #ui .fd-dish{display:block;border-radius:6px;background:var(--bg,#f7d9a8);overflow:hidden;position:relative;transition:transform .16s;box-shadow:inset 0 0 0 1px rgba(7,36,43,.12)}#ui .fd-dish:focus,#ui .fd-dish:hover{transform:translateY(-3px);box-shadow:0 0 0 4px var(--orange)}
 .fd-dish .fd-art{display:block;width:100%;height:auto;max-height:190px}.fd-dish div{display:flex;align-items:baseline;gap:8px;padding:8px 12px 2px;background:#fffdf6}.fd-dish b{font-size:18px;font-weight:800}.fd-dish u{margin-left:auto;text-decoration:none;font:700 21px/1 var(--num);color:#c43d0c}.fd-dish p{padding:0 12px 10px;background:#fffdf6;font-size:13.5px;font-weight:600;line-height:1.45;min-height:3.6em}.fd-dish i{position:absolute;right:9px;top:9px;font-style:normal;font-size:12.5px;font-weight:800;color:#a62a14;border:2px solid currentColor;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;transform:rotate(-14deg);opacity:.85}
 .fd-foot{display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px 18px}.fd-foot .pbtn{flex:1 1 180px}
 .fd-cap{position:absolute;left:calc(5vw + var(--sl));top:calc(15vh + var(--st));max-width:min(480px,70vw);opacity:0;transform:translateX(-18px);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1);text-shadow:0 1px 3px rgba(4,24,30,.8)}.fd-cap.on{opacity:1;transform:none}.fd-cap h3{margin:0;font-size:46px;line-height:1.1;font-weight:900;letter-spacing:.03em;-webkit-text-stroke:3px rgba(7,36,43,.8);paint-order:stroke fill}.fd-cap p{margin-top:7px!important;font-size:19px;font-weight:700;background:rgba(7,36,43,.72);display:inline-block;padding:4px 14px;border-left:4px solid var(--orange)}.fd-cap i{display:inline-block;vertical-align:.6em;margin-left:12px;font-style:normal;font-size:16px;font-weight:900;color:#ffb596;border:2.5px solid currentColor;border-radius:4px;padding:1px 7px;transform:rotate(-7deg);text-shadow:none}
 .fd-buffs{position:absolute;left:calc(100% + 18px);bottom:40px;display:flex;gap:7px}.fd-buffs span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:rgba(7,36,43,.7);border-radius:12px;padding:2px 10px 2px 4px;text-shadow:none;white-space:nowrap}.fd-buffs svg{width:18px;height:18px;transform:rotate(-90deg)}.fd-buffs circle{fill:none;stroke-width:4}.touchy .fd-buffs{bottom:4px}
-.fd-tea{padding:2px 4px 14px}.fd-tea h3{margin:14px 6px 7px;font-size:15px;font-weight:800;color:#0e5563}.fd-tea .fd-top{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#0f7f86,#13a39c);color:#fff;border-radius:12px;padding:6px 14px 6px 4px}.fd-top .fd-cup{width:104px;flex:none}.fd-top b{font-size:21px;font-weight:900}.fd-top p{font-size:13.5px;font-weight:600;line-height:1.5}
-.fd-ch{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}#ui .fd-ch button{min-height:44px;padding:0 14px;border-radius:22px;background:rgba(14,85,99,.12);font-weight:700;font-size:15px}#ui .fd-ch button[aria-pressed=true]{background:#0f7f86;color:#fff}#ui .fd-ch button:focus{box-shadow:0 0 0 3px var(--orange)}.fd-ch.wide button{flex:1 1 100%;display:flex;align-items:center;gap:10px;border-radius:10px;text-align:left}.fd-ch.wide small{opacity:.8;font-weight:600}.fd-ch.wide em{margin-left:auto;font:700 17px/1 var(--num);font-style:normal}
-.fd-pay{position:sticky;bottom:0;margin-top:14px;background:var(--paint);padding:8px 0 2px}.fd-pay .pbtn{width:100%;min-height:52px}
+.fd-tea{padding:2px 4px 14px}#ui .fd-tea h3{margin:14px 6px 7px;font-size:15px;font-weight:800;color:#0e5563}.fd-tea .fd-top{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#0f7f86,#13a39c);color:#fff;border-radius:12px;padding:6px 14px 6px 4px}.fd-top .fd-cup{width:104px;flex:none}.fd-top b{font-size:21px;font-weight:900}.fd-top p{font-size:13.5px;font-weight:600;line-height:1.5}
+.fd-ch{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}#ui .fd-ch button{min-height:48px;padding:0 14px;border-radius:22px;background:rgba(14,85,99,.12);font-weight:700;font-size:15px}#ui .fd-ch button[aria-pressed=true]{background:#0f7f86;color:#fff}#ui .fd-ch button:focus{box-shadow:0 0 0 3px var(--orange)}#ui .fd-ch.wide button{min-height:56px;line-height:1.25;flex:1 1 100%;display:flex;align-items:center;gap:10px;border-radius:10px;text-align:left}.fd-ch.wide small{opacity:.8;font-weight:600}.fd-ch.wide em{margin-left:auto;font:700 17px/1 var(--num);font-style:normal}
+.fd-pay{position:sticky;bottom:-13px;z-index:1;margin-top:14px;background:var(--paint);padding:8px 0 13px}.fd-pay .pbtn{width:100%;min-height:52px}.short .fd-tea .fd-top{padding:2px 14px 2px 4px}.short .fd-top .fd-cup{width:62px}.short .fd-pay .pbtn{min-height:48px}
 .fd-tick{text-align:center;background:#fffdf4;border-radius:10px;padding:20px 14px 16px;margin:10px 4px;box-shadow:0 2px 0 rgba(7,36,43,.12);border-top:6px dashed #0f7f86}.fd-tick b{display:block;font:900 74px/1 var(--num);color:#0f7f86}.fd-tick p{font-weight:700;margin-top:8px!important}
 .fd-book{padding:4px 2px 16px}.fd-prog{display:flex;align-items:center;gap:12px;padding:4px 8px 12px;font-weight:800}.fd-prog b{font:900 34px/1 var(--num);color:#c43d0c}.fd-prog i{flex:1;height:9px;border-radius:5px;background:rgba(7,36,43,.14);overflow:hidden}.fd-prog i:after{content:"";display:block;height:100%;width:calc(var(--v)*100%);background:var(--orange)}
 .fd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ui .fd-grid button{border-radius:8px;background:var(--bg);overflow:hidden;text-align:center;display:block;min-height:44px}#ui .fd-grid button:focus{box-shadow:0 0 0 3px var(--orange)}.fd-grid .fd-art{width:100%;display:block}.fd-grid span{display:block;font-size:12.5px;font-weight:800;padding:2px 2px 6px;background:#fffdf6;white-space:nowrap;overflow:hidden}.fd-art.locked{filter:brightness(0);opacity:.2}
@@ -49469,9 +49970,10 @@ var init_food_ui = __esm({
 .fd-order{position:absolute;left:0;top:0;width:128px;margin-left:-64px;background:#fffdf4;color:var(--ink);border-radius:8px;text-align:center;font-weight:800;font-size:16px;padding:5px 6px 7px;text-shadow:none;box-shadow:0 3px 12px rgba(4,24,30,.35);will-change:transform}.fd-order:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fffdf4;border-bottom:0}.fd-order s{display:block;text-decoration:none;height:10px;border-radius:5px;background:var(--c);margin:4px 14px 3px}.fd-order small{font-size:12.5px;font-weight:700;color:#5a4a3a}.fd-order u{display:block;height:5px;border-radius:3px;background:rgba(7,36,43,.16);margin-top:5px;overflow:hidden}.fd-order u i{display:block;height:100%;background:#3f9a5a;transform-origin:0 0}.fd-order.hot u i{background:#e8502a}.fd-order.hot{animation:slosh .16s infinite alternate}
 .fd-bowl{position:absolute;right:calc(7vw + var(--sr));top:50%;width:150px;height:210px;margin-top:-120px;border:5px solid var(--paint);border-top:0;border-radius:8px 8px 58px 58px;background:rgba(7,36,43,.45);overflow:hidden}.fd-bowl i{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--c);transform-origin:50% 100%;transform:scaleY(0)}.fd-bowl em{position:absolute;left:0;right:0;height:16px;margin-bottom:-8px;background:rgba(255,211,107,.55);border-top:3px solid #ffd36b;border-bottom:3px solid #ffd36b}
 .fd-ring{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;will-change:transform}.fd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.fd-ring circle{fill:none;stroke-width:6}.fd-ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 21px/1 var(--num);text-shadow:0 0 5px #000}.fd-ring.gold{filter:drop-shadow(0 0 7px #ffd36b)}.fd-ring.sel{outline:3px solid var(--paint);outline-offset:3px;border-radius:50%}.fd-ring small{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:14px;font-weight:900;color:#ffd36b;white-space:nowrap}
+.fd-pads.under{left:0;right:0;transform:none;height:77px}#ui .fd-pads.under button{position:absolute;top:0;margin-left:-66px}.fd-bowl.under{right:auto;width:112px;height:150px;margin:-96px 0 0 -56px;background:rgba(7,36,43,.72)}
 .fd-hint{position:absolute;left:50%;bottom:calc(112px + var(--sb));transform:translateX(-50%);background:rgba(7,36,43,.78);padding:5px 16px;border-radius:4px;font-weight:700;font-size:16px;white-space:nowrap}
 @media (max-width:760px){.fd-row{grid-template-columns:repeat(2,1fr);gap:8px;padding:10px 10px 4px}#ui .fd-pads{gap:7px}#ui .fd-pads button{width:21vw}.fd-cap h3{font-size:34px}.fd-bowl{width:96px;height:140px;margin-top:-90px}.fd-hud{gap:14px}.fd-hud b{font-size:34px}}
-.short .fd-dish .fd-art{max-height:104px}.short .fd-dish p{min-height:0;font-size:12.5px;padding-bottom:6px}.short .fd-slip header{padding:7px 18px 6px}.short .fd-row{padding:9px 14px 2px}.short .fd-foot{padding:7px 14px 10px}.short .fd-hud{top:6px}.short .fd-hud b{font-size:34px}`;
+.short .fd-dish .fd-art{max-height:104px}.short .fd-dish p{min-height:0;font-size:12.5px;padding-bottom:6px}.short .fd-slip header{padding:7px 18px 6px}.short .fd-row{padding:9px 14px 2px}.short .fd-foot{padding:7px 14px 10px}.short.touchy .fd-cap{left:calc(168px + var(--sl));top:calc(52px + var(--st))}.short.touchy .fd-cap h3{font-size:32px}.short.touchy .fd-cap p{font-size:16px}.portrait .fd-hud{right:92px;left:8px;gap:8px}.portrait .fd-hud div{min-width:0;flex:1}.short .fd-hud{top:6px}.short .fd-hud b{font-size:34px}`;
     TINT = ["#f7d9a8", "#cfe6dd", "#f3c9b4", "#f2ead2"];
   }
 });
@@ -49851,14 +50353,33 @@ function createPlay(ctx, { mats, steam: steam2, sites, life, ui: html }) {
     s.playerFirst = false;
     visit(s);
     html.dishCard(d, first);
+    if (first && held) inHand();
     if (s.v) say(s, "pay");
     yield wait2(0.6);
+  }
+  function inHand() {
+    const p2 = P9(), eye = p2.pos.y + 1.42, stall = held?.from, rc = new THREE63.Raycaster(), blocked = (a2) => {
+      if (!stall?.group) return false;
+      const c = spot2(a2, 1.65);
+      return [-0.12, 0, 0.12].some((o) => {
+        v32.set(p2.pos.x + cos13(p2.yaw + a2) * o - c.x, -0.04, p2.pos.z - sin13(p2.yaw + a2) * o - c.z);
+        rc.far = v32.length() - 0.35;
+        rc.set(new THREE63.Vector3(c.x, eye, c.z), v32.normalize());
+        return rc.intersectObject(stall.group, true).length > 0;
+      });
+    }, spot2 = (a2, q) => ({ x: p2.pos.x + sin13(p2.yaw + a2) * q, y: eye, z: p2.pos.z + cos13(p2.yaw + a2) * q }), free = (a2) => !ctx.colliders?.ray?.(p2.pos.x, p2.pos.z, p2.pos.x + sin13(p2.yaw + a2) * 1.9, p2.pos.z + cos13(p2.yaw + a2) * 1.9, eye) && !blocked(a2), a = [-1.15, 1.15, -1.6, 1.6].find(free);
+    if (a === void 0 || ctx.missions?.active) return;
+    const h2 = held;
+    h2.show = now() + 0.5;
+    ctx.cam?.cutscene?.([{ from: spot2(a, 1.65), to: spot2(a * 0.9, 1.45), look: { x: p2.pos.x, y: p2.pos.y + 1.32, z: p2.pos.z }, fov: 42, dur: 2.5, ease: "out" }])?.then?.(() => {
+      h2.show = 0;
+    });
   }
   function closeup(s, d, first) {
     const e = seat3.e, dx = e.x - e.tx, dz = e.z - e.tz, m = Math.hypot(dx, dz) || 1, ux = dx / m, uz = dz / m, r = seat3.g.r, k = 0.3 + r * 1.55, at3 = { x: e.tx, y: e.ty + 0.035, z: e.tz }, side2 = 0.55;
     const from = (a, h2, q) => ({ x: at3.x + (ux * cos13(a) - uz * sin13(a)) * q, y: at3.y + h2, z: at3.z + (uz * cos13(a) + ux * sin13(a)) * q });
     html.dishCard(d, first, 4.6);
-    ctx.cam?.cutscene?.([{ from: from(PI12 - side2, k * 0.86, k * 0.95), to: from(PI12 + side2 * 0.4, k * 0.72, k * 0.8), look: at3, fov: 34, dur: 3.1, ease: "out" }, { from: from(PI12 - 0.55, 0.52, 1.35), to: from(PI12 - 0.35, 0.46, 1.2), look: { x: e.x, y: e.y + 1.02, z: e.z }, fov: 40, dur: 2.6 }]);
+    ctx.cam?.cutscene?.([{ from: from(PI12 - side2, k * 1.22, k * 0.66), to: from(PI12 + side2 * 0.4, k * 1.04, k * 0.56), look: at3, fov: 34, dur: 3.1, ease: "out" }, { from: from(PI12 - 0.55, 0.52, 1.35), to: from(PI12 - 0.35, 0.46, 1.2), look: { x: e.x, y: e.y + 1.02, z: e.z }, fov: 40, dur: 2.6 }]);
   }
   const busy = () => !!flow || !!seat3 || ctx.state.mode !== "play" || !!ctx.cam?.inCutscene || !!api.game;
   function target() {
@@ -49974,7 +50495,7 @@ function createPlay(ctx, { mats, steam: steam2, sites, life, ui: html }) {
         I.consume("interact");
         talk(s);
       }
-      if (ctx.cam?.inCutscene && seat3 && seat3.t > 0.7 && (I.pressed("interact") || I.pressed("jump") || I.pressed("enter") || I.pressed("confirm"))) {
+      if (ctx.cam?.inCutscene && (seat3 ? seat3.t > 0.7 : held?.show && now() > held.show) && (I.pressed("interact") || I.pressed("jump") || I.pressed("enter") || I.pressed("confirm"))) {
         I.consume("interact");
         I.consume("jump");
         ctx.cam.endCutscene();
@@ -50567,6 +51088,7 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
     ctx.ui?.hud?.root && (ctx.ui.hud.root.style.display = "none");
     G12 = { id, s, D: D7, root, hud: hud2, hint, pops: [], count: 3.2, last: 4, meshes: [], npcs: [], froze: ctx.state.freezeTime, lineT: 8, hintT: 9 };
     play.game = id;
+    ctx.ui?.menus?.clear?.();
     ctx.state.freezeTime = true;
     life.hush = true;
     play.drop(true);
@@ -50644,8 +51166,8 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
     ctx.save?.commit?.();
     sfx(medal ? "win" : "finish");
     const lines = g.id === "bing" ? [["招呼了", `${L5.served} 位`], ["刚刚好", `${L5.perfect} 碗`], ["最长连对", String(L5.best)], ["等不及走了", `${L5.lost} 位`]] : [["烤好", `${L5.served} 把`], ["两面焦香", `${L5.perfect} 把`], ["最长连对", String(L5.best)], ["成炭", `${L5.burnt} 把`]];
-    ctx.ui?.result?.({ name: g.D.name, kicker: "收工", medal, rows: [["得分", String(L5.score)], ...lines], reward: `工钱 ¥${wage}${old && L5.score > old.best ? "，新纪录" : ""}` });
-    life.say(g.s, g.id === "bing" ? [["碗洗得干净。糖水嘛，再练练。"], ["有点样子。坐，给你盛一碗。"], ["嗯。……我说嗯，就是很好的意思。"], ["下个月不收铺了——骗你的。但是真的做得好。"]][medal] : [["没关系，炭也有炭的味道。"], ["可以！下次给你个高一点的凳子。"], ["手快眼准，兄弟，明晚来不来？"], ["这条街的火，以后归你管。"]][medal], { major: true });
+    ctx.ui?.result?.({ name: g.D.name, kicker: old && L5.score > old.best ? "收工 · 新纪录" : "收工", medal, rows: [["得分", String(L5.score)], ...lines], reward: wage });
+    life.say(g.s, g.id === "bing" ? [["碗洗得干净。糖水嘛，再练练。"], ["有点样子。坐，给你盛一碗。"], ["嗯。……看什么，我说了，嗯。"], ["下个月不收铺了——骗你的。坐，有你一碗。"]][medal] : [["没关系，炭也有炭的味道。"], ["可以！下次给你个高一点的凳子。"], ["手快眼准，兄弟，明晚来不来？"], ["这条街的火，以后归你管。"]][medal], { major: true });
     ctx.bus.emit("food:game", { id: g.id, score: L5.score, medal, wage });
   }
   function common(dt) {
@@ -50736,15 +51258,15 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
     pn.f.frequency.setTargetAtTime((260 + soup * 40) * 2 ** (fill2 * 2.1), t, 0.015);
   }
   function bing() {
-    const g = G12, s = g.s, top = 1.13, X = [-1.25, 0.55, 2.35], look = local(s, 0.42, 1.52, 3.4), eye = local(s, 0.42, 2.2, -0.85);
-    g.mid = local(s, 0.55, 1.75, 2.6);
+    const g = G12, s = g.s, top = 1.13, X = (ctx.ui?.w || 2) < (ctx.ui?.h || 1) ? [-1.33, -0.48, 0.37] : [-2.2, -0.45, 1.35], look = local(s, -0.475, 1.52, 3.4), eye = local(s, -0.475, 2.24, -0.95);
+    g.mid = local(s, -0.475, 1.75, 2.6);
     ctx.peds?.clearAround?.(s.serve.x, s.serve.z, 7);
     g.spots = (ctx.peds?.spots || []).filter((q) => q.kind === "queue" && Math.hypot(q.x - s.serve.x, q.z - s.serve.z) < 9);
     for (const q of g.spots) q.cool = 1e9;
     g.done = () => {
       for (const q of g.spots) q.cool = 0;
     };
-    ctx.cam?.cutscene?.([{ from: eye, look, fov: 50, dur: 9999, blend: 0.9 }]);
+    ctx.cam?.cutscene?.([{ from: eye, look, fov: 58, dur: 9999, blend: 0.9 }]);
     const L5 = g.L = createBingLogic(rng, ev), pads = el4("fd-pads");
     g.root.append(pads);
     g.pads = SOUPS.map((q, i) => {
@@ -50845,7 +51367,31 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
         }
       } else if (n === "over") g.finish = 1.2;
     }
+    const mark3 = SOUPS.map((q, i) => local(s, 0.95 - i * 0.95, top + 0.02, 1.5)), foot3 = { x: 0, y: 0 };
+    function align() {
+      const W7 = ctx.ui?.w || innerWidth, H7 = ctx.ui?.h || innerHeight, wide = W7 > H7 && W7 >= 820;
+      pads.classList.toggle("under", wide);
+      gauge.classList.toggle("under", wide);
+      if (!wide) {
+        gauge.style.left = gauge.style.top = "";
+        g.pads.forEach((b) => {
+          b.style.left = "";
+        });
+        return;
+      }
+      const box2 = pads.getBoundingClientRect(), z = ctx.ui?.zoom || 1;
+      g.pads.forEach((b, i) => {
+        v.set(mark3[i].x, mark3[i].y, mark3[i].z).project(ctx.camera);
+        foot3.x = (v.x * 0.5 + 0.5) * W7;
+        b.style.left = Math.round(foot3.x - box2.left / z) + "px";
+        if (i === (L5.pour ?? g.slot ?? 0)) {
+          gauge.style.left = Math.round(foot3.x) + "px";
+          gauge.style.top = Math.round((0.5 - v.y * 0.5) * H7) + "px";
+        }
+      });
+    }
     g.step = (dt) => {
+      align();
       const I = ctx.input;
       if (I?.device === "pad") PAD4.forEach((a, i2) => {
         if (I.pressed(a)) down2(i2);
@@ -50899,12 +51445,15 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
   function grill() {
     const g = G12, s = g.s, q = s.info.grill, X = (i) => q.x - (i - 2.5) * 0.37;
     g.mid = local(s, q.x, 1.25, q.z + 0.1);
-    ctx.cam?.cutscene?.([{ from: local(s, q.x, 1.98, q.z - 0.92), look: local(s, q.x, 0.72, q.z + 0.16), fov: 52, dur: 9999, blend: 0.9 }]);
+    const tall = () => innerHeight > innerWidth, eye = [local(s, q.x, 1.98, q.z - 0.92), local(s, q.x - 1.15, 2.2, q.z - 0.04)], aim2 = [local(s, q.x, 0.72, q.z + 0.16), local(s, q.x - 0.27, 0.88, q.z + 0.06)];
+    ctx.cam?.cutscene?.([{ from: () => eye[+tall()], look: () => aim2[+tall()], get fov() {
+      return tall() ? 45 : 52;
+    }, dur: 9999, blend: 0.9 }]);
     for (let i = 0; i < 4; i++) if (s.movers["skewers" + i]) s.movers["skewers" + i].visible = false;
     g.done = () => {
       for (let i = 0; i < 4; i++) if (s.movers["skewers" + i]) s.movers["skewers" + i].visible = true;
     };
-    const L5 = g.L = createGrillLogic(rng, ev), RAW3 = new THREE65.Color(1.35, 0.92, 0.95), OK = new THREE65.Color(1, 1, 1), GOLD = new THREE65.Color(1.22, 1.02, 0.78), DARK7 = new THREE65.Color(0.34, 0.27, 0.24), COAL = new THREE65.Color(0.09, 0.085, 0.09);
+    const L5 = g.L = createGrillLogic(rng, ev), RAW3 = new THREE65.Color(1.35, 0.92, 0.95), OK = new THREE65.Color(1, 1, 1), GOLD = new THREE65.Color(1.22, 1.02, 0.78), DARK8 = new THREE65.Color(0.34, 0.27, 0.24), COAL = new THREE65.Color(0.09, 0.085, 0.09);
     g.puffs = [];
     g.rings = Array.from({ length: 6 }, (_, i) => {
       const n = el4("fd-ring pad", h("b", null, String(i + 1)), h("small"));
@@ -51055,7 +51604,7 @@ function createGames(ctx, { play, sites, life, mats, steam: steam2 }) {
         const side2 = b.s.side, a = b.s.v[side2], mix7 = m.material.color;
         if (a < COOK.gold) mix7.copy(RAW3).lerp(OK, clamp(a / COOK.gold));
         else if (a < COOK.late) mix7.copy(OK).lerp(GOLD, clamp((a - COOK.gold) / 0.1));
-        else mix7.copy(GOLD).lerp(DARK7, clamp((a - COOK.late) / 0.14));
+        else mix7.copy(GOLD).lerp(DARK8, clamp((a - COOK.late) / 0.14));
         if (a > COOK.burnt) mix7.lerp(COAL, clamp((a - COOK.burnt) * 3));
       }
       for (let i = (g.out || []).length - 1; i >= 0; i--) {
@@ -51151,6 +51700,7 @@ function createFood(ctx) {
   ctx.bus.on("game:ready", () => {
     html.mount();
     play.reset();
+    ctx.characters?.sew?.(sites.list.map(({ P: P9 }) => ({ role: P9.role, seed: P9.seed, outfit: P9.variant !== void 0 ? { variant: P9.variant } : void 0 })));
   });
   ctx.bus.on("save:loaded", () => {
     games.end(true);
@@ -51439,7 +51989,7 @@ function createPanel(K3) {
     },
     /** A tappable way out for touch screens. */
     quit(text, fn) {
-      P9.quitEl ||= P9.root.appendChild(el3("button", "sea-quit off"));
+      P9.quitEl ||= (P9.root, ctx.uiRoot || document.body).appendChild(el3("button", "sea-quit off"));
       const on = !!text && P9.touch;
       P9.quitFn = fn;
       if (P9.quitS !== text || P9.quitOn !== on) {
@@ -51492,24 +52042,25 @@ var init_seaside_kit = __esm({
 .sea-hud button{pointer-events:auto;font:inherit;color:inherit;border:0;cursor:pointer}
 .sea-g{position:absolute;right:calc(31% + var(--sr,0px));top:50%;transform:translateY(-50%);width:26px;height:min(46vh,300px);background:rgba(7,36,43,.62);border-radius:13px;box-shadow:0 0 0 2px rgba(247,243,232,.22)}
 .sea-g i{position:absolute;left:4px;right:4px;border-radius:9px}.sea-g .ok{background:linear-gradient(#8fd8cc,#5fb8a8);opacity:.5}.sea-g .hot{top:4px;background:linear-gradient(#ff5b1f,rgba(255,91,31,0));opacity:.85}.sea-g .v{height:8px;left:-7px;right:-7px;margin-bottom:-4px;background:#f7f3e8;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.5)}
-.sea-g b{position:absolute;left:50%;transform:translateX(-50%);bottom:-28px;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}.sea-g em{position:absolute;left:50%;transform:translateX(-50%);top:-28px;font-style:normal;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.short .sea-g{height:min(38vh,300px)}.portrait .sea-g{right:calc(24px + var(--sr,0px));top:calc(50% - 30px);height:min(28vh,300px)}.touchy:has(.sea-g:not(.off)) .subs{max-width:min(46vw,420px);left:calc(40% + var(--sl,0px))}.portrait.touchy:has(.sea-g:not(.off)) .subs{max-width:72vw;left:calc(38vw + 8px)}.sea-g b{position:absolute;left:50%;transform:translateX(-50%);bottom:-28px;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}.sea-g em{position:absolute;left:50%;transform:translateX(-50%);top:-28px;font-style:normal;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .sea-g.shake{animation:seaShake .09s infinite}@keyframes seaShake{0%{margin-right:-2px}50%{margin-right:2px}}
 .sea-line{position:absolute;left:50%;bottom:calc(17% + var(--sb,0px));transform:translateX(-50%);width:min(340px,58vw);text-align:center;font-size:15px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.75)}.sea-line u{display:block;height:7px;margin:7px 0 0;border-radius:4px;background:rgba(7,36,43,.6);overflow:hidden;text-decoration:none}.sea-line u i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#f0b23c;border-radius:4px}
 .sea-tip{position:absolute;left:50%;bottom:calc(9% + var(--sb,0px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:600;padding:6px 14px;border-radius:5px;background:rgba(7,36,43,.66);max-width:86vw}.sea-tip .key{margin-right:5px}
-.sea-quit{position:absolute;left:50%;bottom:calc(9% + var(--sb,0px));transform:translateX(-50%);padding:10px 20px;border-radius:6px;background:rgba(7,36,43,.8)!important;font-weight:700!important;min-height:44px}
+.sea-quit.off,.menu .sea-quit{display:none!important}.sea-quit{z-index:5;color:#f7f3e8;font:inherit;border:0;pointer-events:auto;position:absolute;left:50%;bottom:calc(9% + var(--sb,0px));transform:translateX(-50%);padding:10px 20px;border-radius:6px;background:rgba(7,36,43,.8)!important;font-weight:700!important;min-height:48px;min-width:112px;text-align:center!important}.portrait .sea-quit,.portrait .sea-line{left:36%}.portrait .sea-line{width:54vw;bottom:calc(20% + var(--sb,0px))}.short .sea-quit{left:25%}.short:has(.sea-scope:not(.off)) .sea-quit{left:calc(22px + var(--sl,0px));transform:none}.portrait:has(.sea-scope:not(.off)) .sea-quit{bottom:calc(24px + var(--sb,0px));left:34%}
 .sea-bang{position:absolute;transform:translate(-50%,-100%);font-size:40px;font-weight:900;color:#ffd23c;text-shadow:0 2px 0 #7a2a00,0 0 18px rgba(255,160,40,.8);animation:seaBang .22s}@keyframes seaBang{0%{transform:translate(-50%,-60%) scale(.4)}70%{transform:translate(-50%,-110%) scale(1.25)}}
 .sea-card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(400px,88vw);background:#f7f3e8;color:#07242b;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden;animation:seaCard .28s cubic-bezier(.2,1.3,.4,1)}@keyframes seaCard{0%{transform:translate(-50%,-44%) scale(.9);opacity:0}}
-.sea-card canvas{display:block;width:100%;height:auto;background:#dbe9e4}.sea-card h3{margin:12px 18px 2px;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}.sea-card h3 small{font-size:15px;font-weight:700;color:#0e5563}.sea-card p{margin:0 18px 12px;font-size:14.5px;line-height:1.55;color:#31505a}
-.sea-card .new{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:#ff5b1f;color:#fff;font-size:13px;vertical-align:4px}.sea-card .row{display:flex;gap:8px;padding:0 14px 14px}.sea-card .row button{flex:1;padding:11px 8px;border-radius:5px;background:#0e5563;color:#f7f3e8;font-weight:700;min-height:44px;display:flex;gap:7px;align-items:center;justify-content:center}.sea-card .row button+button{background:#d9e4de;color:#07242b}
+.sea-card canvas{display:block;width:100%;height:auto;background:#dbe9e4}#ui .sea-card h3{margin:12px 18px 2px;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}.sea-card h3 small{font-size:15px;font-weight:700;color:#0e5563}#ui .sea-card p{margin:0 18px 12px;font-size:14.5px;line-height:1.55;color:#31505a}
+.sea-card .new{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:#ff5b1f;color:#fff;font-size:13px;vertical-align:4px}.sea-card .row{display:flex;gap:8px;padding:0 14px 14px}.sea-card .row button{flex:1;padding:11px 8px;border-radius:5px;background:#0e5563;color:#f7f3e8;font-weight:700;min-height:48px;display:flex;gap:7px;align-items:center;justify-content:center}.sea-card .row button+button{background:#d9e4de;color:#07242b}
 .sea-scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 37vmin,rgba(4,10,12,.55) 38.5vmin,#04090b 41vmin)}.sea-scope:before,.sea-scope:after{content:"";position:absolute;left:50%;top:50%;background:rgba(247,243,232,.38)}.sea-scope:before{width:1px;height:9vmin;margin-top:-4.5vmin}.sea-scope:after{height:1px;width:9vmin;margin-left:-4.5vmin}
 .sea-name{position:absolute;left:50%;top:calc(50% + 28vmin);transform:translateX(-50%);font-size:17px;font-weight:700;text-shadow:0 1px 5px #000;white-space:nowrap;text-align:center}.sea-name small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#ui:not(.touchy):has(.sea-tip:not(.off)) .subs{bottom:auto;top:calc(15% + var(--st,0px))}.sea-tip{z-index:2}#ui:has(.sea-scope:not(.off)) .prompt{visibility:hidden}#ui:has(.sea-scope:not(.off)) .subs{z-index:4}
 .sea-flash{position:absolute;inset:0;background:#fff;opacity:0}.sea-flash.go{animation:seaFlash .45s}@keyframes seaFlash{0%{opacity:.95}}
 .sea-app{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column;background:#f7f3e8;color:#07242b;border-radius:10px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.5)}
-.sea-app header{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#0b3f4b;color:#f7f3e8;flex-wrap:wrap}.sea-app header h2{margin:0 auto 0 6px;font-size:21px}.sea-app header button{padding:9px 14px;border-radius:5px;background:transparent;font:inherit;font-weight:700;color:#cfe3df;border:0;cursor:pointer;min-height:42px}.sea-app header button.on{background:#f0b23c;color:#07242b}
+.sea-app header{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#0b3f4b;color:#f7f3e8;flex-wrap:wrap}.sea-app header h2{margin:0 auto 0 6px;font-size:21px}.sea-app header button{padding:9px 14px;border-radius:5px;background:transparent;font:inherit;font-weight:700;color:#cfe3df;border:0;cursor:pointer;min-height:48px}.sea-app header button.on{background:#f0b23c;color:#07242b}
 .sea-app main{overflow:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}.sea-app table{width:100%;border-collapse:collapse;font-size:16px}.sea-app td{padding:9px 6px;border-bottom:1px solid rgba(7,36,43,.12)}.sea-app td:last-child{text-align:right}.sea-app tr.now td{font-weight:800;color:#c23f0c}
 .sea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.sea-grid figure{margin:0;background:#e6ece4;border-radius:7px;padding:8px 10px 10px;font-size:13.5px;line-height:1.45}.sea-grid canvas{width:100%;display:block}.sea-grid b{display:block;font-size:16px}.sea-grid .q{opacity:.42;filter:grayscale(1)}
 .sea-app p{margin:0 0 12px;line-height:1.6}.sea-app .go{padding:10px 18px;border-radius:5px;border:0;background:#0e5563;color:#f7f3e8;font:inherit;font-weight:700;cursor:pointer;min-height:44px;margin:12px 8px 0 0}
-@media (max-height:560px){.sea-card{top:50%;width:min(560px,92vw)}.sea-card canvas{height:120px;object-fit:cover}.sea-g{height:44vh}.sea-app{max-height:94vh}}`;
+@media (max-height:560px){.sea-card{top:50%;width:min(560px,92vw)}.sea-card canvas{height:140px;object-fit:contain}.sea-g{height:44vh}.sea-app{max-height:94vh}}`;
   }
 });
 
@@ -52174,11 +52725,11 @@ var init_seaside_guide = __esm({
       { id: "hotel", t: [9, 30, -426], r: 900, text: "{dir}山脚下那座弯弯的楼是酒店。房间朝海的贵一倍，海倒是没涨价。" },
       { id: "weibo", t: [-215, 30, -262], r: 720, text: "{dir}小山头叫微波山，海拔三十来米。以前上面有微波站，不是微波炉，每船都有人问。" },
       // ── marina and breakwater ──
-      { id: "redlight", t: [124, 9, 99], r: 470, text: "{dir}红白相间的是防波堤南灯塔。船进港左红右绿，反过来的，一般我们会在新闻里见到。" },
+      { id: "redlight", t: [124, 9, 99], r: 470, text: "{dir}红白相间的是防波堤南灯塔。船进港左红右绿，走反了，全港的喇叭都会骂他。" },
       { id: "masts", t: [230, 10, -90], r: 420, text: "{dir}那片桅杆是游艇会。风一吹，绳子打着桅杆叮叮当当——全港最贵的风铃。" },
       { id: "yachtuse", t: [250, 5, -40], r: 420, text: "游艇一年平均出海十二天。其余三百五十三天，负责停在{dir}让我们看。" },
       { id: "tetra", t: [402, 1, -30], r: 160, text: "{dir}堤边那些四只脚的水泥墩叫扭王字块。名字很凶，工作很闷：每天挨浪打，不还手。" },
-      { id: "anglers", t: [350, 2, 60], r: 230, text: "{dir}防波堤上偶尔有钓鱼的。你跟他们挥手，他们不会理你，不是没看见，是怕你问“有没有鱼”。" },
+      { id: "anglers", t: [350, 2, 60], r: 230, text: "{dir}防波堤上偶尔有钓鱼的。你跟他们挥手，他们不会理你，不是没看见，是怕你问「有没有鱼」。" },
       { id: "greenlight", t: [381, 6, -240], r: 260, text: "{dir}绿白的是北灯塔。它跟南边那座守了二十年同一个港口，从来没面对面说过话。" },
       { id: "arts", t: [108, 16, -523], r: 820, text: "{dir}三个白盒子叠在一起的是艺术中心。看不懂展没关系，它门口的台阶全区最好坐。" },
       { id: "twins", t: [-20, 150, -640], r: 1300, text: "{dir}最高那对楼，亮灯的那些层都在加班。我们这叫海上灯会。" },
@@ -52186,9 +52737,9 @@ var init_seaside_guide = __esm({
       { id: "park", t: [440, 6, -470], r: 330, text: "{dir}长长一排椰子树就是滨海公园。早上归大爷，下午归小孩，傍晚归狗。" },
       { id: "kites", t: [446, 30, -425], r: 330, w: "daylight", text: "{dir}天上飘着的是风筝。放风筝的大爷说，线在手里就不算老。" },
       { id: "birds", t: [628, 1, -409], r: 260, text: "{dir}泥滩和木桩上站着的是冬候鸟。黑脸琵鹭，全世界也就几千只，每年冬天飞来跟我们过年，比有些亲戚准时。" },
-      { id: "spoon", t: [628, 1, -409], r: 200, w: "daylight", text: "黑脸琵鹭吃饭是把勺子嘴插进水里左右扫。不挑食，不拍照，扫完就走。很值得学习。" },
+      { id: "spoon", t: [628, 1, -409], r: 200, w: "daylight", text: "黑脸琵鹭吃饭是把勺子嘴插进水里左右扫。不挑食，不拍照，扫完就走。" },
       { id: "nogull", t: [628, 1, -409], r: 320, text: "常有人问我怎么没有海鸥。有，在{dir}那些小朋友的画里。我们这儿冬天唱主角的是鹭。" },
-      { id: "oyster", t: [662, 1, -404], r: 230, text: "{dir}水里那排木桩是老蚝桩。以前这片海种蚝，现在种楼。蚝没意见，搬到别处去了。" },
+      { id: "oyster", t: [662, 1, -404], r: 230, text: "{dir}水里那排木桩是老蚝桩。以前这片海种蚝，现在种楼。楼长得比蚝快。" },
       { id: "rose", t: [560, 90, -560], r: 460, text: "{dir}这一排住宅，每户都能看见我们的船。所以请大家表情好一点。" },
       { id: "spit", t: [850, 2, -470], r: 430, text: "{dir}那条细细伸出去的是东边的堤。走到头什么都没有，所以走到头的人都挺高兴。" },
       { id: "houhai", az: 38, los: 300, text: "{dir}远处一簇高楼是后海，中间那根像春笋。笋会长高，它不会，它已经到顶了。" },
@@ -52198,29 +52749,29 @@ var init_seaside_guide = __esm({
       { id: "hk2", az: 126, los: 500, text: "{dir}山脚下那排小方块是屯门的楼。你在看他们，他们也在晾衣服的时候看你。" },
       { id: "lantau", az: 180, los: 500, text: "{dir}更远更淡的那层是大屿山。远处的山没有细节，跟我的退休计划一样。" },
       { id: "lingding", az: 227, los: 500, text: "{dir}孤零零那个岛是内伶仃，上面住着几百只猕猴。没有渡轮，没有民宿，猴子很满意。" },
-      { id: "poem", az: 215, los: 500, text: "这片海就叫伶仃洋。语文课背过那句的，可以在心里背一遍。背不出来的，看海也行。" },
+      { id: "poem", az: 215, los: 500, text: "这片海就叫伶仃洋。语文课背过那句的，心里背一遍。背不出来的，看海也行。" },
       // ── light ──
       { id: "gold1", sun: true, only: ["gold"], text: "太阳在{dir}。接下来二十分钟，手机随便拍都像广告。拍完记得抬头，用眼睛也存一张。" },
-      { id: "gold2", only: ["gold"], text: "日落前这点光，摄影师叫黄金时刻，海员叫“该找灯了”。" },
-      { id: "gold3", only: ["gold"], w: "dusk", text: "太阳下去得很快。它每天都下班，从来不加班，也没见谁说它不上进。" },
+      { id: "gold2", only: ["gold"], text: "日落前这点光，摄影师叫黄金时刻，海员叫「该找灯了」。" },
+      { id: "gold3", only: ["gold"], w: "dusk", text: "太阳下去得很快。它准点下班，从来没人敢拉它开会。" },
       { id: "blue1", only: ["blue"], text: "现在这个颜色叫蓝调时刻，一天两次，一次二十来分钟。早上那次没人看，大家都在挤地铁。" },
       { id: "blue2", only: ["blue", "night"], t: [-20, 90, -500], r: 1500, text: "城里的灯是一格一格亮的。你盯着{dir}那栋，能数出谁家在做饭，谁家没回来。" },
       { id: "blue3", only: ["blue", "night"], az: 128, los: 500, text: "{dir}对岸也亮灯了。两边的灯隔着海互相看了几十年，谁也没先关。" },
       { id: "night1", only: ["night"], text: "夜里开船要小声。不是怕吵到谁，是这样比较像在做一件要紧的事。" },
-      { id: "night2", only: ["night"], text: "海是黑的，天也是黑的，中间一条线全是灯。那条线就是我们平时吵架、赶车、吃饭的地方。看着是不是挺小的。" },
+      { id: "night2", only: ["night"], text: "海是黑的，天也是黑的，中间一条线全是灯。我们平时吵架、赶车、吃饭，都在那条线里。" },
       { id: "rain1", w: "rain", text: "下雨了，上层请到棚下。雨天坐船有个好处：全船只有我们几个，海也只有我们几个。" },
       // ── nothing in particular ──
-      { id: "g1", text: "救生衣在座位底下。二十年没用过，每年都检查。这种关系我觉得很好。" },
+      { id: "g1", text: "救生衣在座位底下。二十年没用过，年年都检查。没用上最好。" },
       { id: "g2", text: "晕船的朋友看远处，别看手机。不晕船的朋友也可以这样做。" },
       { id: "g3", text: "船长姓慢。开玩笑的，姓曼。他说他不介意，说得很慢。" },
       { id: "g4", text: "有人问能不能开快点。可以的，隔壁码头，蓝白色那艘，两百二。" },
-      { id: "g5", text: "我做导游十一年，讲过最多的一句话是“不好意思，这个真没有”。" },
-      { id: "g6", text: "海水咸度大概千分之三十，珠江水一来就淡一点。这片海，一直在做调和。" },
+      { id: "g5", text: "我做导游十一年，讲过最多的一句话是「不好意思，这个真没有」。" },
+      { id: "g6", text: "海水咸度大概千分之三十，珠江水一来就淡一点。所以这边的鱼，两头都住得惯。" },
       { id: "g7", text: "安静一分钟。这一分钟我不讲，票价里包含的。", quiet: 16 },
       { id: "g8", text: "老蛇口人说，海风是咸的，回南天是黏的，日子是一天一天的。" },
       { id: "g9", text: "拍照可以，直播也可以。直播的请帮我说一句：楼上风大，帽子自负。" },
       { id: "g10", text: "小卖部的奶茶十二块，在海上的价格和岸上一样。这是我们公司唯一让我骄傲的事。" },
-      { id: "back1", t: [-90, 14, 790], r: 330, late: true, text: "{dir}就是码头。下船请带好随身物品，和一点点不着急的心情，这个不用还。" }
+      { id: "back1", t: [-90, 14, 790], r: 330, late: true, text: "{dir}就是码头。下船请带好随身物品。不赶时间的，可以再坐一圈。" }
     ];
     TALK2 = {
       welcome: ["各位下午好，欢迎登上慢慢号。我姓蔡，叫我蔡姐就行，叫美女我也会回头。", "一圈大概五分多钟。中间不停站，想上岸的请现在想清楚。"],
@@ -52228,17 +52779,17 @@ var init_seaside_guide = __esm({
       noTicket: "后面那位帅哥，票呢？……算了，我替你扫码。",
       cast: "开船了。站着的扶好，坐着的也别太得意。",
       dolphin: ["看水面！看水面！粉红色的，那是中华白海豚！", "那边那边，白海豚！嘘，别喊……算了，喊吧，我也想喊。"],
-      dolphin2: ["它们刚生下来是灰的，越老越粉。跟我们反过来。", "整个珠江口也就一两千头。今天算它们巡逻到我们。", "本地渔民叫它们“白忌”，说见到要让路。所以我们关小了机器。"],
+      dolphin2: ["它们刚生下来是灰的，越老越粉。跟我们反过来。", "整个珠江口也就一两千头。今天算它们巡逻到我们。", "本地渔民叫它们「白忌」，说见到要让路。所以我们关小了机器。"],
       dolphinBye: "走了。海豚不说再见，这点我很欣赏。",
-      spin: "船要原地掉个头，倒车入库。船长考了三次，放心，是驾照。",
-      bye: ["到了。谢谢各位，欢迎下次再来，再来也还是这一圈。", "靠稳了再下。人生不用赶这两步。"],
+      spin: "船要原地掉个头，倒车入库。他开车不会，开船会。",
+      bye: ["到了。谢谢各位，欢迎下次再来，再来也还是这一圈。", "靠稳了再下，不差这两步。"],
       byeGold: "太阳我们送走了，人我也送到这儿。回去路上慢点。",
       boats: ["前面那位开艇的朋友，我们比你慢，但我们比你重。", "那位骑摩托艇的，浪花打湿我客人的奶茶了啊。"],
       skip: "想直接靠岸？行，闭上眼睛，我给你跳过。",
       sit: ["坐吧，这排风景一样，但是腰好。"],
       horn: "这一声是跟港口打招呼。它一般不回。"
     };
-    CHATTER = ["妈妈，船会不会迷路？", "你看那栋楼，像不像你前老板的发型。", "我微信步数今天才六百，全是在船上走的。", "这风，比我们办公室的空调懂事。", "老头子，帽子！……算了，买新的。", "我跟客户说我在“外出拜访”。拜访海。", "小时候坐船去珠海，吐了一路。现在好了，现在只吐槽。", "拍个视频，不用滤镜，天自己加了。", "爷爷，海的那边是哪边？——是别人的这边。", "你闻，是咸的。——那是我的鱼蛋。", "来深圳六年，第一次从海上看它。", "再坐一圈吧？——票在你那儿。", "嘘，听，什么都没有。好难得。", "他说散步，结果散到海上来了。"];
+    CHATTER = ["妈妈，船会不会迷路？", "你看那栋楼，像不像你前老板的发型。", "我今天步数才六百，全是在船上走的。", "这风舒服。我们办公室空调，不是冻脚就是没开。", "老头子，帽子！……算了，买新的。", "我跟客户说我在「外出拜访」。拜访海。", "小时候坐船去珠海，吐了一路。今天好，今天还能吃鱼蛋。", "拍个视频，不用滤镜，天自己加了。", "爷爷，海的那边是哪边？——是别人的这边。", "你闻，是咸的。——那是我的鱼蛋。", "来深圳六年，第一次从海上看它。", "再坐一圈吧？——票在你那儿。", "嘘，听，什么都没有。好难得。", "他说散步，结果散到海上来了。"];
     dirWord = (rel) => {
       const a = Math.abs(rel);
       return a < 0.62 ? "船头方向" : a > 2.55 ? "船尾方向" : rel > 0 ? "左手边" : "右手边";
@@ -52641,7 +53192,7 @@ function createBoatTrip(K3, zones, sea, P9) {
     try {
       const why = closed();
       if (why) {
-        K3.say("售票员", `${why}。海又不会跑，改天来。`, { soft: false, by: kioskMan });
+        K3.say("售票员", `${why}。改天来，票给您留着。`, { soft: false, by: kioskMan });
         return;
       }
       if (ctx.wanted?.level > 0) {
@@ -53163,7 +53714,7 @@ function createBoatTrip(K3, zones, sea, P9) {
     if (busyAsk) return;
     busyAsk = true;
     try {
-      const v = await (ctx.ui?.choice?.("蔡姐放下喇叭：“怎么啦？”", [{ text: "没事，继续看海", value: 0 }, { text: "再讲一个", value: 1 }, { text: "直接靠岸吧", hint: "跳过剩下的航程", value: 2 }], { who: GUIDE, cancel: 0 }) ?? 0);
+      const v = await (ctx.ui?.choice?.("蔡姐放下喇叭：「怎么啦？」", [{ text: "没事，继续看海", value: 0 }, { text: "再讲一个", value: 1 }, { text: "直接靠岸吧", hint: "跳过剩下的航程", value: 2 }], { who: GUIDE, cancel: 0 }) ?? 0);
       if (v === 1) gapT = 0;
       if (v === 2) T11.skip();
     } finally {
@@ -53444,7 +53995,7 @@ var init_seaside_fishdata = __esm({
     any = () => 1;
     FISH = [
       { id: "huangqi", name: "黄鳍鲷", alias: "黄脚鱲", len: [14, 24, 46], k: 0.021, yuan: 120, w: 10, where: { quay: 1.4, rock: 1.4, sand: 0.8, mud: 0.8, deep: 1 }, h: dusk, pull: 0.62, stam: 6.5, run: 0.5, shape: "bream", c: ["#8d9a96", "#dfe4dc", "#f4f2ea"], fin: "#e8c23a", note: "蛇口老饕的心头好。脚是黄的，价钱是红的。" },
-      { id: "heidiao", name: "黑鲷", alias: "黑沙鱲", len: [16, 28, 52], k: 0.02, yuan: 90, w: 8, where: { quay: 1.1, rock: 1.8, sand: 0.5, mud: 0.5, deep: 1.2 }, h: dusk, pull: 0.72, stam: 8.5, run: 0.6, shape: "bream", c: ["#3f4a4e", "#8e9a9c", "#d9dcd6"], fin: "#4d575b", mark: "bars", note: "小时候都是公的，大了变母的。它对此没有发表过看法。" },
+      { id: "heidiao", name: "黑鲷", alias: "黑沙鱲", len: [16, 28, 52], k: 0.02, yuan: 90, w: 8, where: { quay: 1.1, rock: 1.8, sand: 0.5, mud: 0.5, deep: 1.2 }, h: dusk, pull: 0.72, stam: 8.5, run: 0.6, shape: "bream", c: ["#3f4a4e", "#8e9a9c", "#d9dcd6"], fin: "#4d575b", mark: "bars", note: "小时候都是公的，大了变母的。街坊见怪不怪。" },
       { id: "wutou", name: "鲻鱼", alias: "乌头", len: [22, 36, 68], k: 0.0105, yuan: 36, w: 10, where: { quay: 1.4, rock: 0.6, sand: 1.1, mud: 1.6, deep: 0.6 }, h: day, pull: 0.55, stam: 6, run: 0.65, leap: 1, shape: "torpedo", c: ["#5b6a70", "#c9d1d0", "#f1f0ea"], fin: "#8b9694", mark: "lines", note: "冬至前后最肥。爱跳，没人知道为什么，可能就是高兴。" },
       { id: "hualu", name: "花鲈", alias: "七星鲈", len: [24, 44, 92], k: 98e-4, yuan: 70, w: 6, where: { quay: 1, rock: 1.5, sand: 0.8, mud: 0.6, deep: 1.8 }, h: dusk, pull: 0.88, stam: 13, run: 0.8, leap: 1, shape: "torpedo", c: ["#6b7b78", "#cfd6d1", "#f3f2ec"], fin: "#a9aea6", mark: "spots", note: "嘴大，脾气大，力气也大。钓到它的人当天说话声音会大一点。" },
       { id: "jingu", name: "金钱鱼", alias: "金鼓", len: [10, 18, 34], k: 0.033, yuan: 80, w: 6, where: { quay: 1.8, rock: 1.1, sand: 0.4, mud: 1, deep: 0.5 }, h: day, pull: 0.6, stam: 6, run: 0.55, shape: "disc", c: ["#8a7a3a", "#c9b765", "#e9e2bd"], fin: "#6d6232", mark: "spots", note: "身上全是铜钱斑，背鳍有毒刺。又有钱又扎手。" },
@@ -53452,21 +54003,21 @@ var init_seaside_fishdata = __esm({
       { id: "shazuan", name: "多鳞鱚", alias: "沙钻", len: [8, 14, 27], k: 82e-4, yuan: 60, w: 9, where: { quay: 0.6, rock: 0.3, sand: 2.4, mud: 0.7, deep: 0.5 }, h: day, pull: 0.3, stam: 3, run: 0.35, shape: "slim", c: ["#b9a77c", "#e6dfc8", "#f7f4ea"], fin: "#e0d6b8", note: "一受惊就钻沙。遇到不想回的消息，可以向它学习。" },
       { id: "qingban", name: "青石斑", alias: "青斑", len: [15, 26, 60], k: 0.0155, yuan: 160, w: 3.4, where: { quay: 0.7, rock: 2.2, sand: 0.1, mud: 0.2, deep: 1.6 }, h: dusk, pull: 0.95, stam: 11, run: 0.75, shape: "grouper", c: ["#7b6a45", "#c0ab76", "#ece3c4"], fin: "#c9a13e", mark: "bars", note: "咬钩就往石缝里钻，这一下拽不住，就只剩回忆。" },
       { id: "niuqiu", name: "鲬", alias: "牛鳅", len: [16, 30, 62], k: 62e-4, yuan: 40, w: 6, where: { quay: 0.7, rock: 0.5, sand: 2, mud: 1.2, deep: 0.8 }, h: any, pull: 0.45, stam: 5, run: 0.3, shape: "flathead", c: ["#7a6848", "#a8946b", "#efe9d8"], fin: "#9b8860", mark: "dots", note: "扁头，趴在底下装沙子。装得太像，常被踩。" },
-      { id: "tasha", name: "舌鳎", alias: "挞沙", len: [14, 24, 42], k: 58e-4, yuan: 96, w: 5, where: { quay: 0.5, rock: 0.1, sand: 2, mud: 2, deep: 0.6 }, h: night2, pull: 0.28, stam: 4, run: 0.2, shape: "flat", c: ["#7c5f3c", "#94744b", "#e9ddc4"], fin: "#6b5233", mark: "dots", note: "两只眼睛长在同一边。另一边它选择不看。" },
+      { id: "tasha", name: "舌鳎", alias: "挞沙", len: [14, 24, 42], k: 58e-4, yuan: 96, w: 5, where: { quay: 0.5, rock: 0.1, sand: 2, mud: 2, deep: 0.6 }, h: night2, pull: 0.28, stam: 4, run: 0.2, shape: "flat", c: ["#7c5f3c", "#94744b", "#e9ddc4"], fin: "#6b5233", mark: "dots", note: "两只眼睛长在同一边。另一边它懒得看。" },
       { id: "banji", name: "斑鰶", alias: "黄流鱼", len: [10, 17, 27], k: 0.0112, yuan: 20, w: 9, where: { quay: 1.5, rock: 0.7, sand: 1, mud: 1.3, deep: 0.8 }, h: day, pull: 0.32, stam: 3, run: 0.5, shape: "shad", c: ["#4f7488", "#d6dedd", "#f6f5ef"], fin: "#d9cf8e", mark: "eye", note: "刺多味鲜，成群结队，像地铁早高峰。" },
-      { id: "menshan", name: "海鳗", alias: "门鳝", len: [40, 75, 160], k: 11e-4, yuan: 48, w: 3.6, where: { quay: 1.4, rock: 1.4, sand: 0.4, mud: 1.2, deep: 1.6 }, h: night2, pull: 0.9, stam: 12, run: 0.45, shape: "eel", c: ["#5e6458", "#9aa08f", "#e5e4d8"], fin: "#3f443b", note: "力气大牙口好。摘钩请用钳子，不要用感情。" },
+      { id: "menshan", name: "海鳗", alias: "门鳝", len: [40, 75, 160], k: 11e-4, yuan: 48, w: 3.6, where: { quay: 1.4, rock: 1.4, sand: 0.4, mud: 1.2, deep: 1.6 }, h: night2, pull: 0.9, stam: 12, run: 0.45, shape: "eel", c: ["#5e6458", "#9aa08f", "#e5e4d8"], fin: "#3f443b", note: "力气大牙口好。摘钩用钳子，别用手指，它分不清。" },
       { id: "jipao", name: "弓斑东方鲀", alias: "鸡泡鱼", len: [7, 13, 24], k: 0.026, yuan: 0, w: 5, where: { quay: 1.4, rock: 0.9, sand: 1.2, mud: 1.2, deep: 0.6 }, h: any, pull: 0.25, stam: 3, run: 0.2, shape: "puffer", c: ["#5d6b3a", "#9aa05c", "#faf8f0"], fin: "#d9b64a", mark: "saddle", toxic: true, note: "有毒，不能吃，不能卖。一生气就鼓成一个球，气是真的，凶是假的。" },
-      { id: "huatiao", name: "大弹涂鱼", alias: "花跳", len: [7, 12, 20], k: 0.0105, yuan: 140, w: 3.2, where: { quay: 0.2, rock: 0.2, sand: 0.5, mud: 3, deep: 0 }, h: day, pull: 0.2, stam: 2.5, run: 0.6, leap: 1, shape: "skipper", c: ["#4d5a4c", "#7f8d74", "#d3d4bd"], fin: "#4aa0c8", mark: "blue", note: "会走路、会跳、会打架的鱼。一条鱼活成了综艺。" },
-      { id: "qingxie", name: "青蟹", alias: "膏蟹", len: [8, 13, 21], k: 0.17, yuan: 170, w: 3.6, where: { quay: 1, rock: 1, sand: 0.7, mud: 2, deep: 0.5 }, h: night2, pull: 0.5, stam: 5, run: 0.1, shape: "crab", c: ["#3f5f4a", "#5c7f5e", "#d6c79c"], fin: "#c96a33", note: "不是你钓到它，是它夹着不肯放。性格决定命运。" },
-      { id: "huangchun", name: "黄唇鱼", alias: "传说", len: [40, 70, 145], k: 0.0112, yuan: 0, w: 0.35, where: { quay: 0.4, rock: 0.6, sand: 0.2, mud: 0.3, deep: 2.4 }, h: night2, pull: 1.02, stam: 18, run: 0.7, shape: "torpedo", c: ["#8a8258", "#d3c385", "#f2e8b8"], fin: "#e2a92e", mark: "lines", protected: true, note: "国家保护动物，必须放生。这辈子能见一次，够讲三十年。" }
+      { id: "huatiao", name: "大弹涂鱼", alias: "花跳", len: [7, 12, 20], k: 0.0105, yuan: 140, w: 3.2, where: { quay: 0.2, rock: 0.2, sand: 0.5, mud: 3, deep: 0 }, h: day, pull: 0.2, stam: 2.5, run: 0.6, leap: 1, shape: "skipper", c: ["#4d5a4c", "#7f8d74", "#d3d4bd"], fin: "#4aa0c8", mark: "blue", note: "会走路、会跳、会打架。就是不怎么爱游泳。" },
+      { id: "qingxie", name: "青蟹", alias: "膏蟹", len: [8, 13, 21], k: 0.17, yuan: 170, w: 3.6, where: { quay: 1, rock: 1, sand: 0.7, mud: 2, deep: 0.5 }, h: night2, pull: 0.5, stam: 5, run: 0.1, shape: "crab", c: ["#3f5f4a", "#5c7f5e", "#d6c79c"], fin: "#c96a33", note: "不是你钓到它，是它夹着不肯放。" },
+      { id: "huangchun", name: "黄唇鱼", alias: "传说", len: [40, 70, 145], k: 0.0112, yuan: 0, w: 0.35, where: { quay: 0.4, rock: 0.6, sand: 0.2, mud: 0.3, deep: 2.4 }, h: night2, pull: 1.02, stam: 18, run: 0.7, shape: "torpedo", c: ["#8a8258", "#d3c385", "#f2e8b8"], fin: "#e2a92e", mark: "lines", protected: true, note: "国家保护动物，必须放生。见一次，够讲三十年。" }
     ];
     JUNK = [
       { id: "bike", name: "一辆共享单车", w: 1, kg: 17.5, pay: 15, text: "小鲸单车，还在计费。已经骑了四百一十二天。", pull: 0.8, stam: 6, act: "还车" },
-      { id: "mug", name: "高俊的马克杯", w: 1.6, kg: 0.4, pay: 8, text: "杯身印着：“格局打开，海阔天空”。杯底有个洞。格局确实开了。", pull: 0.18, stam: 2, act: "卖给收藏家" },
+      { id: "mug", name: "高俊的马克杯", w: 1.6, kg: 0.4, pay: 8, text: "杯身印着：「格局打开，海阔天空」。杯底有个洞。格局确实开了。", pull: 0.18, stam: 2, act: "卖给收藏家" },
       { id: "slipper", name: "一只人字拖", w: 2, kg: 0.2, pay: 2, text: "左脚，42 码。另一只应该还在等它。", pull: 0.15, stam: 2, act: "交给失物招领" },
-      { id: "phone", name: "一部手机", w: 1.2, kg: 0.2, pay: 30, text: "居然还有 2% 的电。锁屏通知：“在吗？”", pull: 0.12, stam: 2, act: "交给失物招领" },
-      { id: "umbrella", name: "一把骨架伞", w: 1.6, kg: 0.6, pay: 3, text: "上次台风的老兵。布没了，骨气还在。", pull: 0.5, stam: 3, act: "回收" },
-      { id: "badge", name: "一张工牌", w: 1.4, kg: 0.05, pay: 5, text: "照片泡花了，职位还看得清：“首席幸福官”。背面写着：我去看海了。", pull: 0.08, stam: 1.6, act: "收着" }
+      { id: "phone", name: "一部手机", w: 1.2, kg: 0.2, pay: 30, text: "居然还有 2% 的电。锁屏上还有一条：「到了没？汤好了。」", pull: 0.12, stam: 2, act: "交给失物招领" },
+      { id: "umbrella", name: "一把骨架伞", w: 1.6, kg: 0.6, pay: 3, text: "上次台风的老兵。布没了，骨架还撑着。", pull: 0.5, stam: 3, act: "回收" },
+      { id: "badge", name: "一张工牌", w: 1.4, kg: 0.05, pay: 5, text: "照片泡花了，职位还看得清：「首席幸福官」。背面写着：我去看海了。", pull: 0.08, stam: 1.6, act: "收着" }
     ];
     SPOTS3 = [
       { id: "west", name: "滨海公园 · 西堤", x: 406, z: -389, water: "quay", man: { name: "权叔", role: "grandparent", seed: 21 } },
@@ -53494,7 +54045,7 @@ var init_seaside_fishdata = __esm({
       "你越想钓到就越钓不到。所以我一直很想钓不到。",
       "收线要快！慢一点！我的意思是，快一点点地慢。",
       "黑脸琵鹭站那边，说明那边有鱼。它吃完了才站着的，所以那边没有了。",
-      "手机放远一点，辐射，鱼头晕。",
+      "手机放远一点，一响，鱼全去接电话了。",
       "用新竿的人运气最差。我这根是昨天买的。",
       "我不是来钓鱼的，我是来躲孙子作业的。"
     ];
@@ -53879,7 +54430,7 @@ function portrait(cv2, c) {
     g.fillRect(X, H7 - 44, big ? 2 : 1, big ? 13 : 7);
     if (big) g.fillText(k, X + 1, H7 - 18);
   }
-  const len = Math.max(60, c.cm * s);
+  const B4 = SHAPES[c.def.shape], up = B4?.back ? Math.max(...[0.2, 0.3, 0.4, 0.5, 0.6].map((t) => prof(B4.back, t))) + (B4.dorsal?.[2] || 0) : 0.2, len = Math.min(Math.max(60, c.cm * s), up > 0 ? H7 * 0.39 / up : 1e9);
   g.fillStyle = "rgba(20,50,52,.16)";
   g.beginPath();
   g.ellipse(30 + len / 2, H7 - 56, len * 0.46, 7, 0, 0, 7);
@@ -53958,7 +54509,7 @@ function settle2(s, isWater, floor2) {
   return { ...s, x, z, yaw: atan22(nx, nz), y: floor2 ? floor2(x, z) : 0 };
 }
 function createFishing(K3, zones, sea, P9) {
-  const { ctx, rng } = K3, F10 = { spots: [], state: null, spot: null, catch: null, fight: null, luck: 0 }, tip = new V33(), hand3 = new V33(), bob = new V33(), bobV = new V33(), camF = new V33(), camL = new V33(), A5 = new V33();
+  const { ctx, rng } = K3, F10 = { spots: [], state: null, spot: null, catch: null, fight: null, luck: 0 }, tip = new V33(), hand3 = new V33(), bob = new V33(), bobV = new V33(), camF = new V33(), camL2 = new V33(), A5 = new V33();
   const isWater = (x, z) => ctx.ground?.waterDist ? ctx.ground.waterDist(x, z) < 0 && !(ctx.landmarks?.standHeight?.(x, z, 3) > -1) && !ctx.mapq.pierAt?.(x, z) : !ctx.mapq.isLand(x, z);
   let t = 0, power = 0, dir = 1, aim2 = 0, wait2 = 0, nib = 0, nibT = 0, win = 0, holdOff = false, bobDip = 0, tickT = 0, adviceT = 6, react = 0, cast = null, sag = 1, rodT = 0, side2 = 0, lx = 0, ly = 0, camOn = false, cardEl = null, bang = null, gauge = null, line = null, prevSide = 0, hangGeo = /* @__PURE__ */ new Map();
   const gear = new THREE66.Group();
@@ -54149,14 +54700,14 @@ function createFishing(K3, zones, sea, P9) {
       return A5.set(p3.x - s2 * far - c2 * 0.95, p3.y + 2.12 - ly * 1.2, p3.z - c2 * far + s2 * 0.95), camF.lerp(A5, 0.12);
     }, look = () => {
       const p3 = pl().pos;
-      if (F10.state === "card") return camL.set(p3.x, p3.y + 1.12, p3.z);
+      if (F10.state === "card") return camL2.set(p3.x, p3.y + 1.12, p3.z);
       const y = face() - lx, s2 = sin15(y), c2 = cos15(y), k = F10.state === "fight" || F10.state === "wait" ? 0.55 : 0;
       A5.set(lerp11(p3.x + s2 * 11, bob.x, k), lerp11(p3.y + 0.55 + ly * 6, -0.6, k), lerp11(p3.z + c2 * 11, bob.z, k));
-      return camL.lerp(A5, 0.1);
+      return camL2.lerp(A5, 0.1);
     };
     const p2 = pl().pos, s = sin15(face()), c = cos15(face());
     camF.set(p2.x - s * 3.1 - c * 0.95, p2.y + 2.1, p2.z - c * 3.1 + s * 0.95);
-    camL.set(p2.x + s * 11, p2.y + 0.5, p2.z + c * 11);
+    camL2.set(p2.x + s * 11, p2.y + 0.5, p2.z + c * 11);
     const h2 = ctx.cam.cutscene([{ from, look, dur: 1e6, fov: 56, blend: 0.8 }]);
     h2?.then?.(() => {
       camOn = false;
@@ -54871,7 +55422,7 @@ function createKites(K3, zones, sea, P9) {
   let cloth = null, lineSeg = null, group = null, folk = [], old = null, rack = [], camOn = false, tag = null, tagT = 0, lastLoop = null, lastLoopT = -9, humT = 0, tipT = 0, lx = 0, ly = 0, busy = false, windF = 0.4, chatT = 5;
   const V12 = G12 * G12 + MAXT * (TS + 1) * 2, I1 = (G12 - 1) * (G12 - 1) * 6 + MAXT * TS * 6;
   let pos, nor, uv3, slots = 0;
-  const A5 = new THREE66.Vector3(), camF = new THREE66.Vector3(), camL = new THREE66.Vector3(), X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], C8 = [0, 0, 0];
+  const A5 = new THREE66.Vector3(), camF = new THREE66.Vector3(), camL2 = new THREE66.Vector3(), X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], C8 = [0, 0, 0];
   function setup(n) {
     slots = n;
     const g = new THREE66.BufferGeometry(), idx = [];
@@ -55197,11 +55748,11 @@ function createKites(K3, zones, sea, P9) {
     }, look = () => {
       const p3 = ctx.player.pos, f2 = F10.active, w = F10.wy - (f2 ? f2.az * 0.72 : 0) - lx, e = (f2 ? min9(1.05, f2.el * 0.8) : 0.4) + ly;
       A5.set(p3.x + sin15(w) * cos15(e) * 14, p3.y + 1.5 + sin15(e) * 14, p3.z + cos15(w) * cos15(e) * 14);
-      return camL.lerp(A5, 0.09);
+      return camL2.lerp(A5, 0.09);
     };
     const p2 = ctx.player.pos, s = sin15(F10.wy), c = cos15(F10.wy);
     camF.set(p2.x - s * 3.5, p2.y + 1.4, p2.z - c * 3.5);
-    camL.set(p2.x + s * 14, p2.y + 4, p2.z + c * 14);
+    camL2.set(p2.x + s * 14, p2.y + 4, p2.z + c * 14);
     ctx.cam.cutscene([{ from, look, dur: 1e6, fov: 64, blend: 0.9 }])?.then?.(() => {
       camOn = false;
       if (F10.active) F10.land("abort");
@@ -55243,15 +55794,15 @@ function createKites(K3, zones, sea, P9) {
     if (busy) return;
     busy = true;
     try {
-      const list = KITES.slice(), i = await (ctx.ui?.choice?.("“挑一只。放不起来不要紧，放得起来也不要得意。”", [...[0, 1, 3, 2].map((n2) => ({ text: list[n2].name, hint: list[n2].hint, value: n2 })), { text: "别的……", value: 9 }, { text: "下次吧", value: -1 }], { who: "放风筝大爷", cancel: 5 }) ?? 0);
+      const list = KITES.slice(), i = await (ctx.ui?.choice?.("「挑一只。放不起来不要紧，放得起来也不要得意。」", [...[0, 1, 3, 2].map((n2) => ({ text: list[n2].name, hint: list[n2].hint, value: n2 })), { text: "别的……", value: 9 }, { text: "下次吧", value: -1 }], { who: "放风筝大爷", cancel: 5 }) ?? 0);
       let n = i;
-      if (i === 9) n = await ctx.ui.choice("“箱底还有几只。”", [...[4, 5, 6, 7].map((q) => ({ text: list[q].name, hint: list[q].hint, value: q })), { text: "算了", value: -1 }], { who: "放风筝大爷", cancel: 4 });
+      if (i === 9) n = await ctx.ui.choice("「箱底还有几只。」", [...[4, 5, 6, 7].map((q) => ({ text: list[q].name, hint: list[q].hint, value: q })), { text: "算了", value: -1 }], { who: "放风筝大爷", cancel: 4 });
       if (n >= 0) F10.fly(list[n]);
     } finally {
       busy = false;
     }
   }
-  const CHAT2 = ["风从海上来，先到我这里，再到你们那里。", "这只沙燕，跟我孙女一样大。她去深圳湾那边上班了，它还在。", "小朋友跑得快，风筝不一定高。急什么。", "以前这里是海，我在船上放。现在在草地上放，线短了，天还是那么大。", "线断了就断了，它去找它的风。"];
+  const CHAT2 = ["风从海上来，先到我这里，再到你们那里。", "这只沙燕，跟我孙女一样大。她去深圳湾那边上班了，它还在。", "小朋友跑得快，风筝不一定高。等风。", "以前这里是海，我在船上放。现在在草地上放，线短了，天还是那么大。", "线断了就断了，明天再糊一只。"];
   function update(dt, d) {
     const w = F10.w = K3.wind(), t = ctx.clock.t;
     F10.wy = atan22(w.x, w.z);
@@ -55382,7 +55933,7 @@ function createKites(K3, zones, sea, P9) {
       K3.toast("栽了。大爷帮你捡回来了", "dot", 3);
       F10.active = createFlight(F10.spec);
       F10.me.fresh = true;
-      if (old) K3.say("放风筝大爷", "没事，草地软。低头的时候别往死里拽。", { by: old });
+      if (old) K3.say("放风筝大爷", "没事，草地软。它低头的时候，你别硬拽。", { by: old });
     }
     tipT += dt;
     P9.tip(P9.touch ? null : tipT < 14 ? [["move", "摆方向，按住会转圈"], ["updown", "放线 / 收线"], ["interact", "抖线"], ["enter", "收风筝"]] : [["enter", "收风筝"]]);
@@ -55760,11 +56311,11 @@ function createBirds(K3, zones, sea, P9) {
     watcher = K3.drop(watcher);
     if (B4.view) shut();
   }, update });
-  B4.flush = (f2, x, z, calm) => {
+  B4.flush = (f2, x, z, calm2) => {
     if (f2.state === "fly") return;
     f2.state = "fly";
     f2.t = 0;
-    f2.calm = !!calm;
+    f2.calm = !!calm2;
     let cx = 0, cz = 0;
     for (const o of f2.birds) {
       cx += o.x;
@@ -55780,23 +56331,23 @@ function createBirds(K3, zones, sea, P9) {
     f2.cy = 0;
     f2.yaw = away;
     f2.turn = rng() < 0.5 ? 1 : -1;
-    f2.dur = calm ? 26 + rng() * 10 : 30 + rng() * 16;
-    f2.goal = calm || rng() < 0.55 ? f2.alt === f2.at ? f2.home : f2.alt : f2.at;
+    f2.dur = calm2 ? 26 + rng() * 10 : 30 + rng() * 16;
+    f2.goal = calm2 || rng() < 0.55 ? f2.alt === f2.at ? f2.home : f2.alt : f2.at;
     for (const o of f2.birds) {
       const d = hypot5(o.x - x, o.z - z);
       o.state = "up";
-      o.delay = (calm ? 0.35 : 0.06) * d * (0.5 + rng() * 0.6) * 0.3 + rng() * (calm ? 1.6 : 0.35);
+      o.delay = (calm2 ? 0.35 : 0.06) * d * (0.5 + rng() * 0.6) * 0.3 + rng() * (calm2 ? 1.6 : 0.35);
       o.vx = o.vz = 0;
       o.vy = 0;
     }
-    if (!calm) B4.flushes++;
+    if (!calm2) B4.flushes++;
     if (hypot5(cx - ctx.focus.x, cz - ctx.focus.z) < 90) K3.sfx("brk_cloth", { x: cx, z: cz, vol: 0.32, pitch: 1.5 });
   };
-  B4.scare = (x, z, r, calm) => {
+  B4.scare = (x, z, r, calm2) => {
     let n = 0;
     if (zone.on) {
       for (const f2 of B4.flocks) if (f2.state === "rest" && f2.birds.some((o) => hypot5(o.x - x, o.z - z) < r)) {
-        B4.flush(f2, x, z, calm);
+        B4.flush(f2, x, z, calm2);
         n++;
       }
     }
@@ -56158,7 +56709,7 @@ var init_seaside_birds = __esm({
       { id: "spoon", name: "黑脸琵鹭", hint: "脸是黑的，嘴像饭勺", q: (b) => b.f.id === "spoon" },
       { id: "great", name: "大白鹭", hint: "个子高，冬天嘴是黄的", q: (b) => b.f.id === "great" },
       { id: "little", name: "小白鹭", hint: "矮一截，黑嘴", q: (b) => b.f.id === "little" },
-      { id: "heron", name: "苍鹭", hint: "灰衣服，外号“老等”", q: (b) => b.f.id === "heron" },
+      { id: "heron", name: "苍鹭", hint: "灰衣服，外号「老等」", q: (b) => b.f.id === "heron" },
       { id: "corm", name: "普通鸬鹚", hint: "黑，站在桩上", q: (b) => b.f.sp === "cormorant" },
       { id: "sweep", name: "琵鹭扫食", hint: "低头，嘴在水里左右划", q: (b) => b.f.id === "spoon" && b.act === "feed" && b.a[2] > 0.5 },
       { id: "dry", name: "鸬鹚晒翅", hint: "张开翅膀晾着，像晾衣服", q: (b) => b.f.sp === "cormorant" && b.act === "feed" && b.a[2] > 0.5 },
@@ -56212,9 +56763,9 @@ function createEvening(K3, zones, sea) {
   };
   const PARTIES = [
     { x: 490, z: -392, yaw: 0.3, tint: "#c8452f", who: [["parent", 0.55, 0.2, -1.2], ["parent", -0.6, 0.1, 1.1], ["kid", 0.05, -0.55, 0]], basket: 1, lines: ["妈妈，太阳掉海里了！", "别给它拍了，先吃，鸡翅凉了。", "说好不带电脑的，你包里那是什么？"] },
-    { x: 519, z: -398, yaw: -0.4, tint: "#2f7f86", who: [["student", 0.5, 0.25, -0.9], ["youth", -0.45, 0.35, 0.9], ["student", -0.1, -0.6, 0.1]], tent: ["#e2a52e", 2.6], lines: ["这帐篷说明书说三分钟搭好，我们搭了一部电影。", "我不是在发呆，我在跟海同步。", "来深圳三年，第一次坐着看完整个日落。"] },
+    { x: 519, z: -398, yaw: -0.4, tint: "#2f7f86", who: [["student", 0.5, 0.25, -0.9], ["youth", -0.45, 0.35, 0.9], ["student", -0.1, -0.6, 0.1]], tent: ["#e2a52e", 2.6], lines: ["这帐篷说明书说三分钟搭好，我们搭了一部电影。", "我没发呆，我在数船。数到四了。", "太阳下山原来要这么久。我一直以为就一张照片。"] },
     { x: 547, z: -404, yaw: 0.8, tint: "#e6dcc0", who: [["grandparent", 0.5, 0.1, -1.2], ["grandparent", -0.5, 0.1, 1.2]], cooler: 1, lines: ["老头子，毯子往我这边一点。", "那年你说带我看海，我们坐了两天火车。", "现在的海没以前响。是我耳朵不好？那就是海累了。"] },
-    { x: 470, z: -386, yaw: -0.2, tint: "#7a4f9a", who: [["office", 0.4, 0.1, -0.5], ["office", -0.45, 0, 0.6]], tent: ["#3f7fae", -2.7], lines: ["钉……不，那个群我静音了。", "我请了半天假，专门来坐着。", "他说五分钟到，已经五分钟了四次。"] }
+    { x: 470, z: -386, yaw: -0.2, tint: "#7a4f9a", who: [["office", 0.4, 0.1, -0.5], ["office", -0.45, 0, 0.6]], tent: ["#3f7fae", -2.7], lines: ["工作群？静音了。它还在闪，不看。", "我请了半天假，专门来坐着。", "他说到楼下了。没说是哪栋楼。"] }
   ];
   function* build2() {
     group = new THREE66.Group();
@@ -56486,9 +57037,9 @@ function createEvening(K3, zones, sea) {
       yield say(L5, "晓雯，你先别回头……好，可以回了。", lang) + 0.4;
       wen.headLook(pal2 ? pal2.group.position : null);
       wen.setAnim("shocked", 0);
-      yield say(W7, "“晓雯，加给我吧”？加什么？加班？", wen) + 0.3;
+      yield say(W7, "「晓雯，加给我吧」？加什么？加班？", wen) + 0.3;
       pal2?.setAnim("talk", 0);
-      yield say(D7, "打印店说这个字体没有“嫁”……有个“加”，看着差不多。", pal2) + 0.3;
+      yield say(D7, "打印店说这个字体没有「嫁」……有个「加」，看着差不多。", pal2) + 0.3;
       lang.setAnim("crouch", 0);
       yield say(L5, "不管了！我，那个，练了两个礼拜。你等我把盒子……", lang) + 0.2;
       tx2 = P9(0.9, 0.7).x;
@@ -56588,7 +57139,7 @@ function createEvening(K3, zones, sea) {
             help = true;
             chase = null;
             K3.sfx("pickup");
-            K3.say("阿潮", "乖，这个不是零食。", { soft: false });
+            K3.say("林潮", "乖，这个不是零食。", { soft: false });
           } else if (chase && chase.t > 38) chase = null;
           if (!chase) dog.sniff = 0;
         }
@@ -56758,7 +57309,7 @@ var init_seaside_app = __esm({
     init_seaside_birds();
     STOPS2 = [...STOPS, { id: "dolphin", name: "粉红色的一瞬间", wait: "要碰运气。听蔡姐喊" }];
     ICON2 = '<svg class="ico" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M2.500 19.500c1.600-1.500 3.200-1.500 4.800 0s3.200 1.500 4.700 0 3.200-1.500 4.800 0 3.200 1.500 4.700 0M5 15.500L4 12h15.500L17 15.500M8 12V8.500h6L16.500 12M10.500 8.500V4.500"/></svg>';
-    CSS4 = ".sea-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 2px 10px}.sea-tabs button{padding:10px 0;border-radius:4px;background:rgba(14,85,99,.12);font:inherit;font-weight:800;color:inherit;border:0;min-height:42px}.sea-tabs button.on{background:#0e5563;color:#f7f3e8}.sea-times{width:100%;border-collapse:collapse;font-weight:600;margin:4px 0 10px}.sea-times td{padding:7px 8px;border-bottom:1px solid rgba(7,36,43,.12)}.sea-times td:last-child{text-align:right}.sea-times .now td{color:#c23f0c;font-weight:900}.sea-book{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sea-book figure{margin:0;background:rgba(14,85,99,.09);border-radius:6px;padding:6px 8px 8px;font-size:12.500px;line-height:1.4}.sea-book canvas{width:100%;display:block}.sea-book b{display:block;font-size:15px}.sea-sum{font-weight:800;margin:4px 6px 8px!important}";
+    CSS4 = ".sea-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 2px 10px}.sea-tabs button{padding:10px 0;border-radius:4px;background:rgba(14,85,99,.12);font:inherit;font-weight:800;color:inherit;border:0;min-height:48px;text-align:center!important}.sea-tabs button.on{background:#0e5563;color:#f7f3e8}.sea-times{width:100%;border-collapse:collapse;font-weight:600;margin:4px 0 10px}.sea-times td{padding:7px 8px;border-bottom:1px solid rgba(7,36,43,.12)}.sea-times td:last-child{text-align:right}.sea-times .now td{color:#c23f0c;font-weight:900}.sea-book{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sea-book figure{margin:0;background:rgba(14,85,99,.09);border-radius:6px;padding:6px 8px 8px;font-size:12.500px;line-height:1.4}.sea-book canvas{width:100%;display:block}.sea-book b{display:block;font-size:15px}.sea-sum{font-weight:800;margin:4px 6px 8px!important}";
   }
 });
 
@@ -57085,16 +57636,19 @@ function placeSites(ctx, space) {
   return { pads, kiosks, all: [...pads, ...kiosks] };
 }
 function planCorridor(space, a, b, lane2 = 0) {
-  const peak = (ax, az, bx2, bz2) => {
+  const peak = (ax, az, bx2, bz2, lim = 1e9) => {
     const L6 = Math.hypot(bx2 - ax, bz2 - az), n = Math.max(2, Math.ceil(L6 / 9));
     let h2 = 0;
-    for (let i = 0; i <= n; i++) h2 = Math.max(h2, space.top(ax + (bx2 - ax) * i / n, az + (bz2 - az) * i / n, 6));
+    for (let i = 0; i <= n; i++) {
+      h2 = Math.max(h2, space.top(ax + (bx2 - ax) * i / n, az + (bz2 - az) * i / n, 6));
+      if (h2 >= lim) return h2;
+    }
     return h2;
   };
   const dx = b.x - a.x, dz = b.z - a.z, L5 = Math.hypot(dx, dz) || 1;
   let best = null;
   for (const o of [0, 0.16, -0.16, 0.3, -0.3, 0.5, -0.5, 0.8, -0.8]) {
-    const mx = (a.x + b.x) / 2 - dz * o, mz = (a.z + b.z) / 2 + dx * o, h2 = o ? Math.max(peak(a.x, a.z, mx, mz), peak(mx, mz, b.x, b.z)) : peak(a.x, a.z, b.x, b.z), cost = h2 + Math.abs(o) * L5 * 0.2 + (h2 > 125 ? 1e3 : 0);
+    const mx = (a.x + b.x) / 2 - dz * o, mz = (a.z + b.z) / 2 + dx * o, lim = best ? best.cost - Math.abs(o) * L5 * 0.2 : 1e9, h2 = o ? Math.max(peak(a.x, a.z, mx, mz, lim), peak(mx, mz, b.x, b.z, lim)) : peak(a.x, a.z, b.x, b.z), cost = h2 + Math.abs(o) * L5 * 0.2 + (h2 > 125 ? 1e3 : 0);
     if (!best || cost < best.cost) best = { cost, h: h2, o, mx, mz };
   }
   const y = clamp(Math.max(best.h + 9, 34) + lane2 * 3.5, 30, 165), pts = [[a.x, a.top, a.z], [a.x, y, a.z]];
@@ -57144,7 +57698,7 @@ import {
   TriangleFanDrawMode,
   TriangleStripDrawMode,
   TrianglesDrawMode,
-  Vector3 as Vector334
+  Vector3 as Vector335
 } from "three";
 function mergeGeometries(geometries, useGroups = false) {
   const isIndexed = geometries[0].index !== null;
@@ -57487,6 +58041,9 @@ function kioskGeo() {
   p2.box(0.4, 0.3, 0.03, 0.72, 0.42, d / 2 + 0.01, { c: "#7d8a8b" });
   for (const s of [-1, 1]) p2.card(d - 0.06, 1.9, s * (w / 2 + 8e-3), 1.12, 0, "side", { ry: s * Math.PI / 2 });
   p2.box(w - 0.1, 0.03, 0.03, 0, 2.06, d / 2 + 0.03, { cell: "cyan" });
+  for (const s of [-1, 1]) p2.card(0.8, 1.9, s * 0.62, 1.12, -d / 2 - 8e-3, "side", { ry: Math.PI });
+  p2.box(0.34, 1.5, 0.03, 0, 1.12, -d / 2 - 0.01, { c: "#39474b" });
+  for (let i = 0; i < 9; i++) p2.box(0.28, 0.03, 0.03, 0, 0.55 + i * 0.14, -d / 2 - 0.03, { c: "#7d8a8b" });
   p2.box(2.6, 0.12, 2.6, 0, 2.5, 0, { c: "#5d696b" });
   p2.card(2.44, 2.44, 0, 2.568, 0, "roof", { rx: -Math.PI / 2 });
   for (const s of [-1, 1]) {
@@ -57616,13 +58173,17 @@ function createDroneArt(ctx) {
       for (const k in M11) if (k !== "kiosk" && k !== "pad") M11[k].count = 0;
       mat3.emissiveIntensity = sockMat.emissiveIntensity = 0.55 + 1.5 * uNight.value;
     },
-    sites(s) {
+    /** pads and kiosks within 240 m of the eye; the rest is smaller than a few pixels */
+    sites(s, ex = 0, ez = 0, R7 = 1e9) {
+      const far = (p2) => (p2.x - ex) ** 2 + (p2.z - ez) ** 2 > R7 * R7;
       M11.pad.count = M11.kiosk.count = 0;
       for (const p2 of s.pads) {
+        if (far(p2)) continue;
         m4.compose(p3.set(p2.x, p2.y, p2.z), q4.setFromAxisAngle(up, p2.yaw), s3.set(1, 1, 1));
         add(M11.pad);
       }
       for (const k of s.kiosks) {
+        if (far(k)) continue;
         m4.compose(p3.set(k.x, k.y, k.z), q4.setFromAxisAngle(up, k.yaw), s3.set(1, 1, 1));
         add(M11.kiosk);
       }
@@ -57814,23 +58375,23 @@ var init_drones_notes = __esm({
       "今天生日，能不能转个圈？",
       "饭可以晚，汤不能洒。",
       "上一单飞过头了，去了香港。",
-      "备注写给无人机：你辛苦了。",
+      "飞那么高，记得看一眼海，替我看。",
       "老婆说不许点外卖，请低空潜入。",
       "我赌它会晚到，请让我输。",
       "微辣。是我说的那种微辣。",
       "送到请闪灯三下，我好拍视频。",
-      "奶茶去冰，但是不要去掉快乐。",
-      "我恐高，请替我多看两眼风景。",
+      "奶茶去冰。冰我自己有，便宜。",
+      "我恐高。你飞低点，我看着心慌。",
       "电梯坏了，谢谢你会飞。"
     ];
     THANKS2 = {
-      3: ["正中靶心！我录下来了！", "汤面比我的心情还平。", "五星。能再给一颗吗？"],
+      3: ["正中靶心！我录下来了！", "汤面平得能照镜子。", "五星。能再给一颗吗？"],
       2: ["稳！汤只晃了一下。", "好快，我水还没烧开。"],
       1: ["到了就好，到了就好。", "虾饺翻了个身，还能吃。"],
       0: ["它……到了。精神可嘉。", "我点的是汤，收到的是喷雾。"]
     };
-    PICKERS = [["office", ["午饭从天上来，班从早上到晚。", "今天又是会飞的午餐。"]], ["student", ["快看快看，它亮灯了！", "取餐码……三八二！"]], ["grandparent", ["以前是飞鸽传书，现在是飞鸡送饭。", "这个比我孙子准时。"]], ["tourist", ["深圳人天天这样吗？", "拍到了拍到了！"]], ["worker", ["热的，舒服。", "谢了兄弟，飞慢点。"]], ["youth", ["奶茶平安落地。", "它比我前任靠谱。"]], ["parent", ["宝宝你看，饭饭会飞。", "不能喂它，它不吃东西。"]]];
-    CRASH = ["哎哟！那是一栋楼！", "桨没事，我心有事。", "它说它没事，它在发抖。", "玻璃很干净，看出来了。", "汤！汤！汤！"];
+    PICKERS = [["office", ["午饭从天上来，班从早上到晚。", "今天又是会飞的午餐。"]], ["student", ["快看快看，它亮灯了！", "取餐码……三八二！"]], ["grandparent", ["以前是飞鸽传书，现在是飞鸡送饭。", "这个比我孙子准时。"]], ["tourist", ["深圳人天天这样吗？", "拍到了拍到了！"]], ["worker", ["热的，舒服。", "谢了兄弟，飞慢点。"]], ["youth", ["奶茶平安落地。", "是我的是我的！别抢！"]], ["parent", ["宝宝你看，饭饭会飞。", "不能喂它，它不吃东西。"]]];
+    CRASH = ["哎哟！那是一栋楼！", "桨没事。我腿软。", "没掉！……在抖，但是没掉。", "玻璃很干净，看出来了。", "汤！汤！汤！"];
     WOW = ["漂亮！这缝我都不敢看！", "从桥底下过来的？！", "好飞手！", "这一下值一个鸡腿。"];
   }
 });
@@ -58601,7 +59162,7 @@ function createCameraRig(ctx) {
   }
   const TITLE = [
     // offsets from the ship poi: from → to, look
-    { from: [84, 4, 44], to: [70, 6, 62], look: [6, 11, -12], fov: 50 },
+    { from: [62, 4, 22], to: [55, 6, 35], look: [4, 13, -26], fov: 54 },
     { from: [-60, 5, 96], to: [-34, 9, 104], look: [30, 10, 10], fov: 44 },
     { from: [96, 46, -120], to: [64, 40, -132], look: [10, 4, 20], fov: 42 }
   ];
@@ -59715,6 +60276,7 @@ var init_drones_hud = __esm({
 .dr-tb .tb{right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb))}.touchy .dr-h{display:none}.touchy .dr{bottom:auto;top:calc(128px + var(--st));right:calc(16px + var(--sr));width:184px;padding:8px 11px}.touchy .dr-n b{font-size:32px}.touchy .dr-n .alt b{font-size:25px}.touchy .dr-g{right:auto;left:-98px;bottom:auto;top:14px;width:78px;height:78px}.touchy .dr-g:before{inset:23px}
 #ui.droning.touchy .toasts{top:calc(236px + var(--st))}
 .portrait .dr{top:calc(150px + var(--st))}
+.short.touchy .dr{top:auto;bottom:calc(14px + var(--sb));right:calc(262px + var(--sr))}
 `;
   }
 });
@@ -60381,6 +60943,7 @@ __export(drones_exports, {
 function createDrones(ctx) {
   const space = createAirspace(ctx), sites = placeSites(ctx, space), art3 = createDroneArt(ctx), fleet = createFleet(ctx, space, sites), P9 = createPilot(ctx, space, sites, fleet);
   let hud2 = null, run3 = null, ground = null, askT = 0, t = 0;
+  let ex = 1e9, ez = 1e9;
   art3.sites(sites);
   for (const p2 of sites.pads) if (!p2.roof) ctx.sky?.addGlow?.(p2.x, p2.z, 9, "#8ff0dc", 0.7);
   for (const k of sites.kiosks) ctx.sky?.addGlow?.(k.x + Math.sin(k.yaw) * 1.4, k.z + Math.cos(k.yaw) * 1.4, 7, "#8ff0dc", 0.9);
@@ -60520,6 +61083,10 @@ function createDrones(ctx) {
       if (!P9.active) offers(dt);
       eat(dt);
       hud2?.update(dt);
+      {
+        const e = ctx.camera.position;
+        if ((e.x - ex) ** 2 + (e.z - ez) ** 2 > 400) art3.sites(sites, ex = e.x, ez = e.z, 240);
+      }
       art3.begin(t);
       fleet.draw(art3, t);
       P9.draw(art3, t);
@@ -60557,17 +61124,27 @@ function createDrones(ctx) {
     ui.setPrompt("drone", "interact", "拿起遥控器", 3);
     if (ctx.input.pressed("interact") && ctx.input.enabled !== false && !askT) {
       ctx.input.consume?.("interact");
-      askT = 1;
-      ui.clearPrompt("drone");
-      ui.choice(`小潮飞送 · ${p2.name}`, ["自由飞，看风景", "接一单，赚外快", "算了"]).then((i) => {
-        askT = 0;
-        if (i === 0) api.fly(p2);
-        else if (i === 1) ctx.missions?.start?.("drone");
-      }).catch(() => {
-        askT = 0;
-      });
+      ask(p2);
     }
   }
+  function ask(p2) {
+    const ui = ctx.ui;
+    if (askT || !ui?.choice) return false;
+    askT = 1;
+    ui.clearPrompt("drone");
+    ui.choice(`小潮飞送 · ${p2.name}`, ["自由飞，看风景", "接一单，赚外快", "算了"]).then((i) => {
+      askT = 0;
+      if (i === 0) api.fly(p2);
+      else if (i === 1) ctx.missions?.start?.("drone");
+    }).catch(() => {
+      askT = 0;
+    });
+    return true;
+  }
+  api.ask = () => {
+    const p2 = api.nearPad(14);
+    return !!p2 && ask(p2);
+  };
   function eat() {
     const o = fleet.orders.find((q) => q.state === "ready"), f2 = ctx.player?.pos, ui = ctx.ui;
     if (!o || !f2 || P9.active) {
@@ -60938,7 +61515,7 @@ var init_citypeople_cast = __esm({
 // js/vendor/addons/geometries/RoundedBoxGeometry.js
 import {
   BoxGeometry as BoxGeometry5,
-  Vector3 as Vector338
+  Vector3 as Vector339
 } from "three";
 function getUv(faceDirVector, normal, uvAxis, projectionAxis, radius, sideLength) {
   const totArcLength = 2 * Math.PI * radius / 4;
@@ -60959,7 +61536,7 @@ function getUv(faceDirVector, normal, uvAxis, projectionAxis, radius, sideLength
 var _tempNormal, RoundedBoxGeometry;
 var init_RoundedBoxGeometry = __esm({
   "js/vendor/addons/geometries/RoundedBoxGeometry.js"() {
-    _tempNormal = new Vector338();
+    _tempNormal = new Vector339();
     RoundedBoxGeometry = class _RoundedBoxGeometry extends BoxGeometry5 {
       /**
        * Constructs a new rounded box geometry.
@@ -60988,14 +61565,14 @@ var init_RoundedBoxGeometry = __esm({
         this.attributes.position = geometry2.attributes.position;
         this.attributes.normal = geometry2.attributes.normal;
         this.attributes.uv = geometry2.attributes.uv;
-        const position = new Vector338();
-        const normal = new Vector338();
-        const box2 = new Vector338(width, height, depth).divideScalar(2).subScalar(radius);
+        const position = new Vector339();
+        const normal = new Vector339();
+        const box2 = new Vector339(width, height, depth).divideScalar(2).subScalar(radius);
         const positions = this.attributes.position.array;
         const normals = this.attributes.normal.array;
         const uvs = this.attributes.uv.array;
         const faceTris = positions.length / 6;
-        const faceDirVector = new Vector338();
+        const faceDirVector = new Vector339();
         const halfSegmentSize = 0.5 / totalSegments;
         for (let i = 0, j = 0; i < positions.length; i += 3, j += 2) {
           position.fromArray(positions, i);
@@ -61352,7 +61929,8 @@ function createSetDressing(ctx, { max: max12 = 220 } = {}) {
   mat3.customProgramCacheKey = () => "shekou-citypeople";
   const mesh2 = new THREE70.BatchedMesh(max12, verts + 16, 1, mat3);
   mesh2.name = "citypeople-props";
-  mesh2.castShadow = mesh2.receiveShadow = true;
+  mesh2.receiveShadow = true;
+  mesh2.castShadow = ctx.quality?.name !== "low";
   mesh2.sortObjects = false;
   mesh2.frustumCulled = false;
   mesh2.matrixAutoUpdate = false;
@@ -61794,7 +62372,7 @@ var init_citypeople_props = __esm({
       desk(k) {
         k.box(1.7, 0.72, 0.6, "#d5202d", 0, 0.36, 0, { r: 0.01, rough: 0.95 });
         k.box(1.78, 0.035, 0.68, "#e6313c", 0, 0.735, 0, { r: 0.012, rough: 0.95 });
-        k.card(1.5, 0.4, "desk", 0, 0.42, 0.303);
+        for (const s of [1, -1]) k.card(1.5, 0.4, "desk", 0, 0.42, s * 0.31, { ry: s > 0 ? 0 : PI17 });
         for (let i = 0; i < 6; i++) {
           const x = -0.7 + i % 3 * 0.09, z = -0.15 + Math.floor(i / 3) * 0.1;
           k.cyl(0.03, 0.03, 0.17, "#bfe3f2", x, 0.84, z, { rough: 0.15 });
@@ -61871,8 +62449,8 @@ var init_citypeople_props = __esm({
           k.box(0.5, 0.05, 0.5, "#53585c", x, 0.025, 0);
         }
         k.box(4.66, 0.82, 0.015, "#c4152c", 0, 2.42, 0, { r: 0 });
-        k.card(4.62, 0.77, "banner", 0, 2.42, 0.012, { glow: 0.35 });
-        k.card(4.62, 0.77, "banner", 0, 2.42, -0.012, { ry: PI17, glow: 0.35 });
+        k.card(4.62, 0.77, "banner", 0, 2.42, 0.03, { glow: 0.35 });
+        k.card(4.62, 0.77, "banner", 0, 2.42, -0.03, { ry: PI17, glow: 0.35 });
       },
       crewboard(k) {
         k.box(1, 0.5, 0.03, "#16181d", 0, 0.62, 0, { rx: -0.2 });
@@ -62175,12 +62753,12 @@ var init_citypeople_bubbles = __esm({
 .cp-tip{position:absolute;left:50%;top:21%;transform:translate(-50%,0);background:rgba(8,32,40,.78);padding:.7em 1.2em;border-radius:12px;font-size:18px;line-height:1.6;text-align:center;max-width:88vw;transition:opacity .3s;text-shadow:none}.cp-tip.off{opacity:0}.cp-tip kbd{display:inline-block;min-width:1.7em;padding:0 .35em;margin:0 .1em;border-radius:5px;background:#fbf7ec;color:#1d2a30;font:800 .92em/1.7 inherit;font-family:inherit}
 .cp-count{position:absolute;left:50%;top:36%;font-size:110px;line-height:1;transform:translate(-50%,-50%)}.cp-count.pop{animation:cpCount .5s ease-out both}@keyframes cpCount{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .cp-pads{position:absolute;left:0;right:0;bottom:max(3.5%,env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));pointer-events:none}.cp-pads>div{display:flex;gap:12px;pointer-events:auto}.cp-pads button{width:min(19vh,92px);height:min(19vh,92px);border:0;border-radius:50%;background:color-mix(in srgb,var(--c) 74%,transparent);color:#fff;font:800 13px/1 inherit;font-family:inherit;touch-action:none;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}.cp-pads button svg{width:52%;height:52%;display:block;margin:auto}.cp-pads button.down{background:var(--c);transform:scale(.93)}
-.touchy .cp-pads{display:flex}.touchy .cp-strip{bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(19vh,92px) + 8px);height:84px}.touchy .cp-judge{bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(19vh,92px) + 92px);font-size:28px}.touchy .cp-top{padding-right:max(76px,env(safe-area-inset-right))}
+.touchy .cp-pads{display:flex}.portrait .cp-pads button{width:min(92px,20vw);height:min(92px,20vw)}.touchy .cp-strip{bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(19vh,92px) + 8px);height:84px}.touchy .cp-judge{bottom:calc(max(3.5%,env(safe-area-inset-bottom)) + min(19vh,92px) + 92px);font-size:28px}.touchy .cp-top{padding-right:calc(84px + env(safe-area-inset-right,0px))}
 .cp-x{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:rgba(8,32,40,.6);color:#fff;pointer-events:auto;display:none}.touchy .cp-x{display:block}.cp-x svg{width:24px;height:24px}
 .cp-frame{position:absolute;inset:0;pointer-events:auto;touch-action:none;color:#fff;user-select:none;-webkit-user-select:none}.cp-frame .vf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:min(74vh,56vw);aspect-ratio:4/3;box-shadow:0 0 0 200vmax rgba(5,20,26,.62);border:2px solid rgba(255,255,255,.9)}.cp-frame .vf:before,.cp-frame .vf:after{content:"";position:absolute;background:rgba(255,255,255,.28)}.cp-frame .vf:before{left:33.3%;right:33.3%;top:0;bottom:0;background:none;border:solid rgba(255,255,255,.28);border-width:0 1px}.cp-frame .vf:after{top:33.3%;bottom:33.3%;left:0;right:0;background:none;border:solid rgba(255,255,255,.28);border-width:1px 0}
 .cp-need{position:absolute;left:max(18px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);font-size:17px;font-weight:750;line-height:2.1}.cp-need p{margin:0;opacity:.6}.cp-need p.ok{opacity:1;color:#8ff0c0}.cp-need p:before{content:"○ "}.cp-need p.ok:before{content:"● "}
-.cp-secs{position:absolute;left:50%;top:3.5%;transform:translateX(-50%);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.cp-shut{position:absolute;right:max(22px,env(safe-area-inset-right));top:50%;margin-top:-41px;width:82px;height:82px;border-radius:50%;border:5px solid #fff;background:#ff5b1f;color:#fff;display:grid;place-items:center;padding:0}.cp-shut svg{width:34px;height:34px}.cp-shut:active{transform:scale(.93)}
-.cp-help{position:absolute;left:0;right:0;bottom:3.4%;text-align:center;font-size:16px;font-weight:650}.cp-white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cp-white.go{animation:cpW .5s ease-out}@keyframes cpW{0%{opacity:.95}100%{opacity:0}}
+.cp-secs{position:absolute;left:50%;top:calc(3.5% + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.cp-shut{position:absolute;right:max(22px,env(safe-area-inset-right));top:50%;margin-top:-41px;width:82px;height:82px;border-radius:50%;border:5px solid #fff;background:#ff5b1f;color:#fff;display:grid;place-items:center;padding:0}.cp-shut svg{width:34px;height:34px}.cp-shut:active{transform:scale(.93)}
+.portrait .cp-need{top:calc(64px + env(safe-area-inset-top,0px));transform:none;line-height:1.75;font-size:16px}.portrait .cp-frame .vf{height:min(74vh,68vw)}.portrait .cp-shut{right:50%;margin-right:-41px;top:auto;bottom:calc(11% + env(safe-area-inset-bottom,0px))}.portrait .cp-help{bottom:calc(5% + env(safe-area-inset-bottom,0px))}.cp-help{position:absolute;left:0;right:0;bottom:3.4%;text-align:center;font-size:16px;font-weight:650}.cp-white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cp-white.go{animation:cpW .5s ease-out}@keyframes cpW{0%{opacity:.95}100%{opacity:0}}
 .cp-print{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-3deg);background:#fdfaf1;color:#1d2a30;padding:12px 12px 14px;box-shadow:0 14px 40px rgba(0,15,20,.5);width:min(62vh,58vw);animation:cpPrint .45s cubic-bezier(.2,1.4,.4,1) both}.cp-print canvas{width:100%;display:block}.cp-print b{display:block;font-size:20px;margin-top:9px}.cp-print span{font-size:14px;font-weight:600;color:#53656c}@keyframes cpPrint{0%{transform:translate(-50%,40%) rotate(5deg);opacity:0}}
 .cp-book{padding:0 2px}.cp-book h3{margin:16px 6px 6px;font-size:15px}.cp-book .bk{display:flex;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(29,42,48,.12)}.cp-book .bk i{flex:none;width:34px;height:34px;border-radius:9px;background:#d9dccf;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#7a8580}.cp-book .bk.on i{background:#ff8a4d;color:#fff}.cp-book .bk b{display:block;font-size:15px}.cp-book .bk small{display:block;font-size:12.5px;line-height:1.4;color:#5d6b70}.cp-book .bk em{margin-left:auto;font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.cp-judge.pop span,.cp-count.pop{animation-duration:.01s}}
@@ -62416,7 +62994,7 @@ function createBand(ctx) {
   } };
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
   function build2(ac) {
-    const N2 = ctx.audio?.nodes, out2 = ac.createGain(), lp = ac.createBiquadFilter(), pn = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), cmp = ac.createDynamicsCompressor(), echo = ac.createDelay(0.6), eg = ac.createGain();
+    const N2 = ctx.audio?.mix, out2 = ac.createGain(), lp = ac.createBiquadFilter(), pn = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(), cmp = ac.createDynamicsCompressor(), echo = ac.createDelay(0.6), eg = ac.createGain();
     out2.gain.value = 0;
     lp.type = "lowpass";
     lp.frequency.value = 16e3;
@@ -62573,7 +63151,7 @@ function createBand(ctx) {
       near4 = v;
       pan = side2;
       if (!G12) return;
-      const T11 = G12.ac.currentTime, m = (ctx.audio?.nodes ? 1 : ctx.settings?.music ?? 0.7) * v * 0.72;
+      const T11 = G12.ac.currentTime, m = (ctx.audio?.mix ? 1 : ctx.settings?.music ?? 0.7) * v * 0.72;
       if (Math.abs(m - vol) > 4e-3) {
         vol = m;
         G12.out.gain.setTargetAtTime(m, T11, 0.12);
@@ -62709,11 +63287,11 @@ var init_citypeople_lines = __esm({
         ["2|楼下那个跑腿小哥，以前是做架构的。", "0|现在呢？", "2|现在路线规划做得特别好。"],
         ["0|老板说我们是一家人。", "1|哪种一家人？", "0|过年要发红包那种。", "1|他发？", "0|我们发。"],
         ["1|首付我凑了三年。", "2|凑够了？", "1|凑够了三年前的。"],
-        ["0|这烟得戒了，太贵。", "1|你上个月也这么说。", "0|上个月是健康原因，这个月是经济原因。", "2|下个月是感情原因。"]
+        ["0|这烟得戒了，太贵。", "1|你上个月也这么说。", "0|上个月是老婆原因，这个月是钱包原因。", "2|下个月是打火机原因。"]
       ],
       late: [
         ["0|妈，还没睡啊？……没有没有，不忙。", "0|身后那个声音？那是……空调。", "0|嗯，下个月就回去。真的，这次真的。"],
-        ["0|喂？方案第几版了？", "0|终版？那“终版真的不改了”是哪一版？", "0|……好，那我从“终版打死不改”那版开始看。"],
+        ["0|喂？方案第几版了？", "0|终版？那「终版真的不改了」是哪一版？", "0|……好，那我从「终版打死不改」那版开始看。"],
         ["0|宝贝，爸爸在看大船呢，船亮着灯。", "0|你先睡，睡着了爸爸就到家了。", "0|数到一百？你数慢一点。"],
         ["0|从这上面看，路上的车像一条河。", "0|……没事，就是想给你打个电话。"]
       ],
@@ -62726,10 +63304,10 @@ var init_citypeople_lines = __esm({
       ],
       agents: [
         ["0|今天带看几组？", "1|两组。一组迷路的，一组避雨的。"],
-        ["1|那套“看海”的房，客户说没看到海。", "0|你怎么说？", "1|我说海在心里，也在阳台左边，探出去一点。", "0|探出去多少？", "1|……不建议。"],
+        ["1|那套「看海」的房，客户说没看到海。", "0|你怎么说？", "1|我说海在心里，也在阳台左边，探出去一点。", "0|探出去多少？", "1|……不建议。"],
         ["0|业主又涨了二十万。", "1|客户又砍了三十万。", "0|那我们呢？", "1|我们瘦了五斤。"],
         ["1|哥跟你说，这行就靠一个字。", "0|诚？", "1|腿。"],
-        ["0|“地铁口三分钟”你量过？", "1|量过啊，下坡，顺风，绿灯。"]
+        ["0|「地铁口三分钟」你量过？", "1|量过啊，下坡，顺风，绿灯。"]
       ],
       volunteers: [
         ["0|邮轮中心？直走，看见海就过了！", "1|过了还怎么走？", "0|所以要在过之前停下来嘛。"],
@@ -62751,11 +63329,11 @@ var init_citypeople_lines = __esm({
         ["1|天光啦，等阵去食肠粉？", "0|加两只蛋！", "1|发财了你？", "0|昨日扫到一枚五毛，加五毛就够了。"]
       ],
       tourists: [
-        ["0|都看我这边！茄——子——", "1|等下！老李闭眼了！", "2|我没闭，我就长这样。"],
+        ["0|都看我这边！茄——子——", "1|等下！老李闭眼了！", "2|没闭！太阳照的！"],
         ["1|船名要拍进去！", "0|船拍进去，人就只有米粒大了。", "1|那人往前站！", "0|再往前，就到我脸上了。"],
         ["2|这船几时开？", "1|导游说八几年就停这了。", "2|那我们等一等，说不定今天开。"],
         ["0|三、二、一！……谁的手机响？", "1|是你的，你在给自己打电话。"],
-        ["3|高的站后面，矮的站前面！", "2|那我站哪？", "3|你站中间，你最胖。", "2|……我减肥是从明天开始的。"]
+        ["3|高的站后面，矮的站前面！", "2|那我站哪？", "3|你站中间，你衣服最花。", "2|……这是我儿媳妇给我挑的。"]
       ],
       chess: [
         ["2|跳马！跳马啊！", "0|你来下？", "2|观棋不语真君子。……跳马啊！"],
@@ -62781,7 +63359,7 @@ var init_citypeople_lines = __esm({
         ["0|下一首，送给靠窗那位一直看手机的朋友。", "1|是在说你。", "2|我在帮他录像！", "0|那送给两位。录得稳一点。"],
         ["2|他天天来唱？", "1|天天。白天给人修空调。", "2|唱得真冷……真好。"],
         ["0|这首是自己写的，没有名字。", "1|叫《没有名字》？", "0|……现在有了。谢谢。"],
-        ["0|有没有想点歌的？", "2|来首开心的！", "0|开心的我只会前半首。"]
+        ["0|有没有想点歌的？", "2|来首开心的！", "0|开心的我只会前半首，后半首就不开心了。"]
       ],
       couple: [
         ["0|你在想什么？", "1|没想什么。", "0|没想什么是在想谁？", "1|在想……晚上吃什么。", "0|这还差不多。烧鹅。"],
@@ -62793,7 +63371,7 @@ var init_citypeople_lines = __esm({
       live: [
         ["0|家人们！看这个船！它在陆地上！", "1|姐，弹幕问你是不是在船厂。", "0|……家人们，这叫浪漫！"],
         ["1|在线九个人了。", "0|涨了？", "1|涨了，刚才八个。", "0|感谢新来的这位家人！", "1|是我用小号进来的。"],
-        ["0|三、二、一，上链接！", "1|我们今天没有货。", "0|那上感情！"],
+        ["0|三、二、一，上链接！", "1|我们今天没有货。", "0|那……上船！"],
         ["0|灯再亮一点。", "1|再亮，飞机要降下来了。"]
       ],
       riders: [
@@ -63408,6 +63986,15 @@ function createSquare(host) {
       return P9;
     }, look = () => {
       const w = scene.W(0, 2.4 - camK * 1.6);
+      {
+        const q = ctx.cam.sight;
+        if (q) {
+          q.x = scene.x;
+          q.y = scene.y + 1;
+          q.z = scene.z;
+          q.r = 1.2 + camK * 4;
+        }
+      }
       Q8.x = w.x;
       Q8.z = w.z;
       Q8.y = scene.y + (ctx.ui?.touch ? 0.35 : 1.28) - camK * 1.1;
@@ -64144,6 +64731,7 @@ function createEncounters(host) {
       if (ok && host.pressed()) {
         host.prompt(null);
         engage(e);
+        return;
       }
       if (d > (foot3 ? 95 : 190) || e.t > 80 && d > 40 && !host.seen(e.p, 2, 0) || e.npc?.removed || !host.free()) {
         host.prompt(null);
@@ -64288,14 +64876,14 @@ var init_citypeople_encounters = __esm({
       { id: "slipper", kind: "fetch", who: "单脚站着的大叔", role: "worker", v: 0, hi: "有没有看到一只拖鞋？左脚的，蓝色。", act: "帮他找拖鞋", item: "slipper", far: 16, bye: "就是它！右脚想它想了一早上！", pay: 22, set: [["notice", 0.7, 1.3, -0.1, {}]] },
       { id: "melon", kind: "hold", who: "搬西瓜的大姐", role: "parent", v: 1, hi: "八个西瓜，两只手，数学题啊。", act: "帮忙抬", secs: 2.6, during: "左手一个，右手一个……", set: [["melon", 0.6, 0, 0.2, {}], ["melon", 0.95, 0, 0.35, {}], ["melon", 0.75, 0, -0.15, {}], ["melon", 0.78, 0.26, 0.12, {}]], bye: "抬上去了！最圆那个你抱走，别客气！", pay: 28 },
       { id: "cat", kind: "talk", who: "拿罐头的女生", role: "youth", v: 1, hi: "咪咪……元宝……老板？它不理我。", act: "逗逗猫", set: [["cat", 1.3, 0, 0.5, { color: "#4a4a50", yaw: -1.2 }]], q: "一只黑猫坐得很端正，像在等你先开口。", o: [["慢慢眨一下眼睛", "它也眨了！它对你说了我一个月没听到的话！", 10], ["学猫叫", "……猫走了三步，回头看你，眼神很复杂。", 0], ["放下一点小鱼干（¥5）", "它吃完，用头撞了你一下。这是盖章。", -5]] },
-      { id: "wallet", kind: "talk", who: "地上的钱包", role: null, hi: "", act: "捡起钱包", set: [["wallet", 0, 0, 0, { scale: 1.3 }]], q: "钱包里有 ¥260，一张合照，和一张写着「别乱花」的纸条。", o: [["交给旁边的保安亭", "失主十分钟后来了，抱着保安哭了一场。留了谢礼给你。", 60], ["照纸条上的电话打过去", "「是我老婆写的！」他跑过来，非要请你喝汽水。", 40], ["放回原处，盯着", "半小时后，失主沿路找回来了。你假装在看海。", 15]] },
+      { id: "wallet", kind: "talk", who: "地上的钱包", role: null, hi: "", act: "捡起钱包", set: [["wallet", 0, 0, 0, { scale: 1.3 }]], q: "钱包里有 ¥260，一张合照，和一张写着「别乱花」的纸条。", o: [["交给旁边的保安亭", "失主十分钟后跑来了，抱着保安不撒手。留了谢礼给你。", 60], ["照纸条上的电话打过去", "「是我老婆写的！」他跑过来，非要请你喝汽水。", 40], ["放回原处，盯着", "半小时后，失主沿路找回来了。你假装在看海。", 15]] },
       { id: "propose", kind: "talk", who: "手在抖的男生", role: "office", v: 0, hi: "「我……我想……我想喝水。」不对，重来。", act: "听他排练", q: "「我等下要求婚。你当一下她，行吗？」", o: [["「我愿意！」", "太好了！不对，你怎么抢答！……谢谢，我不抖了。", 20], ["「你先说说她。」", "她走路很快，笑起来停不住……好，我就说这个。", 30], ["「戒指呢？」", "在……在……（翻遍口袋）……在鞋里！谢谢你救了我！", 25]] },
-      { id: "lost", kind: "talk", who: "拿反地图的游客", role: "expat", v: 0, hi: "船，在，哪里？地图说我在海里。", act: "帮忙看地图", q: "他把地图转了三圈，终于转成了倒的。", o: [["带他认方向：船在那边", "哦！那么大！我一直以为那是酒店！", 15], ["告诉他地图是 1984 年的", "难怪！所以我真的在海里！太酷了！", 15], ["「跟着糖水的味道走」", "……这个我听懂了。谢谢，朋友。", 12]] },
+      { id: "lost", kind: "talk", who: "拿反地图的游客", role: "expat", v: 0, hi: "船，在，哪里？我找到三个商场了。", act: "帮忙看地图", q: "他把地图转了三圈，终于转成了倒的。", o: [["带他认方向：船在那边", "哦！那么大！我一直以为那是酒店！", 15], ["告诉他：你脚下以前是海", "所以我一直在水里走！难怪腿酸！", 15], ["「跟着糖水的味道走」", "……这个我听懂了。谢谢，朋友。", 12]] },
       { id: "kite", kind: "talk", who: "放风筝的爷孙", role: "grandparent", v: 2, hi: "阿公，它说它不想上班。", act: "帮忙放风筝", q: "风筝第六次一头栽进草里。", o: [["举高，逆风跑", "起来了起来了！阿公你看它上班了！", 15], ["尾巴加长一截纸巾", "稳了！原来它缺的是一条领带！", 18], ["夸它落地姿势好", "阿公笑到坐下：「对，它是体操队的。」", 6]] },
       { id: "crossword", kind: "talk", who: "填字的保安", role: "security", v: 0, hi: "四个字，「永远不会准时」……", act: "帮他想一个", q: "「四个字，永远不会准时。第二个字是『上』。」", o: [["「马上就到」", "对！对对对！填进去了！你是干这行的吧？", 16], ["「早上好啊」", "嗯……也不准时，但意思不太对。写上，好看。", 8], ["「晚上再说」", "绝了。我老婆的口头禅。她要出名了。", 12]] },
       { id: "parcel", kind: "hold", who: "踮脚的快递员", role: "rider", v: 1, hi: "最上面那格……谁设计的，长颈鹿吗？", act: "托他一把", secs: 2.2, during: "再高一点……再高一点……", set: [["parcel", 0.7, 0, 0.1, {}], ["parcel", 0.75, 0.36, 0.08, { yaw: 0.3, scale: 0.8 }]], bye: "塞进去了！今天最后一件，下班！", pay: 24 },
       { id: "hat", kind: "chase", who: "捂着头的阿姨", role: "tourist", v: 1, hi: "帽子！风！帽子！", act: "追帽子", item: "hat", speed: 3.7, bye: "谢谢！这帽子陪我去过十一个城市，就在蛇口想自己走走。", pay: 24 },
-      { id: "debate", kind: "talk", who: "争论的两兄弟", role: "youth", v: 2, second: { role: "youth", v: 0 }, hi: "「糖水是甜品！」「糖水是正餐！」", act: "评评理", q: "两个人同时转头看你，气氛很严肃。", o: [["「是甜品。」", "「听见没！」「他是外地人！」……不，你不是。", 5], ["「是正餐。」", "「哈哈！」他赢了一碗双皮奶，分你一半。", 8], ["「是生活。」", "两个人沉默了三秒，一起去排队了。", 14]] },
+      { id: "debate", kind: "talk", who: "争论的两兄弟", role: "youth", v: 2, second: { role: "youth", v: 0 }, hi: "「糖水是甜品！」「糖水是正餐！」", act: "评评理", q: "两个人同时转头看你，气氛很严肃。", o: [["「是甜品。」", "「听见没！」「他是外地人！」……不，你不是。", 5], ["「是正餐。」", "「哈哈！」他赢了一碗双皮奶，分你一半。", 8], ["「凉了就什么都不是。」", "两个人沉默了三秒，一起去排队了。", 14]] },
       { id: "phonepic", kind: "talk", who: "不会发图的阿伯", role: "grandparent", v: 0, hi: "这个相……点样发畀我个女啊？", act: "教他发照片", q: "相册里有 412 张天空，都是今天拍的。", o: [["挑一张最好的发", "她回了！回了个「爸，好靓」！", 20], ["412 张全发", "她回了：「爸？？？」……阿伯笑得很开心。", 16], ["先帮他把手指从镜头挪开", "哦——！原来那个不是夕阳，是我手指！", 14]] },
       { id: "coin", kind: "talk", who: "自动贩卖机前的学生", role: "student", v: 1, hi: "它吃了我的钱，还对我亮灯。", act: "看看贩卖机", q: "按钮一闪一闪，像在嘲笑你们两个。", o: [["拍左边第三下", "掉了两瓶！一瓶给你！你是修这个的吧？", 9], ["跟它讲道理", "……它掉了一瓶。它掉了一瓶！！", 9], ["借他两块钱", "谢谢！明天这个时间还你！……我真的会还的！", -2]] },
       { id: "umbrella", kind: "talk", who: "伞翻过去的大姐", role: "office", v: 1, hi: "这伞是向上开花的品种吗？", act: "帮忙掰伞", q: "伞面朝天，像个卫星锅。", o: [["一、二、反折！", "砰！回来了！它刚才在收外星信号吧。", 10], ["干脆当碗用", "「接满了请你喝。」她真的在考虑。", 5], ["把你的伞给她（¥15）", "那我……请你吃饭？下次下雨还你！", -15]] },
@@ -64303,7 +64891,7 @@ var init_citypeople_encounters = __esm({
       { id: "bird", kind: "talk", who: "遛鸟的老伯", role: "grandparent", v: 2, hi: "它今日唔肯讲嘢，闹脾气。", act: "跟八哥说话", q: "八哥歪着头看你。老伯说：「它只认会讲笑的人。」", o: [["「你好。」", "「你好你好！吃了没！房价多少！」它停不下来了。", 12], ["吹一段口哨", "它接着你吹完了后半段。比你准。", 12], ["「再不说话就把你做成表情包。」", "「……发！我！看！看！」老伯笑到要扶墙。", 15]] },
       { id: "cake", kind: "escort", who: "端蛋糕的女孩", role: "student", v: 1, prop: "tray", hi: "不能晃，不能晃……谁帮我开个路？", act: "帮她开路", dist: 24, chat: ["是我爸生日，他不知道我回来。", "左边有人！……好，过了。", "上面写的是「老王四十八」，我怕写「五十」他不高兴。"], bye: "到了！完好无损！……你要不要进来吃一口？", pay: 26 },
       { id: "singkid", kind: "gather", who: "丢了弹珠的小孩", role: "kid", v: 2, hi: "我的弹珠！五颗！它们越狱了！", act: "帮忙找弹珠", item: "marble", n: 5, bye: "五颗都抓回来了！这颗猫眼给你，它最听话。", pay: 15 },
-      { id: "sunset", kind: "talk", who: "坐在行李箱上的女生", role: "youth", v: 1, hi: "……明天就要回去了。", act: "陪她站会儿", set: [["suitcase", 0.75, 0, 0.1, { color: "#2b7fc4" }]], q: "「在这儿四年，都没好好看过海。你说，还会回来吗？」", o: [["「船都没走，你急什么。」", "她笑了：「对哦，船没动。」", 10], ["「我走了六年，也回来了。」", "「好吃的店还在吗？」「有一家还在。」", 15], ["不说话，一起看一会儿", "风很好。她走之前，把剩下的公交卡余额讲给你听。", 12]] }
+      { id: "sunset", kind: "talk", who: "坐在行李箱上的女生", role: "youth", v: 1, hi: "……明天就要回去了。", act: "陪她站会儿", set: [["suitcase", 0.75, 0, 0.1, { color: "#2b7fc4" }]], q: "「在这儿四年，都没好好看过海。你说，还会回来吗？」", o: [["「我走之前，也这么想过。」", "她笑了：「那我也不算走，算出趟远门。」", 10], ["「我走了六年，也回来了。」", "「好吃的店还在吗？」「有一家还在。」", 15], ["不说话，一起看一会儿", "风很好。她走之前，把剩下的公交卡余额讲给你听。", 12]] }
     ];
   }
 });
@@ -64356,7 +64944,7 @@ function createSound2(ctx) {
     s.playbackRate.value = rate2;
     a.gain.value = g;
     s.connect(a);
-    const out2 = ctx.audio.nodes?.fx || ac.destination;
+    const out2 = ctx.audio.mix?.fx || ac.destination;
     if (p2) {
       p2.pan.value = Math.max(-0.8, Math.min(0.8, (dx * e[0] + dz * e[2]) / (d || 1))) * 0.8;
       a.connect(p2).connect(out2);
@@ -64554,8 +65142,8 @@ var init_citypeople_scenes = __esm({
         prompt: "咖啡¥12",
         at: [-1.2, 0.4],
         act(s) {
-          if (!s.host.spend(12, "慢半拍咖啡")) return s.say(s.bar, "没关系，冰水免费，谈心也免费。");
-          s.say(s.bar, pick2(s.rng, ["慢慢喝，不赶时间。……赶时间的都在后面。", "多送你一个杯盖，祝你生活不漏。", "第十杯送一杯。现在是第一杯。"]));
+          if (!s.host.spend(12, "慢半拍咖啡")) return s.say(s.bar, "没关系，冰水免费，站着喝也免费。");
+          s.say(s.bar, pick2(s.rng, ["慢慢喝，不赶时间。……赶时间的都在后面。", "多送你一个杯盖，赶车的都掉过一个。", "第十杯送一杯。现在是第一杯。"]));
           s.host.drink();
         }
       },
@@ -64840,7 +65428,7 @@ var init_citypeople_scenes = __esm({
           const i = await s.host.choice("红方老伯看着你：「后生仔，你讲，点行？」", ["跳马", "出车", "先喝口茶"], "下棋的老伯");
           if (!(i >= 0)) return;
           s.hush = 9;
-          s.script([[[0, "跳马？……好棋！"], [1, "你收了他多少钱？"], [0, "他是我失散多年的军师。"]], [[1, "哈哈哈！吃！"], [0, "……后生仔，你先回家吧。"], [2, "我早说跳马嘛！"]], [[0, "对。急什么。"], [1, "他喝了一个下午了，这盘是上午的。"]]][i]);
+          s.script([[[0, "跳马？……好棋！"], [1, "你收了他多少钱？"], [0, "他是我失散多年的军师。"]], [[1, "哈哈哈！吃！"], [0, "……后生仔，你先回家吧。"], [2, "我早说跳马嘛！"]], [[0, "对。先喝茶。"], [1, "他喝了一个下午了，这盘是上午的。"]]][i]);
           if (i === 0) s.host.pay(8, "军师费");
         }
       },
@@ -65046,7 +65634,7 @@ var init_citypeople_scenes = __esm({
           s.prop("guitarcase", 0.1, 0, 0.75, 0);
           s.prop("plasticstool", 1, 0, -1.3, 0, { color: "#c99a62" });
           s.sing = s.person({ role: "youth", v: 2, x: 0, z: -1.05, yaw: 0, anim: "strum", prop: "guitar", pose: false, talk: true });
-          const L5 = [[-1.5, 2.2, "clap", "youth", 1], [0.2, 2.7, "listen", "office", 1], [1.6, 2.2, "idle", "office", 2], [-0.6, 3, "clap", "expat", 1], [2.4, 1.7, "listen", "tourist", 0]];
+          const L5 = [[-1.9, 1.7, "clap", "youth", 1], [2, 1.75, "listen", "office", 1], [2.75, 0.7, "idle", "office", 2], [-2.75, 0.7, "clap", "expat", 1], [3, -0.5, "listen", "tourist", 0]];
           s.crowd = L5.slice(0, s.count - 1).map(([x, z, anim, role, v], i) => s.person({ role, v, x, z, yaw: Math.atan2(-x, -1 - z), anim, prop: i === 2 ? "phone" : i === 1 ? "cup" : null, pose: i === 2 ? "film" : void 0, talk: i < 2 }));
           s.line = 0;
           s.t = 5;
@@ -65794,6 +66382,10 @@ function createCityPeople(ctx) {
     }
   }
   const api = {
+    below(dt) {
+      if (dt > 0) bubbles.update(dt);
+    },
+    /* the street sleeps while you are in the metro, but words still fade */
     scenes,
     live,
     markers: host.markers,
@@ -66150,38 +66742,39 @@ var LINES4, LECTURES, LINE_COUNT;
 var init_wanted_lines = __esm({
   "js/game/wanted_lines.js"() {
     LINES4 = {
-      1: ["前面那位朋友，方便的话，靠边聊两句？", "您好，我是巡防老陈，今天气色不错，车速也不错。", "麻烦您减个速，我这杯茶刚泡上。", "没什么大事，就是想看看您驾照上的照片。", "靠边停一下，我保证三分钟，最多五分钟。", "您慢点，前面拐弯，我怕我跟丢了难为情。", "我不是催您，我是我们队长催我。哦，我就是队长。", "您先停，停完咱们再讨论谁对谁错。"],
-      2: ["朋友，刚才那句是客气话，这句也是，但语气不一样。", "我再说一遍，靠边。我已经说了两遍了，嗓子要收费的。", "您这个变道，我驾校教练看了要报警。哦，我就是。", "前面红灯！红灯！……好的，您没看见。", "您再跑，我就要用喇叭放我自己唱的歌了。", "后面这辆车是新的，领导让我别刮，您体谅一下。", "您跑您的，注意安全，系好安全带！", "小李，记一下：车主心理素质过硬。"],
-      3: ["好，现在有四辆车想跟您聊两句了。", "前方已为您准备了水马，灌满的，走心了。", "朋友，我们这不是追，是护送，请您配合一下护送方向。", "您已连续驾驶多时，建议停车休息，就现在。", "我的茶都凉了三回了，您看着办。", "左边那辆是小李，第一天上班，请您不要给他留下阴影。", "再往前就是海，海里我们也有人。", "您这技术，来我们队里当教练行不行？先停车再谈。", "请不要漂移！……漂得还挺好。"],
-      4: ["无人机已起飞，请对镜头保持微笑。", "朋友，全队都在这儿了，食堂都没人打饭了。", "您现在停车，我请糖水，双皮奶，加红豆。", "刚接到投诉，说我喇叭太吵。您停了，我就不吵了。", "我申请了加班费，批下来分您一半，停车吧。", "您已经超出了我准备的台词，我现在是即兴。", "小李哭了。您满意了吗？", "麻烦打个转向灯，后面七辆车都在猜您往哪拐。"],
-      5: ["尊敬的车主，您好，感谢您选择蛇口，请立刻停车。", "我干了二十年，今天这份报告我不知道从哪写起。", "全湾区能开车的都来了，还有一位是骑车来的。", "我不生气，真的，我只是说话比较响。", "求您了。这个字我二十年没用过了。", "我老婆打电话问我几点回家，您来跟她说。", "您这辈子有没有考虑过走路？", "现在直播间有三千人，都在给您加油，我很受伤。", "好车技！停车！好车技！停车！", "本次追逐由您个人赞助播出。"],
-      sight: ["看到了看到了，就是他，那个开得最有礼貌……不对。", "目标出现，各单位注意，不要激动，我先激动一下。", "又见面了朋友，缘分啊。", "找到了，老地方，我就说嘛。"],
-      lost: ["人呢？刚才还在的。", "各单位注意，目标不见了，先别告诉领导。", "小李，你那边有没有？没有？你是不是在买奶茶？", "他一定还在附近，我闻到轮胎味了。", "搜一下巷子，注意垃圾桶，上次有人扣上了。"],
+      1: ["前面那位朋友，方便的话，靠边聊两句？", "您好，我是巡防老陈，今天气色不错，车速也不错。", "麻烦您减个速，我这杯茶刚泡上。", "没什么大事，就看一眼驾照，照片还像不像您。", "靠边停一下，我保证三分钟，最多五分钟。", "您慢点拐，跟丢了我难为情。", "我不是催您，我是我们队长催我。哦，我就是队长。", "您先停，停完咱们再讨论谁对谁错。"],
+      2: ["刚才那句是客气。这句也是，语气重一点。", "我再说一遍，靠边。再说下去要润喉糖了。", "您这个变道，我教练看了要重考。", "前面红灯！红灯！……好的，您没看见。", "您再跑，我就用喇叭唱歌了。我真会唱。", "我这辆是新车，领导说别刮，您体谅一下。", "您跑您的，注意安全，系好安全带！", "小李，记一下：车主心理素质过硬。"],
+      3: ["好，现在不止我一辆车想跟您聊了。", "前面给您摆了水马，灌满的，很重。", "我们算护送。您配合一下，方向反了。", "您开了挺久了，停车歇歇，就现在。", "我的茶都凉了三回了，您看着办。", "左边那辆是小李，头一天上班，您让让他。", "再往前就是海，海里我们也有人。", "您这技术，来队里当教练吧？先停车再谈。", "请不要漂移！……漂得还挺好。"],
+      4: ["无人机上天了。您今天这发型，挺上镜。", "全队都在这儿了，食堂都没人打饭了。", "您现在停车，我请糖水，双皮奶，加红豆。", "有人投诉我喇叭吵。您停了，我就不吵。", "我报了加班费，批下来分您一半，停车吧。", "稿子念完了，下面我自己发挥。", "小李的对讲机都攥出汗了。", "麻烦打个转向灯，后面都在猜您往哪拐。"],
+      5: ["尊敬的车主，欢迎来到蛇口。请立刻停车。", "干了二十年，今天这报告我不知从哪写起。", "能开车的都来了，还有一位是骑车来的。", "我不生气，真的，我只是说话比较响。", "求您了。这个字我二十年没用过了。", "我老婆问我几点回家，您来跟她说。", "您考虑过走路没有？对膝盖好。", "直播间三千人，全给您加油。没一个喊我。", "好车技！停车！好车技！停车！", "这油钱算谁的？我回去要填单子。"],
+      sight: ["看到了。这车速，错不了。", "目标出现！大家别激动，我先激动一下。", "又见面了朋友，这边路熟吧？", "找到了，老地方，我就说嘛。"],
+      lost: ["人呢？刚才还在的。", "各车注意，目标不见了，先别告诉领导。", "小李，你那边有没有？你是不是在买奶茶？", "他一定还在附近，我闻到轮胎味了。", "搜一下巷子，注意垃圾桶，上次有人扣上了。"],
       search: ["朋友，出来吧，外面凉快。", "我数到三。……我数到三十也行。", "这一片只有猫，和一个很可疑的影子。", "出来喝口水，我们不收水钱。", "再找五分钟，找不到就当你是好人。"],
-      tip: ["有热心市民来电：往那边去了，还给我们鼓了掌。", "肠粉店老板说看见他了，顺便问我们要不要加蛋。", "广场舞领队报告：目标刚过去，节奏感一般。", "小李的妈妈看见了，她让小李先吃饭。"],
-      escape: ["算了算了，收队。这位朋友，下次慢点啊。", "就当今天练了练车。小李，方向盘可以松开了。", "他走了？……其实我挺佩服他的。收队，吃饭。", "报告写：风太大，看不清。"],
-      ram: ["哎！这车下个月才还完分期！", "您撞的不是车，是我的年终奖。", "温柔一点！它也是有编制的！", "碰一次是意外，两次是缘分，三次要赔钱的。"],
-      bump: ["没事没事，碰了一下，下次看着点。", "轻轻一下，当打招呼了，走吧走吧。", "保险杠说它原谅你了。"],
-      block: ["前方水马阵，灌的是矿泉水，请珍惜。", "路给您封好了，留了个口，别跟人说是我留的。", "看到前面的车没有？对，横着那个，故意的。"],
-      drone: ["无人机小飞上线，它不怕堵车。", "灯光师，给这位先生一束追光。"],
+      tip: ["有街坊来电：往那边去了。还给他鼓了掌。", "肠粉店说看见他了，问我们要不要加蛋。", "广场舞领队报告：目标刚过去，节奏感一般。", "小李他妈看见了。叫小李先回来吃饭。"],
+      escape: ["算了算了，收队。这位朋友，下次慢点啊。", "就当练车了。小李，方向盘可以松开了。", "没影了？……开得是真好。收队，吃饭。", "报告就写：风太大，看不清。"],
+      ram: ["哎！这车下个月才还完分期！", "这一下，年终奖没了。", "温柔一点！它也是有编制的！", "头一下算意外，第二下我要写报告的。"],
+      bump: ["没事没事，碰了一下，下次看着点。", "轻轻一下，当打招呼了，走吧走吧。", "没掉漆。走吧，我当没看见。"],
+      block: ["前方水马，灌的是矿泉水，撞了可惜。", "路给您封好了，留了个口，别跟人说是我留的。", "看到前面的车没有？对，横着那个，故意的。"],
+      drone: ["无人机小飞上线，它不怕堵车。", "灯光，追光给到这位朋友。"],
       battery: ["小飞没电了，先回去充一会儿。", "谁昨晚没给无人机充电？小李？"],
-      boat: ["前面的船，这里是老陈，我晕船，请您快点停。", "海上也有限速的朋友！虽然我一时想不起来是多少。", "请您靠岸，我午饭快保不住了。", "水上摩托的浪打到我的茶里了，咸的。"],
-      foot: ["跑步是好习惯，但请不要现在养成。", "那位跑步的朋友，鞋带散了！……骗你的，但是停一下。", "您慢慢跑，我开着车呢，不累。"],
-      tunnel: ["进隧道了，喇叭有回音，有回音，有回音。", "隧道里请开灯，也请停车，谢谢，谢谢。"],
+      boat: ["前面的船，这里是老陈，我晕船，请您快点停。", "海上也限速的！多少……我回去查查。", "请您靠岸，我午饭快保不住了。", "浪打到我茶里了。咸的。"],
+      foot: ["跑步是好习惯，明天再养成行不行？", "那位跑步的，鞋带散了！……真的，你看。", "您慢慢跑，我开着车呢，不累。"],
+      tunnel: ["进隧道了，喇叭有回音，有回音，有回音。", "隧道限速四十。我们的车，带头守。", "隧道里请开灯，也请停车，谢谢，谢谢。"],
+      alley: ["巷子窄，咱们的车都慢点，别蹭人家花盆。", "小巷限速！说的是自己人，前面那位随意。", "进巷子了，小李，收后视镜！"],
       favor: ["是您啊。上次的事谢了，这次我没看见。", "各单位注意，那是自己人，把警灯关了。", "欠您的人情，还上了。下次我可看得见。"],
       swap: ["换车了？换车了是吧？颜色都没记住呢！", "这辆车我刚才没见过……对吧小李？"],
-      plaza: ["车不能上广场！大妈们的音响比你贵！", "那是给人走的地方，朋友，轮子不算脚。"],
-      hot: ["您先停一停，小孩看着呢。", "前面菜市场，别把人家的菜撞成沙拉。"]
+      plaza: ["车不能上广场！大姐们的音响比你车贵！", "那是给人走的，朋友，轮子不算脚。"],
+      hot: ["您先停一停，小孩看着呢。", "前面是菜市场，人家刚摆好的！"]
     };
     LECTURES = [
-      ["请去喝茶", "老陈泡了三泡茶，讲了四十分钟“慢”字怎么写。"],
-      ["批评教育", "罚抄“红灯停”一百遍，抄到第六十遍时大家都困了。"],
-      ["友情提醒", "老陈：“车还你，驾照照片拍得不错，下次慢点。”"],
+      ["请去喝茶", "老陈泡了三泡茶，讲了四十分钟「慢」字怎么写。"],
+      ["批评教育", "罚抄「红灯停」一百遍，抄到第六十遍时大家都困了。"],
+      ["友情提醒", "老陈：「车还你，驾照照片拍得不错，下次慢点。」"],
       ["现场教学", "小李示范如何打转向灯。打了七次，全对。"],
       ["深刻检讨", "你念了一篇检讨，全队鼓掌，老陈说可以投稿。"],
       ["安全讲座", "投影仪坏了，老陈用手影讲完了安全距离。"],
-      ["老陈的秘诀", "“开车跟煲糖水一样，火大了会糊。”你点了点头。"],
-      ["罚款自理", "缴费窗口的阿姨说：“又是你啊，今天比昨天少。”"]
+      ["老陈的秘诀", "「开车跟煲糖水一样，火大了会糊。」你点了点头。"],
+      ["罚款自理", "缴费窗口的阿姨说：「又是你啊，今天比昨天少。」"]
     ];
     LINE_COUNT = Object.values(LINES4).reduce((n, l) => n + l.length, 0);
   }
@@ -66453,9 +67046,13 @@ function createWanted(ctx) {
   };
   const cap2 = () => {
     const L5 = LEVELS2[level], q = ctx.quality?.name;
-    return Math.max(1, L5.units - (q === "low" ? level > 3 ? 2 : level > 2 ? 1 : 0 : q === "medium" && level > 4 ? 1 : 0));
+    return Math.max(1, L5.units - (q === "low" ? level > 3 ? 2 : 0 : q === "medium" && level > 4 ? 1 : 0));
   };
   const tunnelAt = (p2) => !!ctx.mapq?.inTunnel?.(p2.x, p2.z) && (p2.y ?? 0) < 7;
+  const NARROW = 7.2, narrow = (p2) => {
+    const n = ctx.mapq?.nearestEdge?.(p2.x, p2.z);
+    return !!n?.edge && n.edge.width <= NARROW && n.dist < 7;
+  };
   function talk(kind, { force = false, gap = 8 } = {}) {
     if (!force && talkT > 0) return false;
     if (ctx.state?.mode === "cutscene" || ctx.missions?.speaking && !force) return false;
@@ -66493,6 +67090,7 @@ function createWanted(ctx) {
   }
   function add(h2, known = 0) {
     if (!api.enabled || busy || h2 <= 0) return;
+    if (level > 2) h2 *= 0.4;
     heat = Math.min(110, heat + h2);
     let n = level;
     while (n < 5 && heat >= STAR[n + 1]) n++;
@@ -66619,9 +67217,9 @@ function createWanted(ctx) {
       }
     }),
     bus.on("vehicle:enter", ({ v }) => {
-      if (level > 0 && !seen && unseenT > 1 && knownT <= 0) {
+      if (level > 0 && !seen && unseenT > 0.5 && knownT <= 0) {
         disguise = Math.max(disguise, 1);
-        evadeT += LEVELS2[level].evade * 0.4;
+        evadeT += LEVELS2[level].evade * 0.7;
         talk("swap", { gap: 5 });
       }
       if (v?.type === "patrol") {
@@ -66647,12 +67245,12 @@ function createWanted(ctx) {
       drone2.seen = false;
       return !!ctx.metro.eyes;
     }
-    const p2 = pos(), hidden = disguise > 0 && speed() < 15 ? 0.42 : 1, foot3 = car() ? 1 : 0.8;
+    const p2 = pos(), dark = tunnelAt(p2) ? DARK7 : level < 5 && narrow(p2) ? CORNERS : 1, hidden = (disguise > 0 && speed() < CALM2 ? 0.42 : 1) * dark, foot3 = car() ? 1 : 0.8;
     let any2 = false;
     for (const u of units) {
       u.sees = false;
       if (u.stunT > 0 || !u.v) continue;
-      const D7 = Math.sqrt(d22(u.pos, p2.x, p2.z)), rel = Math.abs(wrapPi(Math.atan2(p2.x - u.pos.x, p2.z - u.pos.z) - u.yaw)), R7 = (rel < u.cone.half ? u.cone.range : CLOSE) * hidden * foot3 * (u.tracking ? 1.35 : 1);
+      const D7 = Math.sqrt(d22(u.pos, p2.x, p2.z)), rel = Math.abs(wrapPi(Math.atan2(p2.x - u.pos.x, p2.z - u.pos.z) - u.yaw)), R7 = (rel < u.cone.half ? u.cone.range : CLOSE) * hidden * foot3 * (u.tracking ? 1.25 : 1);
       u.tracking = u.sees = D7 < R7 && clearLine(u.pos, p2);
       if (u.sees) any2 = true;
     }
@@ -66668,7 +67266,7 @@ function createWanted(ctx) {
       this.v = v;
       this.role = role;
       this.kind = "car";
-      this.cone = { ...CONE };
+      this.cone = { ...CONE, range: LEVELS2[level]?.eye || CONE.range };
       this.alert = true;
       this.sees = this.tracking = false;
       this.handle = null;
@@ -66752,7 +67350,7 @@ function createWanted(ctx) {
       const s = rng.pick(tr.graph.laneSegs);
       if (s.len < 14 || s.link.edge.hill) continue;
       const q = tr.graph.segAt(s, rng.range(5, s.len - 5), {}), D7 = Math.sqrt(d22(q, c.x, c.z));
-      if (D7 < (level < 3 ? 48 : 75) || D7 > (level < 3 ? 150 : 190) || d22(q, p2.x, p2.z) < (level < 3 ? 2200 : 4225) || d22(q, p2.x, p2.z) < 180 * 180 && tr.visible(q.x, q.z)) continue;
+      if (D7 < (level < 3 ? 48 : 75) || D7 > (level < 3 ? 150 : 190) || d22(q, p2.x, p2.z) < (level < 3 ? 2200 : 4225) || d22(q, p2.x, p2.z) < 280 * 280 && tr.visible(q.x, q.z)) continue;
       const dx = c.x - q.x, dz = c.z - q.z, face = (dx * q.fx + dz * q.fz) / D7, ahead2 = sp > 5 ? -(dx * vv.x + dz * vv.z) / (D7 * sp) : 0, sc = face * 1.5 + ahead2 * (level > 2 ? 0.5 : 0.9) - D7 / (level > 2 ? 120 : 45) + rng() * 0.6;
       if (sc > bs && !(ctx.vehicles.list || []).some((o) => d22(o.pos, q.x, q.z) < 90)) {
         bs = sc;
@@ -66811,7 +67409,11 @@ function createWanted(ctx) {
       u.handle = T11().drive(v, null, { mode: "chase", speed: L5.speed, skill: L5.skill, stop: false, water: v.isBoat });
       return;
     }
-    const top = L5.speed * (level < 3 ? clamp(1.25 - chaseT / 180, 0.68, 1) : 1);
+    if (!v.isBoat && (u.limT = (u.limT ?? rng() * 0.4) - dt) < 0) {
+      u.limT = 0.4;
+      u.limit = tunnelAt(v.pos) || narrow(v.pos);
+    }
+    const fresh = L5.speed * (level < 3 ? clamp(1.25 - chaseT / 180, 0.68, 1) : level < 4 ? clamp(1.22 - chaseT / 130, 0.62, 1) : 1), top = u.limit ? Math.min(fresh, L5.lane) : fresh;
     h2.opts.speed = top;
     if (u.stunT > 0) {
       u.stunT -= dt;
@@ -66840,7 +67442,7 @@ function createWanted(ctx) {
         u.goal = v.isBoat || !q ? { x: search.x + Math.sin(a) * r, z: search.z + Math.cos(a) * r } : { x: q.x, z: q.z };
         u.goalT = 14;
       }
-      h2.opts.speed = Math.min(L5.speed, 12 + level * 1.8);
+      h2.opts.speed = Math.min(top, 12 + level * 1.8);
       h2.setGoal(u.goal.x, u.goal.z, {});
       return;
     }
@@ -66898,8 +67500,15 @@ function createWanted(ctx) {
     else h2.setGoal(behind.x + rx * u.side * (units.indexOf(u) % 2 ? 2.4 : 0), behind.z + rz * u.side * (units.indexOf(u) % 2 ? 2.4 : 0), { vx: pv.x, vz: pv.z, direct: true, speed: D7 < 12 ? Math.max(3, Math.min(top, sp - 0.6)) : top });
   }
   function roadblock() {
-    const q = ahead(clamp(speed() * 6.5, 125, 210));
-    if (!q || q.seg.link.tunnel || q.seg.link.edge.hill || q.seg.link.rank < 2 || T11().visible(q.x, q.z) && d22(pos(), q.x, q.z) < 150 * 150) return false;
+    let q = null;
+    for (const d of [clamp(speed() * 6.5, 125, 210), 165, 205, 245]) {
+      const c = ahead(d);
+      if (c && !c.seg.link.tunnel && !c.seg.link.edge.hill && c.seg.link.rank >= 2 && ![[0, 0], [c.seg.link.half + 3, 0], [-c.seg.link.half - 3, 0]].some(([o]) => T11().visible(c.x - c.fz * o, c.z + c.fx * o))) {
+        q = c;
+        break;
+      }
+    }
+    if (!q) return false;
     const l = q.seg.link, off = q.seg.off, rx = -q.fz, rz = q.fx, cx = q.x - rx * off, cz = q.z - rz * off;
     T11().clearAround(cx, cz, 16);
     if ((ctx.vehicles.list || []).some((o) => d22(o.pos, cx, cz) < 170)) return false;
@@ -67054,7 +67663,7 @@ function createWanted(ctx) {
     if (!seen && knownT <= 0 && unseenT > 0.8) {
       if (!api.searching) {
         api.searching = true;
-        tipT = 5;
+        tipT = 9;
         search.x = last.x + last.vx * 1.5;
         search.z = last.z + last.vz * 1.5;
         search.r = 45;
@@ -67069,7 +67678,7 @@ function createWanted(ctx) {
         talk(tunnelAt(p2) ? "tunnel" : "lost", { gap: 6 });
       }
       if (level > 2 && (tipT -= dt) < 0) {
-        tipT = [0, 0, 0, 9, 7, 5.5][level] * (0.7 + rng() * 0.6);
+        tipT = L5.tip * (0.75 + rng() * 0.5);
         if (!tunnelAt(p2) && !ctx.metro?.under && speed() > 4 && !disguise) {
           const a = rng() * 6.28, q = rng() * 45, v = vel();
           search.x = p2.x + v.x * 2.5 + Math.sin(a) * q;
@@ -67079,7 +67688,7 @@ function createWanted(ctx) {
           talk("tip");
         }
       }
-      const out2 = d22(search, p2.x, p2.z) > search.r * search.r, still = speed() < 2, k = (out2 ? 1.4 : 1) * (tunnelAt(p2) ? 1.35 : still ? 1.2 : 1) * (1 + disguise * 0.5);
+      const out2 = d22(search, p2.x, p2.z) > search.r * search.r, still = speed() < 2, k = (out2 ? 1.4 : 1) * (tunnelAt(p2) ? 1.6 : still ? 1.25 : 1) * (1 + disguise * 0.5);
       evadeT += dt * k;
       if (evadeT >= L5.evade) {
         talk("escape", { force: true });
@@ -67137,13 +67746,13 @@ function createWanted(ctx) {
     const aim2 = seen || knownT > 0 ? p2 : { x: search.x + Math.sin(t * 0.5) * search.r * 0.6, y: 0, z: search.z + Math.cos(t * 0.37) * search.r * 0.6 };
     drone2.update(dt, aim2, L5.drone?.[2] ?? 24);
     const close = units.reduce((n, u) => n + (!u.v.wrecked && d22(u.pos, p2.x, p2.z) < 81 && Math.abs(u.pos.y - (p2.y || 0)) < 3), 0), slow = speed() < (car() ? 2.4 : 2), need = Math.min(L5.bustN, cap2());
-    bustT = clamp(bustT + (slow && close >= need && !P9()?.swimming ? dt : -dt * 1.6), 0, 3);
-    api.bust = bustT / 3;
-    if (bustT >= 3 && immune <= 0 && chaseT > 9) {
+    bustT = clamp(bustT + (slow && close >= need && !P9()?.swimming ? /enter|exit/.test(P9()?.state) ? 0 : dt : -dt * 1.6), 0, L5.bustT);
+    api.bust = bustT / L5.bustT;
+    if (bustT >= L5.bustT && immune <= 0 && chaseT > 9) {
       busted();
       return;
     }
-    if (talkT <= 0) talk(api.searching ? "search" : car()?.isBoat ? "boat" : !car() ? "foot" : tunnelAt(p2) && rng.chance(0.6) ? "tunnel" : level, { gap: api.searching ? 10 : 9 - level * 0.5 });
+    if (talkT <= 0) talk(api.searching ? "search" : car()?.isBoat ? "boat" : !car() ? "foot" : tunnelAt(p2) && rng.chance(0.6) ? "tunnel" : level < 5 && rng.chance(0.6) && narrow(p2) ? "alley" : level, { gap: api.searching ? 10 : 9 - level * 0.5 });
   }
   let lostSay = -99, sprayed = 0, tipT = 6, met = false;
   function plaza(dt) {
@@ -67157,7 +67766,9 @@ function createWanted(ctx) {
       add(level ? dt * 0.35 : dt * (witnessed(v.pos.x, v.pos.z) ? 3.4 : bystanders(v.pos.x, v.pos.z) ? 1.9 : 0.8));
     }
   }
+  const watched = (r = 34) => units.some((u) => !u.v.wrecked && u.sees && d22(u.pos, pos().x, pos().z) < r * r) || drone2.active && drone2.seen;
   const api = {
+    watched,
     level: 0,
     heat: 0,
     enabled: true,
@@ -67183,6 +67794,9 @@ function createWanted(ctx) {
     get stars() {
       return level;
     },
+    get busy() {
+      return busy;
+    },
     get state() {
       return !level ? "none" : api.searching ? "search" : "chase";
     },
@@ -67195,7 +67809,7 @@ function createWanted(ctx) {
   };
   return api;
 }
-var STAR, LEVELS2, CONE, CLOSE, d22;
+var STAR, LEVELS2, CONE, CLOSE, DARK7, CORNERS, CALM2, d22;
 var init_wanted = __esm({
   "js/game/wanted.js"() {
     init_util();
@@ -67205,14 +67819,17 @@ var init_wanted = __esm({
     STAR = [0, 10, 24, 42, 66, 94];
     LEVELS2 = [
       null,
-      { units: 1, speed: 20, skill: 0.6, every: 9, ram: 0, err: 0.5, evade: 9, r: 75, fine: 80, bustN: 1 },
-      { units: 2, speed: 20, skill: 0.62, every: 8, ram: 0.25, err: 0.5, evade: 11, r: 95, fine: 150, bustN: 1 },
-      { units: 4, speed: 25, skill: 0.74, every: 6.5, ram: 0.6, err: 0.38, evade: 17, r: 125, fine: 300, bustN: 2, block: 30 },
-      { units: 6, speed: 31, skill: 0.84, every: 5, ram: 0.9, err: 0.3, evade: 21, r: 150, fine: 500, bustN: 2, block: 23, drone: [30, 24, 26] },
-      { units: 7, speed: 34, skill: 0.9, every: 4.5, ram: 1, err: 0.24, evade: 27, r: 175, fine: 800, bustN: 2, block: 17, drone: [38, 18, 31] }
+      { units: 1, speed: 20, skill: 0.6, every: 9, ram: 0, err: 0.5, evade: 9, r: 75, fine: 80, bustN: 1, bustT: 4, eye: 60, lane: 8 },
+      { units: 2, speed: 20, skill: 0.62, every: 8, ram: 0.25, err: 0.5, evade: 11, r: 95, fine: 150, bustN: 1, bustT: 4, eye: 62, lane: 8.5 },
+      { units: 3, speed: 22, skill: 0.72, every: 8, ram: 0.4, err: 0.42, evade: 11, r: 110, fine: 300, bustN: 2, bustT: 5.4, eye: 62, lane: 8.5, tip: 17, block: 32 },
+      { units: 6, speed: 31, skill: 0.84, every: 5, ram: 0.9, err: 0.3, evade: 21, r: 150, fine: 500, bustN: 2, bustT: 3.4, eye: 70, lane: 12, tip: 9, block: 23, drone: [30, 24, 26] },
+      { units: 7, speed: 34, skill: 0.9, every: 4.5, ram: 1, err: 0.24, evade: 27, r: 175, fine: 800, bustN: 2, bustT: 3, eye: 76, lane: 18, tip: 6, block: 17, drone: [38, 18, 31] }
     ];
     CONE = { range: 72, half: 1.2 };
     CLOSE = 20;
+    DARK7 = 0.5;
+    CORNERS = 0.48;
+    CALM2 = 18;
     d22 = (a, x, z) => (a.x - x) ** 2 + (a.z - z) ** 2;
   }
 });
@@ -67409,7 +68026,7 @@ var init_save = __esm({
     CAPS = 40;
     MISSIONS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "coda"];
     PREFIX = "CQSK";
-    freshSave = () => ({ v: VERSION2, money: 0, missions: {}, gigs: {}, races: {}, caps: [], photos: [], stunts: {}, unlocked: [], garage: [], stats: {}, pos: null, tod: 17.4, cp: null, messages: [], played: 0, saved: 0, sea: {} });
+    freshSave = () => ({ v: VERSION2, money: 88, missions: {}, gigs: {}, races: {}, caps: [], photos: [], stunts: {}, unlocked: [], garage: [], stats: {}, pos: null, tod: 17.4, cp: null, messages: [], played: 0, saved: 0, sea: {} });
     num = (x, d = 0, lo = -1e9, hi = 1e9) => Number.isFinite(+x) && x !== null ? Math.min(hi, Math.max(lo, +x)) : d;
     ints = (a, n) => Array.isArray(a) ? [...new Set(a.map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < n))].sort((x, y) => x - y) : [];
     words = (a, n = 60) => Array.isArray(a) ? [...new Set(a.filter((s) => typeof s === "string" && s.length < 24))].slice(0, n) : [];
@@ -68173,6 +68790,328 @@ var init_kit2 = __esm({
   }
 });
 
+// js/ui/mapdraw.js
+function createMapArt(MAP2) {
+  const B4 = MAP2.bounds, item = (pts, x, close = true, pad = 0) => ({ p: polyPath(new Path2D(), pts, close), b: bbox(pts, pad), ...x });
+  const land2 = (MAP2.land || []).map((l) => {
+    const p2 = polyPath(new Path2D(), l.outer);
+    for (const hole of l.holes || []) polyPath(p2, hole);
+    return { p: p2, b: bbox(l.outer, 70) };
+  });
+  const order = { residential: 0, commercial: 1, port: 1, school: 2, construction: 2, plaza: 3, park: 4, forest: 5, sand: 5, grass: 6, pitch: 7 };
+  const areas = (MAP2.areas || []).filter((a) => a.poly?.length > 2).map((a) => item(a.poly, { kind: a.kind })).sort((a, b) => (order[a.kind] || 0) - (order[b.kind] || 0));
+  const water = (MAP2.water || []).map((a) => item(a.poly, {})), piers = (MAP2.piers || []).map((a) => item(a.poly, {}));
+  const paths = (MAP2.paths || []).map((a) => item(a.pts, { w: a.width || 2.5, kind: a.kind }, false, 4));
+  const rank = { path: 0, service: 1, street: 2, secondary: 3, primary: 4 };
+  const roads = (MAP2.roads || []).map((r) => item(r.pts, { w: r.width || 7, r: rank[r.cls] ?? 2, tunnel: r.tunnel }, false, 14)).sort((a, b) => a.r - b.r);
+  const buildings = (MAP2.buildings || []).filter((b) => b.kind !== "canopy").map((b) => item(b.poly, { mark: !!b.landmark }));
+  function drawVector(g, x0, z0, x1, z1, ppm, C8) {
+    const vis = (o) => o.b[0] < x1 && o.b[2] > x0 && o.b[1] < z1 && o.b[3] > z0, px = 1 / ppm;
+    g.fillStyle = C8.sea;
+    g.fillRect(x0, z0, x1 - x0, z1 - z0);
+    g.lineJoin = g.lineCap = "round";
+    const L5 = land2.filter(vis);
+    if (ppm > 0.5) g.drawImage(seaBase(C8), ox, oz, W7, H7);
+    else [104, 60, 26].forEach((w, i) => {
+      g.strokeStyle = g.fillStyle = C8.contours[i];
+      g.lineWidth = w;
+      for (const o of L5) g.stroke(o.p);
+    });
+    g.fillStyle = C8.land;
+    for (const o of L5) g.fill(o.p, "evenodd");
+    for (const o of areas) if (vis(o)) {
+      g.fillStyle = C8.area[o.kind] || C8.land;
+      g.fill(o.p);
+    }
+    g.strokeStyle = C8.coast;
+    g.lineWidth = Math.max(1.6 * px, 1.1);
+    for (const o of L5) g.stroke(o.p);
+    g.fillStyle = C8.pool;
+    for (const o of water) if (vis(o)) {
+      g.fill(o.p);
+      g.stroke(o.p);
+    }
+    g.fillStyle = C8.pier;
+    g.lineWidth = Math.max(px, 0.5);
+    for (const o of piers) if (vis(o)) {
+      g.fill(o.p);
+      g.stroke(o.p);
+    }
+    if (ppm > 0.7) {
+      g.strokeStyle = C8.foot;
+      g.setLineDash([3, 2.5]);
+      for (const o of paths) if (o.kind !== "pier" && o.kind !== "bridge" && vis(o)) {
+        g.lineWidth = 1.1;
+        g.stroke(o.p);
+      }
+      g.setLineDash([]);
+    }
+    g.strokeStyle = C8.pier;
+    for (const o of paths) if ((o.kind === "pier" || o.kind === "bridge") && vis(o)) {
+      g.lineWidth = Math.max(o.w, 1.5 * px);
+      g.stroke(o.p);
+    }
+    const R7 = roads.filter(vis), wide = (o) => Math.max(o.w * (o.r >= 3 ? 1.12 : 1), (o.r >= 3 ? 3.2 : 1.6) * px);
+    g.fillStyle = C8.building;
+    g.strokeStyle = C8.buildingEdge;
+    g.lineWidth = Math.max(0.8 * px, 0.45);
+    if (ppm > 0.3) {
+      for (const o of buildings) if (!o.mark && vis(o)) {
+        g.fill(o.p);
+        if (ppm > 0.9) g.stroke(o.p);
+      }
+    }
+    g.lineCap = "butt";
+    for (const o of R7) if (o.tunnel) {
+      g.strokeStyle = C8.tunnel;
+      g.globalAlpha = 0.6;
+      g.lineWidth = wide(o);
+      g.setLineDash([5, 5]);
+      g.stroke(o.p);
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+    }
+    g.lineCap = "round";
+    g.strokeStyle = C8.casing;
+    for (const o of R7) if (!o.tunnel && o.r > 0) {
+      g.lineWidth = wide(o) + 2 * Math.max(px, 0.8);
+      g.stroke(o.p);
+    }
+    for (const o of R7) if (!o.tunnel) {
+      g.strokeStyle = o.r >= 3 ? C8.major : o.r === 2 ? C8.road : C8.minor;
+      g.lineWidth = o.r ? wide(o) : 1.4;
+      g.stroke(o.p);
+    }
+    g.fillStyle = C8.landmark;
+    g.strokeStyle = C8.casing;
+    g.lineWidth = Math.max(px, 0.6);
+    for (const o of buildings) if (o.mark && vis(o)) {
+      g.fill(o.p);
+      g.stroke(o.p);
+    }
+  }
+  const layers = {};
+  const TILE = 512, M11 = 160;
+  const ox = B4.minX - M11, oz = B4.minZ - M11, W7 = B4.maxX - B4.minX + 2 * M11, H7 = B4.maxZ - B4.minZ + 2 * M11;
+  const pending = [];
+  function render(L5, i, j) {
+    const c = document.createElement("canvas");
+    c.width = c.height = TILE;
+    const g = c.getContext("2d", { alpha: false }), s = TILE / L5.ppm, x0 = ox + i * s, z0 = oz + j * s;
+    g.setTransform(L5.ppm, 0, 0, L5.ppm, -x0 * L5.ppm, -z0 * L5.ppm);
+    drawVector(g, x0 - 2, z0 - 2, x0 + s + 2, z0 + s + 2, L5.ppm, PALETTES2[L5.pal]);
+    return c;
+  }
+  function layer(pal2, ppm, limit) {
+    return layers[pal2 + ppm] ||= { pal: pal2, ppm, limit, tiles: /* @__PURE__ */ new Map(), use: 0 };
+  }
+  const base = {}, seas = /* @__PURE__ */ new Map();
+  function seaBase(C8) {
+    let c = seas.get(C8);
+    if (c) return c;
+    const ppm = 0.45;
+    c = document.createElement("canvas");
+    c.width = Math.ceil(W7 * ppm);
+    c.height = Math.ceil(H7 * ppm);
+    const g = c.getContext("2d", { alpha: false });
+    g.setTransform(c.width / W7, 0, 0, c.height / H7, -ox * c.width / W7, -oz * c.height / H7);
+    g.fillStyle = C8.sea;
+    g.fillRect(ox, oz, W7, H7);
+    g.lineJoin = g.lineCap = "round";
+    [104, 60, 26].forEach((w, i) => {
+      g.strokeStyle = C8.contours[i];
+      g.lineWidth = w;
+      for (const o of land2) g.stroke(o.p);
+    });
+    seas.set(C8, c);
+    return c;
+  }
+  function overview(pal2) {
+    if (base[pal2]) return base[pal2];
+    const ppm = 0.36, c = document.createElement("canvas");
+    c.width = Math.ceil(W7 * ppm);
+    c.height = Math.ceil(H7 * ppm);
+    const g = c.getContext("2d", { alpha: false });
+    g.setTransform(ppm, 0, 0, ppm, -ox * ppm, -oz * ppm);
+    drawVector(g, ox, oz, ox + W7, oz + H7, ppm, PALETTES2[pal2]);
+    return base[pal2] = c;
+  }
+  function blit(g, L5, x0, z0, x1, z1) {
+    g.drawImage(overview(L5.pal), ox, oz, W7, H7);
+    const s = TILE / L5.ppm, nx = Math.ceil(W7 / s), nz = Math.ceil(H7 / s), i0 = clamp(Math.floor((x0 - ox) / s), 0, nx - 1), i1 = clamp(Math.floor((x1 - ox) / s), 0, nx - 1), j0 = clamp(Math.floor((z0 - oz) / s), 0, nz - 1), j1 = clamp(Math.floor((z1 - oz) / s), 0, nz - 1), e = 0.6 / L5.ppm;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = i * 1e3 + j, t = L5.tiles.get(k);
+      if (t) {
+        t.used = ++L5.use;
+        if (t.c) g.drawImage(t.c, ox + i * s, oz + j * s, s + e, s + e);
+      } else {
+        L5.tiles.set(k, { c: null, used: ++L5.use });
+        pending.push([L5, i, j, k]);
+      }
+    }
+  }
+  function pump() {
+    const q = pending.pop();
+    if (!q) return false;
+    const [L5, i, j, k] = q, t = L5.tiles.get(k);
+    if (!t) return pump();
+    t.c = render(L5, i, j);
+    if (L5.tiles.size > L5.limit) {
+      let old = null, ok = 0;
+      for (const [key, v] of L5.tiles) if (v.c && (!old || v.used < old.used)) {
+        old = v;
+        ok = key;
+      }
+      if (old && old !== t) L5.tiles.delete(ok);
+    }
+    return true;
+  }
+  return { layer, blit, pump, overview, busy: () => pending.length > 0, bounds: B4, drawVector };
+}
+function sprite(kind, size, dpr = 1, color) {
+  const key = kind + "|" + size + "|" + dpr + "|" + (color || "");
+  let c = sprites.get(key);
+  if (c) return c;
+  const K3 = kindOf(kind), px = Math.round((size + 6) * dpr), g = (c = document.createElement("canvas")).getContext("2d");
+  c.width = c.height = px;
+  g.scale(dpr, dpr);
+  const m = (size + 6) / 2, r = size / 2;
+  g.shadowColor = "#0008";
+  g.shadowBlur = 3 * dpr;
+  g.shadowOffsetY = dpr;
+  g.fillStyle = K3.ink ? INK2 : WHITE12;
+  g.beginPath();
+  if (K3.sq) g.rect(m - r, m - r, size, size);
+  else g.arc(m, m, r, 0, 7);
+  g.fill();
+  g.shadowColor = "transparent";
+  const e = Math.max(1.4, size * 0.08);
+  g.fillStyle = color || K3.c;
+  g.beginPath();
+  if (K3.sq) g.rect(m - r + e, m - r + e, size - 2 * e, size - 2 * e);
+  else g.arc(m, m, r - e, 0, 7);
+  g.fill();
+  paintIcon(g, K3.i, m, m, size * 0.62, K3.ink ? INK2 : WHITE12);
+  sprites.set(key, c);
+  return c;
+}
+function drawPlayer(g, x, y, yaw, s) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(yaw);
+  g.beginPath();
+  g.moveTo(0, -s);
+  g.lineTo(s * 0.72, s * 0.8);
+  g.lineTo(0, s * 0.42);
+  g.lineTo(-s * 0.72, s * 0.8);
+  g.closePath();
+  g.lineJoin = "round";
+  g.lineWidth = s * 0.42;
+  g.strokeStyle = INK2;
+  g.stroke();
+  g.fillStyle = WHITE12;
+  g.fill();
+  g.restore();
+}
+var PALETTES2, bbox, polyPath, ORANGE2, TEAL5, INK2, WHITE12, BUFF, RED, GREEN2, KINDS5, ALIAS2, kindOf, sprites;
+var init_mapdraw = __esm({
+  "js/ui/mapdraw.js"() {
+    init_dom();
+    init_util();
+    PALETTES2 = {
+      night: {
+        sea: "#0a3440",
+        contours: ["#0d3d4a", "#114957", "#175867"],
+        coast: "#8fc3c1",
+        land: "#23474d",
+        pool: "#175867",
+        area: { park: "#2c5c4c", forest: "#27523f", grass: "#2f6150", plaza: "#35555a", pitch: "#34705c", residential: "#264a50", commercial: "#2c4f55", port: "#2f4c52", school: "#2f5053", construction: "#3a4d4b", sand: "#5a6450" },
+        building: "#17353c",
+        buildingEdge: "#3b636a",
+        landmark: "#74aaa6",
+        casing: "#10292f",
+        major: "#f1ede0",
+        road: "#b9cac8",
+        minor: "#7f9b9c",
+        foot: "#5f8482",
+        pier: "#56757a",
+        tunnel: "#7f9b9c"
+      },
+      chart: {
+        sea: "#a9d0d0",
+        contours: ["#b6d9d7", "#c5e2de", "#d8ece6"],
+        coast: "#24535a",
+        land: "#efe5cd",
+        pool: "#c5e2de",
+        area: { park: "#cddcb1", forest: "#b8cf9f", grass: "#d2deb3", plaza: "#f4ecd9", pitch: "#b5d3ab", residential: "#eadfc6", commercial: "#efdcc1", port: "#ddd6c6", school: "#efe2b9", construction: "#e0d3b6", sand: "#f5e8bd" },
+        building: "#d8c7a8",
+        buildingEdge: "#a9977a",
+        landmark: "#4b979b",
+        casing: "#8f8a7a",
+        major: "#ffffff",
+        road: "#fffdf6",
+        minor: "#fbf5e6",
+        foot: "#b59e78",
+        pier: "#cdbd9e",
+        tunnel: "#8f8a7a"
+      }
+    };
+    bbox = (pts, pad = 0) => {
+      let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+      for (const [x, z] of pts) {
+        if (x < a) a = x;
+        if (z < b) b = z;
+        if (x > c) c = x;
+        if (z > d) d = z;
+      }
+      return [a - pad, b - pad, c + pad, d + pad];
+    };
+    polyPath = (P9, pts, close = true) => {
+      pts.forEach(([x, z], i) => i ? P9.lineTo(x, z) : P9.moveTo(x, z));
+      if (close) P9.closePath();
+      return P9;
+    };
+    ORANGE2 = "#ff5b1f";
+    TEAL5 = "#0e5563";
+    INK2 = "#07242b";
+    WHITE12 = "#f7f3e8";
+    BUFF = "#f0b23c";
+    RED = "#b8361f";
+    GREEN2 = "#2f8f5b";
+    KINDS5 = {
+      mission: { i: "mission", c: ORANGE2, g: "mission", n: "主线任务", sq: 1, big: 1 },
+      target: { i: "target", c: ORANGE2, g: "mission", n: "当前目标", sq: 1, big: 1 },
+      waypoint: { i: "pin", c: BUFF, g: "mission", n: "导航点", ink: 1 },
+      gig: { i: "gig", c: TEAL5, g: "gig", n: "接单" },
+      food: { i: "gig", c: TEAL5, g: "gig", n: "外卖" },
+      taxi: { i: "taxi", c: BUFF, g: "gig", n: "打车单", ink: 1 },
+      passenger: { i: "person", c: BUFF, g: "gig", n: "乘客", ink: 1 },
+      delivery: { i: "package", c: TEAL5, g: "gig", n: "送货" },
+      race: { i: "flag", c: WHITE12, g: "fun", n: "比赛", ink: 1 },
+      stunt: { i: "ramp", c: WHITE12, g: "fun", n: "特技飞跃", ink: 1 },
+      smash: { i: "smash", c: WHITE12, g: "fun", n: "冲摊挑战", ink: 1 },
+      photo: { i: "camera", c: WHITE12, g: "fun", n: "打卡机位", ink: 1 },
+      cap: { i: "cap", c: BUFF, g: "fun", n: "汽水瓶盖", ink: 1, small: 1 },
+      spray: { i: "spray", c: GREEN2, g: "shop", n: "喷漆改色" },
+      garage: { i: "garage", c: GREEN2, g: "shop", n: "车库" },
+      home: { i: "home", c: GREEN2, g: "shop", n: "炳记糖水" },
+      shop: { i: "gig", c: GREEN2, g: "shop", n: "店铺" },
+      boat: { i: "boat", c: GREEN2, g: "shop", n: "船坞" },
+      stop: { i: "bus", c: "#3c7fa0", g: "place", n: "车站", small: 1 },
+      metro: { i: "bus", c: "#3c7fa0", g: "place", n: "地铁口", small: 1 },
+      place: { i: "dot", c: "#3c7fa0", g: "place", n: "地点", small: 1 },
+      patrol: { i: "patrol", c: "#10a3a3", g: null, n: "巡防车" },
+      enemy: { i: "car", c: RED, g: null, n: "对手" },
+      friend: { i: "person", c: "#3c7fa0", g: null, n: "同伴" },
+      car: { i: "car", c: "#3c7fa0", g: null, n: "车辆" },
+      item: { i: "package", c: BUFF, g: null, n: "物件", ink: 1 }
+    };
+    ALIAS2 = { gate: "target", danger: "enemy", person: "friend", plaza: "place", landmark: "place", npcgoal: "friend", delivery_drop: "delivery", order: "food", fare: "passenger", respray: "spray", bingji: "home", main: "mission", story: "mission", objective: "target", checkpoint: "target", dock: "boat", depot: "taxi", bus: "stop", smashup: "smash", jump: "stunt", collectible: "cap", bottlecap: "cap", customer: "passenger", chase: "enemy", npc: "friend", crate: "item", tow: "car" };
+    kindOf = (k) => KINDS5[k] || KINDS5[ALIAS2[k]] || KINDS5.place;
+    sprites = /* @__PURE__ */ new Map();
+  }
+});
+
 // js/game/missions/fx3d.js
 function createFx2(ctx) {
   const T11 = ctx.THREE;
@@ -68182,7 +69121,7 @@ function createFx2(ctx) {
   const root = new T11.Group();
   root.name = "mission-fx";
   ctx.scene.add(root);
-  const fade = (color, op, side2 = T11.DoubleSide) => new T11.ShaderMaterial({ transparent: true, depthWrite: false, side: side2, blending: T11.AdditiveBlending, uniforms: { uT: { value: 0 }, uOp: { value: op } }, vertexShader: "varying vec2 vUv; varying vec3 vC; void main(){ vUv=uv; vC=instanceColor; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }", fragmentShader: "uniform float uT,uOp; varying vec2 vUv; varying vec3 vC; void main(){ float h=1.-vUv.y; float a=h*h*(.75+.25*sin(vUv.y*26.-uT*4.)); gl_FragColor=vec4(vC*1.6,a*uOp); }" });
+  const fade = (color, op, side2 = T11.DoubleSide) => new T11.ShaderMaterial({ transparent: true, depthWrite: false, side: side2, uniforms: { uT: { value: 0 }, uOp: { value: op }, uFar: { value: FAR2 } }, vertexShader: "varying vec2 vUv; varying vec3 vC; varying float vD; void main(){ vUv=uv; vC=instanceColor; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=length(p.xyz); gl_Position=projectionMatrix*p; }", fragmentShader: "uniform float uT,uOp,uFar; varying vec2 vUv; varying vec3 vC; varying float vD; void main(){ float h=1.-vUv.y; float a=h*h*(.85+.15*sin(uT*2.4))*smoothstep(2.5,9.,vD)*smoothstep(uFar,uFar*.8,vD); gl_FragColor=vec4(vC,a*uOp); }" });
   const inst = (geo, mat3, n = MAX5) => {
     const m = new T11.InstancedMesh(geo, mat3, n);
     m.count = 0;
@@ -68191,7 +69130,7 @@ function createFx2(ctx) {
     root.add(m);
     return m;
   };
-  const wall = fade(0, 0.55), beamM = fade(0, 0.3), std = (c, r = 0.5, me = 0, em = 0) => new T11.MeshStandardMaterial({ color: c, roughness: r, metalness: me, emissive: em, emissiveIntensity: em ? 0.5 : 0 });
+  const wall = fade(0, 0.8), std = (c, r = 0.5, me = 0, em = 0) => new T11.MeshStandardMaterial({ color: c, roughness: r, metalness: me, emissive: em, emissiveIntensity: em ? 0.5 : 0 });
   const capG = new T11.CylinderGeometry(0.42, 0.5, 0.16, 42, 1);
   {
     const p3 = capG.attributes.position;
@@ -68212,15 +69151,39 @@ function createFx2(ctx) {
   const rampG = new T11.ExtrudeGeometry(rampS, { depth: 6, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 1 });
   rampG.translate(0, 0, -3);
   rampG.rotateY(-Math.PI / 2);
+  function badgeMat() {
+    let map = null;
+    if (globalThis.document?.createElement && globalThis.Path2D) {
+      const c = document.createElement("canvas");
+      c.width = COLS * CELL6;
+      c.height = ROWS2 * CELL6;
+      const g = c.getContext?.("2d");
+      if (g?.drawImage) {
+        NAMES2.forEach((n, i) => g.drawImage(sprite(n, CELL6 - 14), i % COLS * CELL6 + 4, Math.floor(i / COLS) * CELL6 + 4));
+        map = new T11.CanvasTexture(c);
+        map.colorSpace = T11.SRGBColorSpace;
+      }
+    }
+    return new T11.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: map } }, vertexShader: `attribute vec2 aBadge; varying vec2 vUv; varying float vA; void main(){ float i=aBadge.x; vUv=(vec2(mod(i,${COLS}.),floor(i/${COLS}.))+vec2(uv.x,1.-uv.y))/vec2(${COLS}.,${ROWS2}.); vUv.y=1.-vUv.y; vec4 p=viewMatrix*vec4(instanceMatrix[3].xyz,1.); float d=length(p.xyz); vA=smoothstep(aBadge.y,aBadge.y*.8,d)*smoothstep(1.2,3.,d); p.xy+=position.xy*instanceMatrix[1].y*(1.+max(0.,d-14.)*.02); gl_Position=projectionMatrix*p; }`, fragmentShader: "uniform sampler2D map; varying vec2 vUv; varying float vA; void main(){ vec4 c=texture2D(map,vUv); float a=c.a*vA; if(a<.02) discard; gl_FragColor=vec4(c.rgb*.9,a); }" });
+  }
   const M11 = {
     ring: inst(new T11.CylinderGeometry(1, 1, 1, 40, 1, true), wall),
-    beam: inst(new T11.CylinderGeometry(0.5, 0.9, 1, 14, 1, true), beamM),
+    badge: inst(new T11.PlaneGeometry(1, 1), badgeMat()),
     gate: inst(new T11.TorusGeometry(1, 0.035, 8, 48), new T11.MeshBasicMaterial({ transparent: true, opacity: 0.9, toneMapped: false }), 6),
     cap: inst(capG, std(16777215, 0.32, 0.75, 5913096), 64),
     crate: inst(crateG, std(11105340, 0.8), 8),
     buoy: inst(buoyG, std(16738858, 0.45), 10),
     ramp: inst(rampG, std(15774268, 0.6), 2),
     tin: inst(tinG, std(12604986, 0.45, 0.6), 2)
+  };
+  const aBadge = new T11.InstancedBufferAttribute(new Float32Array(MAX5 * 2), 2);
+  M11.badge.geometry.setAttribute("aBadge", aBadge);
+  const badge2 = (o, x, y, z, R7, kind = o.kind) => {
+    const i = M11.badge.count;
+    if (i >= MAX5) return;
+    put3(M11.badge, x, y, z, 0, 0.85, 0.85, 0.85);
+    aBadge.setXY(i, Math.max(0, NAMES2.findIndex((n) => KINDS5[n] === kindOf(kind))), R7);
+    aBadge.needsUpdate = true;
   };
   const m4 = new T11.Matrix4(), q = new T11.Quaternion(), p2 = new T11.Vector3(), s = new T11.Vector3(), up = new T11.Vector3(0, 1, 0), col = new T11.Color();
   let t = 0;
@@ -68247,23 +69210,24 @@ function createFx2(ctx) {
     floor: floor2,
     update(dt, marks, caps) {
       t += dt;
-      wall.uniforms.uT.value = beamM.uniforms.uT.value = t;
+      wall.uniforms.uT.value = t;
       for (const k in M11) M11[k].count = 0;
       const f2 = ctx.drones?.flying?.pos || ctx.player?.vehicle?.pos || ctx.player?.pos || ctx.focus, cine = ctx.state?.mode === "cutscene";
       for (const o of marks) {
         if (o.hidden || o.mesh === "none") continue;
         const d = Math.hypot(o.x - f2.x, o.z - f2.z);
-        if (d > 900) continue;
+        const live = !!(ctx.missions?.active || !o.act), R7 = live ? FAR2 : NEAR2;
+        if (d > (o.kind === "gate" || o.mesh === "ramp" ? 900 : R7 + 12)) continue;
         const c = o.color ?? COL4[o.kind] ?? 16777215;
-        const y = floor2(o), far = Math.min(1, d / 160);
+        const y = floor2(o), bob = Math.sin(t * 2.2 + o.x) * 0.07;
         if (o.mesh === "crate") {
           put3(M11.crate, o.x, -1.25 + Math.sin(t * 1.6 + o.x) * 0.18, o.z, t * 0.2 + o.z, 1, 1, 1, 16777215);
-          if (!cine) put3(M11.beam, o.x, 5, o.z, 0, 0.8, 12, 0.8, c);
+          if (!cine) badge2(o, o.x, 1.5 + bob, o.z, R7, "crate");
           continue;
         }
         if (o.mesh === "parcel") {
           put3(M11.crate, o.x, y + 0.42, o.z, o.x, 0.62, 0.62, 0.62, 16777215);
-          if (!cine) put3(M11.beam, o.x, y + 4, o.z, 0, 0.5, 8, 0.5, c);
+          if (!cine) badge2(o, o.x, y + 1.6 + bob, o.z, R7, "delivery");
           continue;
         }
         if (o.mesh === "cap") {
@@ -68279,7 +69243,6 @@ function createFx2(ctx) {
         if (o.kind === "gate") {
           const w = (o.next ? 0.7 : 1) * 6;
           put3(M11.gate, o.x, y + 3.2, o.z, o.yaw || 0, w, w * 0.8, w, o.next ? 4165514 : o.last ? 16765562 : c);
-          if (!o.next) put3(M11.beam, o.x, y + 21, o.z, 0, 0.9, 24, 0.9, c);
           if (o.sea ?? y < -1) {
             const cy = Math.cos(o.yaw || 0), sy = Math.sin(o.yaw || 0);
             put3(M11.buoy, o.x + cy * 7, -1.5 + Math.sin(t * 1.5) * 0.1, o.z - sy * 7, t * 0.3, 1, 1, 1, 16738858);
@@ -68288,13 +69251,13 @@ function createFx2(ctx) {
           continue;
         }
         if (o.kind === "danger" || o.kind === "car" || o.kind === "person") {
-          put3(M11.beam, o.x, y + 5.4 + Math.sin(t * 3) * 0.25, o.z, 0, 0.45, 4 + far * 14, 0.45, c);
-          if (o.kind === "person") put3(M11.ring, o.x, y + 0.45, o.z, 0, 1, 0.9, 1, c);
+          badge2(o, o.x, y + (o.kind === "person" ? 2.5 : 2.9) + bob, o.z, R7);
+          if (o.kind === "person") put3(M11.ring, o.x, y + 0.13, o.z, 0, 0.9, 0.2, 0.9, c);
           continue;
         }
-        const r = o.ring ?? (o.r ? Math.min(6, o.r * 0.45) : 2);
-        put3(M11.ring, o.x, y + 0.75, o.z, 0, r, 1.5, r, c);
-        if (d > 14) put3(M11.beam, o.x, y + 6 + far * 22, o.z, 0, 0.8 + far, 12 + far * 44, 0.8 + far, c);
+        const r = o.ring ?? (o.r ? Math.min(live ? 6 : 1.8, o.r * 0.45) : 2);
+        if (!(o.kind === "stunt" && o.passive)) put3(M11.ring, o.x, y + 0.15, o.z, 0, r, 0.24, r, c);
+        badge2(o, o.x, y + 2.35 + bob, o.z, R7);
       }
       if (caps) for (const o of caps) {
         if (o.got) continue;
@@ -68321,11 +69284,174 @@ function createFx2(ctx) {
     }
   };
 }
-var COL4, MAX5;
+var NEAR2, FAR2, CELL6, COLS, NAMES2, ROWS2, COL4, MAX5;
 var init_fx3d = __esm({
   "js/game/missions/fx3d.js"() {
-    COL4 = { objective: 16742972, car: 7327974, person: 16765562, mission: 16742972, gig: 3786420, race: 16777215, shop: 7331983, garage: 7331983, photo: 16777215, stunt: 16765562, cap: 16765562, gate: 8384736, danger: 16730938 };
+    init_mapdraw();
+    NEAR2 = 42;
+    FAR2 = 120;
+    CELL6 = 64;
+    COLS = 8;
+    NAMES2 = Object.keys(KINDS5);
+    ROWS2 = Math.ceil(NAMES2.length / COLS);
+    COL4 = { objective: 16742972, car: 7327974, person: 16765562, mission: 16742972, gig: 3786420, race: 8369878, shop: 7331983, garage: 7331983, photo: 10469580, stunt: 16765562, cap: 16765562, gate: 8384736, danger: 16730938 };
     MAX5 = 40;
+  }
+});
+
+// js/game/missions/scene.js
+function createScene(m) {
+  const { ctx, kit } = m, cam = ctx.cam;
+  if (!cam?.cutscene || !ctx.player?.pos) return null;
+  const me = { name: "林潮", pos: ctx.player.pos, me: true, get h() {
+    return ctx.player.char?.height || 1.72;
+  }, get yaw() {
+    return ctx.player.yaw;
+  }, set yaw(v) {
+    ctx.player.yaw = v;
+  }, look(p2) {
+    ctx.player.char?.headLook?.(p2);
+  } };
+  const cast = () => [me, ...Object.keys(m.npcs).map((k) => ({ n: m.npcs[k], sit: m.npcSpec[k]?.anim === "sit" })).filter((o) => o.n?.pos && !o.n.seat && Math.hypot(o.n.pos.x - me.pos.x, o.n.pos.z - me.pos.z) < R0).map(({ n, sit }) => ({ n, sit, name: n.name, pos: n.pos, h: n.char?.height || 1.7, get yaw() {
+    return n.yaw || 0;
+  }, set yaw(v) {
+    n.yaw = v;
+  }, look(p2) {
+    n.lookAt?.(p2);
+  } }))];
+  const solid = (o) => !(o.breakable && (o.h ?? 0) < 1.1) && o.tag !== "camera", clear = (a, b) => !ctx.colliders?.ray?.(a[0], a[2], b[0], b[2], a[1], b[1], solid);
+  const others = () => [...ctx.peds?.list || [], ...ctx.peds?.npcs || []].filter((p2) => p2?.pos && Math.hypot(p2.pos.x - me.pos.x, p2.pos.z - me.pos.z) < 9);
+  function blocked(from, to, skip) {
+    const dx = to[0] - from[0], dz = to[2] - from[2], L5 = Math.hypot(dx, dz) || 1, near4 = (p2, r) => {
+      const t = ((p2.x - from[0]) * dx + (p2.z - from[2]) * dz) / L5;
+      return t > -0.5 && t < L5 - 0.45 && Math.abs((p2.x - from[0]) * dz - (p2.z - from[2]) * dx) / L5 < r && Math.abs(p2.y - to[1] + EYE) < 1.6;
+    };
+    let n = 0;
+    for (const p2 of [me, ...others()]) if (p2.pos !== skip && near4(p2.pos, 0.42)) n++;
+    for (const v of ctx.vehicles?.list || []) if (Math.hypot(v.pos.x - from[0], v.pos.z - from[2]) < 8 && near4(v.pos, 1.5)) n += 2;
+    return n;
+  }
+  const at3 = (p2, a, r, y) => [p2.x + Math.sin(a) * r, (p2.y || 0) + y, p2.z + Math.cos(a) * r];
+  for (const p2 of [...ctx.peds?.list || []]) if (!p2.npc && p2.mode === "walk" && Math.hypot(p2.pos.x - me.pos.x, p2.pos.z - me.pos.z) < 8) ctx.peds.removeNPC?.(p2);
+  let side2 = 1, cur = null, line = -1, held = 0, cuts = 0, prev = null, on = false;
+  function shoot(list) {
+    on = true;
+    cam.cutscene(list);
+    held = 0;
+    cuts++;
+  }
+  function single(who, to) {
+    const p2 = who.pos, face = to ? Math.atan2(to.pos.x - p2.x, to.pos.z - p2.z) : who.yaw, eye = who.sit ? 1.12 : who.h * 0.9, head = [p2.x, (p2.y || 0) + eye, p2.z];
+    let best = null, bs = 1e9;
+    for (const s of [side2, -side2]) for (const a of [0.55, 0.8, 0.3, 1.1, 1.45]) for (const r of [2.25, 1.75]) {
+      const c = at3(p2, face + s * a, r, eye + 0.06);
+      if (!clear(head, at3(p2, face + s * a, r + 0.35, eye + 0.06))) continue;
+      const sc = blocked(c, head, p2) * 5 + (s === side2 ? 0 : 1.2) + Math.abs(a - 0.55) + (2.25 - r);
+      if (sc < bs) {
+        bs = sc;
+        best = { a: face + s * a, r, s };
+      }
+    }
+    if (!best) return false;
+    side2 = best.s;
+    shoot([{ from: at3(p2, best.a, best.r, eye + 0.06), to: at3(p2, best.a, best.r * 0.88, eye + 0.03), look: [p2.x, (p2.y || 0) + eye - 0.16, p2.z], dur: 9, fov: 40, ease: "linear" }]);
+    return true;
+  }
+  function wide(a, b) {
+    const L5 = cast().filter((p2) => p2 === a || Math.hypot(p2.pos.x - a.pos.x, p2.pos.z - a.pos.z) < 4.5), n = L5.length, c = { x: 0, y: me.pos.y || 0, z: 0 };
+    for (const p2 of L5) {
+      c.x += p2.pos.x / n;
+      c.z += p2.pos.z / n;
+    }
+    const spread = Math.max(1, ...L5.map((p2) => Math.hypot(p2.pos.x - c.x, p2.pos.z - c.z))), axis = b ? Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z) : a.yaw;
+    let best = null, bs = 1e9;
+    for (let i = 0; i < 14; i++) for (const r of [spread * 1.3 + 3.4, spread + 2.2]) {
+      const ang = axis + i / 14 * Math.PI * 2, f2 = at3(c, ang, r, 1.85);
+      let sc = 5.6 - r * 0.3 + (b ? 1.4 * Math.abs(Math.cos(ang - axis)) : 1.6 * (1 - Math.cos(ang - axis)));
+      if (!clear([c.x, c.y + 1.5, c.z], at3(c, ang, r + 0.4, 1.85))) sc += 9;
+      for (const p2 of L5) sc += blocked(f2, [p2.pos.x, (p2.pos.y || 0) + EYE, p2.pos.z], p2.pos) * 1.1;
+      if (sc < bs) {
+        bs = sc;
+        best = { ang, r };
+      }
+    }
+    side2 = Math.sin(best.ang - axis) >= 0 ? 1 : -1;
+    shoot([{ from: at3(c, best.ang, best.r, 1.95), to: at3(c, best.ang + 0.06, best.r * 0.9, 1.75), look: [c.x, c.y + 1.12, c.z], dur: 9, fov: 46, ease: "linear" }]);
+  }
+  function toward(who, q) {
+    const p2 = who.pos, a = Math.atan2(q.x - p2.x, q.z - p2.z);
+    let s = side2;
+    const f2 = (s2, r) => [p2.x - Math.sin(a) * r + Math.cos(a) * s2 * 1, (p2.y || 0) + 1.7, p2.z - Math.cos(a) * r - Math.sin(a) * s2 * 1];
+    const ok = (s2) => clear([p2.x, (p2.y || 0) + 1.6, p2.z], f2(s2, 3.6)) && !blocked(f2(s2, 3.2), [p2.x, (p2.y || 0) + EYE, p2.z], p2);
+    if (!ok(s) && ok(-s)) s = -s;
+    shoot([{ from: f2(s, 2.7), to: [f2(s, 3.3)[0], (p2.y || 0) + 1.95, f2(s, 3.3)[2]], look: [q.x, q.y ?? 5, q.z], dur: 12, fov: 50, ease: "linear" }]);
+  }
+  return {
+    get on() {
+      return on;
+    },
+    tick(c, dt) {
+      const L5 = c.shown ? c.lines[c.i] : null;
+      if (!L5) return;
+      held += dt;
+      const who = cast(), sp = who.find((p2) => p2.name === L5.who) || (who.length === 1 || L5.who === me.name ? me : null), near4 = (p2) => who.filter((q) => q !== p2).sort((a, b) => Math.hypot(a.pos.x - p2.pos.x, a.pos.z - p2.pos.z) - Math.hypot(b.pos.x - p2.pos.x, b.pos.z - p2.pos.z))[0] || null;
+      const talker = sp || me, partner = prev && prev !== talker.name && who.find((p2) => p2.name === prev) || (talker.me ? near4(talker) : who.find((p2) => p2.me) || near4(talker));
+      for (const p2 of who) {
+        const t = p2.name === talker.name ? partner : talker;
+        if (!t || t.pos === p2.pos) continue;
+        p2.look([t.pos.x, (t.pos.y || 0) + EYE, t.pos.z]);
+        if (!p2.sit && !(L5.cam && p2.name === talker.name)) p2.yaw = dampAngle(p2.yaw, Math.atan2(t.pos.x - p2.pos.x, t.pos.z - p2.pos.z), 6, dt);
+      }
+      if (L5.cam) {
+        const q = L5.cam === "ship" && ctx.MAP?.pois?.find((o) => o.id === "minghua") || m.places.at(L5.cam);
+        if (!talker.sit) talker.yaw = dampAngle(talker.yaw, Math.atan2(q.x - talker.pos.x, q.z - talker.pos.z), 5, dt);
+        talker.look([q.x, 5, q.z]);
+        if (line !== c.i) {
+          line = c.i;
+          cur = null;
+          prev = talker.name;
+          toward(talker, { x: q.x, y: 7, z: q.z });
+        }
+        return;
+      }
+      if (line === c.i) {
+        if (held > 8.2) {
+          cur = null;
+          cuts % 2 ? wide(talker, partner) : single(talker, partner) || wide(talker, partner);
+        }
+        return;
+      }
+      const first = line < 0;
+      line = c.i;
+      if (cur && cur !== talker.name) prev = cur;
+      if (first || cuts > 1 && cuts % 7 === 6) {
+        wide(talker, partner);
+        cur = null;
+        prev = talker.name;
+        if (!first) cuts++;
+        for (const p2 of who) if (p2.n) kit.anim(p2.n, p2.sit ? "sit" : p2.name === talker.name ? "talk" : "idle");
+        return;
+      }
+      for (const p2 of who) if (p2.n && !p2.sit) kit.anim(p2.n, p2.name === talker.name ? "talk" : "idle");
+      if (cur === talker.name || held < 1.5 && !L5.close) return;
+      if (!sp && who.length > 1) return;
+      if (!single(talker, partner)) wide(talker, partner);
+      cur = talker.name;
+      prev = talker.name;
+    },
+    end() {
+      for (const p2 of cast()) p2.look(null);
+      if (on) (cam.endCutscene || cam.stopCutscene)?.call(cam);
+      on = false;
+    }
+  };
+}
+var EYE, R0;
+var init_scene = __esm({
+  "js/game/missions/scene.js"() {
+    init_util();
+    EYE = 1.5;
+    R0 = 13;
   }
 });
 
@@ -68335,7 +69461,8 @@ var init_runner = __esm({
   "js/game/missions/runner.js"() {
     init_util();
     init_dialogue();
-    FAIL_WORDS = { car: "车罢工了。它也有情绪。", left: "走太远了，大家等不到你。", time: "时间到。", bust: "被请去听了一堂安全讲座。", swim: "说好开车，你去游泳了。", quit: "下次再说。" };
+    init_scene();
+    FAIL_WORDS = { car: "车趴下了。叫拖车吧。", left: "走太远了，大家等不到你。", time: "时间到。", bust: "被请去听了一堂安全讲座。", swim: "说好开车，你去游泳了。", quit: "下次再说。" };
     newObjective = () => ({ text: "", sub: "", target: null, timer: null, progress: null, meters: [], hint: "" });
     clearObj = (o) => {
       o.text = o.sub = o.hint = "";
@@ -68476,6 +69603,7 @@ var init_runner = __esm({
         this.host.prompt = null;
         if (this.camHeld) {
           this.camHeld = false;
+          this.host.framed = false;
           this.host.endShots();
         }
         if (this.ctx.clock) this.ctx.clock.scale = 1;
@@ -68518,6 +69646,10 @@ var init_runner = __esm({
         this.dt = dt;
         this.time += dt;
         this.stageTime += dt;
+        if (this.def.kind !== "gig" && this.id !== "m4") {
+          const v = this.kit.car;
+          if (v?.mission && v.health > 0 && v.health < 65) v.health += 2.2 * dt;
+        }
         if (this.timerObj && !this.timerObj.held) {
           this.timerObj.left = Math.max(0, this.timerObj.left - dt);
           if (this.timerObj.left <= 0 && !this.expired) {
@@ -68714,6 +69846,23 @@ var init_runner = __esm({
         const c = this.dlg.say(lines, { prio: 3, tag: "m", ...o });
         while (!c.done) yield;
       }
+      /** arrived by car or boat: cut, and stand in front of whoever is waiting */
+      stepOut(n) {
+        const k = this.kit, a = k.npcPos(n), q = this.ctx.mapq;
+        if (!a || !k.car) return;
+        const from = Math.atan2(k.pos.x - a.x, k.pos.z - a.z), y = a.y || 0;
+        k.halt(k.car);
+        k.unseat(true);
+        if (k.car) return;
+        this.cut();
+        for (let i = 0; i < 16; i++) {
+          const w = from + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.4, x = a.x + Math.sin(w) * 1.6, z = a.z + Math.cos(w) * 1.6;
+          if (q?.isLand && !q.isLand(x, z) || q?.surfaceAt?.(x, z, y) === "water" || this.ctx.colliders?.circle?.(x, z, 0.4, y + 0.3, [], 1).length) continue;
+          k.place(x, z, k.face({ x, z }, a));
+          return;
+        }
+        k.place(a.x + Math.sin(from) * 1.6, a.z + Math.cos(from) * 1.6, from + Math.PI);
+      }
       /** conversation with the player standing still, optional camera shots; any confirm key moves on a line */
       *talk(lines, { shots: shots2 = null, npc = null, hold: hold2 = true } = {}) {
         const k = this.kit;
@@ -68721,9 +69870,12 @@ var init_runner = __esm({
           k.control(false);
           if (k.car?.input) k.halt(k.car);
         }
+        if (shots2 && k.car && npc) this.stepOut([].concat(npc)[0]);
+        const scene = shots2 && !k.car ? createScene(this) : null;
         if (shots2) {
           this.camHeld = true;
-          this.host.shots(shots2);
+          this.host.framed = true;
+          if (!scene) this.host.shots(shots2);
         }
         for (const n of [].concat(npc || [])) k.anim(n, "talk");
         const c = this.dlg.say(lines, { prio: 3, tag: "m" });
@@ -68732,11 +69884,14 @@ var init_runner = __esm({
           const inp = this.ctx.input;
           if (inp?.pressed?.("interact") || inp?.pressed?.("confirm")) this.dlg.next();
           if (inp?.pressed?.("back")) this.dlg.clear("m");
+          if (this.dlg.current === c) scene?.tick(c, this.dt);
           yield;
         }
         for (const n of [].concat(npc || [])) k.anim(n, "idle");
+        scene?.end();
         if (shots2) {
           this.camHeld = false;
+          this.host.framed = false;
           this.host.endShots();
         }
         if (hold2) {
@@ -69162,6 +70317,7 @@ var init_runner = __esm({
           az += (nz - az) * a;
           const g = Math.hypot(ax, az), jerk = Math.hypot(ax - ox, az - oz) / dt;
           const want = clamp((g - 8.5) / 11) + clamp((jerk - 50) / 130);
+          S14.slosh += (Math.min(1.4, want) - S14.slosh) * (1 - Math.exp(-dt * (want > S14.slosh ? 9 : 2.2)));
           if (S14.slosh > 0.22) {
             const loss = (S14.slosh - 0.22) * dt * 0.08 * k;
             S14.v = Math.max(0, S14.v - loss);
@@ -69400,7 +70556,7 @@ var init_world = __esm({
     init_util();
     PHOTOS = [
       // key = the photo spot props.js builds there; place = where to stand without it
-      { key: "bow", place: "ship", name: "船头广场", when: "dusk", text: "船没动。你的手抖了一下。" },
+      { key: "bow", place: "ship", name: "船头广场", when: "dusk", text: "退了二十步，才把它装进去。" },
       { key: "lookout", place: "lookout", name: "微波山顶", text: "六年前觉得这里很高。" },
       { key: "breakwater", place: "breakwater", name: "堤的尽头", text: "再往前一步，就是海的地盘。" },
       { key: "cruise", place: "cruisepier", name: "邮轮码头", text: "每天都有人从这里回来。" },
@@ -69824,7 +70980,7 @@ function createRoam(host) {
       const a = kit.yaw + (rnd2() - 0.5), s = P9.sea(kit.pos.x + Math.sin(a) * 130, kit.pos.z + Math.cos(a) * 130, 14);
       if (kit.dist(s) < 50) return null;
       const m = mark3({ x: s.x, z: s.z, kind: "person", label: "漂流瓶", mesh: "crate", id: "roam", passive: true }), e = { m, t: 0 };
-      const NOTE2 = ["「捡到请回信。没捡到也行。」", "「我把钥匙丢海里了，看见喊我。」", "「今天的风很好，分你一点。」", "「这是第三个瓶子。前两个是练习。」", "「如果你在找一艘船：它没动。」", "「老板，汽水瓶不退押金的吗？」"];
+      const NOTE2 = ["「捡到请回信。没捡到也行。」", "「我把钥匙丢海里了，看见喊我。」", "「今天的风很好，分你一点。」", "「这是第三个瓶子。前两个是练习。」", "「炳记的碗，是我没还。对不起。」", "「老板，汽水瓶不退押金的吗？」"];
       e.update = () => {
         if (kit.dist(m) < 8) {
           pool2("bottle", "漂流瓶", NOTE2);
@@ -69898,10 +71054,10 @@ var ASK, DETOUR, RACER, RLOSE, RWIN, CART, CARTOK, PUSH, PUSHING, PUSHOK, PARCEL
 var init_roam = __esm({
   "js/game/missions/roam.js"() {
     ASK = [
-      { who: "赶地铁的人", role: "office", text: "载我一程", open: "能带我一段吗？地铁跟我闹别扭。", mid: [["{w}|我八点就出门了。八点，昨天。", "林潮|那你现在是早退。"]], bye: "谢谢！地铁那边我不原谅它。" },
-      { who: "抱西瓜的阿姨", role: "grandparent", text: "帮忙送西瓜", open: "瓜太重，心太软，帮我一把？", mid: [["{w}|听声音，咚咚咚，熟的。", "林潮|阿姨，那是我的车门。"]], bye: "来，切一半给你。算了，全给你。" },
-      { who: "迷路的游客", role: "tourist", text: "带个路", open: "海边怎么走？我绕着海走了三圈。", mid: [["{w}|地图说我正站在海里。", "林潮|地图是旧的。你站的地方是新的。"]], bye: "原来海就在海边！" },
-      { who: "背大提琴的学生", role: "student", text: "搭个车", open: "它比我占地方，介意吗？", mid: [["{w}|老师说我拉琴像锯木头。", "林潮|木头怎么说？", "{w}|木头挺感动的。"]], bye: "下次给你拉一首，它付车费。" },
+      { who: "赶地铁的人", role: "office", text: "载我一程", open: "能带我一段吗？地铁刚在我面前关的门。", mid: [["{w}|我八点就出门了。八点，昨天。", "林潮|那你现在是早退。"]], bye: "谢谢！明天我还挤地铁，便宜。" },
+      { who: "抱西瓜的阿姨", role: "grandparent", text: "帮忙送西瓜", open: "说买半个，他塞我一整个。帮一把？", mid: [["{w}|听声音，咚咚咚，熟的。", "林潮|阿姨，那是我的车门。"]], bye: "来，切一半给你。算了，全给你。" },
+      { who: "迷路的游客", role: "tourist", text: "带个路", open: "海边怎么走？我都闻到了，就是走不到。", mid: [["{w}|地图说我正站在海里。", "林潮|地图是旧的。你站的地方是新的。"]], bye: "原来海就在海边！" },
+      { who: "背大提琴的学生", role: "student", text: "搭个车", open: "它比我占地方，介意吗？", mid: [["{w}|老师说我拉琴像锯木头。", "林潮|那是夸你有力气。", "{w}|他是边说边搬凳子走的。"]], bye: "下次给你拉一首！……还是给现金吧。" },
       { who: "提鸟笼的老伯", role: "grandparent", text: "送我回家", open: "鸟说累了，要坐车。", mid: [["{w}|它会说话。昨天刚学会一句。", "林潮|哪一句？", "{w}|「别学我说话」。"]], bye: "它说你开得还行。它很挑。" },
       { who: "拿错外卖的骑手", role: "rider", text: "帮我换餐", open: "我拿错单了，那人等着吃蛋糕！", mid: [["{w}|我手上这份是螺蛳粉。", "林潮|闻到了。整条街都闻到了。"]], bye: "救命恩人！蛋糕上的字别看。" },
       { who: "相亲迟到的人", role: "office", text: "快，送我一下", open: "我相亲迟到了，她说只等一首歌。", mid: [["{w}|我该说堵车，还是说实话？", "林潮|实话是什么？", "{w}|我在楼下走了四十分钟。"]], bye: "她还在！……她在跟服务员聊天。" },
@@ -69910,15 +71066,15 @@ var init_roam = __esm({
       { who: "搬家的情侣", role: "youth", text: "搬最后一趟", open: "就剩这盆仙人掌，谁都不肯抱。", mid: [["{w}|东西搬了六趟，吵了七次。", "林潮|怎么多一次？", "{w}|提前吵的。"]], bye: "新家到了！仙人掌坐主位！" }
     ];
     DETOUR = ["等等，前面能看见海？那多开一段。", "我突然不想那么早到了，再绕一下？", "师傅，刚才说错了，是下一个路口。……下下个。"];
-    RACER = ["小子，这个路口到下个路口？", "我热好车了，你呢？", "跟得上就请你喝汽水。", "绿灯亮了。没有灯？那就当亮了。", "我赢了你叫我哥，你赢了我叫你车。"];
-    RLOSE = ["……路是你家开的吧。", "我轮胎今天心情不好。", "再来！算了，我油钱不够。", "好好好，汽水，两瓶。"];
+    RACER = ["小子，这个路口到下个路口？", "我热好车了，你呢？", "跟得上就请你喝汽水。", "绿灯亮了。没有灯？那就当亮了。", "我赢了你叫我哥。你赢了，也叫我哥。"];
+    RLOSE = ["……路是你家开的吧。", "我轮胎没热。真的没热。", "再来！算了，我油钱不够。", "好好好，汽水，两瓶。"];
     RWIN = ["承让！汽水还是请你，走了！", "后视镜里你挺帅的。", "没事，第二名也有风吹。"];
     CART = ["我的椰子车！它自己走了！", "拦住它！它没有驾照！", "刹车？它从来没有过刹车！", "它早上还好好的，中午就想独立了！"];
-    CARTOK = ["停了！请你喝椰子，它请。", "谢谢！我回去跟它谈谈。", "一个都没掉！它是故意的吧。"];
+    CARTOK = ["停了！请你喝椰子，自己挑！", "谢谢！我回去跟它谈谈。", "一个都没掉！你来跟我卖椰子吧！"];
     PUSH = ["大哥，它走不动了，帮我顶一下？", "用你的车头，亲它的车尾。温柔点。", "修车的说马上到。那是上午的事。"];
-    PUSHING = ["动了动了！它想起来自己是车了！", "再来一点！它在找感觉！", "稳住！我在里面假装开车！"];
+    PUSHING = ["动了动了！它想起来自己是车了！", "再来一点！仪表盘亮了！", "稳住！我在里面假装开车！"];
     PUSHOK = ["着了！听见没有？它咳嗽了！", "行了行了，下坡我自己来！谢了！"];
-    PARCEL = ["喂——！你的箱子！……他没听见。", "货车后门没关。它一路在送礼。"];
+    PARCEL = ["喂——！你的箱子！……他没听见。", "货车后门没关！一路撒，跟派喜糖一样。"];
     PARCELOK = ["我说怎么越开越轻！谢谢！", "一箱没少？你比我靠谱，明天你来开？", "箱子里是玻璃。……是玻璃胶，没事。"];
     SHOW = ["大哥！甩一个！就一个！", "听说这条街有人会横着走？", "我们打赌你不敢漂，我赌的是敢！"];
     SHOWOK = ["哇——！螃蟹！！", "录到了录到了！再来一个！", "我赢了！你欠我一杯奶茶！"];
@@ -69926,10 +71082,10 @@ var init_roam = __esm({
     DARE = ["那块板子没人飞过。真的，没人。", "你看它，像不像在笑你？", "飞过去我把滑板送你。滑板是坏的。"];
     DAREOK = ["飞了！！他真飞了！！", "落地那声我记一辈子！", "你的车刚才是不是喊了一声？"];
     JUN = ["谁能超过我，我发红包！这叫激励机制！", "慢就是快！谁快谁拿钱！", "我不是在巡游，我是在占领心智！"];
-    JUNOK = ["好！你跑赢了行业平均！拿着！", "超车，就是超越昨天的我！扫码！", "格局！这钱花得有破碎感！"];
+    JUNOK = ["好！你跑赢了行业平均！拿着！", "超车，就是超越昨天的我！扫码！", "好！这钱，花出了高度！"];
     JUNBUMP = ["这是流量的撞击！", "车漆，是昨天的皮肤！", "你撞的不是车，是我的叙事！"];
     JUN2 = ["超过我有奖！奖品是我亲手洗的碗！", "我下班了！今天只碎了一只！", "炳叔给我批了二十分钟假！我要领先！"];
-    JUN2OK = ["给！这只碗洗了三遍，两遍是感情！", "你赢了。我回去加班洗碗。"];
+    JUN2OK = ["给！这只碗洗了三遍，后两遍免费！", "你赢了。我回去加班洗碗。"];
     COPS = ["各单位注意，前面那辆……哎，又拐了。", "小李，别按喇叭了，按警笛。……那是雨刷。"];
     COPSOK = ["多谢这位朋友！算我欠您一次，真的。", "好身手！……您这身手，我是不是见过？"];
     LADDER = { 5: ["街坊认得你了，喷漆只收 ¥50", "spray"], 12: ["老陈说欠你人情：头一颗星，偶尔算了", "favor"], 25: ["街坊凑钱送你一辆「晚风」，在车库", "roadster"] };
@@ -69970,7 +71126,7 @@ var init_m1 = __esm({
           let eng = 1, stall = 0, stalls = 0, coins = 0, honk = false;
           m.sfx("engine_start");
           const tip = m.ctx.input?.device === "touch" ? "右侧踏板加油，左侧转向" : "W 油门，A / D 转向";
-          m.banter(["小满|先给油。它起步要哄一哄。", "小满|慢了它会熄火，所以别慢。", "林潮|这算缺点还是功能？", "小满|炳叔说是性格。"]);
+          m.banter(["小满|先给油。它起步要哄一哄。", "小满|慢了它会熄火，所以别慢。", "林潮|这也叫车？", "小满|炳叔说，这叫有性格。"]);
           const tick2 = (o) => {
             R7.tick();
             if (!k.car) return;
@@ -69991,7 +71147,7 @@ var init_m1 = __esm({
                 stall = 2.4;
                 stalls++;
                 m.sfx("stall");
-                m.nudge(stalls === 1 ? "小满|熄了吧？拍一下仪表台，要用爱。" : "小满|再拍。这次带点感情。");
+                m.nudge(stalls === 1 ? "小满|熄了吧？拍一下仪表台，别跟它客气。" : "小满|再拍。轻点，它记仇。");
               }
             }
             m.meter("小面的心情", eng, { color: "#ffd27a", bad: 0.3 });
@@ -70037,7 +71193,7 @@ var init_m1 = __esm({
           } });
           off();
           if (d.drifted) m.bark("dr", ["小满|可以啊！船就是这么开的吧？"]);
-          else m.bark("dr", ["小满|没甩？行，稳重也是一种天赋。"]);
+          else m.bark("dr", ["小满|没甩？行，稳。以后端碗用得上。"]);
           const rest = P9.len(P9.route(k.pos, goal));
           const T11 = m.timer(Math.max(26, par(rest, 13) + 14), { label: "最后一碗", on: () => {
             d.late = true;
@@ -70065,7 +71221,7 @@ var init_m1 = __esm({
           yield* m.talk([
             "炳叔|回来了？",
             "林潮|回来了。",
-            "炳叔|瘦了。黑了。头发还是那么丑。",
+            "炳叔|瘦了。黑了。头发谁剪的？",
             "林潮|我也想你，炳叔。",
             "炳叔|坐。碟子用完了，拿这个盖子垫着。",
             "林潮|这是饼干盒的盖子吧？盒子呢？",
@@ -70156,7 +71312,7 @@ var init_m2 = __esm({
             d.first = true;
             m.host.checkpointNow(m);
           }
-          yield* drop2(m, d, S14, R7, { place: "yacht", who: "高俊", text: "第二碗：游艇会，备注「去糖」", lines: ["高俊|我点的糖水，去糖。", "林潮|去了糖，那就是水。", "高俊|格局打开。水是最初的糖水。", "林潮|三十八块。", "高俊|痛点，就是起点。扫码。"], pay: 38, banter: ["小满|下一单备注：糖水，去糖。", "林潮|……这人认真的吗？", "小满|他还给水打过差评。", "小满|理由是「缺乏记忆点」。"] });
+          yield* drop2(m, d, S14, R7, { place: "yacht", who: "高俊", text: "第二碗：游艇会，备注「去糖」", lines: ["高俊|我点的糖水，去糖。", "林潮|去了糖，那就是水。", "高俊|格局打开。水是最初的糖水。", "林潮|三十八块。", "高俊|痛点，就是起点。扫码。"], pay: 38, banter: ["小满|下一单备注：糖水，去糖。", "林潮|……他来真的？", "小满|他还给水打过差评。", "小满|理由是「缺乏记忆点」。"] });
           d.soup = S14.v;
         } },
         { name: "会跑的客人", ride: "van", *run(m, d) {
@@ -70219,7 +71375,7 @@ var init_m2 = __esm({
             d.drops++;
             d.warm.push(S14.v);
             m.pay(70, "周教练的糖水");
-            yield* m.say(["周教练|接住了！补碳水！谢了！", "林潮|他喝都不用停的吗？", "小满|他结婚那天也没停。"]);
+            yield* m.say(["周教练|接住了！补碳水！谢了！", "林潮|他喝东西都不停的？", "小满|他结婚那天也没停。"]);
           } else yield* m.say(["周教练|超出心率区间了！改天！", "小满|他跑远了。下一碗下一碗。"]);
           d.soup = S14.v;
           m.dropNpc("coach");
@@ -70237,7 +71393,7 @@ var init_m2 = __esm({
             m.nudge("小满|凉了一半。……就说是冰镇的。");
             m.noTimer();
           } });
-          m.banter(["小满|高俊的宣传车队出来了，占着大路。", "小满|能绕就绕，别跟喇叭车讲道理。", "高俊|海珀一号！离海零距离！", "林潮|离海零距离，那不就是在海里？", "炳叔|他舅公听了要打人。"]);
+          m.banter(["小满|高俊的宣传车队出来了，占着大路。", "小满|能绕就绕，别跟喇叭车讲道理。", "高俊|海珀一号！离海零距离！", "林潮|离海零距离，那不就是在海里？", "炳叔|他舅舅听了要打人。"]);
           const cars = [];
           const r = P9.route(goal, k.pos), l = P9.len(r);
           for (let i = 0; i < 3; i++) {
@@ -70303,6 +71459,14 @@ var init_m2 = __esm({
 });
 
 // js/game/missions/m3.js
+function calm(m) {
+  const w = m.ctx.wanted;
+  if (!w) return;
+  w.muted = true;
+  m.later(() => {
+    w.muted = false;
+  });
+}
 function* pick3(m, place, who, lines) {
   if (m.data.picked === place) return;
   const P9 = m.places, k = m.kit, here = k.car && k.dist(P9.road(place)) < 45, at3 = here ? { x: k.pos.x, z: k.pos.z } : P9.road(place), w = P9.walk(at3, 8);
@@ -70341,9 +71505,10 @@ var init_m3 = __esm({
         } },
         { name: "赶船的阿姨", ride: "taxi", *run(m, d) {
           const P9 = m.places, k = m.kit, goal = P9.road("ferry", P9.at("grid"));
-          yield* pick3(m, "depot2", "赶船的阿姨", ["阿姨|后生仔！船九分钟后开！", "阿姨|我姐妹在船上，票在我这儿！"]);
+          yield* pick3(m, "depot", "赶船的阿姨", ["阿姨|后生仔！船九分钟后开！", "阿姨|我姐妹在船上，票在我这儿！"]);
+          calm(m);
           let joy = 0.6;
-          const R7 = reactions(m, () => "客"), L5 = P9.len(P9.route(k.pos, goal)), T11 = m.timer(par(L5, 12.5) + 16, { label: "开船", fail: "船开了。阿姨的姐妹在甲板上跳脚。" });
+          const R7 = reactions(m, () => "客"), L5 = P9.len(P9.route(k.pos, goal)), T11 = m.timer(par(L5, 12.5) + 22, { label: "开船", fail: "船开了。阿姨的姐妹在甲板上跳脚。" });
           m.on("near:miss", () => {
             joy += 0.12;
             d.tips = (d.tips || 0) + 8;
@@ -70365,17 +71530,18 @@ var init_m3 = __esm({
           yield* m.say(["阿姨|到了！后生仔，你结婚没有？", "林潮|您船要开了。", "阿姨|对对对！电话上聊！"]);
         } },
         { name: "不左转先生", ride: "taxi", *run(m, d) {
-          const P9 = m.places, k = m.kit, goal = P9.road("depot");
+          const P9 = m.places, k = m.kit, goal = P9.road("culture");
           yield* pick3(m, "ferry", "抱罗盘的先生", ["罗先生|空车？空车好。空，是大吉。", "罗先生|师傅，今日黄历：不宜左转。", "林潮|……整天？", "罗先生|整天。导航关了，它只会叫你左转。"]);
           const way = () => P9.rightOnly(k.pos, goal, k.yaw) || P9.route(k.pos, goal), L5 = P9.len(way());
+          const limit = 1.25 + 0.12 * m.help;
           let strikes = 0, acc = 0, prev = k.yaw, cool = 0;
           const R7 = reactions(m, () => "客", { every: 14 }), T11 = m.timer(par(L5, 11) + 34, { label: "吉时", on: () => {
             d.lateLuo = true;
             m.nudge("罗先生|吉时过了。……下一个吉时也行。");
             m.noTimer();
           } });
-          m.banter(["罗先生|直走是财，右转是福。", "林潮|那左转是什么？", "罗先生|左转是我前老板的公司。", "林潮|所以这不是黄历，是私人恩怨。", "罗先生|恩怨也是历史，历史也是黄历。", "小满|右转三次等于左转一次。加油。", "芳姐|他上次绕了一圈，去了三个区。"]);
-          yield* m.goto(goal, { text: "不许左转，送到地方", sub: "三次右转 = 一次左转", path: way, noRoute: () => strikes === 0, r: 11, stop: true, car: "taxi", label: "目的地", while: () => {
+          m.banter(["罗先生|直走是财，右转是福。", "林潮|那左转是什么？", "罗先生|左转是我前老板的公司。", "林潮|……这也是黄历上写的？", "罗先生|我自己补上去的。", "小满|给你画了条只往右的线，别说是我。", "芳姐|他上次绕了一圈，去了三个区。"]);
+          yield* m.goto(goal, { text: "不许左转，送到地方", sub: "跟着线走，左弯就绕过去", path: way, r: 11, stop: true, car: "taxi", label: "目的地", while: () => {
             R7.tick();
             cool -= m.dt;
             const y = k.yaw, dy = wrapPi(y - prev);
@@ -70383,15 +71549,15 @@ var init_m3 = __esm({
             if (k.speed > 3) acc += dy;
             acc *= Math.exp(-m.dt * 0.32);
             if (acc < -0.5) acc = -0.5;
-            m.meter("左倾", Math.max(0, acc / 1.05), { color: "#7fe3d4", bad: 2, danger: acc > 0.7 });
-            if (acc > 1.05 && cool <= 0) {
+            m.meter("左倾", Math.max(0, acc / limit), { color: "#7fe3d4", bad: 2, danger: acc > 0.7 });
+            if (acc > limit && cool <= 0) {
               strikes++;
-              cool = 4;
+              cool = 6;
               acc = 0;
               m.sfx("bad");
               m.progress(strikes, 3, "左转");
               if (strikes >= 3) m.fail("罗先生在路口下了车，往右走了。");
-              else if (strikes === 1) m.banter(["罗先生|左了！……这次算「避让」。", "小满|我给你画条只往右的线，别说是我。"], { prio: 2 });
+              else if (strikes === 1) m.banter(["罗先生|左了！……这次算「避让」。", "小满|跟着我画的线走，它一次都不左。"], { prio: 2 });
               else m.nudge("罗先生|又左！最后一次！我数着呢！");
             }
           } });
@@ -70401,11 +71567,12 @@ var init_m3 = __esm({
           d.stars = (d.stars || 0) + (strikes === 0 ? 2 : 1);
           d.tips = (d.tips || 0) + (strikes === 0 ? 88 : 28);
           m.pay(100, "不左转先生");
-          yield* m.say(strikes === 0 ? ["罗先生|一次没左！你命里带右！", "罗先生|八十八，图个吉利。"] : ["罗先生|左了，但到了。人生嘛。"]);
+          yield* m.say(strikes === 0 ? ["罗先生|一次没左！你命里带右！", "罗先生|八十八，图个吉利。"] : ["罗先生|左了，但到了。这趟不算。"]);
         } },
         { name: "直播中", ride: "taxi", *run(m, d) {
           const P9 = m.places, k = m.kit, goal = P9.road("ferry", P9.at("mall"));
-          yield* pick3(m, "depot", "举手机的女孩", ["豆豆|家人们！上车了！今天坐过山车！", "林潮|这是出租车。", "豆豆|家人们，司机还会讲笑话！"]);
+          yield* pick3(m, "culture", "举手机的女孩", ["豆豆|家人们！上车了！今天坐过山车！", "林潮|这是出租车。", "豆豆|家人们，司机还会讲笑话！"]);
+          calm(m);
           let hype = 0.65, fans = 230, low = 0;
           const R7 = reactions(m, () => "客", { every: 16 }), add = (x, w) => {
             hype = k.clamp(hype + x);
@@ -70417,7 +71584,7 @@ var init_m3 = __esm({
           m.on("air", (e) => (e.time || 0) > 0.35 && add(0.25, "起飞！"));
           m.on("prop:break", () => add(0.035));
           m.on("vehicle:crash", (e) => e.v === k.car && add(-0.06));
-          m.banter(["豆豆|家人们，热度掉了我就要讲故事了。", "豆豆|别逼我讲故事。", "林潮|你想要什么效果？", "豆豆|横着走！擦着过！飞起来！", "豆豆|有人刷了一只虚拟海鸥！", "芳姐|零七号，你上热搜了。", "林潮|好事坏事？", "芳姐|车牌很清楚。你说呢。"]);
+          m.banter(["豆豆|家人们，热度掉了我就要讲故事了。", "豆豆|别逼我讲故事。", "林潮|你想要什么效果？", "豆豆|横着走！擦着过！飞起来！", "豆豆|有人刷了一只大海鸥！", "芳姐|零七号，你上热搜了。", "林潮|好事坏事？", "芳姐|车牌很清楚。你说呢。"]);
           yield* m.goto(goal, { text: "保持热度，开到邮轮中心", sub: "漂移、擦身、飞跃都涨热度", r: 12, stop: true, car: "taxi", label: "邮轮中心", while: () => {
             R7.tick();
             hype = k.clamp(hype - m.dt * 0.017);
@@ -70438,7 +71605,7 @@ var init_m3 = __esm({
           d.stars = (d.stars || 0) + (hype > 0.55 ? 2 : 1);
           d.tips = (d.tips || 0) + Math.round(hype * 90);
           m.pay(120, "豆豆的直播");
-          yield* m.say(["豆豆|家人们！活着到——平安到了！", "豆豆|司机大哥，你叫什么？", "林潮|零七号。", "豆豆|哇，好酷。家人们他好酷。"]);
+          yield* m.say(["豆豆|家人们！到了！我腿还在抖！", "豆豆|司机大哥，你叫什么？", "林潮|零七号。", "豆豆|哇，好酷。家人们他好酷。"]);
         } },
         { name: "太子湾大奖赛", at: "ferry", ride: "taxi", *run(m, d) {
           const P9 = m.places, k = m.kit, st = P9.road("ferry", P9.at("mall"));
@@ -70448,35 +71615,36 @@ var init_m3 = __esm({
             d.grid = true;
             m.host.checkpointNow(m);
           }
-          const loop = P9.routeVia([st, P9.at("mall"), P9.at("grid"), st]), G12 = P9.gates(loop, 105), R7 = reactions(m, () => "芳姐", { every: 11 }), riv = [];
+          calm(m);
+          const loop = P9.routeVia([st, P9.at("mall"), st]), G12 = P9.gates(loop, 105), R7 = reactions(m, () => "芳姐", { every: 11 }), riv = [];
           const c = Math.cos(st.yaw), s = Math.sin(st.yaw);
           ["阿豪", "四眼", "肥仔"].forEach((n, i) => {
             const v = m.tempCar(i === 1 ? "taxi_ev" : "taxi", { x: st.x - s * (8 + i * 7), z: st.z - c * (8 + i * 7), yaw: st.yaw }, { driver: "ai", name: n });
-            if (v) riv.push({ v, speed: 14.8 + i * 0.9 });
+            if (v) riv.push({ v, speed: 9.4 + i * 0.8 });
           });
-          m.banter(["阿豪|零七号，我后备箱还有客人，让让！", "四眼|我导航说你会输。", "芳姐|不许撞我的灯。其他随便。"]);
+          m.banter(["阿豪|零七号，我后备箱还有客人，让让！", "四眼|我导航说你会输。", "芳姐|老陈那边我打过招呼了，放开跑。"]);
           let joined = false;
           const res = yield* m.race(G12, { rivals: riv, car: "taxi", text: "跑赢海鸥车队", speed: 20, on: (i, n) => {
             if (i > n * 0.55 && !joined) {
               joined = true;
               const q = P9.along(P9.route(G12[i], G12[Math.min(n - 1, i + 1)]), 25);
               const v = m.tempCar("taxi", q, { color: 12729147, driver: "ai", name: "芳姐" });
-              if (v) k.drive(v, P9.routeVia([q, ...G12.slice(i + 1)]), { speed: 16.5, mode: "race" });
+              if (v) k.drive(v, P9.routeVia([q, ...G12.slice(i + 1)]), { speed: 11.5, mode: "race" });
               m.banter(["芳姐|闲着也是闲着。我也下场。", "林潮|你不是在调度台吗？！", "芳姐|无线的。九几年就无线了。"]);
             }
             R7.quiet(5);
           } });
           if (!res) return;
-          if (res.place > 2) return m.fail(`第 ${res.place} 名。三十八辆车在等你洗。`);
+          if (res.place > 3) return m.fail(`第 ${res.place} 名。三十八辆车在等你洗。`);
           d.place = res.place;
           d.race = res.time;
           const p2 = P9.walk(k.pos, 9);
           m.npc("fang", { role: "fang", x: p2.x, z: p2.z, yaw: k.face(p2, k.pos), anim: "cheer", name: "芳姐" });
-          yield* m.talk([res.place === 1 ? "芳姐|第一。……比我当年慢一点。" : "芳姐|第二。第一是我教的，算你过。", "芳姐|那年我们四个，在水边埋了个铁盒。", "芳姐|海图撕成四片，一人一片。", "芳姐|谁先离开蛇口，谁就输。", "林潮|输什么？", "芳姐|请另外三个喝糖水，喝一辈子。", "林潮|谁先走的？", "芳姐|老魏。上了吊机，三十米高。", "芳姐|离地三十米，那还不叫走？", "林潮|……这也算？", "芳姐|我这片塞在发票机里，拿去。", "芳姐|第二片在高俊手上。他当藏宝图。"], { npc: m.npcs.fang, shots: shots(p2, k.face(p2, k.pos)) });
+          yield* m.talk([["芳姐|第一。……比我当年慢一点。", "芳姐|第二。第一是我教的，算你过。", "芳姐|第三。算你过。车先洗十辆，剩下的记账。"][res.place - 1], "芳姐|那年我们四个，在水边埋了个铁盒。", "芳姐|海图撕成四片，一人一片。", "芳姐|谁先离开蛇口，谁就输。", "林潮|输什么？", "芳姐|请另外三个喝糖水，喝一辈子。", "林潮|谁先走的？", "芳姐|老魏。上了吊机，三十米高。", "芳姐|离地三十米，那还不叫走？", "芳姐|我这片塞在发票机里，拿去。", "芳姐|第二片在高俊手上。他当藏宝图。"], { npc: m.npcs.fang, shots: shots(p2, k.face(p2, k.pos)) });
           d.stars ??= 0;
           d.tips ??= 0;
           d.fans ??= 0;
-          const score = Math.round(d.stars * 90 + (res.place === 1 ? 350 : 180) + Math.min(250, d.tips));
+          const score = Math.round(d.stars * 90 + [350, 220, 80][res.place - 1] + Math.min(250, d.tips));
           return { score, medal: medalOf(score, [0, 620, 900]), money: 800 + d.tips, lines: [["海图", "第一片 / 共四片"], ["名次", `第 ${res.place}`], ["乘客星数", `${d.stars} / 6`], ["直播观众", String(d.fans)], ["小费", "¥" + d.tips]], unlocks: ["taxi", "gig:taxi", "race:grid", "race:wanghai"] };
         } }
       ]
@@ -70485,6 +71653,20 @@ var init_m3 = __esm({
 });
 
 // js/game/missions/m4.js
+function shield(m, v) {
+  if (!v) return;
+  v.invincible = true;
+  let at3 = -9;
+  m.on("vehicle:crash", (e) => {
+    const n = e.impulse ?? 5;
+    if (e.v !== v && e.other !== v || n < 2.5 || m.time - at3 < 0.6) return;
+    at3 = m.time;
+    v.health = Math.max(32, v.health - Math.min(6, n * 0.4) * (1 - 0.15 * Math.min(4, m.help)));
+  });
+  m.later(() => {
+    v.invincible = false;
+  });
+}
 var m4_default;
 var init_m4 = __esm({
   "js/game/missions/m4.js"() {
@@ -70548,7 +71730,7 @@ var init_m4 = __esm({
                 break;
               }
               tries++;
-              yield* m.say([["小珀|错误。但错误，是成功的草稿。"], ["小珀|不对。请保持饥饿，再试一次。"], ["小珀|第三次了。算了，我也想走。"]][i]);
+              yield* m.say([["小珀|错误。但错误，是成功的草稿。"], ["小珀|不对。请深呼吸，再领先一次。"], ["小珀|第三次了。算了，我也想走。"]][i]);
               if (tries >= 3) open = true;
             }
             yield;
@@ -70563,9 +71745,10 @@ var init_m4 = __esm({
             d.paint0 = v.health ?? 100;
           }
           k.setWanted(m.help >= 2 ? 1 : 2);
+          shield(m, v);
           let said = 0, t = 0, more = m.help >= 2;
           d.wt = 0;
-          m.guard({ cond: () => k.car !== m.cars.gt, nudge: "芳姐|车呢？我要的是车，不是你。", grace: 25, hint: "回到 GT 上", fail: "车丢了。高俊正抱着它哭。" });
+          m.guard({ cond: () => k.car !== m.cars.gt, nudge: "芳姐|车呢？我要的是车，不是你。", grace: 25, hint: "回到 GT 上", fail: "车没了。高俊正给空车位打电话。" });
           m.banter(["老陈|前面的橙色跑车，您好，请靠边。", "老陈|打扰您开快车了，不好意思。", "林潮|他好有礼貌。", "芳姐|老陈就这样。他会客气地追到你家。", "小珀|前方三百米，请保持饥饿。", "林潮|这是导航还是减肥？", "小珀|前方路口，勇敢做自己。", "林潮|左还是右？！", "小珀|答案在您心中。"]);
           const spots = [P9.at("respray"), P9.road({ x: -218, z: -178 }), P9.road("bars")], names = ["喷漆店", "微波山隧道", "酒吧后街"];
           const mk = spots.map((s, i) => m.mark({ x: s.x, z: s.z, kind: "shop", label: names[i] }));
@@ -70574,10 +71757,9 @@ var init_m4 = __esm({
             R7.tick();
             const c = m.cars.gt;
             if (!k.alive(c)) return m.fail("海珀 GT 变成海珀零件了。");
-            if (m.help && c.health < 34) c.health = 34;
             const paint6 = k.clamp(((c.health ?? 100) - 25) / 75);
             m.meter("车漆", paint6, { color: "#ff8f5a", bad: 0.3 });
-            if (paint6 <= 0) return m.fail("漆没了。芳姐说这车不能还，只能埋。");
+            if (paint6 <= 0) return m.fail("漆没了。芳姐说，这车只能论斤还。");
             let b = mk[0], bd = 1e9;
             for (const q of mk) {
               const x = k.dist(q);
@@ -70602,7 +71784,7 @@ var init_m4 = __esm({
               m.toast("换了颜色，巡防认不出来");
               break;
             }
-            if (t > 15 && !more) {
+            if (t > 22 && !more) {
               more = true;
               k.setWanted(3);
               m.banter(["高俊|老陈！那车会说话！它知道我太多事了！", "老陈|……各车注意，加派两辆。别让他再打来。"], { prio: 2 });
@@ -70611,7 +71793,7 @@ var init_m4 = __esm({
               said = 1;
               m.banter(["老陈|那位同学，我们换个路口再聊？", "小满|钻隧道！里面信号差！", "小满|他们对讲机一进洞就唱歌。"]);
             }
-            if (t > 130 && said === 1) {
+            if (t > 95 && said === 1) {
               said = 2;
               m.banter(["芳姐|老陈，我是阿芳。", "老陈|……芳姐？您好您好。", "芳姐|记不记得你欠我一首歌？", "老陈|各车注意，那个，减速慢行。"]);
               if (k.stars > 1) k.setWanted(1);
@@ -70626,7 +71808,8 @@ var init_m4 = __esm({
         } },
         { name: "手套箱", ride: "gt", *run(m, d) {
           const P9 = m.places, k = m.kit, g = P9.road("depot");
-          m.banter(["小珀|您今天超越了百分之九十九的自己。", "林潮|剩下百分之一呢？", "小珀|在喷漆店门口犹豫。", "林潮|高俊每天都听这个？", "小珀|他自己录的。录了十一个小时。", "小珀|他录完，问我他棒不棒。", "林潮|你怎么说？", "小珀|我说，已为您导航到海边。"]);
+          m.banter(["小珀|您今天超越了百分之九十九的自己。", "林潮|剩下百分之一呢？", "小珀|在刚才那个路口犹豫。", "林潮|高俊每天都听这个？", "小珀|他自己录的。录了十一个小时。", "小珀|他录完，问我他棒不棒。", "林潮|你怎么说？", "小珀|我说，已为您导航到海边。"]);
+          shield(m, m.cars.gt);
           yield* m.goto(g, { text: "把车开回车队", r: 11, stop: true, car: "gt", label: "海鸥车队", clean: true, while: () => {
             m.meter("车漆", k.clamp(((k.car?.health ?? 100) - 25) / 75), { color: "#ff8f5a", bad: 0.3 });
           } });
@@ -70639,7 +71822,7 @@ var init_m4 = __esm({
           d.wt ??= 0;
           d.tries ??= 3;
           const time = d.t1 - d.t0, score = Math.round(d.paint * 650 + Math.max(0, 300 - d.wt * 1.5) + (d.tries === 0 ? 150 : 0));
-          return { score, medal: medalOf(score, [0, 620, 900]), money: 1200, lines: [["海图", "第二片 / 共四片"], ["车漆", Math.round(d.paint * 100) + "%"], ["甩掉巡防", clock2(d.wt)], ["金句", d.tries === 0 ? "一次答对" : `错了 ${d.tries} 次`], ["总用时", clock2(time)]], unlocks: ["sport", "respray", "gig:tow", "gig:smash", "race:hill"] };
+          return { score, medal: medalOf(score, [0, 560, 860]), money: 1200, lines: [["海图", "第二片 / 共四片"], ["车漆", Math.round(d.paint * 100) + "%"], ["甩掉巡防", clock2(d.wt)], ["金句", d.tries === 0 ? "一次答对" : `错了 ${d.tries} 次`], ["总用时", clock2(time)]], unlocks: ["sport", "respray", "gig:tow", "gig:smash", "race:hill"] };
         } }
       ]
     };
@@ -70673,7 +71856,7 @@ var init_m5 = __esm({
         { name: "六只箱子", ride: "boat", *run(m, d) {
           const P9 = m.places, k = m.kit, R7 = reactions(m, () => "老魏", { every: 11 }), pts = [[90, 75], [200, 185], [100, 290], [290, 165], [250, 330], [400, 240]].map(([x, z]) => ({ ...P9.sea(x, z, 14), ph: m.rng() * 6 }));
           m.stay(() => m.cars.boat?.pos || k.pos, 90, "老魏|人呢？我不会开船，只会比划！", "老魏一个人在海上比划了一下午。");
-          m.banter(["老魏|水上不讲车道，讲人情。", "林潮|老魏，谁最先离开蛇口的？", "老魏|海生。搬去有电梯的楼了。", "林潮|芳姐说是你。她说吊机离地三十米。", "老魏|离地怎么算离开？我天天看着！", "老魏|三十米高，看得最清楚。", "老魏|海一年比一年远。我亲手吊的石头。"]);
+          m.banter(["老魏|水上不讲车道，讲人情。", "林潮|老魏，谁最先离开蛇口的？", "老魏|海生。搬去有电梯的楼了。", "林潮|芳姐说是你。她说吊机离地三十米。", "老魏|离地怎么算离开？我天天看着！", "老魏|三十米高，看得最清楚。", "老魏|底下那些大石头，都是我吊下去的。"]);
           const jets = [];
           let wave3 = 0, sinceSign = 0;
           const T11 = m.timer(150, { label: "潮水", on: () => {
@@ -70948,10 +72131,10 @@ var init_m6 = __esm({
           m.noMeter("起疑");
           d.sus2 = sus;
           k.anim(m.npcs.jun, "wave");
-          yield* m.talk(["高俊|谁在那儿？！", "林潮|……路人。看风景。", "高俊|太好了，路人！帮我拍一条。", "高俊|不露脸，拍背影，要有破碎感。", "林潮|（他真的没认出我。）"], { npc: m.npcs.jun, shots: shots(jp, k.face(jp, k.pos), { y: jp.y || k.pos.y || 0 }) });
+          yield* m.talk(["高俊|谁在那儿？！", "林潮|……路人。看风景。", "高俊|太好了，路人！帮我拍一条。", "高俊|不露脸，拍背影，要有破碎感。", "小满|他没认出你？你开走过他的车哎。"], { npc: m.npcs.jun, shots: shots(jp, k.face(jp, k.pos), { y: jp.y || k.pos.y || 0 }) });
           const c = yield* m.choice("怎么拍？", ["认真拍，把灯光也调好", "拍了三分钟，全是他的鞋", "拍的时候问：你舅舅人怎么样？"]);
           d.film = c;
-          yield* m.talk([["高俊|哇，你懂我。加个好友？", "林潮|下次一定。"], ["高俊|鞋也好！鞋是脚踏实地！", "林潮|……你真的很难被打击。"], ["高俊|舅舅啊？他有四只碗，从来只用一只。", "高俊|问他，他说「习惯」。怪人。", "林潮|（炳叔也这么说。）"]][c], { npc: m.npcs.jun });
+          yield* m.talk([["高俊|哇，你懂我。加个好友？", "林潮|下次一定。"], ["高俊|鞋也好！鞋是脚踏实地！", "林潮|……你真的很难被打击。"], ["高俊|舅舅啊？他有四只碗，从来只用一只。", "高俊|问他，他说「习惯」。怪人。", "林潮|……这话我在哪听过。"]][c], { npc: m.npcs.jun });
           yield* m.say(["小满|所以炳叔的房租，是高海生交的？", "林潮|交了十年，一次都没进过门。", "小满|这叫什么？匿名外卖？", "林潮|叫不好意思。", "小满|坏消息。高俊刚发了条动态。", "小满|「明早五点，拆出未来」。配图是炳记。"]);
           d.t1 = m.time;
           d.worst ??= 1;
@@ -70970,7 +72153,7 @@ function truck(m, from, to, speed, pose) {
   let q = pose;
   if (!q) {
     const r = P9.route(P9.at(from), to), L5 = P9.len(r);
-    q = P9.along(r, Math.max(0, L5 - FAR2));
+    q = P9.along(r, Math.max(0, L5 - FAR3));
   }
   const v = m.tempCar("truck", q, { driver: "ai", name: "泥头车" });
   if (v) k.drive(v, P9.route(q, to), { speed, mode: "normal" });
@@ -70983,17 +72166,17 @@ function approach(m, v, b, d, on = () => true) {
     if ((acc -= m.dt) <= 0) {
       acc = 0.4;
       left = m.places.len(m.places.route(v.pos, b));
-      d.min = Math.min(d.min ?? 1, left / FAR2);
+      d.min = Math.min(d.min ?? 1, left / FAR3);
     }
-    m.meter("离炳记", left / FAR2, { color: "#ff7a59", bad: 0.3 });
+    m.meter("离炳记", left / FAR3, { color: "#ff7a59", bad: 0.3 });
     if (left < 32) m.fail("泥头车开到了门口。炳叔端着锅出来了。");
   };
 }
-var FAR2, m7_default;
+var FAR3, m7_default;
 var init_m7 = __esm({
   "js/game/missions/m7.js"() {
     init_barks();
-    FAR2 = 700;
+    FAR3 = 700;
     m7_default = {
       id: "m7",
       rides: { van: ["van", { color: 14275264, name: "小面" }] },
@@ -71013,7 +72196,7 @@ var init_m7 = __esm({
           if (!v) return;
           const near4 = approach(m, v, b, d);
           m.banter(["司机甲|我就是个开车的，别难为我啊！", "林潮|那你停下！", "司机甲|停下要扣钱的！", "小满|撞它屁股，别撞脸，脸硬。", "高俊|各位！今天我们拆的不是店，是边界！"]);
-          const ok = yield* m.ram(v, { hits: 3, label: "第一辆", text: "撞停第一辆泥头车", escape: 420, lost: "跟丢了。炳记的招牌在发抖。", while: () => {
+          const ok = yield* m.ram(v, { hits: 3, label: "第一辆", text: "撞停第一辆泥头车", while: () => {
             R7.tick();
             near4();
           }, onHit: (n, N2) => {
@@ -71125,13 +72308,17 @@ var init_m7 = __esm({
           m.ctx.tod = 5.9;
           m.npc("bing", { role: "bing", x: a.x, z: a.z, yaw: b.yaw, anim: "idle", name: "炳叔" });
           m.npc("hai", { role: "hai", x: a.x + 1.8, z: a.z + 1.2, yaw: k.face({ x: a.x + 1.8, z: a.z + 1.2 }, a), anim: "idle", name: "高海生" });
+          [["jun", "高俊", 3.3, 0.5], ["fang", "芳姐", -0.6, 2.4], ["wei", "老魏", -1.9, 1.7]].forEach(([r, n, x, z]) => {
+            const q = { x: a.x + x, z: a.z + z };
+            m.npc(r, { role: r, ...q, yaw: k.face(q, a), anim: "idle", name: n });
+          });
           yield* m.goto(a, { text: "回炳记门口", r: 7, label: "炳记糖水" });
           d.t1 = m.time;
-          yield* m.talk(["高俊|舅舅！您怎么来了？我正要给您惊喜！", "高海生|单子不是我签的。让他们回去。", "高俊|可是那片海图！地契！几十个亿！", "高海生|那是四个小孩画的。我画的船。", "高俊|……那艘像鞋的，是船？", "高海生|（看着炳叔）还开着呢。", "炳叔|月底就关。你来晚了。", "高海生|能给一碗吗？", "炳叔|没了。", "炳叔|……只剩一碗。摆了十年，天天摆。", "林潮|（第四只碗。原来不是摆错。）", "高海生|多少钱？", "炳叔|你不是每个月都在付？", "高海生|……你早就知道？", "炳叔|备注写「糖水钱」。蛇口就你这么笨。", "高海生|是我先走的。规矩，我请。", "炳叔|甜不甜？", "高海生|甜。跟以前一样，太甜了。", "高海生|（掏出一张旧纸）第四片。", "高海生|我一直不敢拿出来。怕凑不齐人。", "芳姐|人齐了。你迟到二十年。", "老魏|今晚去挖。带铲子，也带棋。"], { npc: [m.npcs.bing, m.npcs.hai], shots: shots(a, b.yaw) });
+          yield* m.talk(["高俊|舅舅！您怎么来了？我正要给您惊喜！", "高海生|单子不是我签的。让他们回去。", "高俊|可是那片海图！地契！几十个亿！", "高海生|那是四个小孩画的。我画的船。", "高俊|……那艘像鞋的，是船？", "高海生|（看着炳叔）还开着呢。", "炳叔|月底就关。你来晚了。", "高海生|能给一碗吗？", "炳叔|没了。", "炳叔|……只剩一碗。摆了十年，天天摆。", "高海生|多少钱？", "炳叔|你不是每个月都在付？", "高海生|……你早就知道？", "炳叔|备注写「糖水钱」。蛇口就你这么笨。", "高海生|是我先走的。规矩，我请。", "炳叔|甜不甜？", "高海生|甜。跟以前一样，太甜了。", "高海生|（掏出一张旧纸）第四片。", "高海生|我一直不敢拿出来。怕凑不齐人。", "芳姐|人齐了。你迟到二十年。", "老魏|今晚去挖。带铲子，也带棋。"], { npc: [m.npcs.bing, m.npcs.hai], shots: shots(a, b.yaw) });
           d.wrong ??= 9;
           d.t0 ??= 0;
           const time = d.t1 - d.t0, score = Math.round(950 - time * 1.1 - d.wrong * 50 + (d.min ?? 0.3) * 300);
-          return { score, medal: medalOf(score, [0, 560, 840]), money: 2e3, lines: [["海图", "四片齐了"], ["泥头车", "3 / 3 拦下"], ["最近距离炳记", Math.round((d.min ?? 0.3) * FAR2) + " 米"], ["比划错误", d.wrong + " 次"], ["用时", clock2(time)]], unlocks: ["minitruck"] };
+          return { score, medal: medalOf(score, [0, 560, 840]), money: 2e3, lines: [["海图", "四片齐了"], ["泥头车", "3 / 3 拦下"], ["最近距离炳记", Math.round((d.min ?? 0.3) * FAR3) + " 米"], ["比划错误", d.wrong + " 次"], ["用时", clock2(time)]], unlocks: ["minitruck"] };
         } }
       ]
     };
@@ -71214,7 +72401,7 @@ var init_m8 = __esm({
               told -= m.dt;
               sp += m.dt;
               const v = m.cars.van;
-              if (!k.alive(v)) return m.fail("小面散架了。五个人站在路边吵是谁的错。");
+              if (!k.alive(v)) return m.fail("小面散架了。五个人站在路边，吵是谁坐塌的。");
               R7.tick();
               const e = P9.turn(k.yaw, Math.atan2(good.x - k.pos.x, good.z - k.pos.z)), sign3 = Math.abs(e) > 2.2 ? "back" : Math.abs(e) < 0.4 ? "ahead" : e > 0 ? "left" : "right";
               if (told <= 0 && t > 2) {
@@ -71325,10 +72512,10 @@ var init_m8 = __esm({
           m.mark({ x: k.pos.x, z: k.pos.z, kind: "objective", mesh: "tin", label: "" });
           const a = { x: k.pos.x, z: k.pos.z, y: k.pos.y || 0 };
           [["bing", "炳叔", 1.5, 0], ["fang", "芳姐", 0.4, 1.6], ["hai", "高海生", -1.4, 0.7]].forEach(([q, n, x, z]) => m.npc(q, { role: q, x: a.x + x, z: a.z + z, yaw: k.face({ x: a.x + x, z: a.z + z }, a), anim: "idle", name: n }));
-          yield* m.talk(["林潮|挖到了！铁盒！……没有盖子？", "老魏|当年就没找着，拿碟子扣上的。", "炳叔|（从怀里掏出那个圆盖子）", "林潮|这不是你给我垫碗的那个吗！", "炳叔|第二天就捡到了。不好意思讲。", "芳姐|四十年，不好意思讲？", "炳叔|讲了，就得约你们出来。", "老魏|四张纸条。猜谁第一个离开蛇口。", "芳姐|念。老魏，你写的谁？", { who: "老魏", text: "……老魏。", dur: 2 }, "林潮|你写了自己？", "芳姐|我这张写的……阿芳。", "高海生|海生。", { who: "炳叔", text: "阿炳。", dur: 2.2 }, "芳姐|你？你一步都没走过！", "炳叔|没走。可我也没去找过你们。", "老魏|四个人，都以为会是自己。", "高海生|所以谁都没敢说。", "高俊|那……地契呢？", "高海生|这张就是。地主有四个。", "芳姐|那这一辈子的糖水，谁请？", "林潮|四个都输了。轮流请。", "炳叔|我以前总怪你们，一个个走。", "炳叔|也怪这条船，搁在路边不动。", { who: "炳叔", text: "船没动，是海走了。", dur: 5, on: () => {
+          yield* m.talk(["林潮|挖到了！铁盒！……没有盖子？", "老魏|当年就没找着，拿碟子扣上的。", "炳叔|（从怀里掏出那个圆盖子）", "林潮|这不是你给我垫碗的那个吗！", "炳叔|第二天就捡到了。不好意思讲。", "芳姐|四十年，不好意思讲？", "炳叔|讲了，就得约你们出来。", "老魏|四张纸条。猜谁第一个离开蛇口。", "芳姐|念。老魏，你写的谁？", { who: "老魏", text: "……老魏。", dur: 2 }, "林潮|你写了自己？", "芳姐|我这张写的……阿芳。", "高海生|海生。", { who: "炳叔", text: "阿炳。", dur: 2.2 }, "芳姐|你？你一步都没走过！", "炳叔|没走。可我也没去找过你们。", { who: "老魏", text: "（手抬起来，停住，又放下）", dur: 2.6 }, "高俊|那……地契呢？", "高海生|这张就是。地主有四个。", "芳姐|那这一辈子的糖水，谁请？", "林潮|四个都输了。轮流请。", "炳叔|我怪你们走，怪了几十年。", { who: "炳叔", text: "天天坐门口，对着这条船生气。", dur: 3.4 }, { who: "炳叔", text: "船没动，是海走了。", dur: 5, cam: "ship", on: () => {
             m.sfx("hinge");
             m.ctx.bus.emit("hinge", {});
-          } }, { who: "林潮", text: "……那怎么办？", dur: 2.4 }, { who: "炳叔", text: "那就开船去追。", dur: 3.4 }, "炳叔|铺子我退了。钱拿去赎了「明珠号」。", "高海生|咱们偷开过的那条？还浮着？", "炳叔|浮着。跟我一样，吱嘎响。", "炳叔|明天一早。阿潮，你掌舵。"], { npc: [m.npcs.bing, m.npcs.wei, m.npcs.fang, m.npcs.hai], shots: shots(a, m.kit.yaw, { y: a.y, d: 4.4, wide: 11, dur: 5 }) });
+          } }, { who: "林潮", text: "……那怎么办？", dur: 2.4 }, { who: "炳叔", text: "那就开船去追。", dur: 3.4, close: true }, "炳叔|铺子我退了。钱拿去赎了「明珠号」。", "高海生|咱们偷开过的那条？还浮着？", "炳叔|浮着。跟我一样，吱嘎响。", "炳叔|明天一早。阿潮，你掌舵。"], { npc: [m.npcs.bing, m.npcs.wei, m.npcs.fang, m.npcs.hai], shots: shots(a, m.kit.yaw, { y: a.y, d: 4.4, wide: 11, dur: 5 }) });
           d.wrong ??= 5;
           d.right ??= 0;
           d.left ??= 0;
@@ -71374,7 +72561,7 @@ var init_coda = __esm({
             }
           });
           const R7 = reactions(m, () => "老魏", { every: 25 });
-          m.banter(["炳叔|慢点开，这船比我小两岁。", "老魏|左满舵！", "高海生|他说的是右。", "老魏|我手指的是左，嘴说的是左！", "高海生|那是你的左。", "芳姐|四个人，八只手，没一只指对的。", "林潮|我看太阳开，行了吧。", "炳叔|这孩子像我。", "芳姐|像你什么？你又不会开船。", "炳叔|像我一样，不听你们的。"]);
+          m.banter(["炳叔|慢点开，这船比我小两岁。", "老魏|左满舵！", "高海生|他说的是右。", "老魏|我手指的是左，嘴说的是左！", "高海生|那是你的左。", "芳姐|四个人，八只手，没一只指对的。", "林潮|我对着太阳开，行了吧。", "炳叔|这孩子像我。", "芳姐|像你什么？你又不会开船。", "炳叔|像我一样，不听你们的。"]);
           yield* m.goto(P9.sea(150, 180, 20), { text: "把船开出游艇会", sub: "不赶时间", r: 34, label: "海湾", car: "pearl", wreck: "car", while: () => R7.tick() });
           m.banter(["高海生|从这边看，楼是有点多。", "芳姐|你现在才看见？", "高海生|以前都是从楼里往外看。", "老魏|那排灯，我装的。那个码头，我吊的。", "老魏|三十年，把海往外推了两里。", "炳叔|推吧。我们有船。", "高俊|（岸上喊）舅舅——！碗我洗完了——！", "高海生|他洗了几只？", "小满|四只。碎了三只。", "高俊|碎，是另一种圆满——！"]);
           yield* m.goto(out2, { text: "沿着海湾，往外开", r: 45, label: "湾口", car: "pearl", while: () => {
@@ -71401,16 +72588,17 @@ var init_coda = __esm({
               m.banter(["老魏|听见没？大船回话了！", "老魏|它说：走好，慢点，记得回来。", "高海生|它就「呜」了一声。", "老魏|船话，字少。"]);
             }
           } });
-          m.banter(["炳叔|来，一人一碗。最后一锅，上船了。", "高海生|怎么五只碗？", "炳叔|多了个掌舵的。", "芳姐|阿炳，那以后店开在哪？", "炳叔|开到哪，哪里就是店。", "老魏|那靠岸怎么算？", "炳叔|靠岸就营业，想走就走。", "芳姐|……这回，一起走。"]);
+          m.banter(["炳叔|来，一人一碗。最后一锅，上船了。", "高海生|怎么五只碗？", "炳叔|多了个掌舵的。", "芳姐|阿炳，那以后店开在哪？", "炳叔|就这儿。靠岸开档，离岸自己喝。", "老魏|人家要是在岸上喊呢？", "炳叔|喊大声点。海鸥都听得见。", "芳姐|……这回，一起走。"]);
           yield* m.goto(P9.sea(260, 1230, 60), { text: "往太阳那边开", r: 70, label: "日出", car: "pearl", while: () => {
             m.ctx.tod = Math.min(6.7, m.ctx.tod + m.dt * 4e-3);
           } });
         } },
         { name: "日出", ride: "pearl", *run(m) {
-          yield* m.say([{ who: "林潮", text: "开到哪儿算完？", dur: 2.6 }, { who: "炳叔", text: "开到不想开为止。", dur: 3 }, { who: "芳姐", text: "（轻轻哼起一段没有词的调子）", dur: 3.4 }, { who: "林潮", text: "炳叔，追上了吗？", dur: 2.6 }, { who: "炳叔", text: "急什么。它又没跑。", dur: 3.2 }]);
-          m.ctx.bus.emit("credits:start", { lines: ["《潮起蛇口》", "林潮　掌舵", "炳叔　糖水", "芳姐　准时", "老魏　手势", "高海生　房租", "高俊　洗碗", "小满　岸上，拍照", "船没动，是海走了。", "那就开船去追。", "地图数据 © OpenStreetMap contributors", "谢谢你来蛇口。"] });
+          yield* m.say([{ who: "林潮", text: "开到哪儿算完？", dur: 2.6 }, { who: "炳叔", text: "先开到看不见楼。", dur: 3 }, { who: "老陈", text: "（对讲机）芳姐，欠您那首歌，我现在还。", dur: 3.6 }, { who: "芳姐", text: "……起高了。放着，我来。", dur: 2.8 }, { who: "芳姐", text: "（轻轻哼起当年在甲板上唱的那首）", dur: 4.2 }, { who: "林潮", text: "炳叔，追上了吗？", dur: 2.6 }, { who: "炳叔", text: "急什么。它又没跑。", dur: 3.2 }]);
+          const roll = ["《潮起蛇口》", "林潮　掌舵", "炳叔　糖水", "芳姐　准时", "老魏　手势", "高海生　房租", "高俊　洗碗", "小满　岸上，拍照", "船没动，是海走了。", "那就开船去追。", "地图数据 © OpenStreetMap contributors", "谢谢你来蛇口。"];
+          m.ctx.bus.emit("credits:start", { lines: roll });
           m.show("随便开。这片海是你的。");
-          yield* m.wait(26);
+          yield* m.wait(roll.length * 4.6 + 3);
           return { score: 1e3, medal: 3, money: 888, lines: [["船上", "五个人，五只碗"], ["目的地", "没有"], ["迟到", "零"]], unlocks: ["dessert", "gig:dessert", "oldboat"], keep: "pearl" };
         } }
       ]
@@ -71427,7 +72615,7 @@ var init_waimai = __esm({
     FOOD2 = ["双拼糖水", "炒牛河", "艇仔粥", "热狗，不要狗", "一整只烧鹅", "四杯冻柠茶", "生日蛋糕（写错名字）", "一颗西瓜", "肠粉，多酱", "半打椰子", "麻辣烫，微微微辣", "二十个包子"];
     NOTE = ["备注：别敲门，猫在睡。", "备注：请大声敲门，我在睡。", "备注：帮我骂楼上一句。", "备注：放门口，但要放得好看。", "备注：我在减肥，别告诉别人。", "备注：到了学一声海鸥。", "备注：如果是帅哥，说我不在。", "备注：葱放旁边，别放心上。"];
     THX = ["谢谢！……怎么是一张脸？我以为是无人机。", "这么快！你是不是住我家楼下？", "汤没洒？你是杂技团的吧。", "正好饿到会背菜谱。", "海鸥叫得真像。", "哇，还热。五星，字我慢慢打。"];
-    LATE = ["我已经吃了隔壁的了。……也行，再吃一顿。", "面坨了。坨成了一个整体。", "你是走来的吗？背着车走来的？"];
+    LATE = ["我已经吃了隔壁的了。……也行，再吃一顿。", "面坨了。夹一筷子，整碗都起来了。", "你是走来的吗？背着车走来的？"];
     waimai = {
       id: "waimai",
       name: "小满外卖",
@@ -71445,7 +72633,7 @@ var init_waimai = __esm({
         d.earned = 0;
         if (!k.car) {
           m.car("bike", "ebike", P9.road(k.pos), { name: "小满电驴" });
-          m.nudge("小满|电驴借你，刹车有点害羞。");
+          m.nudge("小满|电驴借你，刹车要早点捏。再早一点。");
           yield* m.board("bike", "骑上小满的电驴", { r: 260 });
         }
         const R7 = reactions(m, () => "小满", { every: 15 });
@@ -71559,9 +72747,9 @@ var init_races = __esm({
   "js/game/gigs/races.js"() {
     init_barks();
     DEF = [
-      { id: "grid", name: "太子湾方格赛", where: "grid", desc: "直角弯一个接一个，会甩的人赢。", via: ["grid", "mall", "ferry", "square", "grid"], step: 105, rivals: ["taxi", "hatch", "roadster"], pace: 15.5, talk: ["阿豪|这几条街我闭眼开。", "林潮|那你现在睁开，谢谢。", "四眼|导航说：建议认输。"], prize: 600 },
-      { id: "wanghai", name: "望海路冲刺", where: "square", desc: "从街心公园一路冲到海上世界。", via: ["square", "culture", "seapark", "plaza"], step: 130, rivals: ["sedan", "roadster", "sport"], pace: 16.3, talk: ["车手阿May|望海路，看海算你输。", "林潮|海又不收费。", "车手阿May|我收。"], prize: 800 },
-      { id: "hill", name: "微波山爬坡", where: "hotel", desc: "一条小路盘到山顶，没有护栏给你后悔。", via: ["hotel", "lookout"], step: 62, rivals: ["hatch", "suv"], pace: 16.5, r: 9, talk: ["山友老徐|我每天跑步上去，比你快。", "林潮|那你下来跑一次看看？", "山友老徐|下来用滚的。"], prize: 900 },
+      { id: "grid", name: "太子湾方格赛", where: "grid", desc: "直角弯一个接一个，会甩的人赢。", via: ["grid", "mall", "ferry", "square", "grid"], step: 105, rivals: ["taxi", "hatch", "roadster"], pace: 13.5, rival: 15.5, talk: ["阿豪|这几条街我闭眼开。", "林潮|那你现在睁开，谢谢。", "四眼|导航说：建议认输。"], prize: 600 },
+      { id: "wanghai", name: "望海路冲刺", where: "square", desc: "从街心公园一路冲到海上世界。", via: ["square", "culture", "seapark", "plaza"], step: 130, rivals: ["sedan", "roadster", "sport"], pace: 14.4, rival: 16.5, talk: ["车手阿May|望海路，看海算你输。", "林潮|海又不收费。", "车手阿May|我收。"], prize: 800 },
+      { id: "hill", name: "微波山爬坡", where: "hotel", desc: "一条小路盘到山顶，弯一个比一个急。", via: ["hotel", "lookout"], step: 62, rivals: ["hatch", "suv"], pace: 16.5, r: 9, talk: ["山友老徐|我每天跑步上去，比你快。", "林潮|那你下来跑一次看看？", "山友老徐|下来用滚的。"], prize: 900 },
       { id: "boat", name: "海湾绕标", where: "dock", desc: "水面没有刹车，提前想好再转。", boat: true, sea: [[70, 60], [200, 185], [335, 160], [440, 20], [455, -130], [400, -295], [250, -255], [115, -245]], rivals: ["jetski", "speedboat"], pace: 16.5, r: 15, talk: ["艇长阿芬|浪大的地方，胆子要更大。", "林潮|浪小的地方呢？", "艇长阿芬|油门更大。"], prize: 1e3 },
       { id: "foot", name: "滨海晨跑", where: "jog", desc: "用脚跑。体力会见底，留一口气给终点。", foot: true, walk: true, pace: 5.1, r: 5, talk: ["周教练|今天不送糖水？那就跑！", "林潮|我就是路过。", "周教练|路过也算热身！三、二——"], prize: 500 }
     ];
@@ -71620,9 +72808,9 @@ var init_races = __esm({
             if (n) riv.push(runner(m, n, G12, 4.75));
           } else (D7.rivals || []).forEach((t, i) => {
             const s = Math.sin(k.yaw), c = Math.cos(k.yaw), q = { x: k.pos.x - s * (8 + i * 7) + c * (i % 2 ? 2 : -2), z: k.pos.z - c * (8 + i * 7) - s * (i % 2 ? 2 : -2), yaw: k.yaw }, v = m.tempCar(t, D7.boat ? { ...P9.sea(q.x, q.z, 6), yaw: k.yaw } : q, { driver: "ai" });
-            if (v) riv.push({ v, speed: D7.pace + 1.5 + i * 1.2 });
+            if (v) riv.push({ v, speed: (D7.rival || D7.pace + 1.5) + i * 1.2 });
           });
-          m.guard({ cond: () => !D7.foot && !k.car, nudge: "小满|车在后面呢！", grace: 20, hint: "回到车上", fail: "人跑了，车没跑。" });
+          m.guard({ cond: () => !D7.foot && !k.car, nudge: "小满|车在后面呢！", grace: 20, hint: "回到车上", fail: "人走了，车还在原地。" });
           const boats = D7.boat ? riv.map((q) => ({ ...q, i: 0 })) : [];
           if (D7.boat) m.guard({ cond: () => {
             for (const b of boats) {
@@ -71639,10 +72827,10 @@ var init_races = __esm({
           } });
           const res = yield* m.race(G12, { r: D7.r || 11, rivals: riv, water: D7.boat || D7.foot, text: D7.foot ? "跑过每个检查点" : "冲过每个检查点", speed: D7.pace, on: () => R7?.quiet(3) });
           if (!res) return;
-          const gold = L5 / D7.pace, medal = res.time <= gold && res.place === 1 ? 3 : res.time <= gold * 1.14 && res.place <= 2 ? 2 : res.time <= gold * 1.45 ? 1 : 0;
-          yield* m.say([["小满|完赛！也是一种精神。", "小满|铜的！可以垫桌脚！", "小满|银牌！离金的就差一个弯！", "小满|金牌！我截图了！发了！"][medal]]);
+          const gold = L5 / D7.pace, medal = res.time <= gold && res.place === 1 ? 3 : res.time <= gold * 1.2 && res.place <= 2 ? 2 : res.time <= gold * 1.6 ? 1 : 0;
+          yield* m.say([["小满|跑完了！跑完就不算白跑。", "小满|铜的！可以垫桌脚！", "小满|银牌！离金的就差一个弯！", "小满|金牌！我截图了！发了！"][medal]]);
           void medalOf;
-          return { score: Math.round(1e5 / res.time), medal, time: res.time, money: Math.round(D7.prize * [0.15, 0.4, 0.7, 1][medal]), lines: [["用时", clock2(res.time) + "." + Math.floor(res.time * 10 % 10)], ["名次", `${res.place} / ${riv.length + 1}`], ["金牌线", clock2(gold)]] };
+          return { score: Math.round(1e5 / res.time), medal, time: res.time, money: Math.round(D7.prize * [0.15, 0.4, 0.7, 1][medal]), lines: [["用时", clock2(res.time) + "." + Math.floor(res.time * 10 % 10)], ["名次", `${res.place} / ${riv.length + 1}`], ["金牌线", clock2(gold)], ["银牌线", clock2(gold * 1.2)]] };
         } }
       ]
     }));
@@ -71713,7 +72901,7 @@ var init_town = __esm({
         return { score, medal, money: 100 + Math.round(score / 6), lines: [["得分", String(score)], ["撞翻", (d.n || 0) + " 件"], ["最长连撞", String(d.maxChain || 0)]] };
       } }]
     };
-    RUN = [{ n: "充电宝大王", t: "sedan", l: ["逃单的|我只是忘了还！忘了六十个！", "逃单的|充电宝是有感情的！"], e: "逃单的|还你还你！还满电呢！", s: 17 }, { n: "停车费刺客", t: "suv", l: ["逃单的|停了三年，哪有不打折的！", "逃单的|我以为那是我家！"], e: "逃单的|行，我交。能开发票吗？", s: 18 }, { n: "吃霸王餐的美食家", t: "hatch", l: ["逃单的|那盘牛河没锅气！我不服！", "逃单的|我可以写差评，我不能付钱！"], e: "逃单的|其实很好吃……我就是紧张。", s: 19 }, { n: "借了梯子的邻居", t: "minitruck", l: ["逃单的|梯子我还要用！", "逃单的|再借两年！就两年！"], e: "逃单的|给给给。你家灯泡我换好了。", s: 16 }, { n: "高俊", t: "roadster", l: ["高俊|我不是逃单！我是延迟满足！", "高俊|付款，是昨天的思维！"], e: "高俊|……能刷脸吗？能不能便宜点？", s: 20 }];
+    RUN = [{ n: "充电宝大王", t: "sedan", l: ["逃单的|我只是忘了还！忘了六十个！", "逃单的|我手机还剩百分之二！等我充完！"], e: "逃单的|还你还你！还满电呢！", s: 17 }, { n: "停车费刺客", t: "suv", l: ["逃单的|停了三年，哪有不打折的！", "逃单的|我以为那是我家！"], e: "逃单的|行，我交。能开发票吗？", s: 18 }, { n: "吃霸王餐的美食家", t: "hatch", l: ["逃单的|那盘牛河没锅气！我不服！", "逃单的|我可以写差评，我不能付钱！"], e: "逃单的|其实很好吃……我就是紧张。", s: 19 }, { n: "借了梯子的邻居", t: "minitruck", l: ["逃单的|梯子我还要用！", "逃单的|再借两年！就两年！"], e: "逃单的|给给给。你家灯泡我换好了。", s: 16 }, { n: "高俊", t: "roadster", l: ["高俊|我不是逃单！我是延迟满足！", "高俊|付款，是昨天的思维！"], e: "高俊|……能刷脸吗？能不能便宜点？", s: 20 }];
     tow = {
       id: "tow",
       name: "追逃单",
@@ -71765,7 +72953,7 @@ var init_town = __esm({
             m.noTimer();
             k.release(v);
             d.miss = (d.miss || 0) + 1;
-            yield* m.say([d.miss > 2 ? "芳姐|跑了三个。今天先收，账本又不会跑。" : m.rng.pick(["芳姐|跑了。画个叉，下一个。", "芳姐|让他跑。蛇口就一个出口。"])]);
+            yield* m.say([d.miss > 2 ? "芳姐|跑了三个。今天先收，账本锁着呢。" : m.rng.pick(["芳姐|跑了。画个叉，下一个。", "芳姐|让他跑。蛇口就一个出口。"])]);
             if (d.miss > 2) return tow.settle(d);
             continue;
           }
@@ -71902,14 +73090,14 @@ function* sunset(m, sb, d, at3, L5) {
   m.show("停下来看一会儿", null, "按住刹车，脚放下来");
   yield* m.until(() => m.kit.speed < 0.6, 14);
   yield* m.wait(2.2);
-  yield* m.say(["阿潮|今天的太阳，下班也挺准时。", "小满|（语音）糖水凉了。", "阿潮|凉的好喝。"]);
+  yield* m.say(["林潮|今天的太阳，下班也挺准时。", "小满|（语音）糖水凉了。", "林潮|凉的好喝。"]);
   const falls = sb.rent?.falls || 0;
   return { score: 300 + bells * 5 + Math.round(off * 20) + tricks * 10, medal: falls > 2 ? 2 : 3, money: 180, lines: [["看过的地方", "5 / 5"], ["大撒把", off.toFixed(1) + " 秒"], ["打铃", bells + " 下"], ["摔跤", falls ? falls + " 次" : "没有"]] };
 }
 function* trial(m, sb, d, at3, L5) {
   const N2 = 12, G12 = Array.from({ length: N2 }, (_, i) => at3((i + 1) / N2, i % 2 ? 0.7 : -0.7));
   sb.freeze(true);
-  yield* m.say(["周教练|单车挑战？好！腿借来了没有？", "阿潮|自带的。"]);
+  yield* m.say(["周教练|单车挑战？好！腿借来了没有？", "林潮|自带的。"]);
   for (const w of ["3", "2", "1"]) {
     m.toast(w, "count");
     m.sfx("count");
@@ -72069,7 +73257,7 @@ function* haul(m, sb, d) {
     const w = props.whereIs(it), D7 = Math.hypot(w.x - k.pos.x, w.z - k.pos.z);
     return !b || D7 < b.d ? { it, d: D7, x: w.x, z: w.z } : b;
   }, null);
-  yield* m.say(["运维阿坤|昨晚大家都在这儿下车。", "阿潮|那边的框呢？", "运维阿坤|空得能听见回声。"]);
+  yield* m.say(["运维阿坤|昨晚大家都在这儿下车。", "林潮|那边的框呢？", "运维阿坤|空得能听见回声。"]);
   m.nudge("运维阿坤|搬上来叠好，转弯别像甩毛巾。");
   const mk = m.mark({ x: heap.x, z: heap.z, kind: "car", label: "" });
   d.done = 0;
@@ -72133,7 +73321,7 @@ function* haul(m, sb, d) {
       } else {
         mk.x = F10.x;
         mk.z = F10.z;
-        m.show("开稳点，送到停放框", mk, drops ? `掉了 ${drops} 次` : "叠得越高，晃得越有感情");
+        m.show("开稳点，送到停放框", mk, drops ? `掉了 ${drops} 次` : "叠得越高，晃得越欢");
       }
       m.host.prompt = null;
     } else if (stack.length) {
@@ -72148,7 +73336,7 @@ function* haul(m, sb, d) {
   }
   m.unmark(mk);
   m.noMeter("平衡");
-  yield* m.say(drops ? ["运维阿坤|到了，还少走了几步路的缘分。", "阿潮|它们自己跳的。"] : ["运维阿坤|一辆没掉？你以前搬过豆腐？", "阿潮|搬过糖水。"]);
+  yield* m.say(drops ? ["运维阿坤|到了。路上那几辆，算它们早退。", "林潮|它们自己跳的。"] : ["运维阿坤|一辆没掉？你以前搬过豆腐？", "林潮|搬过糖水。"]);
   const medal = drops === 0 && tall >= Math.min(5, N2) ? 3 : drops <= 2 ? 2 : 1;
   return { score: d.done * 40 + tall * 15 - drops * 20 + 100, medal, money: 120 + tall * 15 + (drops ? 0 : 80), lines: [["归位", `${d.done} 辆`], ["最高叠到", `${tall} 层`], ["路上掉了", drops ? `${drops} 辆` : "没有"]] };
 }
@@ -72188,7 +73376,7 @@ function* upright(m, sb, d) {
     }
   });
   const len = rows.reduce((a, r, i) => a + Math.hypot(r.F.x - (rows[i - 1]?.F || start).x, r.F.z - (rows[i - 1]?.F || start).z), 0);
-  yield* m.say(["运维阿坤|昨晚风大，倒了一排又一排。", "阿潮|扶一辆多少钱？", "运维阿坤|三块。连着扶，再加。"]);
+  yield* m.say(["运维阿坤|昨晚风大，倒了一排又一排。", "林潮|扶一辆多少钱？", "运维阿坤|三块。连着扶，再加。"]);
   m.timer(len / 3.4 + all.length * 1.9 + 14, { label: "早高峰前" });
   const mk = m.mark({ x: rows[0].F.x, z: rows[0].F.z, kind: "objective", label: "" });
   let chain = 0, ct = 0, best = 0, tip = 0;
@@ -72242,7 +73430,7 @@ function* upright(m, sb, d) {
   m.unmark(mk);
   m.noTimer();
   const f2 = d.done / all.length, medal = f2 >= 1 ? 3 : f2 > 0.7 ? 2 : f2 > 0.35 ? 1 : 0;
-  yield* m.say([medal === 3 ? "运维阿坤|整整齐齐。我想拍照。" : "运维阿坤|剩下的，等它们自己想通。", "阿潮|风今晚还来吗？", "运维阿坤|它天天来，它是员工。"]);
+  yield* m.say([medal === 3 ? "运维阿坤|整整齐齐。我想拍照。" : "运维阿坤|剩下的我来。你手都黑了。", "林潮|风今晚还来吗？", "运维阿坤|来。它又不用打卡。"]);
   return { score: d.done * 20 + best * 10, medal, money: medal * 40, lines: [["扶起", `${d.done} / ${all.length}`], ["最长连扶", "×" + best], ["小费", "¥" + tip]] };
 }
 var REST, bikes, stayOn, tidy, VIEW2, seaside, DROPS, LOADS, mover, near3, CALLS, nightride;
@@ -72252,17 +73440,17 @@ var init_bikes = __esm({
     init_util();
     REST = { score: 1, medal: 0, money: 0, lines: [["小鲸", "今天休息"]] };
     bikes = (m) => m.ctx.sharedbikes?.cyclists ? m.ctx.sharedbikes : null;
-    stayOn = (m, sb) => m.guard({ cond: () => !sb.riding, nudge: "阿潮|车呢？车在后面。", grace: 30, hint: "回到单车上", fail: "人走了，车还在看海。" });
+    stayOn = (m, sb) => m.guard({ cond: () => !sb.riding, nudge: "林潮|车呢？车在后面。", grace: 30, hint: "回到单车上", fail: "人走了，车还在看海。" });
     tidy = (m, sb) => m.later(() => {
       sb.hold(false);
       sb.freeze(false);
     });
     VIEW2 = [
-      { f: 0.12, name: "滨海公园", say: ["阿潮|风是咸的，路是平的。", "小满|（语音）你怎么还没到？", "阿潮|在路上。很慢地在路上。"] },
-      { f: 0.32, name: "艺术中心海边", say: ["钓鱼佬|小声点，鱼在开会。", "阿潮|开什么会？", "钓鱼佬|讨论要不要上钩。"] },
-      { f: 0.52, name: "游艇会", say: ["阿潮|那么多船，今天没一条出门。", "阿潮|我这条有轮子。"] },
-      { f: 0.74, name: "太子湾公园", say: ["遛狗的阿姨|慢点骑，夕阳不收超时费。", "阿潮|单车收。", "遛狗的阿姨|那你骑快点。"] },
-      { f: 1, name: "湾口", say: ["阿潮|到头了。", "阿潮|再往前，就得换船了。"] }
+      { f: 0.12, name: "滨海公园", say: ["林潮|风是咸的，路是平的。", "小满|（语音）你怎么还没到？", "林潮|在路上。很慢地在路上。"] },
+      { f: 0.32, name: "艺术中心海边", say: ["钓鱼佬|小声点，它在考虑。", "林潮|谁？", "钓鱼佬|鱼。考虑一上午了。"] },
+      { f: 0.52, name: "游艇会", say: ["林潮|那么多船，今天没一条出门。", "林潮|我这条有轮子。"] },
+      { f: 0.74, name: "太子湾公园", say: ["遛狗的阿姨|慢点骑，夕阳不收超时费。", "林潮|单车收。", "遛狗的阿姨|那你骑快点。"] },
+      { f: 1, name: "湾口", say: ["林潮|到头了。", "林潮|再往前，就得换船了。"] }
     ];
     seaside = {
       id: "bikeride",
@@ -72295,7 +73483,7 @@ var init_bikes = __esm({
       settle: (d) => d.seen ? { score: 100 + d.seen * 40, medal: Math.min(2, d.seen >> 1), lines: [["看过的地方", d.seen + " / 5"]] } : { score: 0 }
     };
     DROPS = ["运维阿坤|掉了一辆！它想回家！", "运维阿坤|后面那辆在路上晒太阳。", "运维阿坤|你开车像洗衣机，慢点！"];
-    LOADS = ["运维阿坤|轻拿轻放，它们有感情。", "运维阿坤|叠稳点，这是艺术。", "运维阿坤|再来一辆，车说它可以。"];
+    LOADS = ["运维阿坤|轻拿轻放，刹车我上礼拜刚修的。", "运维阿坤|叠稳点，上回塌了一车。", "运维阿坤|再来一辆，压不坏。……应该。"];
     mover = {
       id: "bikemover",
       name: "小鲸搬运工",
@@ -72325,7 +73513,7 @@ var init_bikes = __esm({
     near3 = (m, p2, r) => m.kit.dist(p2) < r;
     CALLS = [
       { id: "bell", text: "领骑喊：打铃！", hint: "按 {horn}", say: ["领骑阿岚|前面有人！一起打铃！", "领骑阿岚|铃声走起！"], secs: 3.2 },
-      { id: "hands", text: "领骑喊：大撒把！", hint: "松开踏板和方向，滑起来", say: ["领骑阿岚|下一段，手松开！", "领骑阿岚|信车一次！"], secs: 8 },
+      { id: "hands", text: "领骑喊：大撒把！", hint: "松开踏板和方向，滑起来", say: ["领骑阿岚|下一段，手松开！", "领骑阿岚|别怕，车自己会走！"], secs: 8 },
       { id: "hop", text: "领骑喊：跳一下！", hint: "按 {handbrake}", say: ["领骑阿岚|有砖缝，跳！", "领骑阿岚|预备——跳！"], secs: 3 },
       { id: "sprint", text: "领骑喊：冲到前面！", hint: "按住 {boost}，超过领骑", say: ["领骑阿岚|谁先到下一盏灯？", "领骑阿岚|腿还醒着吗？冲！"], secs: 9 }
     ];
@@ -72926,9 +74114,24 @@ function createMissions(ctx) {
     const i = MAIN.indexOf(d);
     return i === 0 || (i > 0 ? doneMain(MAIN[i - 1].id) : d.id !== "dessert" || has("gig:dessert"));
   }
+  const held = /* @__PURE__ */ new Map(), stay = (key, f2) => {
+    let p2 = held.get(key);
+    if (!p2) held.set(key, p2 = f2());
+    return { ...p2 };
+  };
   function where(d) {
     const p2 = places.at(d.where);
-    return MAIN.includes(d) || d.boat ? p2 : p2;
+    return d === MAIN[0] || d.id === "busdriver" ? stay("where " + d.id, () => kerb(d, p2)) : p2;
+  }
+  const roomy = (q) => !(ctx.colliders?.circle?.(q.x, q.z, 1.7, 0.4, []) || []).some((h2) => !h2.obj.breakable && h2.obj.tag !== "player");
+  function kerb(d, p2) {
+    const along = d === MAIN[0] ? 34 : -38, r = places.road(p2), s = Math.sin(r.yaw), c = Math.cos(r.yaw);
+    let q;
+    for (let i = 0; i < 12; i++) {
+      q = places.walk({ x: r.x + s * along, z: r.z + c * along }, 14);
+      if (roomy(q)) break;
+    }
+    return Math.hypot(q.x - r.x, q.z - r.z) > 22 ? { ...q, y: void 0, yaw: p2.yaw, src: p2.src } : p2;
   }
   const active = { get id() {
     return run3?.id;
@@ -72952,7 +74155,7 @@ function createMissions(ctx) {
       const k = Math.round(o.x / 9) + "," + Math.round(o.z / 9), n = near4.get(k) || 0;
       near4.set(k, n + 1);
       if (n) {
-        const w = places.walk({ x: o.x + Math.cos(n * 2.1) * 16, z: o.z + Math.sin(n * 2.1) * 16 }, 12);
+        const w = stay("beside " + o.id + o.kind, () => places.walk({ x: o.x + Math.cos(n * 2.1) * 16, z: o.z + Math.sin(n * 2.1) * 16 }, 12));
         o.x = w.x;
         o.z = w.z;
       }
@@ -72964,8 +74167,17 @@ function createMissions(ctx) {
       put3({ x: p2.x, z: p2.z, y: p2.y, kind: "mission", label: next.name, id: next.id, r: 8, act: (host.data.cp?.id === next.id && host.data.cp.stage > 0 ? "接着做：" : "开始：") + next.name, go: () => api.start(next.id) });
     }
     for (const g2 of [...GIGS, ...extra.filter((d) => !d.when || d.when())]) if (unlocked(g2)) {
-      const p2 = g2.id === "race:boat" ? places.at("dock") : g2.id === "race:foot" ? places.walk(g2.where, 20) : places.walk(g2.where, 16);
-      put3({ x: p2.x, z: p2.z, kind: g2.race ? "race" : g2.id === "taxi" ? "taxi" : g2.id === "smash" ? "smash" : "gig", label: g2.name, id: g2.id, r: 6, act: "接单：" + g2.name, go: () => api.start(g2.id) });
+      const p2 = g2.id === "race:boat" ? places.at("dock") : stay(g2.id, () => {
+        let q;
+        for (let i = 0; i < 12; i++) {
+          q = g2.id === "busdriver" ? where(g2) : places.walk(g2.where, g2.id === "race:foot" ? 20 : 16);
+          if (roomy(q) && !ctx.food?.places?.some((f2) => Math.hypot((f2.serve?.x ?? f2.x) - q.x, (f2.serve?.z ?? f2.z) - q.z) < 9)) break;
+        }
+        return q;
+      });
+      put3({ x: p2.x, z: p2.z, kind: g2.race ? "race" : g2.id === "taxi" ? "taxi" : g2.id === "smash" ? "smash" : "gig", label: g2.name, id: g2.id, r: 6, act: g2.id === "drone" ? "拿起遥控器" : "接单：" + g2.name, go: () => {
+        if (g2.id !== "drone" || !ctx.drones?.ask?.()) api.start(g2.id);
+      } });
     }
     {
       const p2 = places.at("respray"), q = p2.src === "landmark" ? p2 : places.road(p2);
@@ -72993,7 +74205,7 @@ function createMissions(ctx) {
     hinting = true;
     evadeMeter.v = w?.evade || 0;
     if (i < 0) objective.meters.push(evadeMeter);
-    objective.hint = w?.searching ? "他们看不见你了，别露头" : "离开他们的视线：小巷、隧道、换车";
+    objective.hint = w?.searching ? "他们看不见你了，别露头" : "小巷和隧道里，巡防要守限速";
   }
   let dirtySpots = true;
   const extra = [];
@@ -73002,8 +74214,7 @@ function createMissions(ctx) {
     if (!v) return;
     const cost = neighbour(ctx.state.stats?.finds || 0).spray;
     if ((ctx.state.money || 0) < cost) return host.toast("钱不够，老板只收现金");
-    const vis = ctx.wanted?.seen ?? ctx.wanted?.visible;
-    if (kit.stars > 0 && vis === true) return host.toast("巡防就在后面，先甩开再喷");
+    if (kit.stars > 0 && ctx.wanted?.watched?.()) return host.toast("他们看着呢。老板说：先甩开，再拉闸");
     host.ask("想换什么颜色？", [...PAINT.map((p2) => p2[0]), "算了"], (i) => {
       const c = PAINT[i];
       if (!c || kit.car !== v) return;
@@ -73108,6 +74319,10 @@ function createMissions(ctx) {
     kit,
     get speaking() {
       return dlg.busy;
+    },
+    /** a conversation with its own camera is on: no HUD over faces */
+    get scene() {
+      return !!host.framed;
     },
     get run() {
       return run3;
@@ -73335,7 +74550,8 @@ function createMissions(ctx) {
             bd = d;
           }
         }
-        const ok = best && kit.speed < 6 && !askOpen && !ctx.drones?.flying && !ctx.state.transit?.inside;
+        const person = ctx.seasons?.mode === "spring" && ctx.seasons.spring?.near && (best?.kind === "gig" || best?.kind === "race");
+        const ok = best && !person && kit.speed < 6 && !askOpen && ctx.player?.control !== false && !ctx.drones?.flying && !ctx.state.transit?.inside;
         if (ok !== !!prompt || best !== promptGoal) {
           prompt = ok ? { key: "interact", text: best.act } : null;
           promptGoal = best;
@@ -73420,7 +74636,7 @@ var init_missions = __esm({
       m1: [["小满", "明天来店里帮忙。有钱。一点点。"]],
       m2: [["老魏", "照片背面有电话。我不会发短信。这条是别人打的。"], ["高俊", "今日金句：糖，是水的执念。（群发）"]],
       m3: [["芳姐", "零七号，你的车很脏。洗。"]],
-      m4: [["高俊", "有人看见我的车吗？它很敏感。"], ["小珀", "高总还在找我。请不要告诉他我很快乐。"]],
+      m4: [["高俊", "有人看见我的车吗？它很敏感。"], ["小珀", "高总还在找我。就说我没电了。"]],
       m5: [["老魏", "「帅」找到了，在我口袋里。"]],
       m6: [["高俊", "昨晚那位路人，视频三个赞。两个是我。"]],
       m7: [["司机乙", "师傅，我醒了，路还没修好。"]],
@@ -73757,14 +74973,14 @@ function createHud(ctx, ui) {
     return b;
   }
   function promptUi() {
-    const p2 = currentPrompt(), k = p2 ? p2.action + p2.text + ui.device : "";
+    const p2 = currentPrompt(), car = prompts.get("car"), two = p2 && car && p2 !== car && p2.action !== car.action && !ctx.metro?.inside ? car : null, k = p2 ? p2.action + p2.text + (two ? two.text : "") + ui.device : "";
     if (k === pKey) return;
     pKey = k;
     toggle(promptBox, "off", !p2 || ui.touch);
-    if (p2) promptBox.innerHTML = glyph(p2.action, ui.device) + `<span>${esc(p2.text)}</span>`;
+    if (p2) promptBox.innerHTML = glyph(p2.action, ui.device) + `<span>${esc(p2.text)}</span>` + (two ? `<i></i>${glyph(two.action, ui.device)}<span>${esc(two.text)}</span>` : "");
   }
   let cT = 0, chain = 0, pts = 0, last = "";
-  const NAMES2 = { drift: "漂移", near: "擦肩而过", air: "腾空", smash: "撞翻", bike: "单车", clean: "丝滑" };
+  const NAMES3 = { drift: "漂移", near: "擦肩而过", air: "腾空", smash: "撞翻", bike: "单车", clean: "丝滑" };
   function addCombo(type, score = 0, detail = "") {
     if (cT <= 0) {
       chain = 0;
@@ -73774,7 +74990,7 @@ function createHud(ctx, ui) {
     last = type;
     pts += Math.round(score);
     cT = 2.4;
-    comboMain.textContent = (NAMES2[type] || type) + (detail ? " " + detail : "");
+    comboMain.textContent = (NAMES3[type] || type) + (detail ? " " + detail : "");
     comboSub.innerHTML = `<b>${pts > 0 ? "+" + pts : ""}</b>${chain > 1 ? `<i>×${chain}</i>` : ""}`;
     toggle(combo, "off", false);
     combo.classList.remove("pop");
@@ -74016,307 +75232,6 @@ var init_hud = __esm({
     init_glyphs();
     init_util();
     WHO = { 阿潮: "#ffb48f", 林潮: "#ffb48f", 炳叔: "#ffd27a", 芳姐: "#ffa7a0", 老魏: "#b9dca0", 小满: "#8fe0d2", 高俊: "#d8c9ff", 高海生: "#c9d6e6", 老陈: "#8fd6ee", 巡防队长老陈: "#8fd6ee" };
-  }
-});
-
-// js/ui/mapdraw.js
-function createMapArt(MAP2) {
-  const B4 = MAP2.bounds, item = (pts, x, close = true, pad = 0) => ({ p: polyPath(new Path2D(), pts, close), b: bbox(pts, pad), ...x });
-  const land2 = (MAP2.land || []).map((l) => {
-    const p2 = polyPath(new Path2D(), l.outer);
-    for (const hole of l.holes || []) polyPath(p2, hole);
-    return { p: p2, b: bbox(l.outer, 70) };
-  });
-  const order = { residential: 0, commercial: 1, port: 1, school: 2, construction: 2, plaza: 3, park: 4, forest: 5, sand: 5, grass: 6, pitch: 7 };
-  const areas = (MAP2.areas || []).filter((a) => a.poly?.length > 2).map((a) => item(a.poly, { kind: a.kind })).sort((a, b) => (order[a.kind] || 0) - (order[b.kind] || 0));
-  const water = (MAP2.water || []).map((a) => item(a.poly, {})), piers = (MAP2.piers || []).map((a) => item(a.poly, {}));
-  const paths = (MAP2.paths || []).map((a) => item(a.pts, { w: a.width || 2.5, kind: a.kind }, false, 4));
-  const rank = { path: 0, service: 1, street: 2, secondary: 3, primary: 4 };
-  const roads = (MAP2.roads || []).map((r) => item(r.pts, { w: r.width || 7, r: rank[r.cls] ?? 2, tunnel: r.tunnel }, false, 14)).sort((a, b) => a.r - b.r);
-  const buildings = (MAP2.buildings || []).filter((b) => b.kind !== "canopy").map((b) => item(b.poly, { mark: !!b.landmark }));
-  function drawVector(g, x0, z0, x1, z1, ppm, C8) {
-    const vis = (o) => o.b[0] < x1 && o.b[2] > x0 && o.b[1] < z1 && o.b[3] > z0, px = 1 / ppm;
-    g.fillStyle = C8.sea;
-    g.fillRect(x0, z0, x1 - x0, z1 - z0);
-    g.lineJoin = g.lineCap = "round";
-    const L5 = land2.filter(vis);
-    [104, 60, 26].forEach((w, i) => {
-      g.strokeStyle = g.fillStyle = C8.contours[i];
-      g.lineWidth = w;
-      for (const o of L5) g.stroke(o.p);
-    });
-    g.fillStyle = C8.land;
-    for (const o of L5) g.fill(o.p, "evenodd");
-    for (const o of areas) if (vis(o)) {
-      g.fillStyle = C8.area[o.kind] || C8.land;
-      g.fill(o.p);
-    }
-    g.strokeStyle = C8.coast;
-    g.lineWidth = Math.max(1.6 * px, 1.1);
-    for (const o of L5) g.stroke(o.p);
-    g.fillStyle = C8.pool;
-    for (const o of water) if (vis(o)) {
-      g.fill(o.p);
-      g.stroke(o.p);
-    }
-    g.fillStyle = C8.pier;
-    g.lineWidth = Math.max(px, 0.5);
-    for (const o of piers) if (vis(o)) {
-      g.fill(o.p);
-      g.stroke(o.p);
-    }
-    if (ppm > 0.7) {
-      g.strokeStyle = C8.foot;
-      g.setLineDash([3, 2.5]);
-      for (const o of paths) if (o.kind !== "pier" && o.kind !== "bridge" && vis(o)) {
-        g.lineWidth = 1.1;
-        g.stroke(o.p);
-      }
-      g.setLineDash([]);
-    }
-    g.strokeStyle = C8.pier;
-    for (const o of paths) if ((o.kind === "pier" || o.kind === "bridge") && vis(o)) {
-      g.lineWidth = Math.max(o.w, 1.5 * px);
-      g.stroke(o.p);
-    }
-    const R7 = roads.filter(vis), wide = (o) => Math.max(o.w * (o.r >= 3 ? 1.12 : 1), (o.r >= 3 ? 3.2 : 1.6) * px);
-    g.fillStyle = C8.building;
-    g.strokeStyle = C8.buildingEdge;
-    g.lineWidth = Math.max(0.8 * px, 0.45);
-    if (ppm > 0.3) {
-      for (const o of buildings) if (!o.mark && vis(o)) {
-        g.fill(o.p);
-        if (ppm > 0.9) g.stroke(o.p);
-      }
-    }
-    g.lineCap = "butt";
-    for (const o of R7) if (o.tunnel) {
-      g.strokeStyle = C8.tunnel;
-      g.globalAlpha = 0.6;
-      g.lineWidth = wide(o);
-      g.setLineDash([5, 5]);
-      g.stroke(o.p);
-      g.setLineDash([]);
-      g.globalAlpha = 1;
-    }
-    g.lineCap = "round";
-    g.strokeStyle = C8.casing;
-    for (const o of R7) if (!o.tunnel && o.r > 0) {
-      g.lineWidth = wide(o) + 2 * Math.max(px, 0.8);
-      g.stroke(o.p);
-    }
-    for (const o of R7) if (!o.tunnel) {
-      g.strokeStyle = o.r >= 3 ? C8.major : o.r === 2 ? C8.road : C8.minor;
-      g.lineWidth = o.r ? wide(o) : 1.4;
-      g.stroke(o.p);
-    }
-    g.fillStyle = C8.landmark;
-    g.strokeStyle = C8.casing;
-    g.lineWidth = Math.max(px, 0.6);
-    for (const o of buildings) if (o.mark && vis(o)) {
-      g.fill(o.p);
-      g.stroke(o.p);
-    }
-  }
-  const layers = {};
-  const TILE = 512, M11 = 160;
-  const ox = B4.minX - M11, oz = B4.minZ - M11, W7 = B4.maxX - B4.minX + 2 * M11, H7 = B4.maxZ - B4.minZ + 2 * M11;
-  const pending = [];
-  function render(L5, i, j) {
-    const c = document.createElement("canvas");
-    c.width = c.height = TILE;
-    const g = c.getContext("2d", { alpha: false }), s = TILE / L5.ppm, x0 = ox + i * s, z0 = oz + j * s;
-    g.setTransform(L5.ppm, 0, 0, L5.ppm, -x0 * L5.ppm, -z0 * L5.ppm);
-    drawVector(g, x0 - 2, z0 - 2, x0 + s + 2, z0 + s + 2, L5.ppm, PALETTES2[L5.pal]);
-    return c;
-  }
-  function layer(pal2, ppm, limit) {
-    return layers[pal2 + ppm] ||= { pal: pal2, ppm, limit, tiles: /* @__PURE__ */ new Map(), use: 0 };
-  }
-  const base = {};
-  function overview(pal2) {
-    if (base[pal2]) return base[pal2];
-    const ppm = 0.36, c = document.createElement("canvas");
-    c.width = Math.ceil(W7 * ppm);
-    c.height = Math.ceil(H7 * ppm);
-    const g = c.getContext("2d", { alpha: false });
-    g.setTransform(ppm, 0, 0, ppm, -ox * ppm, -oz * ppm);
-    drawVector(g, ox, oz, ox + W7, oz + H7, ppm, PALETTES2[pal2]);
-    return base[pal2] = c;
-  }
-  function blit(g, L5, x0, z0, x1, z1) {
-    g.drawImage(overview(L5.pal), ox, oz, W7, H7);
-    const s = TILE / L5.ppm, nx = Math.ceil(W7 / s), nz = Math.ceil(H7 / s), i0 = clamp(Math.floor((x0 - ox) / s), 0, nx - 1), i1 = clamp(Math.floor((x1 - ox) / s), 0, nx - 1), j0 = clamp(Math.floor((z0 - oz) / s), 0, nz - 1), j1 = clamp(Math.floor((z1 - oz) / s), 0, nz - 1), e = 0.6 / L5.ppm;
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const k = i * 1e3 + j, t = L5.tiles.get(k);
-      if (t) {
-        t.used = ++L5.use;
-        if (t.c) g.drawImage(t.c, ox + i * s, oz + j * s, s + e, s + e);
-      } else {
-        L5.tiles.set(k, { c: null, used: ++L5.use });
-        pending.push([L5, i, j, k]);
-      }
-    }
-  }
-  function pump() {
-    const q = pending.pop();
-    if (!q) return false;
-    const [L5, i, j, k] = q, t = L5.tiles.get(k);
-    if (!t) return pump();
-    t.c = render(L5, i, j);
-    if (L5.tiles.size > L5.limit) {
-      let old = null, ok = 0;
-      for (const [key, v] of L5.tiles) if (v.c && (!old || v.used < old.used)) {
-        old = v;
-        ok = key;
-      }
-      if (old && old !== t) L5.tiles.delete(ok);
-    }
-    return true;
-  }
-  return { layer, blit, pump, overview, busy: () => pending.length > 0, bounds: B4, drawVector };
-}
-function sprite(kind, size, dpr = 1, color) {
-  const key = kind + "|" + size + "|" + dpr + "|" + (color || "");
-  let c = sprites.get(key);
-  if (c) return c;
-  const K3 = kindOf(kind), px = Math.round((size + 6) * dpr), g = (c = document.createElement("canvas")).getContext("2d");
-  c.width = c.height = px;
-  g.scale(dpr, dpr);
-  const m = (size + 6) / 2, r = size / 2;
-  g.shadowColor = "#0008";
-  g.shadowBlur = 3 * dpr;
-  g.shadowOffsetY = dpr;
-  g.fillStyle = K3.ink ? INK2 : WHITE12;
-  g.beginPath();
-  if (K3.sq) g.rect(m - r, m - r, size, size);
-  else g.arc(m, m, r, 0, 7);
-  g.fill();
-  g.shadowColor = "transparent";
-  const e = Math.max(1.4, size * 0.08);
-  g.fillStyle = color || K3.c;
-  g.beginPath();
-  if (K3.sq) g.rect(m - r + e, m - r + e, size - 2 * e, size - 2 * e);
-  else g.arc(m, m, r - e, 0, 7);
-  g.fill();
-  paintIcon(g, K3.i, m, m, size * 0.62, K3.ink ? INK2 : WHITE12);
-  sprites.set(key, c);
-  return c;
-}
-function drawPlayer(g, x, y, yaw, s) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(yaw);
-  g.beginPath();
-  g.moveTo(0, -s);
-  g.lineTo(s * 0.72, s * 0.8);
-  g.lineTo(0, s * 0.42);
-  g.lineTo(-s * 0.72, s * 0.8);
-  g.closePath();
-  g.lineJoin = "round";
-  g.lineWidth = s * 0.42;
-  g.strokeStyle = INK2;
-  g.stroke();
-  g.fillStyle = WHITE12;
-  g.fill();
-  g.restore();
-}
-var PALETTES2, bbox, polyPath, ORANGE2, TEAL5, INK2, WHITE12, BUFF, RED, GREEN2, KINDS5, ALIAS2, kindOf, sprites;
-var init_mapdraw = __esm({
-  "js/ui/mapdraw.js"() {
-    init_dom();
-    init_util();
-    PALETTES2 = {
-      night: {
-        sea: "#0a3440",
-        contours: ["#0d3d4a", "#114957", "#175867"],
-        coast: "#8fc3c1",
-        land: "#23474d",
-        pool: "#175867",
-        area: { park: "#2c5c4c", forest: "#27523f", grass: "#2f6150", plaza: "#35555a", pitch: "#34705c", residential: "#264a50", commercial: "#2c4f55", port: "#2f4c52", school: "#2f5053", construction: "#3a4d4b", sand: "#5a6450" },
-        building: "#17353c",
-        buildingEdge: "#3b636a",
-        landmark: "#74aaa6",
-        casing: "#10292f",
-        major: "#f1ede0",
-        road: "#b9cac8",
-        minor: "#7f9b9c",
-        foot: "#5f8482",
-        pier: "#56757a",
-        tunnel: "#7f9b9c"
-      },
-      chart: {
-        sea: "#a9d0d0",
-        contours: ["#b6d9d7", "#c5e2de", "#d8ece6"],
-        coast: "#24535a",
-        land: "#efe5cd",
-        pool: "#c5e2de",
-        area: { park: "#cddcb1", forest: "#b8cf9f", grass: "#d2deb3", plaza: "#f4ecd9", pitch: "#b5d3ab", residential: "#eadfc6", commercial: "#efdcc1", port: "#ddd6c6", school: "#efe2b9", construction: "#e0d3b6", sand: "#f5e8bd" },
-        building: "#d8c7a8",
-        buildingEdge: "#a9977a",
-        landmark: "#4b979b",
-        casing: "#8f8a7a",
-        major: "#ffffff",
-        road: "#fffdf6",
-        minor: "#fbf5e6",
-        foot: "#b59e78",
-        pier: "#cdbd9e",
-        tunnel: "#8f8a7a"
-      }
-    };
-    bbox = (pts, pad = 0) => {
-      let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-      for (const [x, z] of pts) {
-        if (x < a) a = x;
-        if (z < b) b = z;
-        if (x > c) c = x;
-        if (z > d) d = z;
-      }
-      return [a - pad, b - pad, c + pad, d + pad];
-    };
-    polyPath = (P9, pts, close = true) => {
-      pts.forEach(([x, z], i) => i ? P9.lineTo(x, z) : P9.moveTo(x, z));
-      if (close) P9.closePath();
-      return P9;
-    };
-    ORANGE2 = "#ff5b1f";
-    TEAL5 = "#0e5563";
-    INK2 = "#07242b";
-    WHITE12 = "#f7f3e8";
-    BUFF = "#f0b23c";
-    RED = "#b8361f";
-    GREEN2 = "#2f8f5b";
-    KINDS5 = {
-      mission: { i: "mission", c: ORANGE2, g: "mission", n: "主线任务", sq: 1, big: 1 },
-      target: { i: "target", c: ORANGE2, g: "mission", n: "当前目标", sq: 1, big: 1 },
-      waypoint: { i: "pin", c: BUFF, g: "mission", n: "导航点", ink: 1 },
-      gig: { i: "gig", c: TEAL5, g: "gig", n: "接单" },
-      food: { i: "gig", c: TEAL5, g: "gig", n: "外卖" },
-      taxi: { i: "taxi", c: BUFF, g: "gig", n: "打车单", ink: 1 },
-      passenger: { i: "person", c: BUFF, g: "gig", n: "乘客", ink: 1 },
-      delivery: { i: "package", c: TEAL5, g: "gig", n: "送货" },
-      race: { i: "flag", c: WHITE12, g: "fun", n: "比赛", ink: 1 },
-      stunt: { i: "ramp", c: WHITE12, g: "fun", n: "特技飞跃", ink: 1 },
-      smash: { i: "smash", c: WHITE12, g: "fun", n: "冲摊挑战", ink: 1 },
-      photo: { i: "camera", c: WHITE12, g: "fun", n: "打卡机位", ink: 1 },
-      cap: { i: "cap", c: BUFF, g: "fun", n: "汽水瓶盖", ink: 1, small: 1 },
-      spray: { i: "spray", c: GREEN2, g: "shop", n: "喷漆改色" },
-      garage: { i: "garage", c: GREEN2, g: "shop", n: "车库" },
-      home: { i: "home", c: GREEN2, g: "shop", n: "炳记糖水" },
-      shop: { i: "gig", c: GREEN2, g: "shop", n: "店铺" },
-      boat: { i: "boat", c: GREEN2, g: "shop", n: "船坞" },
-      stop: { i: "bus", c: "#3c7fa0", g: "place", n: "车站", small: 1 },
-      metro: { i: "bus", c: "#3c7fa0", g: "place", n: "地铁口", small: 1 },
-      place: { i: "dot", c: "#3c7fa0", g: "place", n: "地点", small: 1 },
-      patrol: { i: "patrol", c: "#10a3a3", g: null, n: "巡防车" },
-      enemy: { i: "car", c: RED, g: null, n: "对手" },
-      friend: { i: "person", c: "#3c7fa0", g: null, n: "同伴" },
-      car: { i: "car", c: "#3c7fa0", g: null, n: "车辆" },
-      item: { i: "package", c: BUFF, g: null, n: "物件", ink: 1 }
-    };
-    ALIAS2 = { gate: "target", danger: "enemy", person: "friend", plaza: "place", landmark: "place", npcgoal: "friend", delivery_drop: "delivery", order: "food", fare: "passenger", respray: "spray", bingji: "home", main: "mission", story: "mission", objective: "target", checkpoint: "target", dock: "boat", depot: "taxi", bus: "stop", smashup: "smash", jump: "stunt", collectible: "cap", bottlecap: "cap", customer: "passenger", chase: "enemy", npc: "friend", crate: "item", tow: "car" };
-    kindOf = (k) => KINDS5[k] || KINDS5[ALIAS2[k]] || KINDS5.place;
-    sprites = /* @__PURE__ */ new Map();
   }
 });
 
@@ -74999,7 +75914,7 @@ function createMenus(ctx, ui) {
     list.append(...items);
     const marks = h("div", { class: "draft", "aria-hidden": "true" });
     for (let i = 9; i > 0; i--) marks.append(h("b", null, String(i) + (i % 2 ? "" : "M")));
-    const el4 = h("div", { class: "scr title" }, h("div", { class: "title-shade" }), tide, marks, h("div", { class: "title-logo", html: logo() + "<p>船没动，是海走了。</p>" }), list, h("div", { class: "title-foot", html: `地图数据 <a href="${OSM}" target="_blank" rel="noopener" tabindex="-1">© OpenStreetMap contributors</a>` }));
+    const el4 = h("div", { class: "scr title" }, h("div", { class: "title-shade" }), tide, marks, h("div", { class: "title-logo", html: logo() + "<p>有条大船，在岸上停了四十年。</p>" }), list, h("div", { class: "title-foot", html: `地图数据 <a href="${OSM}" target="_blank" rel="noopener" tabindex="-1">© OpenStreetMap contributors</a>` }));
     const place = tideList(items, el4, tide);
     return ui.open({ name: "title", el: el4, title: true, back() {
     }, resize: place, opened: place });
@@ -75081,7 +75996,10 @@ function createMenus(ctx, ui) {
         show();
         ui.sound("move");
       };
-      b.addEventListener("click", (e) => b.__step(e.target.closest?.(".ar") === b.children[1] ? -1 : 1));
+      b.addEventListener("click", (e) => {
+        const r = val.getBoundingClientRect();
+        b.__step(e.clientX > r.left - 56 && e.clientX < r.left + r.width / 2 ? -1 : 1);
+      });
       show();
       rows.push(b);
     };
@@ -75150,7 +76068,7 @@ function createMenus(ctx, ui) {
   function credits() {
     const c = h("div", { class: "cred", html: `<div class="cred-logo">${logo()}</div><p>一个关于蛇口、糖水和海岸线的故事。<br>人物、店名、车名、品牌和「湾区巡防」都是虚构的。</p>
       <h3>地图</h3><p>道路、海岸线和建筑轮廓来自 <a href="${OSM}" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按开放数据库许可（ODbL）使用，并为游戏做了改动。</p>
-      <h3>制作</h3><p>策划、美术、程序、音乐：Claude</p><h3>开源组件</h3><p>three.js（MIT）<br>标题字形取自思源黑体 Noto Sans CJK（SIL OFL 1.1）</p><h3>声音</h3><p>所有音乐和音效都由程序现场合成，没有使用任何现成录音。</p><p class="cred-end">船没动，是海走了。</p>` });
+      <h3>制作</h3><p>策划、美术、程序、音乐：Claude</p><h3>开源组件</h3><p>three.js（MIT）<br>标题字形取自思源黑体 Noto Sans CJK（SIL OFL 1.1）</p><h3>声音</h3><p>所有音乐和音效都由程序现场合成，没有使用任何现成录音。</p><p class="cred-end">谢谢你来蛇口。</p>` });
     return sheet("credits", "制作名单", c);
   }
   function choice(q, opts, o = {}) {
@@ -75929,6 +76847,10 @@ function createTouch(ctx, ui) {
       ui.setDevice("touch");
       b.classList.add("down");
       buzz(8);
+      if (ROLL.has(name)) {
+        rollStart(b, e);
+        return;
+      }
       if (tap) {
         typeof tap === "function" ? tap() : inp.tap(name);
       } else {
@@ -75941,6 +76863,52 @@ function createTouch(ctx, ui) {
       });
     });
     return b;
+  }
+  const ROLL = /* @__PURE__ */ new Set(["throttle", "handbrake", "boost"]);
+  function rollStart(b, e) {
+    const R7 = [B4.gas, B4.drift, B4.boost].map((q) => {
+      const r = q.getBoundingClientRect();
+      return { q, x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 + 13, n: q.dataset.act, on: false };
+    }), set = (o, v) => {
+      if (o.on === v) return;
+      o.on = v;
+      o.q.fingers = (o.q.fingers || 0) + (v ? 1 : -1);
+      const d = o.q.fingers > 0;
+      o.q.classList.toggle("down", d);
+      inp.setVirtual(o.n, o.n === "throttle" ? +d : d);
+      if (v && o.q !== b) buzz(8);
+    };
+    const at3 = (x, y) => {
+      let any2 = false;
+      for (const o of R7) {
+        o.hit = Math.hypot(x - o.x, y - o.y) < o.r;
+        any2 ||= o.hit;
+      }
+      if (any2) for (const o of R7) set(o, o.hit || o.q === b && b === B4.gas);
+    };
+    b.classList.remove("down");
+    for (const o of R7) if (o.q === b) set(o, true);
+    at3(e.clientX, e.clientY);
+    b.onpointermove = (m) => {
+      if (m.pointerId === e.pointerId) at3(m.clientX, m.clientY);
+    };
+    held.set(e.pointerId, () => {
+      b.onpointermove = null;
+      for (const o of R7) set(o, false);
+    });
+  }
+  function gap(e) {
+    if (!ui.driving) return null;
+    let n = 0, best = null, bd = 1e9;
+    for (const q of [B4.gas, B4.drift, B4.boost]) {
+      const r = q.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) - r.width / 2;
+      if (r.width && d < 13) n++;
+      if (r.width && d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    return n > 1 ? best : null;
   }
   const B4 = {
     gas: btn("throttle", "gas", "油门", "gas big", { axis: true }),
@@ -76015,7 +76983,20 @@ function createTouch(ctx, ui) {
   }
   const L5 = { id: null, x: 0, y: 0 };
   look.addEventListener("pointerdown", (e) => {
-    if (L5.id !== null || e.button > 0) return;
+    if (e.button > 0) return;
+    const g = gap(e);
+    if (g) {
+      e.preventDefault();
+      try {
+        g.setPointerCapture(e.pointerId);
+      } catch {
+      }
+      ui.setDevice("touch");
+      buzz(8);
+      rollStart(g, e);
+      return;
+    }
+    if (L5.id !== null) return;
     e.preventDefault();
     if (e.pointerType !== "mouse") ui.setDevice("touch");
     L5.id = e.pointerId;
@@ -76094,6 +77075,7 @@ function createTouch(ctx, ui) {
       toggle(root, "padmode", pads2);
       if (pads2) steerPads();
       toggle(root, "swap", !!ctx.settings.leftHanded);
+      toggle(ui.root, "fishing", !!ctx.seaside?.fish?.state);
       const pr = ui.hud.currentPrompt(), use = pr?.action === "interact";
       toggle(B4.use, "off", !use || d);
       toggle(B4.useCar, "off", !use || !d);
@@ -76105,7 +77087,9 @@ function createTouch(ctx, ui) {
       const tr = ctx.state.transit?.inside ? ctx.state.transit : null;
       toggle(B4.enter, "off", !(ui.nearCar || tr) || d);
       setText(B4.enter.label, tr ? tr.leave || "下车" : "上车");
-      setText(B4.jump.label, tr ? "快进" : "跳");
+      const sat3 = !d && !tr && !!ctx.food?.play?.seat;
+      toggle(B4.run, "off", sat3);
+      setText(B4.jump.label, tr ? "快进" : sat3 ? "起身" : "跳");
       setText(B4.run.label, tr ? "视角" : "跑");
       if (d) {
         toggle(B4.boost, "full", (p2.vehicle.boost ?? 0) > 0.25);
@@ -76132,7 +77116,7 @@ var init_touch = __esm({
 // js/ui/tutorial.js
 function createTutorial(ctx, ui, box2) {
   const S14 = ctx.settings, seen = S14.tut ||= {};
-  let cur = null, t = 0, gap = 2, lx = null, lz = 0, tick2 = 0;
+  let cur = null, inCar = false, hush = false, t = 0, gap = 2, lx = null, lz = 0, tick2 = 0;
   const c = { moved: 0, walkT: 0, playT: 0, driveT: 0, stuckT: 0, in: ctx.input };
   const show = () => {
     box2.innerHTML = rich(ui.touch && cur.touch || cur.text, ui.device);
@@ -76159,7 +77143,7 @@ function createTutorial(ctx, ui, box2) {
       if (S14.noTips) return;
       c.v = p2.vehicle;
       c.kmh = Math.abs(p2.speed) * 3.6;
-      c.near = !!ui.nearCar;
+      c.near = !!ui.nearCar && !ui.nearCar.service;
       c.stars = ui.stars;
       c.busy = !!ctx.missions?.active;
       c.playT += dt;
@@ -76174,15 +77158,28 @@ function createTutorial(ctx, ui, box2) {
         c.driveT += dt;
         c.stuckT = c.kmh < 3 && ctx.input.axis.throttle > 0.5 ? c.stuckT + dt : 0;
       }
+      {
+        const quiet = ctx.player?.control === false;
+        if (quiet !== hush) {
+          hush = quiet;
+          if (cur) toggle(box2, "off", quiet);
+        }
+        if (quiet) return;
+      }
       if (cur) {
         t += dt;
         if (t > (cur.min || 1.2) && cur.done(c) || t > 11 || !cur.when(c) && t > 3) hide();
+        else if (!!c.v !== inCar && !cur.when(c)) {
+          hide();
+          gap = 1;
+        }
         return;
       }
       if ((gap -= dt) > 0 || tick2++ % 10) return;
       for (const q of T10) if (!seen[q.id] && q.when(c)) {
         cur = q;
         t = 0;
+        inCar = !!c.v;
         seen[q.id] = 1;
         S14.save?.();
         show();
@@ -76203,7 +77200,7 @@ var init_tutorial = __esm({
       { id: "move", when: (c) => !c.v, text: "用 {move} 走动，{look} 看四周", done: (c) => c.moved > 6, min: 2.5 },
       { id: "sprint", when: (c) => !c.v && c.walkT > 9, text: "按住 {sprint} 跑起来", done: (c) => c.in.down("sprint") },
       { id: "enter", when: (c) => !c.v && c.near, text: "按 {enter} 上车。整条街的车都能借", done: (c) => !!c.v },
-      { id: "drive", when: (c) => c.v && !c.v.isBoat, text: "{throttle} 油门，{brake} 刹车和倒车，{steer} 转向", touch: "{steer} 转向，按住 {throttle} 走，{brake} 停车和倒车", done: (c) => c.kmh > 38, min: 2 },
+      { id: "drive", when: (c) => c.v && !c.v.isBoat && !c.v.spec?.pedal, text: "{throttle} 油门，{brake} 刹车和倒车，{steer} 转向", touch: "{steer} 转向，按住 {throttle} 走，{brake} 停车和倒车", done: (c) => c.kmh > 38, min: 2 },
       { id: "boat", when: (c) => c.v?.isBoat, text: "船没有刹车。松开 {throttle}，提前掉头", done: (c) => c.kmh > 30, min: 3 },
       { id: "drift", when: (c) => c.v && !c.v.isBoat && c.kmh > 48, text: "转弯时按住 {handbrake} 漂移，松手就能拉直", done: (c) => c.v?.drifting },
       { id: "boost", when: (c) => c.v && (c.v.boost ?? 0) > 0.55 && c.kmh > 30, text: "冲刺条够了，按 {boost} 冲一把。漂移、擦肩、飞跃都会充气", done: (c) => c.in.down("boost") },
@@ -76744,7 +77741,7 @@ function createUI(ctx) {
       e = ctx.mapq?.nearestEdge?.(P9.x, P9.z);
     } catch {
     }
-    hud2.setRoad(ctx.metro?.placeName || (e && e.dist < (P9.vehicle ? 16 : 14) ? ctx.MAP.roads?.[e.edge.road]?.name : ""));
+    hud2.setRoad(ctx.metro?.placeName || (e && !ctx.player?.mount && e.dist < (P9.vehicle ? 16 : 14) ? ctx.MAP.roads?.[e.edge.road]?.name : ""));
     if (ctx.metro?.inside) {
       hud2.setPrompt("car", null);
       ui.nearCar = null;
@@ -76766,12 +77763,13 @@ function createUI(ctx) {
     if (!P9.vehicle && !ctx.player?.mount && !ctx.drones?.flying) {
       let c = null;
       try {
-        c = ctx.player?.nearCar ?? ctx.vehicles?.nearest?.(P9.x, P9.z, 5.5, (v) => v.seats?.length);
+        c = ctx.player && "nearCar" in ctx.player ? ctx.player.nearCar : ctx.vehicles?.nearest?.(P9.x, P9.z, 5.5, (v) => v.seats?.length);
       } catch {
       }
       if (c && !c.wrecked) ui.nearCar = c;
     }
-    hud2.setPrompt("car", ui.nearCar ? "enter" : null, ui.nearCar ? (ui.nearCar.isBoat ? "上船" : ui.nearCar.isBike ? "骑上去" : ui.nearCar.service ? "开走" : "上车") + (ui.nearCar.spec?.name ? " " + ui.nearCar.spec.name : "") : "", 0);
+    const inService = ui.nearCar?.service && ui.nearCar.openT > 0.5;
+    hud2.setPrompt("car", ui.nearCar && !inService ? "enter" : null, ui.nearCar ? (ui.nearCar.isBoat ? "上船" : ui.nearCar.isBike ? "骑上去" : ui.nearCar.service ? "开走" : "上车") + (ui.nearCar.spec?.name ? " " + ui.nearCar.spec.name : "") : "", 0);
   }
   const PART = ["深夜", "凌晨", "清晨", "上午", "中午", "下午", "傍晚", "夜里"], part = (t) => PART[t < 3 ? 0 : t < 5.5 ? 1 : t < 8 ? 2 : t < 11.5 ? 3 : t < 13.5 ? 4 : t < 17 ? 5 : t < 19.5 ? 6 : 7];
   const showZone = (n) => hud2.zoneCard(n, part(ctx.tod) + (ctx.weather.rain > 0.25 ? "，下着雨" : ""));
@@ -76918,7 +77916,7 @@ function createUI(ctx) {
         f2?.();
       }
     }
-    const b = wantBars ?? mode === "cutscene";
+    const b = wantBars ?? (mode === "cutscene" || mode === "play" && !!ctx.missions?.scene);
     if (b !== barsV) {
       barsV = b;
       toggle(bars, "on", b);
@@ -78517,7 +79515,7 @@ var init_sequencer = __esm({
 function songsFactory() {
   const THEME = "5, 1 2 5/3 3/2 | 2 1 6,/2 1/2 2/2 | 5, 1 2 6/3 5/2 | 3 2 1/2 2/4 | 5 6 1' 7/2 5 3/2 | 4/2 3 1 6/2 5/2 | 3 2 1 5,/2 2 3/2 | 1/6 0/2";
   const THEME_CH = "1:add9 | 6:m7 | 4:maj7 | 5:sus4 5: | 3:m7 | 4:maj7 | 2:m7 5: | 1:add9";
-  const DARK7 = "3 6 7 3'/3 1'/2 | 7 6 4/2 6/2 7/2 | 3 6 7 4'/3 3'/2 | 2' 1' 7/2 #5/4 | 3' 4' 3' 1'/2 6 7/2 | 1'/2 7 6 4/2 6/2 | 7 #5 3 7/2 1' 2'/2 | 6/6 0/2";
+  const DARK8 = "3 6 7 3'/3 1'/2 | 7 6 4/2 6/2 7/2 | 3 6 7 4'/3 3'/2 | 2' 1' 7/2 #5/4 | 3' 4' 3' 1'/2 6 7/2 | 1'/2 7 6 4/2 6/2 | 7 #5 3 7/2 1' 2'/2 | 6/6 0/2";
   const DARK_CH = "6:m | 4:maj7 | 2:m7 | 3: | 6:m | 4:maj7 | 3:7 | 6:m";
   const kitPop = { kick: { o: { f0: 50, f1: 170, t60: 0.36, drive: 1.6 } }, snare: { o: { f: 196, t60: 0.22, tone: 0.55 } }, hat: { o: { t: 0.05 }, pan: 0.25 }, ohat: { kind: "hat", o: { open: 1, ot: 0.26 }, pan: 0.25 }, shaker: { pan: -0.35 }, tamb: { pan: -0.4 }, conga: { o: { f: 210 }, pan: -0.45 }, congah: { kind: "conga", o: { f: 300, slap: 1 }, pan: -0.3 }, clap: {}, rim: { pan: 0.1 }, ride: { pan: 0.35 }, tom1: { o: { f: 170 }, pan: 0.3 }, tom2: { o: { f: 125 } }, tom3: { o: { f: 88 }, pan: -0.3 } };
   const kitBig = { ...kitPop, kick: { o: { f0: 46, f1: 180, t60: 0.4 } }, snare: { o: { f: 172, t60: 0.34, tone: 0.6, gate: 0.2, len: 0.42 } }, tom1: { o: { f: 150 }, pan: 0.45 }, tom2: { o: { f: 108 } }, tom3: { o: { f: 76 }, pan: -0.45 } };
@@ -78904,7 +79902,7 @@ function songsFactory() {
     tracks: { pu: T11("sbass", -10.5, 0, { stem: "pulse", opt: { cut: 260, env: 900, d: 0.07, q: 2 }, verb: 0.05 }), mr: T11("string", -13, 0.3, { stem: "pulse", opt: { bright: 0.35, pick: 0.42, t60: 0.4, body: [[290, 1.5, 0.7]] }, verb: 0.2 }), sh: DR(-11, { stem: "pulse" }), dr: DR(-4, { stem: "drums", verb: 0.08 }), tk: DR(-6, { stem: "drums", verb: 0.2 }), bs: T11("sbass", -8, 0, { stem: "bass", opt: { cut: 380, env: 2600, d: 0.12, q: 1.8 }, fx: { drive: 2.2 }, verb: 0.03 }), gt: T11("clean", -12.5, -0.35, { stem: "bass", opt: { mute: 0.16, drive: 2.5 }, verb: 0.1, eq: [HP2(220)] }), ld: T11("brass", -8.5, 0, { stem: "lead", verb: 0.24, echo: 0.1 }), ld2: T11("lead", -15, 0.15, { stem: "lead", opt: { wave: "saw", cut: 2600 }, verb: 0.2, echo: 0.2 }), sp: T11("strings", -13, 0, { stem: "high", opt: { a: 0.012, rel: 0.07, cut: 4200, vib: 0 }, verb: 0.24, eq: [HP2(300)] }), hi: T11("supersaw", -16, 0, { stem: "high", opt: { cut: 900, env: 4200, d: 0.09 }, verb: 0.22, echo: 0.2, eq: [HP2(300)] }) },
     sections: {
       a: { chords: "6:m | 6:m | 4:maj7 | 4:maj7 | 2:m7 | 2:m7 | 3:sus4 | 3:", energy: 0.7, mel: { a: "6/2 0 6 0 6 1'/2 | 6/2 0/6 | 6/2 0 6 0 6 3'/2 | 1'/2 0/6 | 4'/2 0 3' 0 2' 1'/2 | 6/2 0/6 | 7/2 0 7 0 6 7/2 | #5/4 0/4" }, parts: { pu: { bass: "R.R.R.R.R.R.R.R.", oct: 40, vel: 0.75 }, mr: { arp: "0 1 2 1 3 1 2 1 0 1 2 1 3 2 1 2", lo: 60, hi: 80, max: 3, vel: 0.55 }, sh: { drums: { shaker: "x-o-x-o-x-o-x-o-" } }, dr: { drums: { kick: "x.....x..x.x....", snare: "....X.......X..-", hat: "x-o-x-o-x-o-x-o-" }, fill: "tom", fillLen: 4, crash: 1 }, tk: { hits: [[0, "taiko", 0.8, { f: 56 }], [1.5, "taiko", 0.5, { f: 72 }], [3, "taiko", 0.6, { f: 64 }]], every: 2 }, bs: { bass: ["R.R8R.R8R.R8R.a-", "R.R8R.R85.R87.a-"], vel: 0.88 }, gt: { comp: "x.oox.oox.oox.oo", lo: 52, hi: 67, max: 3, vel: 0.6 }, ld: { mel: "a", vel: 0.85, gate: 0.7, orn: 0 }, sp: { arp: "0 0 1 0 2 0 1 0 0 0 1 0 2 1 0 1", lo: 67, hi: 86, max: 3, vel: 0.6, gate: 0.6 }, hi: { comp: "x.....x.....x...", lo: 63, hi: 82, vel: 0.55, gate: 0.6 } } },
-      b: { chords: DARK_CH, energy: 0.95, mel: { a: DARK7 }, parts: { pu: { bass: "R.R.R.R.R.R.R.R.", oct: 40, vel: 0.8 }, mr: { arp: "0 1 2 1 3 1 2 1 0 1 2 1 3 2 1 2", lo: 60, hi: 80, max: 3, vel: 0.55 }, sh: { drums: { shaker: "x-o-x-o-x-o-x-o-" } }, dr: { drums: { kick: "x...x...x...x.x.", snare: "....X.......X...", ohat: "..o...o...o...o.", hat: "x-..x-..x-..x-.." }, fill: "tom", fillLen: 8, crash: 1 }, tk: { hits: [[0, "taiko", 0.8, { f: 56 }], [2.5, "taiko", 0.5, { f: 72 }]], every: 1 }, bs: { bass: "R.8.R.8.R.8.R.a-", vel: 0.9 }, gt: { comp: "x.oox.oox.oox.oo", lo: 52, hi: 67, max: 3, vel: 0.6 }, ld: { mel: "a", vel: 0.92, harm: "ld2", orn: 0, gate: 0.85 }, sp: { arp: "0 0 1 0 2 0 1 0 0 0 1 0 2 1 0 1", lo: 67, hi: 86, max: 3, vel: 0.65, gate: 0.6 }, hi: { comp: "x.....x...x.....", lo: 63, hi: 82, vel: 0.6, gate: 0.6 } } },
+      b: { chords: DARK_CH, energy: 0.95, mel: { a: DARK8 }, parts: { pu: { bass: "R.R.R.R.R.R.R.R.", oct: 40, vel: 0.8 }, mr: { arp: "0 1 2 1 3 1 2 1 0 1 2 1 3 2 1 2", lo: 60, hi: 80, max: 3, vel: 0.55 }, sh: { drums: { shaker: "x-o-x-o-x-o-x-o-" } }, dr: { drums: { kick: "x...x...x...x.x.", snare: "....X.......X...", ohat: "..o...o...o...o.", hat: "x-..x-..x-..x-.." }, fill: "tom", fillLen: 8, crash: 1 }, tk: { hits: [[0, "taiko", 0.8, { f: 56 }], [2.5, "taiko", 0.5, { f: 72 }]], every: 1 }, bs: { bass: "R.8.R.8.R.8.R.a-", vel: 0.9 }, gt: { comp: "x.oox.oox.oox.oo", lo: 52, hi: 67, max: 3, vel: 0.6 }, ld: { mel: "a", vel: 0.92, harm: "ld2", orn: 0, gate: 0.85 }, sp: { arp: "0 0 1 0 2 0 1 0 0 0 1 0 2 1 0 1", lo: 67, hi: 86, max: 3, vel: 0.65, gate: 0.6 }, hi: { comp: "x.....x...x.....", lo: 63, hi: 82, vel: 0.6, gate: 0.6 } } },
       c: { chords: "4:maj7 | 5: | 6:m | 6:m | 4:maj7 | 5: | 3:sus4 | 3:7", energy: 0.8, mel: { a: "1'/4 6/4 | 2'/4 7/4 | 3'/6 1'/2 | 6/4 0/4 | 1'/4 3'/4 | 2'/4 5'/4 | 3'/4 2'/4 | 7/2 #5/2 3/4" }, parts: { pu: { bass: "R.R.R.R.R.R.R.R.", oct: 40, vel: 0.75 }, mr: { arp: "0 . 1 . 2 . 3 . 2 . 1 . 2 . 3 .", lo: 60, hi: 80, vel: 0.55 }, sh: { drums: { shaker: "x-o-x-o-x-o-x-o-" } }, dr: { drums: { kick: "x.......x.......", snare: "........X.......", hat: "x-o-x-o-x-o-x-o-", tom2: "..............o." }, fill: "tom", fillLen: 8 }, tk: { hits: [[0, "taiko", 0.9, { f: 56 }], [2, "taiko", 0.6, { f: 72 }]], every: 1 }, bs: { bass: "R-..R-..R-..R-a-", vel: 0.85 }, ld: { mel: "a", vel: 0.8, orn: 0 }, sp: { arp: "0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1", lo: 67, hi: 86, max: 3, vel: 0.55, gate: 0.6 }, hi: { comp: "x-------x-------", lo: 63, hi: 82, vel: 0.5 } } }
     },
     order: [["a"], ["b"], ["a"], ["c"], ["b"], ["b", { tr: 2 }], ["c"]]
@@ -80590,7 +81588,7 @@ function createFarm({ forceLocal = false } = {}) {
     });
   }
   const HEAVY = /* @__PURE__ */ new Set(["crowd", "cicada", "sea", "cheer", "horn_ferry", "city", "tunnel"]);
-  function pump(ms, calm = false) {
+  function pump(ms, calm2 = false) {
     if (!slow.length) return;
     local ||= brainFactory(...LIBS);
     const t0 = performance.now(), ok = () => performance.now() - t0 < ms;
@@ -80598,7 +81596,7 @@ function createFarm({ forceLocal = false } = {}) {
     let i = 0;
     while (i < slow.length && ok()) {
       const m = slow[i];
-      if (!calm && (m.cmd === "whole" || HEAVY.has(m.name))) {
+      if (!calm2 && (m.cmd === "whole" || HEAVY.has(m.name))) {
         i++;
         continue;
       }
@@ -81268,8 +82266,8 @@ function createAudio(ctx, opts = {}) {
   function place(x, z, y = L5.y) {
     const dx = x - L5.x, dz = z - L5.z, dy = (y - L5.y) * 0.5, d = Math.sqrt(dx * dx + dz * dz + dy * dy);
     P9.d = d;
-    P9.g = d < NEAR2 ? 1 : NEAR2 / (NEAR2 + 1.15 * (d - NEAR2));
-    if (d > FAR3) P9.g *= Math.max(0, 1 - (d - FAR3) / 80);
+    P9.g = d < NEAR3 ? 1 : NEAR3 / (NEAR3 + 1.15 * (d - NEAR3));
+    if (d > FAR4) P9.g *= Math.max(0, 1 - (d - FAR4) / 80);
     if (ctx.metro?.inside && y > -12) P9.g = 0;
     P9.pan = d < 0.5 ? 0 : clamp6((dx * L5.rx + dz * L5.rz) / d, -1, 1) * 0.75 * clamp6(d / 4);
     P9.cut = clamp6(19e3 * Math.exp(-d / 48), 900, 19e3);
@@ -82254,7 +83252,7 @@ function createAudio(ctx, opts = {}) {
       return ac;
     },
     /* mixer inputs for modules with their own players */
-    get nodes() {
+    get mix() {
       return N2 ? { music: N2.duck, fx: N2.fx } : null;
     },
     debug: () => ({ state: ac?.state, engines: bank?.mode, slots: bank?.slots.filter((s) => s.v).map((s) => s.type), shots: shots2.length, loops: Object.keys(LP).filter((k) => LP[k].v > 0), loopLevels: Object.fromEntries(Object.entries(LP).filter(([, l]) => l.v > 0).map(([k, l]) => [k, +l.v.toFixed(3)])), decks: music ? [...music.decks].map((d) => ({ song: d.song, dead: d.dead, ahead: +(d.next - ac.currentTime).toFixed(2), under: d.under, bar: d.mark?.bar })) : [], score: scoreName, station, buffers: [...bufs.values()].filter(Boolean).length, wanted: bufs.size, local: farm.isLocal, errors: farm.stats.errors, duck: N2?.duck.gain.last, tunnel: L5.tunnel }),
@@ -82268,7 +83266,7 @@ function createAudio(ctx, opts = {}) {
     }
   };
 }
-var SR, clamp6, smooth3, POLY, NEAR2, FAR3;
+var SR, clamp6, smooth3, POLY, NEAR3, FAR4;
 var init_audio = __esm({
   "js/audio/audio.js"() {
     init_farm();
@@ -82285,8 +83283,8 @@ var init_audio = __esm({
       return t * t * (3 - 2 * t);
     };
     POLY = 26;
-    NEAR2 = 7;
-    FAR3 = 120;
+    NEAR3 = 7;
+    FAR4 = 120;
   }
 });
 
@@ -84476,9 +85474,9 @@ function createMapQuery(MAP2) {
     }
     return Math.sqrt(b);
   };
-  const SLOPE3 = 0.95, CELL6 = 2, mw = Math.ceil((hb.x1 - hb.x0) / CELL6) + 3, mh = Math.ceil((hb.z1 - hb.z0) / CELL6) + 3, mx = hb.x0 - CELL6, mz = hb.z0 - CELL6, mound = new Float32Array(mw * mh);
+  const SLOPE3 = 0.95, CELL7 = 2, mw = Math.ceil((hb.x1 - hb.x0) / CELL7) + 3, mh = Math.ceil((hb.z1 - hb.z0) / CELL7) + 3, mx = hb.x0 - CELL7, mz = hb.z0 - CELL7, mound = new Float32Array(mw * mh);
   for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
-    const x = mx + i * CELL6, z = mz + j * CELL6;
+    const x = mx + i * CELL7, z = mz + j * CELL7;
     if (!inPoly2(H7.poly, x, z)) continue;
     const d = polyDist2(H7.poly, x, z);
     let h2 = H7.peak * (1 - Math.pow(1 - clamp7(d / 46, 0, 1), 1.9)) * smooth4(0, 7, d);
@@ -84566,7 +85564,7 @@ function createMapQuery(MAP2) {
   function heightAt(x, z, yHint) {
     if (x > hb.x0 - 4 && x < hb.x1 + 4 && z > hb.z0 - 4 && z < hb.z1 + 4) {
       if (underHill(x, z, yHint)) return 0;
-      const r = hillRoad(x, z), g = lerpGrid(mound, mw, mh, mx, mz, CELL6, x, z), w = H7.roadWidth / 2;
+      const r = hillRoad(x, z), g = lerpGrid(mound, mw, mh, mx, mz, CELL7, x, z), w = H7.roadWidth / 2;
       if (r && r.d < w + 1.5) return r.d <= w + 0.3 ? r.h : r.h + (g - r.h) * (r.d - w - 0.3) / 1.2;
       return g;
     }
@@ -85228,7 +86226,7 @@ async function warmup(ctx, progress = () => {
       }
       progress(0.7 + 0.3 * i / pick4.length);
       await tick();
-      if (performance.now() - t0 > 12e3) {
+      if (performance.now() - t0 > (ctx.flags?.get("warm") === "full" ? 1e9 : 12e3)) {
         out2.cut = i + n;
         break;
       }
@@ -85436,7 +86434,11 @@ function step2(ctx, rawDt) {
   if (ctx.state.mode !== "pause") ctx.tod = (ctx.tod + dt * ctx.todSpeed * (ctx.state.freezeTime ? 0 : 1) + 24) % 24;
   for (const k of UPDATE) {
     const m = ctx[k];
-    if (!m?.update || STREET.has(k) && ctx.metro?.inside) continue;
+    if (!m?.update) continue;
+    if (STREET.has(k) && ctx.metro?.inside) {
+      if (!paused) m.below?.(dt);
+      continue;
+    }
     if (paused && k !== "ui" && k !== "audio") continue;
     if (ctx.profile) {
       const a = performance.now();
@@ -85508,7 +86510,10 @@ function makeHooks(ctx) {
     info: () => ({ calls: ctx.renderer.info.render.calls, tris: ctx.renderer.info.render.triangles, geoms: ctx.renderer.info.memory.geometries, tex: ctx.renderer.info.memory.textures, errors: ctx.errors, perf: ctx.perf })
   };
 }
-boot().catch((e) => {
+if (!document.querySelector("#bootmsg.bad")) boot().catch((e) => {
   console.error(e);
-  bootmsg.textContent = "启动失败：" + (e?.message || e) + "。请换用新版 Chrome / Safari 试试。";
+  const t = "启动失败：" + (/webgl/i.test(e?.message) ? "浏览器没能打开 3D 画面。请关掉其他网页和应用，再刷新一次" : (e?.message || e) + "。请刷新试试，或换用新版 Chrome / Safari") + "。";
+  (window.__bootFail || ((m) => {
+    bootmsg.textContent = m;
+  }))(t);
 });
