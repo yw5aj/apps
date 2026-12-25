@@ -1,5 +1,6 @@
 [
   {"path": "dance-video", "name": "EDS视频转换", "desc": "把舞社的视频转成手机能放的 MP4", "emoji": "💃", "icon": "dance-video/icon.svg"},
   {"path": "stickers", "name": "贴贴表情", "desc": "一家人的贴贴表情，点一下发到微信", "emoji": "🫶", "icon": "stickers/icon-192.png"},
-  {"path": "when-the-wind-rests", "name": "等风停", "desc": "去大理送四封最慢的信，剧情 RPG，三四个小时", "emoji": "🍃", "icon": "when-the-wind-rests/icon-192.png"}
+  {"path": "when-the-wind-rests", "name": "等风停", "desc": "去大理送四封最慢的信，剧情 RPG，三四个小时", "emoji": "🍃", "icon": "when-the-wind-rests/icon-192.png"},
+  {"path": "shekou-tide", "name": "潮起蛇口", "desc": "开车、坐地铁、骑单车逛蛇口的 3D 开放世界", "emoji": "🚢", "icon": "shekou-tide/icon-192.png"}
 ]

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0f3d4c">
+<meta name="app-version" content="0.2">
+<meta name="app-date" content="2026-12-24">
+<title>潮起蛇口</title>
+<meta name="description" content="开车、坐地铁、骑单车逛蛇口：海上世界、太子湾和蛇口码头的 3D 开放世界">
+<meta property="og:title" content="潮起蛇口">
+<meta property="og:description" content="开车、坐地铁、骑单车逛蛇口：海上世界、太子湾和蛇口码头的 3D 开放世界">
+<meta property="og:image" content="https://yw5aj.github.io/apps/shekou-tide/cover.jpg">
+<meta property="og:url" content="https://yw5aj.github.io/apps/shekou-tide/">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="A 3D open-world driving and adventure game in Chinese, set in a stylised Shekou waterfront: drive any car or boat, run missions, races and side gigs, dodge patrols, and explore a ship plaza, cruise terminal and seaside park. Sandbox game in the spirit of city crime-caper games, without guns. Keyboard, gamepad and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css?v=0.2">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1622;color:#fff;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 12vh;background:linear-gradient(#10233a,#c8644a 62%,#f0b27a 63%,#16324a 63.4%,#0b1622);z-index:50;transition:opacity .8s}
+#boot h1{font-size:clamp(44px,11vw,120px);margin:0 0 4vh;font-weight:900;letter-spacing:.06em;text-shadow:0 4px 30px #0008}
+#boot .bar{width:min(520px,80vw);height:6px;background:#fff3;border-radius:3px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:#ffd9a0;transition:width .25s}
+#boot p{font-size:15px;opacity:.9;min-height:1.6em;margin:12px 0 0;text-align:center}
+</style>
+<script type="importmap">{"imports":{"three":"./three.js?v=0.2"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="boot"><h1>潮起蛇口</h1><div class="bar"><i id="bootbar"></i></div><p id="bootmsg">正在涨潮…</p></div>
+<script type="module" src="game.js?v=0.2"></script>
+<script>
+// 版本号只在标题画面显示；切回前台时看有没有新版：在标题画面直接换，正在玩就只提示，点了才换
+(() => {
+  const ver = document.querySelector('meta[name=app-version]').content, date = document.querySelector('meta[name=app-date]').content;
+  const mode = () => window.__game?.ctx?.state?.mode || 'boot', tag = document.createElement('div');
+  tag.textContent = 'v' + ver + ' · ' + date; tag.style.cssText = 'position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top));z-index:40;font-size:13px;color:#fff;opacity:.8;pointer-events:none';
+  document.body.append(tag); setInterval(() => { tag.hidden = mode() !== 'title'; }, 500);
+  let hint = null;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || hint) return;
+    try {
+      const t = await (await fetch('./index.html', { cache: 'no-store' })).text(), now = t.match(/app-version" content="([^"]+)/)?.[1];
+      if (!now || now === ver) return; if (mode() === 'title') return location.reload();
+      hint = document.createElement('button'); hint.textContent = '有新版，点这里换上';
+      hint.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#ff5a1f;color:#fff;font:16px/1 inherit';
+      hint.onclick = () => { try { window.__game.ctx.save?.commit?.(); } catch { /* 存不了也照样换 */ } location.reload(); }; document.body.append(hint);
+    } catch { /* 没网就算了 */ }
+  });
+})();
+</script>
+</body>
+</html>
