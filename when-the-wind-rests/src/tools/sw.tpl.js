@@ -10,6 +10,8 @@ self.addEventListener('install', e => e.waitUntil((async () => {
     tell({ n: ++n, all: FILES.length })
   }
   await Promise.all(Array.from({ length: 5 }, async () => { while (q.length) await one(q.shift()) }))
+  // 开着的全是单独打鼓那页（?play=，没有存档要护着）：不用等人点，直接换，刷新就是新的
+  const w = await self.clients.matchAll({ includeUncontrolled: true, type: 'window' }); if (w.length && w.every(x => new URL(x.url).searchParams.has('play'))) self.skipWaiting()
 })()))
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith(PRE) && k !== PRE + V) await caches.delete(k)

@@ -21,7 +21,11 @@ if ('serviceWorker' in navigator) addEventListener('load', async () => {
       setInterval(() => { const m = mode(), on = m === 'title' || (m === 'explore' && shown < 20) || mine; if (m === 'explore' && on) shown++; b.style.display = on ? '' : 'none' }, 1000)
     }
     let mine = 0
-    sw.addEventListener('controllerchange', () => { if (!first && (mine || mode() === 'title')) location.reload() })
+    const play = new URLSearchParams(location.search).has('play'), busy = () => document.querySelector('.mini.ak:not(.bye)')
+    // 单独打鼓那页没有存档要护着：没在打的时候自己换
+    if (play) setInterval(() => { if (sw.controller && !busy() && !mine) { if (r.waiting) { mine = 1; r.waiting.postMessage('wind-swap') } else if (stale) location.reload() } }, 700)
+    let stale = 0
+    sw.addEventListener('controllerchange', () => { if (!first && play && busy()) { stale = 1; mine = 0 } else if (!first && (mine || play || mode() === 'title')) location.reload() })
     const look = () => { const n = r.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') fresh() }) }
     r.addEventListener('updatefound', look); look(); fresh()
     let last = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 6e5) { last = Date.now(); r.update().catch(() => {}) } })
