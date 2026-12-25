@@ -9,6 +9,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':W,'height':H}); errs=[]
     pg.on('console',lambda m: m.type in('error','warning') and 'GPU stall' not in m.text and errs.append(m.type+': '+m.text[:500])); pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)[:800]))
+    sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../qa'); import cov; cov.on(pg)
     pg.goto('http://localhost:8105/dev/battle.html?shot=1&q=low&'+('auto&' if pol=='auto' else '')+extra); pg.wait_for_function('window.__ready'); pg.set_default_timeout(2500); pg.add_style_tag(content='*{animation-duration:.01s!important;animation-delay:0s!important}.bt-num span,.bt-word span,.bt-last span{animation:none!important}')
     lastq=None; rnd=random.Random(5); k=0
     for t in troops:
@@ -48,4 +49,4 @@ with sync_playwright() as p:
                         pg.wait_for_timeout(20)
         r=pg.evaluate('JSON.stringify(window.__done&&{win:__done.win,fled:__done.fled,turns:__done.turns,exp:__done.exp,drops:__done.drops,tries:__done.tries})'); print(t,r,'cmds',n,round(time.time()-t0,1),'s')
         if r=='null': print('  STATE',pg.evaluate("JSON.stringify({cmd:!!B.ui._cmd,ring:B.ui._ringOn,lvl:B.ui.level,over:B.b.over,actor:B.b.actor?.uid,tw:B.view.tw.size,round:B.b.round})")); break
-    print('\n'.join(dict.fromkeys(errs)) or 'no errors'); b.close()
+    cov.off(pg,'battle_'+pol+troops[0]); print('\n'.join(dict.fromkeys(errs)) or 'no errors'); b.close()

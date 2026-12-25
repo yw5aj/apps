@@ -21,6 +21,7 @@ JS=r"""()=>{ const g=game,S=g.S,e=g.eng; window.__fights=[]; window.__log=[]; g.
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio']); pg=b.new_page(viewport={'width':360,'height':640}); pg.set_default_timeout(120000); err=[]
     pg.on('console',lambda m:err.append(m.type+' '+m.text[:400]) if m.type in('error','warning') and not any(k in m.text for k in('GPU stall','AudioContext','parallel_shader')) else None); pg.on('pageerror',lambda e:err.append('PAGEERR '+str(e)[:400]))
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/../qa'); import cov; cov.on(pg)
     pg.goto(f'http://localhost:{PORT}/index.html?shot=1&q=low&fast=1&autoplay=1&pick=0{Q}'); pg.wait_for_function('window.__ready')
     if not Q: pg.wait_for_selector('.tap,.tmenu'); pg.mouse.click(180,400); pg.wait_for_timeout(1500); pg.evaluate("()=>[...document.querySelectorAll('.tmenu button')].find(b=>/开始|新/.test(b.textContent))?.click()"); pg.wait_for_function("game.mode!=='title'")
     LEAK=os.environ.get('LEAK')
@@ -46,4 +47,5 @@ with sync_playwright() as p:
         for f in 'tg':
             print('—— 还活着的','贴图' if f=='t' else '几何',sum(n for _,n in R[f]))
             for k,n in R[f][:60]: print(n,k[:240])
+    cov.off(pg,'mainline'); print('全部场景',pg.evaluate('Object.keys(game.S.seen).join(" ")'))
     print('fights',pg.evaluate('window.__fights')); print('scenes',pg.evaluate("Object.keys(game.S.seen).filter(k=>/^ch/.test(k)).join(' ')")); print('错误',len(err)); b.close()
