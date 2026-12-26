@@ -31,13 +31,12 @@ const guess = () => isPhone || (navigator.hardwareConcurrency || 8) <= 4 ? 'medi
 class Engine extends Emitter {
   constructor(o) {
     super()
-    this.canvas = o.canvas
+    this.canvas = o.canvas; this.noShadow = !!o.noShadow
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: false, alpha: false, powerPreference: o.power || 'high-performance', stencil: false, preserveDrawingBuffer: !!o.preserve })
     r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.setClearColor(0x000000, 1); r.info.autoReset = false
     r.outputColorSpace = THREE.LinearSRGBColorSpace // 调色在 post 里自己做 sRGB
     // 分通道统计：阴影在 three 的 render() 里面画，只能包一层来量
-    const ps = this._ps = { shadow: [0, 0], refl: [0, 0], post: [0, 0] }, ri = r.info.render, sr = r.shadowMap.render
-    r.shadowMap.render = (ls, sc, cam) => { const t = ri.triangles, c = ri.calls, m = cam.layers.mask; if (ls.length) this.lod.beforeShadow(); cam.layers.mask = MASK.shadow; sr.call(r.shadowMap, ls, sc, cam); cam.layers.mask = m; ps.shadow[0] += ri.triangles - t; ps.shadow[1] += ri.calls - c }
+    this._ps = { shadow: [0, 0], refl: [0, 0], post: [0, 0] }; this._wrapShadow()
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.Fog(0xffffff, 1, 100) // 只用来开 USE_FOG，真正的雾在 globals.js
     this.clock = { t: 0, dt: 0, frame: 0 }
     this.wind = { x: 1, z: 0, strength: 0.35, at: (x, z) => this._windAt(x, z) }; this._wTo = null
@@ -70,10 +69,15 @@ class Engine extends Emitter {
     document.addEventListener('visibilitychange', this._vis = () => { this._last = 0; this.pacer.reset(); this.autoQ?.hold() })
     // 显卡上下文丢了（手机切后台久了、内存紧）：three 会自己重建程序和网格，我们补上 GPU 里算出来的贴图
     o.canvas.addEventListener('webglcontextlost', this._lostFn = e => { e.preventDefault(); this.lost = true; this.emit('contextlost') })
-    o.canvas.addEventListener('webglcontextrestored', this._backFn = () => { setTimeout(() => { try { this.lost = false; rebakeGround(r); this._mods.kit?.restoreTextures?.(); this._mods.chars?.restoreFaces?.(); this.post.setSize(this.post.w, this.post.h, true); this._refl?.dispose(); this._refl = null; const s = this.lights.key.shadow; s.map?.dispose(); s.map = null; this._fresh = 3; this._last = 0; this.autoQ?.hold(120); this.emit('contextrestored') } catch (e) { console.error('[engine] 画面恢复失败', e); this.lost = true; this.emit('contextdead', e) } }, 0) })
+    o.canvas.addEventListener('webglcontextrestored', this._backFn = () => { setTimeout(() => { try { this.lost = false; this._wrapShadow(); rebakeGround(r); this._mods.kit?.restoreTextures?.(); this._mods.chars?.restoreFaces?.(); this.post.setSize(this.post.w, this.post.h, true); this._refl?.dispose(); this._refl = null; const s = this.lights.key.shadow; s.map?.dispose(); s.map = null; this._fresh = 3; this._last = 0; this.autoQ?.hold(120); this.emit('contextrestored') } catch (e) { console.error('[engine] 画面恢复失败', e); this.lost = true; this.emit('contextdead', e) } }, 0) })
   }
 
   // ---------- 画质 / 尺寸 ----------
+  /** 上下文丢了再回来，three 会换一个全新的 shadowMap 和 info，要重新包 */
+  _wrapShadow() {
+    const r = this.renderer, ps = this._ps, ri = r.info.render, sr = r.shadowMap.render
+    r.shadowMap.render = (ls, sc, cam) => { const t = ri.triangles, c = ri.calls, m = cam.layers.mask; if (ls.length) this.lod.beforeShadow(); cam.layers.mask = MASK.shadow; sr.call(r.shadowMap, ls, sc, cam); cam.layers.mask = m; ps.shadow[0] += ri.triangles - t; ps.shadow[1] += ri.calls - c }
+  }
   setQuality(q) {
     this.auto = q === 'auto'; const name = this.auto ? guess() : (QUALITY[q] ? q : 'medium')
     this.autoQ = this.auto ? new AutoQuality(name) : null
@@ -82,12 +86,14 @@ class Engine extends Emitter {
     if (k > this.autoQ?.i) { this.autoQ.i = k; this.scaleStep = LADDER[k][1]; return this._applyQ(LADDER[k][0]) }
     this._applyQ(name)
   }
+  /** 有的手机显卡一算影子就崩（见 ui/shell.js 的 noShadow）：关掉以后，脚底那圈影子画重一点 */
+  setShadows(on) { this.noShadow = !on; this.blobs.material.uniforms.k.value = on ? 1 : 1.5; this.lights.setShadow(on ? this.Q.shadow : 0) }
   /** 帧率上限：60（默认）/ 30（省电） */
   setFps(cap) { this.pacer = new Pacer(cap || 60); this.autoQ?.hold() }
   /** live=自动换挡：灯的数量会牵动所有材质重新编译（卡一大下），留到换地图时再改 */
   _applyQ(name, live) {
     const Q = this.Q = QUALITY[name]; this.quality = name
-    if (!live || !this.map) this.lights.setPool(Q.lights); this.lights.setShadow(Q.shadow); this.fx.q = Q.fx
+    if (!live || !this.map) this.lights.setPool(Q.lights); this.lights.setShadow(this.noShadow ? 0 : Q.shadow); this.fx.q = Q.fx
     this.post.configure(Q); this.mapRoot?.traverse(o => o.userData.quality?.(Q.grass))
     if (!Q.reflect && this._refl) { this._refl.dispose(); this._refl = null }
     this.resize(true); this.emit('quality', name)
@@ -112,7 +118,7 @@ class Engine extends Emitter {
     if (!this.running) return; this._raf = requestAnimationFrame(this._loop)
     if (this.lost || !this.pacer.due(now)) return
     const ms = this._last ? now - this._last : 16.7; this._last = now; this.frameMs = ms
-    if (this.autoQ && !document.hidden && this._built) { const c = this.autoQ.tick(ms, this.pacer.target); if (c) this._shift(c) }
+    if (this.autoQ && !document.hidden && this._built) { const c = this.autoQ.tick(ms, this.pacer.target); if (c) { if (this.stage) { this.scaleStep = c[0] === this.quality ? c[1] : Math.min(this.scaleStep, .74); this.resize(true); this._late = c } else this._shift(c) } }   // 战斗里只改清晰度；要重建影子、灯、材质的换挡，等打完再说
     if (this._loading) return // 黑场里不白画，把时间让给造地图
     const t0 = performance.now(); this.step(Math.min(ms / 1000, 0.05)); this.cpuMs = performance.now() - t0
   }
@@ -375,6 +381,7 @@ class Engine extends Emitter {
     if (!on && this.stage) {
       this._disposeTree(this.stage); this.stage.removeFromParent(); this.stage = null; const s = this._stage; if (this.mapRoot) this.mapRoot.visible = true; this.actorRoot.visible = true; this.blobs.visible = true; this.lights.lamps = this.lights.lampsKeep
       this.lights.cur = s.cur; this.lights.to = null; this.lights.name = s.tod; this.cam.base = s.cam; this.cam.foc = s.foc; this.cam.target = s.tgt; this.cam.bounds = s.bounds; this.cam.snap(); this.input.enabled = s.input
+      const c = this._late; this._late = null; if (c && this.auto) this._shift(this.autoQ?.cur || c)
     }
     return this.stage
   }
@@ -396,9 +403,9 @@ class Engine extends Emitter {
   // ---------- 脚底接触阴影 ----------
   _makeBlobs() {
     const N = 64, m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { k: { value: this.noShadow ? 1.5 : 1 } },
       vertexShader: '#include <common>\nvarying vec2 vP; void main(){ vP=position.xz; vec3 transformed=position;\n#include <project_vertex>\n}',
-      fragmentShader: 'varying vec2 vP; void main(){ float r=length(vP); gl_FragColor=vec4(.03,.03,.07,.5*pow(max(0.,1.-r),1.5)); }',
+      fragmentShader: 'uniform float k; varying vec2 vP; void main(){ float r=length(vP); gl_FragColor=vec4(.03,.03,.07,.5*k*pow(max(0.,1.-r),1.5)); }',
     }), g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), b = new THREE.InstancedMesh(g, m, N); b.frustumCulled = false; b.renderOrder = 5; b.name = 'blobs'; b.layers.set(1); return b
   }
   _blobs() {

@@ -223,7 +223,7 @@ export class BattleUI {
   /** 看看这家伙：怕什么、有什么毛病、身上挂着什么 */
   peek(u) {
     if (this._cmd && this.level === 'aim' && u.side === 'e' && this._aim.foe) return this._shoot(u.uid); this.sfx('page', { vol: .5 }); const foe = u.side === 'e'
-    this.tip.replaceChildren(h('div.q-th', h('b', u.name), foe ? h('span', '怕', elSeal(weakOf(u.el)), '　扛得住', elSeal(EL[u.el].beats)) : h('span', `心力 ${u.hp}/${u.maxHp}`)), h('div.q-tb', foe ? u.def.tip : '绷越高，出手越重（满了加六成）。到一百就崩：躺两回合，挨打更疼。'), ...Object.keys(u.st).filter(k => STATUS[k]).map(k => h('div.q-ts2', h('i' + (STATUS[k].bad ? '.bad' : ''), STATUS[k].ch), h('b', STATUS[k].name), STATUS[k].desc))); this.tip.classList.add('show')
+    this.tip.replaceChildren(h('div.q-th', h('b', u.name), foe ? h('span', '怕', elSeal(weakOf(u.el)), '　扛得住', elSeal(EL[u.el].beats)) : h('span', `心力 ${u.hp}/${u.maxHp}`)), h('div.q-tb', foe ? u.def.tip : '绷越高，出手越重（满了加六成）。到一百就崩：躺两回合，挨打更疼。'), foe && !u.def.noKnot && u.id !== 'zaishidianjin' ? h('div.q-ts2', h('span.q-kn1'), h('b', u.loose ? '松动了' : `${u.knots} 个结`), u.loose ? '现在打它最疼。' : `打它就掉，用${EL[weakOf(u.el)]?.name || weakOf(u.el)}打掉得快。打空了它就松动：歇一回合，挨打更疼。`) : '', ...Object.keys(u.st).filter(k => STATUS[k]).map(k => h('div.q-ts2', h('i' + (STATUS[k].bad ? '.bad' : ''), STATUS[k].ch), h('b', STATUS[k].name), STATUS[k].desc))); this.tip.classList.add('show')
   }
   key(k) {
     if ((k === 't' || k === 'T') && !this._result) return this.setAuto(!this.auto), true; if (k === 'next' && !this._result) return this.setSpeed(), true

@@ -260,6 +260,24 @@ export class Followers {
   snap() { this.list.forEach((f, i) => { if (!f.free) this.place(f, i) }) }
   /** 排到主角身后 */
   place(f, i) { const p = this.eng.player, s = i % 2 ? 0.5 : -0.5, b = f.gap * 0.8; let x = p.x - Math.sin(p.angle) * b + s, z = p.z - Math.cos(p.angle) * b; if (!this.eng.nav.walkable(x, z)) { x = p.x + s * 1.5; z = p.z + .25; if (!this.eng.nav.walkable(x, z)) { x = p.x; z = p.z } } f.teleport(x, z, p.angle) }
+  /** 让路：主角掉头往回走、或者前一个同伴挤过来时，往旁边让一步。撑伞的要让得宽，不然别人的头会从伞面里穿出来。返回让的速度 */
+  _yield(f, dt) {
+    const p = this.eng.player, nav = this.eng.nav; let out = 0
+    for (const o of [p, ...this.list.slice(0, this.list.indexOf(f))]) {
+      let R = f.id === 'ayun' || o.id === 'ayun' ? 1.02 : .6, dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz); if (d >= R + 1.3 || o.visible === false) continue
+      const ux = Math.sin(o.angle), uz = Math.cos(o.angle), mov = clamp((o.vel || 0) / 2, 0, 1), head = Math.max(0, (dx * ux + dz * uz) / (d || 1)), off = Math.abs(dx * uz - dz * ux)
+      if (head > .6 && off < R) R += Math.min(1.25, (o.vel || 0) * .26)                                              // 正冲着她来：早点让
+      if (d >= R) continue; if (d < .02) { dx = uz; dz = -ux; d = 1 } else { dx /= d; dz /= d }
+      const side = f._side && f._sideT > 0 ? f._side : (dx * uz - dz * ux >= 0 ? 1 : -1); f._side = side; f._sideT = .5                                  // 认准一边让，别左右来回晃
+      const v = Math.min((R - Math.hypot(f.x - o.x, f.z - o.z)) * 9, Math.max((o.vel || 0) * 1.7, 1.8))
+      for (const s of [side, -side]) {
+        let x = dx + uz * s * 2.6 * mov, z = dz - ux * s * 2.6 * mov; const l = Math.hypot(x, z) || 1; x = f.x + x / l * v * dt; z = f.z + z / l * v * dt
+        if (nav.walkable(x, z)) { f.x = x; f.z = z; out = Math.max(out, v); break }
+        f._side = -side
+      }
+    }
+    f._sideT = Math.max(0, (f._sideT || 0) - dt); return out
+  }
   update(dt) {
     const p = this.eng.player, T = p.trail
     for (const f of this.list) {
@@ -272,6 +290,7 @@ export class Followers {
         const dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz)
         if (d > 0.03) { v = Math.min(d / Math.max(dt, 1e-3), clamp(d * 5, 0, Math.max(p.vel * 1.25, 2.2))); f.x += dx / d * v * dt; f.z += dz / d * v * dt; if (v > 0.5) f.want = Math.atan2(dx, dz) }
       }
+      v = Math.max(v, this._yield(f, dt))
       if (far > 12) f.teleport(p.x, p.z, p.angle)
       f.vel = damp(f.vel, v, 10, dt)
       if (!f.hold) f.vel > 0.45 ? f._play(f.vel > 4.1 ? 'run' : 'walk', clamp(f.vel / (f.vel > 4.1 ? 5.4 : 3), 0.5, 1.4)) : f._play(f.idle)

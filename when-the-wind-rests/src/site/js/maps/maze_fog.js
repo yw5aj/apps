@@ -314,10 +314,10 @@ function bossField(ctx) {
   for (const [x, z, t] of [[-6.6, -74.4, '日报'], [6.4, -74.6, '周报']]) st.push(K(kit.giantBubble({ text: t }), x, z, x < 0 ? .3 : -.3, .9)); st.push(K(kit.giantClock({ r: 1.1 }), -7.2, -78.4, .3), K(kit.paperCloud({ w: 3.4 }), 6.8, -79, 0, -1.2), K(kit.giantProgress({ w: 4, value: .98, text: '放松进度' }), 6, -78, -.2))
   const m = kit.mergeStatic(st); ctx.add(m, 0, 0, 0, 1, { y: 0 }); ctx.collider({ type: 'box', x: 0, z: -76, w: 9, d: 1.8 })
   const b = M.boss = card(paper('tangpingkpi', 'idle'), 3.9, .05); b.position.set(0, 1.0, -76.1); scene.add(b); ctx.onUpdate((dt, t) => { b.rotation.z = Math.sin(t * .8) * .03; b.scale.y = 1 + Math.sin(t * 1.3) * .012 })
-  const lu = ctx.npc({ id: 'luyiming', char: 'luyiming', name: '陆一鸣', x: -.9, z: -75.1, y: 1.6, face: Math.PI / 2, idle: 'sleep', talk: false, solid: false, expr: 'surprised', blob: 0 }); lu.play('sleep', { loop: true })
+  const lu = ctx.npc({ id: 'luyiming', char: 'luyiming', name: '陆一鸣', x: .2, z: -75.38, y: 1.06, face: Math.PI / 2, idle: 'sleep', talk: false, solid: false, expr: 'surprised', blob: 0 }); lu.play('sleep', { loop: true })
   ctx.onUpdate((dt, t) => { if (!M?.bossOver) { lu.obj.position.x = lu.x + Math.sin(t * 47) * .008; lu.char?.face?.('surprised') } })       // 他在抖
 }
-async function bossDown(g) { const a = g.stage.find('luyiming'), b = M.boss; M.bossOver = true; if (!a) return; g.eng.fx.burst('paper', { x: 0, y: 2.4, z: -75.4 }, { n: 46, spread: 1.6 }); b.visible = false; const q = POINTS.boss_lu, x0 = a.x, z0 = a.z; a.idle = 'sitGround'; await tween(.7, k => { a.x = lerp(x0, q.x, k); a.z = lerp(z0, q.z, k); a.yOff = 1.6 * (1 - k * k); a.sync(0, true) }); a.yOff = 0; a.blob = .42; a.angle = a.want = q.face; a.play('sitGround', { loop: true }); a.char?.face?.('normal'); sfx('step_snow') }
+async function bossDown(g) { const a = g.stage.find('luyiming'), b = M.boss; M.bossOver = true; if (!a) return; g.eng.fx.burst('paper', { x: 0, y: 2.4, z: -75.4 }, { n: 46, spread: 1.6 }); b.visible = false; const q = POINTS.boss_lu, x0 = a.x, z0 = a.z; a.idle = 'sitGround'; await tween(.7, k => { a.x = lerp(x0, q.x, k); a.z = lerp(z0, q.z, k); a.yOff = 1.06 * (1 - k * k); a.sync(0, true) }); a.yOff = 0; a.blob = .42; a.angle = a.want = q.face; a.play('sitGround', { loop: true }); a.char?.face?.('normal'); sfx('step_snow') }
 
 // ═════════════════════ 雾里的纸片人 ═════════════════════
 /** 站着不动，它们就当没有你。走路它们听得见五步，跑步听得见九步 */

@@ -17,7 +17,7 @@ let mods = null
 export async function loadMods() {
   if (mods) return mods; const get = (p, n) => p.catch(e => (console.warn(`[battle] ${n} 未就绪`, e.message), null)); const [art, chars] = await Promise.all([get(import('../art/index.js'), 'art'), get(import('../chars/index.js'), 'chars')]); mods = { art, chars }
   if (art) { setFoeArt(art); if (!hasArt()) setArt(art) } const root = document.documentElement, set = (k, s) => root.style.setProperty(k, `url("data:image/svg+xml,${encodeURIComponent(s)}")`); if (!root.style.getPropertyValue('--tx-paper')) installTextures(root)
-  set('--knot', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 26"><path d="M9 4C0 4 0 22 9 22c7 0 8-18 15-18 7 0 7 18 0 18C17 22 16 4 9 4Z" fill="none" stroke="#000" stroke-width="5.4"/></svg>'); set('--cup', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 30"><path d="M3 6h23c0 11-3 18-7 21H10C6 24 3 17 3 6Zm23 3c7-1 8 10-1 11l1-4c4 0 4-4 0-4Z"/></svg>'); return mods
+  set('--knot', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 30"><path d="M14 9C9 1 1 0 1 9s8 8 13 4ZM20 9c5-8 13-9 13 0s-8 8-13 4Z"/><rect x="13" y="6" width="8" height="10" rx="3"/><path d="M15 15 8 28M19 15l7 13" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>'); set('--cup', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 30"><path d="M3 6h23c0 11-3 18-7 21H10C6 24 3 17 3 6Zm23 3c7-1 8 10-1 11l1-4c4 0 4-4 0-4Z"/></svg>'); return mods
 }
 /** 提前画好这组敌人、载入角色网格，进战斗时不卡。可在进迷宫时调用 */
 export async function preloadBattle(troop, ids = ['zhouyi', 'xiaoman', 'ayun']) {
@@ -190,7 +190,7 @@ class Runner {
   teach(u) {
     const { b, ui } = this, T = this.o.troop.tutorial, e = b.foes(u)[0], k = b.moveOf(e)?.kind, F = S.flags; if (ui.auto) return
     const L = { // [时机, 一句话, 指着哪儿]。一回合最多一句
-      1: [[true, '先「打」它一下。', '.bt-b.atk'], [k !== 'charge' && k !== 'heavy', '它头顶的签，写着下一招打谁、多疼。', '.bt-plate .q-int'], [k === 'charge', '它在憋大招！红疙瘩是「结」。用「招·对齐」把结打光，就憋不成。', '.bt-b.skill'], [k === 'heavy', '大招来了。盯住圈，按准能卸一半。', '.bt-plate .q-int'], [e.loose, '结没了，它「松动」了。这时候打最疼！', '.bt-b.atk'], [u.bang >= 40, '每次使劲都会「绷」。越绷越疼，满一百就崩。「歇」一口，全下去了。', '.bt-b.rest']],
+      1: [[true, '先「打」它一下。', '.bt-b.atk'], [k !== 'charge' && k !== 'heavy', '它头顶的签，写着下一招打谁、多疼。', '.bt-plate .q-int'], [k === 'charge', '它在憋大招！红绳结是「结」。用「招·对齐」把结打光，就憋不成。', '.bt-b.skill'], [k === 'heavy', '大招来了。盯住圈，按准能卸一半。', '.bt-plate .q-int'], [e.loose, '结没了，它「松动」了。这时候打最疼！', '.bt-b.atk'], [u.bang >= 40, '每次使劲都会「绷」。越绷越疼，满一百就崩。「歇」一口，全下去了。', '.bt-b.rest']],
       2: [[u.id === 'zhouyi', '名字边的小圆印，是它怕什么。它怕「月」，周逸正好是月。', '.bt-plate .q-nm .q-el'], [u.id === 'xiaoman' && b.acts > 0, '小满的「扎染」一浸一浸往上叠，越叠越疼。', '.bt-b.skill']],
       3: [[b.enemies.some(x => x.id === 'jidan' && !x.down), '急单头上有倒计时。归零就炸，先收拾它。', '.bt-plate .q-bdg'], [b.xian >= 1, '歇出来的「闲」，全队一起攒。攒够了放大的。', '.bt-xian']],
     }[T] || []

@@ -14,7 +14,7 @@ import { registerMinigame, runMinigame } from './game/minigames.js'
 import { ff, hold } from './ui/ff.js'
 import { laterFonts } from './ui/fontlater.js'
 import { h, wait } from './ui/dom.js'
-import { blockGestures, clearLost, lostLevel, noPicture, noteLost, watchContext } from './ui/shell.js'
+import { blockGestures, clearLost, gpuName, lostLevel, noPicture, noShadow, noteLost, watchContext } from './ui/shell.js'
 
 const Q = new URLSearchParams(location.search), on = k => Q.has(k) && Q.get(k) !== '0'
 const opts = { fast: on('fast'), autoplay: on('autoplay'), shot: on('shot'), stub: on('stub'), pick: Q.has('pick') ? +Q.get('pick') : undefined }
@@ -135,7 +135,7 @@ function onSettings() {
   if (a.vol) { a.vol.music = T.music; a.vol.sfx = T.sfx; a.vol.amb = T.amb } ; a.setVol?.(T)
   if (e?.cam) e.cam.shakeOn = T.shake && !T.reduceMotion
   if (e?.setFps && !e.stub && e._fps !== (game.weak ? 30 : T.fps)) { e._fps = game.weak ? 30 : T.fps; e.setFps(e._fps) }
-  const q = Q.get('q') || T.quality; if (e?.setQuality && !e.stub && e._q !== q) { e._q = q; game.weak = 0; clearLost(); e.setQuality(q); e._fps = T.fps; e.setFps?.(T.fps) }
+  const q = Q.get('q') || T.quality; if (e?.setQuality && !e.stub && e._q !== q) { e._q = q; game.weak = 0; clearLost(); if (e.noShadow) e.setShadows(true); e.setQuality(q); e._fps = T.fps; e.setFps?.(T.fps) }
 }
 
 // ---------- 标题 / 新游戏 / 读档 ----------
@@ -201,9 +201,9 @@ async function boot() {
       for (let i = 0; i < 3 && !game.eng; i++) {
         let cv = $('#gl'); if (i) { await new Promise(r => setTimeout(r, i * 900)); const c = cv.cloneNode(); cv.replaceWith(c); cv = c }
         cv.addEventListener('webglcontextcreationerror', e => { why = e.statusMessage || why }, { once: true })
-        try { game.eng = await m.createEngine({ canvas: cv, quality: i && weak < 2 ? 'low' : lite, power: i || weak ? 'default' : undefined, preserve: opts.shot, qMem: { get: () => storage.get('autoq'), set: v => storage.set('autoq', v) } }); game.eng._q = want } catch (e) { err = e; console.warn(`[boot] 第 ${i + 1} 次打不开 3D`, e) }
+        try { game.eng = await m.createEngine({ canvas: cv, quality: i && weak < 2 ? 'low' : lite, power: i || weak ? 'default' : undefined, noShadow: noShadow(), preserve: opts.shot, qMem: { get: () => storage.get('autoq'), set: v => storage.set('autoq', v) } }); game.eng._q = want } catch (e) { err = e; console.warn(`[boot] 第 ${i + 1} 次打不开 3D`, e) }
       }
-      if (!game.eng) { if (/blocked/.test(why)) noteLost(null, 2); noPicture(err, why); await new Promise(() => {}) }
+      if (!game.eng) { noPicture(err, why); await new Promise(() => {}) }
       charMod = await soft('./chars/index.js'); createChar = charMod?.createChar
     }],
     ['理剧本', 1, async () => {
@@ -220,8 +220,8 @@ async function boot() {
   onState(w => { if (w === 'settings' || w === 'load') onSettings() }); onSettings()
 
   const { eng, ui } = game; let acc = 0, gale = -1
-  game.artBusy = b => artMod?.setBusy?.(b); game.artInfo = () => artMod?.cacheInfo?.(); if (!eng.stub) watchContext(eng, ui, () => { if (game.mode === 'explore') game.autosave() }, () => { game.weak = noteLost(`${game.mapDef?.id || game.mode} ${eng.quality}×${eng.scaleStep}`); return ['low', 'low', 'mini'][game.weak] })
-  if (game.weak) ui.toast('这台手机画面掉过，先用最省的画质。想调回去：设置里换一档', 5000)
+  game.artBusy = b => artMod?.setBusy?.(b); game.artInfo = () => artMod?.cacheInfo?.(); if (!eng.stub) watchContext(eng, ui, () => { if (game.mode === 'explore') game.autosave() }, () => { const at = performance.now() / 1000 | 0; game.weak = noteLost(`${game.mapDef?.id || game.mode} ${eng.quality}×${eng.scaleStep}${eng.noShadow ? ' 无影' : ''} 第${eng.clock?.frame}帧 ${at}秒 ${game.gpu}`); return ['same', 'low', 'mini'][game.weak] }); game.gpu = eng.stub ? '' : gpuName(eng)
+  if (game.weak) ui.toast('这台手机画面掉过，先用省一点的画质。想调回去：设置里换一档', 5000)
   eng.onUpdate(dt => {
     if (charMod?.setWind && eng.wind) charMod.setWind(eng.wind.x, eng.wind.z, eng.wind.strength)
     if (eng.wind && Math.abs(eng.wind.strength - gale) > .03) { gale = eng.wind.strength; game.audio.setWind?.(gale) }   // 风声跟着画面里的风

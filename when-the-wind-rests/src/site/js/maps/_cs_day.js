@@ -126,8 +126,8 @@ export function buildDay(ctx, mode) {
   if (!golden) npc({ id: '土豆奶奶', char: 'villager2', name: '土豆奶奶', x: sx + .3, z: sz - .55, face: 's', idle: 'idle' }); else N['审计员'].teleport(-5.8, -5.6, 'e')
   // 集体发呆的一排：平时散在各处，发呆时才坐过去（演出里 @点）
   const row = [['g1', 'tourist1', 0], ['g2', 'tourist4', 0], ['g4', 'tourist2', 1], ['g5', 'tourist1', 2], ['g6', 'tourist4', 2], ['g7', 'villager4', 1]]
-  const SPOT = golden ? [[-5.4, -11.9, 'n'], [-4.2, -11.7, 'n'], [-2.2, -11.9, 'n'], [-1.1, -11.6, 'n'], [.2, -11.9, 'n'], [-6.6, -11.3, 'n']] : [[-3.3, -11.6, 'n'], [-2.2, -11.6, 'n'], [3.4, -11.6, 'n'], [4.5, -1.3, 'w'], [2.6, 2.6, 'e'], [-15.6, -3.2, 's']]
-  row.forEach(([id, c, pal], i) => { const [x, z, f] = SPOT[i]; const a = npc({ id, char: c, opts: { palette: pal }, x, z, face: f, talk: false, solid: !golden && i > 2, r: .28, idle: golden ? 'idle' : i < 3 ? 'sitGround' : i === 5 ? 'sleepSit' : 'idle' }); if (i === 5 && !golden) a.yOff = .65 })
+  const SPOT = golden ? [[-5.4, -11.9, 'n'], [-4.2, -11.7, 'n'], [-2.2, -11.9, 'n'], [-1.1, -11.6, 'n'], [.2, -11.9, 'n'], [-6.6, -11.3, 'n']] : [[-3.3, -11.6, 'n'], [-2.2, -11.6, 'n'], [3.4, -11.6, 'n'], [5.33, -1.28, 'w'], [2.76, 2.86, Math.PI / 2 + .3], [-15.6, -3.2, 's']]
+  row.forEach(([id, c, pal], i) => { const [x, z, f] = SPOT[i]; const a = npc({ id, char: c, opts: { palette: pal }, x, z, face: f, talk: false, solid: !golden && i > 2, r: .28, idle: golden ? 'idle' : i < 3 ? 'sitGround' : i === 5 ? 'sleepSit' : 'sit' }); if (i === 5 && !golden) a.yOff = .65 })
   if (golden && (!S.flags.c3_letter || S.flags.c3_dingfeng)) for (const id of ['g1', 'g2', 'g4', 'g5', 'g6', 'g7', '三号客人', ...(S.flags.c3_dingfeng ? ['审计员', 'luyiming'] : [])]) N[id] && (N[id].visible = false)   // 都去厨房了；定风那会儿再出来
   npc({ id: 'cat_chanding', char: 'cat', opts: { color: 'siamese' }, x: -12.2, z: 2.4, face: .6, idle: 'sleep', solid: false })
   if (!golden) { stroller(ctx, { id: 's1', char: 'tourist1', opts: { palette: 1 } }, [[-24, 23.4], [-12, 20.4], [-5, 17.2]]); stroller(ctx, { id: 's2', char: 'tourist3', opts: { palette: 2 } }, [[1, 13.8], [8, 11.2], [-4, 17.8]], { speed: .95 }) }

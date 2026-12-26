@@ -30,11 +30,14 @@ export async function stampLoader(root, name = '', line = '') {
   return () => { e.classList.add('bye'); setTimeout(() => e.remove(), 260) }
 }
 
-// 这台手机掉过几回画面。{n:次数, t:最近一次, w:当时在哪儿、什么画质}。掉一回只记一天，掉两回以上记两周
-const lost = () => { try { const o = JSON.parse(storage.get('gllost') || '{}'); return typeof o === 'number' ? { n: 1, t: o } : o } catch { return {} } }
+// 这台手机掉过几回画面。{sh:关影子的时间, n:关了影子还掉的次数, t:最近一次, w:当时在哪儿}。
+// Pixel 10 这一代的显卡驱动一算影子就崩（安卓 2026 年 12 月的更新据说修了），所以掉第一回先关影子，画质不动；关了还掉，才往下降画质
+const lost = () => { try { const o = JSON.parse(storage.get('gllost') || '{}'); return typeof o === 'number' ? { t: o } : o.n && !o.sh ? { sh: o.t, t: o.t, w: o.w } : o } catch { return {} } }   // 老版本记的次数是带着影子掉的，不算数
+export const noShadow = () => Date.now() - (lost().sh || 0) < 14 * 864e5
 export const lostLevel = () => { const o = lost(); return Date.now() - (o.t || 0) < (o.n > 1 ? 14 : 1) * 864e5 ? Math.min(2, o.n || 0) : 0 }
-export const clearLost = () => storage.set('gllost', '{}')
-export function noteLost(where, least = 1) { const o = lost(), n = Math.max(least, lostLevel() + (where ? 1 : 0)); storage.set('gllost', JSON.stringify({ n, t: Date.now(), w: where || o.w })); return Math.min(2, n) }
+export const clearLost = () => storage.set('gllost', '{}')   // 自己去设置里换画质：影子也还给他，再崩会再关
+export function noteLost(where) { const had = noShadow(), n = lostLevel() + (had ? 1 : 0); storage.set('gllost', JSON.stringify({ sh: had ? lost().sh : Date.now(), n, t: Date.now(), w: where || lost().w })); return Math.min(2, n) }
+export const gpuName = eng => { try { const g = eng.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || '').replace(/ANGLE \(|\)$|Direct3D.*|OpenGL.*/g, '').slice(0, 44) } catch { return '' } }
 
 /** 显卡上下文丢失：盖一张纸；几秒内没回来就给个重开的按钮。onLost 返回接回来以后该用哪档画质 */
 export function watchContext(eng, ui, saveNow, onLost) {
@@ -44,7 +47,7 @@ export function watchContext(eng, ui, saveNow, onLost) {
   const dead = () => { if (!el) return; try { saveNow?.() } catch {} el.querySelector('.bx').append(h('button.btn.pri', { onclick: () => location.reload() }, '重新打开')) }
   eng.on?.('contextlost', () => { q = document.hidden || Date.now() - shown < 8000 ? '' : onLost?.() || ''; off(); el = h('div.gone', h('div.bx.sheet', h('p', '画面掉了，正在重铺……'))); ui.root.append(el); t = setTimeout(dead, 5000) })
   /* 掉过就降到更省的画质，别再掉 */
-  eng.on?.('contextrestored', () => { off(); if (q) { eng.setQuality(q); eng.setFps?.(30) } })      // 切到后台时系统收走的不算，画质不动
+  eng.on?.('contextrestored', () => { off(); if (q) { eng.setShadows?.(!noShadow()); if (q !== 'same') { eng.setQuality(q); eng.setFps?.(30) } } })      // 切到后台时系统收走的不算，画质不动
   eng.on?.('contextdead', () => { clearTimeout(t); dead() })
 }
 
@@ -68,7 +71,7 @@ let panel = null
 export function togglePerf(game) {
   if (panel) { panel.stop(); panel = null; return false }
   const pre = h('pre.perf'); document.body.append(pre); const eng = game.eng, T = []; let n = 0, last = performance.now(), gpu = ''
-  try { const g = eng.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); gpu = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/ANGLE \(|\)$|Direct3D.*|OpenGL.*/g, '').slice(0, 44) } catch {}
+  gpu = gpuName(eng)
   const off = eng.onUpdate?.(() => { T.push(eng.frameMs || 16.7); if (T.length > 240) T.shift() })
   const draw = () => {
     const s = eng.stats?.() || {}, p = eng.passStats?.() || {}, k = x => (x / 1000).toFixed(0) + 'k', S = [...T].sort((a, b) => a - b), avg = S.reduce((a, b) => a + b, 0) / (S.length || 1), low = S[Math.floor(S.length * .99)] || avg, L = eng.loadLog || {}, art = game.artInfo?.() || {}, au = game.audio?.bank?.bytes || 0, js = performance.memory?.usedJSHeapSize

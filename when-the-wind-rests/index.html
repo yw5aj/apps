@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b2632">
-<meta name="app-version" content="1.32">
+<meta name="app-version" content="1.33">
 <meta name="app-date" content="2026-12-25">
 <title>等风停 · When the Wind Rests</title>
 <meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
@@ -66,7 +66,7 @@ if ('serviceWorker' in navigator) addEventListener('load', async () => {
       const b = document.createElement('button'); b.id = 'newver'; b.textContent = '有新版，点这里换上'
       b.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;min-height:44px;padding:0 20px;border:1px solid #f3ecdc88;border-radius:22px;background:#1f3a5f;color:#f3ecdc;font:15px/1.4 system-ui,sans-serif;white-space:nowrap;display:none'
       for (const k of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) b.addEventListener(k, e => e.stopPropagation())
-      b.onclick = e => { e.stopPropagation(); if (mode() === 'explore') try { window.game.autosave() } catch {} b.textContent = '正在换…'; b.disabled = true; mine = 1; if (r.waiting) r.waiting.postMessage('wind-swap'); else location.reload() }
+      b.onclick = e => { e.stopPropagation(); if (mode() === 'explore') try { window.game.autosave() } catch {} b.textContent = '正在换…'; b.disabled = true; mine = 1; const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#1c1a1a55'; for (const k of ['pointerdown', 'touchstart', 'mousedown', 'click']) v.addEventListener(k, e => e.stopPropagation()); document.body.append(v); setTimeout(() => location.reload(), 5000); if (r.waiting) r.waiting.postMessage('wind-swap'); else location.reload() }
       document.body.append(b)
       setInterval(() => { const m = mode(), on = m === 'title' || (m === 'explore' && shown < 20) || mine; if (m === 'explore' && on) shown++; b.style.display = on ? '' : 'none' }, 1000)
     }
@@ -75,7 +75,9 @@ if ('serviceWorker' in navigator) addEventListener('load', async () => {
     // 单独打鼓那页没有存档要护着：没在打的时候自己换
     if (play) setInterval(() => { if (sw.controller && !busy() && !mine) { if (r.waiting) { mine = 1; r.waiting.postMessage('wind-swap') } else if (stale) location.reload() } }, 700)
     let stale = 0
-    sw.addEventListener('controllerchange', () => { if (!first && play && busy()) { stale = 1; mine = 0 } else if (!first && (mine || play || mode() === 'title')) location.reload() })
+    // 头一回打开时，第一次 controllerchange 只是刚装好、来接管，不用重开；之后每一次都是换版。换版不重开就会半新半旧（战斗里的人会变白）
+    let had = !first
+    sw.addEventListener('controllerchange', () => { if (!had) { had = 1; return } if (play && busy()) { stale = 1; mine = 0 } else if (mine || play || mode() === 'title') location.reload() })
     const look = () => { const n = r.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') fresh() }) }
     r.addEventListener('updatefound', look); look(); fresh()
     let last = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 6e5) { last = Date.now(); r.update().catch(() => {}) } })
