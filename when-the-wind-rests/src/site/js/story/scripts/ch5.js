@@ -964,7 +964,7 @@ export default String.raw`
 !wait 1.5
 !sfx voice_play
 !call crossroad_voice
-> 他点开一条语音。妈妈的，七十六秒。
+> 他点开一条语音。妈妈的，六十秒，录满了。
 妈妈：吃饭了吗？我也没什么事啊，我就是跟你讲，楼下那个谁，她家的狗生了，四只，三只黑的一只花的，我说你要不要，她说……
 !wait 2
 > 他从头听到了尾。
