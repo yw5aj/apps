@@ -13,6 +13,7 @@
 @keyframes ldbob { 50% { transform: translateY(-5px) rotate(-1.5deg) } }
 @keyframes ldhit { 0%, 20% { transform: scale(1.7) rotate(-20deg); opacity: 0 } 34% { transform: scale(.94) rotate(-14deg); opacity: .95 } 42%, 82% { transform: scale(1) rotate(-14deg); opacity: .9 } 100% { transform: scale(1) rotate(-14deg); opacity: 0 } }
 .gone { inset: 0; z-index: 95; display: grid; place-items: center; background: #15120f; pointer-events: auto } .gone .bx { padding: 26px 34px; text-align: center } .gone p { margin: 0 0 6px }
+.nopic { position: fixed; z-index: 9999 } .nopic .bx { width: min(86vw, 380px); text-align: left; line-height: 1.7 } .nopic .k { font-size: 1.3em; font-weight: 700 } .nopic ol { margin: 8px 0; padding-left: 1.4em } .nopic li { margin: 4px 0 } .nopic .btn { margin: 10px 0 6px } .nopic .e { font-size: 12px; opacity: .55; word-break: break-all }
 .perf { position: fixed; z-index: 200; left: calc(6px + var(--sl)); bottom: calc(6px + var(--sb)); margin: 0; padding: 6px 9px; background: rgba(0, 0, 0, .66); color: #d8f3c8; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; pointer-events: none; border-radius: 4px }
 .ver-row { font-size: 13px; color: var(--fade); padding: 12px 8px; letter-spacing: .12em }
 .kbd .ver-row:focus { outline: 2px solid var(--gold) }

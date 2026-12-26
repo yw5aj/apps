@@ -14,7 +14,7 @@ import { registerMinigame, runMinigame } from './game/minigames.js'
 import { ff, hold } from './ui/ff.js'
 import { laterFonts } from './ui/fontlater.js'
 import { h, wait } from './ui/dom.js'
-import { blockGestures, watchContext } from './ui/shell.js'
+import { blockGestures, noPicture, watchContext } from './ui/shell.js'
 
 const Q = new URLSearchParams(location.search), on = k => Q.has(k) && Q.get(k) !== '0'
 const opts = { fast: on('fast'), autoplay: on('autoplay'), shot: on('shot'), stub: on('stub'), pick: Q.has('pick') ? +Q.get('pick') : undefined }
@@ -193,9 +193,18 @@ async function boot() {
     ['磨版子', 3, async () => { const a = await soft('./art/index.js'); if (a) { artMod = a; setArt(a); const w = S.ch ? 'zhouyi@postbag' : 'zhouyi'; await a.preload?.(['ornament:title_v', w + ':normal', w + ':tired', w + ':deadpan', 'zhouyi:surprised'], p => progress(at + 3 / sum * p)) } }],
     ['调音', 2, async () => { const a = await soft('./audio/index.js'); const x = a?.audio || a?.default || (a?.music ? a : null); if (x) game.audio = x; const al = await soft('./ui/sounds.js'); if (al) Object.assign(game.ui.sfxAlias, al.default) }],
     ['铺洱海', 4, async () => {
-      const cv = $('#gl')
-      if (!opts.stub) try { const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }); game.eng = await m.createEngine({ canvas: cv, quality: Q.get('q') || S.settings.quality, preserve: opts.shot, qMem: { get: () => storage.get('autoq'), set: v => storage.set('autoq', v) } }); game.eng._q = Q.get('q') || S.settings.quality; charMod = await soft('./chars/index.js'); createChar = charMod?.createChar } catch (e) { console.warn('[boot] 引擎起不来，用替身', e) }
-      if (!game.eng) game.eng = createStubEngine({ canvas: cv.getContext('2d') ? cv : (() => { const c = cv.cloneNode(); cv.replaceWith(c); return c })() })
+      const cv0 = $('#gl')
+      if (opts.stub) { game.eng = createStubEngine({ canvas: cv0 }); return }
+      // 手机显卡刚崩过、标签页太多时，第一次可能要不到 WebGL：隔一会儿换块画布再要，后两次要得少一点。还不行就明说，不拿替身糊弄人（替身点地面不会走，会卡死在那儿）
+      const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }), want = Q.get('q') || S.settings.quality; let err = null, why = ''
+      const weak = want === 'auto' && Date.now() - (+storage.get('gllost') || 0) < 14 * 864e5            // 这台手机最近掉过画面（显存紧）：直接从省显存的画质开始
+      for (let i = 0; i < 3 && !game.eng; i++) {
+        let cv = $('#gl'); if (i) { await new Promise(r => setTimeout(r, i * 900)); const c = cv.cloneNode(); cv.replaceWith(c); cv = c }
+        cv.addEventListener('webglcontextcreationerror', e => { why = e.statusMessage || why }, { once: true })
+        try { game.eng = await m.createEngine({ canvas: cv, quality: i || weak ? 'low' : want, power: i || weak ? 'default' : undefined, preserve: opts.shot, qMem: { get: () => storage.get('autoq'), set: v => storage.set('autoq', v) } }); game.eng._q = want } catch (e) { err = e; console.warn(`[boot] 第 ${i + 1} 次打不开 3D`, e) }
+      }
+      if (!game.eng) { noPicture(err, why); await new Promise(() => {}) }
+      charMod = await soft('./chars/index.js'); createChar = charMod?.createChar
     }],
     ['理剧本', 1, async () => {
       game.stage = createStage(game); game.story = createStory(game); game.world = createWorld(game)
@@ -211,7 +220,7 @@ async function boot() {
   onState(w => { if (w === 'settings' || w === 'load') onSettings() }); onSettings()
 
   const { eng, ui } = game; let acc = 0, gale = -1
-  game.artBusy = b => artMod?.setBusy?.(b); game.artInfo = () => artMod?.cacheInfo?.(); if (!eng.stub) watchContext(eng, ui, () => { if (game.mode === 'explore') game.autosave() })
+  game.artBusy = b => artMod?.setBusy?.(b); game.artInfo = () => artMod?.cacheInfo?.(); if (!eng.stub) watchContext(eng, ui, () => { if (game.mode === 'explore') game.autosave() }, () => storage.set('gllost', Date.now()))
   eng.onUpdate(dt => {
     if (charMod?.setWind && eng.wind) charMod.setWind(eng.wind.x, eng.wind.z, eng.wind.strength)
     if (eng.wind && Math.abs(eng.wind.strength - gale) > .03) { gale = eng.wind.strength; game.audio.setWind?.(gale) }   // 风声跟着画面里的风

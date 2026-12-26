@@ -1,5 +1,5 @@
 // 后半份字：标题一亮就开始下；进大理以前等它下齐，招牌才不会画成别的字体。样字由 tools/subset_font.py 写
-const SAMPLE = ['滓', '此']
+const SAMPLE = ['滋', '歪']
 const EARLY = /^(office|plane)$/
 let p = null
 export const laterFonts = () => p ||= Promise.all(SAMPLE.map((c, i) => c ? document.fonts.load(`${i ? 700 : 400} 20px WenKai`, c) : 0)).then(() => true, () => (p = null, false))

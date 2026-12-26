@@ -31,7 +31,7 @@ class Engine extends Emitter {
   constructor(o) {
     super()
     this.canvas = o.canvas
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: !!o.preserve })
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: false, alpha: false, powerPreference: o.power || 'high-performance', stencil: false, preserveDrawingBuffer: !!o.preserve })
     r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.setClearColor(0x000000, 1); r.info.autoReset = false
     r.outputColorSpace = THREE.LinearSRGBColorSpace // 调色在 post 里自己做 sRGB
     // 分通道统计：阴影在 three 的 render() 里面画，只能包一层来量

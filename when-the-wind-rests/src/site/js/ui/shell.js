@@ -30,12 +30,20 @@ export async function stampLoader(root, name = '', line = '') {
 }
 
 /** 显卡上下文丢失：盖一张纸；几秒内没回来就给个重开的按钮 */
-export function watchContext(eng, ui, saveNow) {
+export function watchContext(eng, ui, saveNow, onLost) {
   let el = null, t = 0
   const off = () => { clearTimeout(t); el?.remove(); el = null }
   const dead = () => { if (!el) return; try { saveNow?.() } catch {} el.querySelector('.bx').append(h('button.btn.pri', { onclick: () => location.reload() }, '重新打开')) }
-  eng.on?.('contextlost', () => { off(); el = h('div.gone', h('div.bx.sheet', h('p', '画面掉了，正在重铺……'))); ui.root.append(el); t = setTimeout(dead, 5000) })
-  eng.on?.('contextrestored', off); eng.on?.('contextdead', () => { clearTimeout(t); dead() })
+  eng.on?.('contextlost', () => { onLost?.(); off(); el = h('div.gone', h('div.bx.sheet', h('p', '画面掉了，正在重铺……'))); ui.root.append(el); t = setTimeout(dead, 5000) })
+  eng.on?.('contextrestored', () => { off(); if (eng.auto) eng.setQuality('low') });      // 掉过一次就降到省显存的画质，别再掉 eng.on?.('contextdead', () => { clearTimeout(t); dead() })
+}
+
+/** 手机这回没给 3D：说清楚怎么办，不往下走。存档都在 */
+export function noPicture(err, why = '') {
+  const can = t => { try { return document.createElement('canvas').getContext(t) ? '行' : '不行' } catch { return '出错' } }   // 截图发来就知道是手机不给，还是游戏自己的错
+  document.body.append(h('div.gone.nopic', h('div.bx.sheet', h('p.k', '画面打不开'), h('p', '手机这一次没让浏览器用 3D，多半是标签页开多了，或者刚卡过一下。存档都在，没丢。'),
+    h('ol', h('li', '从最近任务里把浏览器划掉'), h('li', '重新打开浏览器，关掉几个不用的标签页'), h('li', '再打开游戏，点“继续”')), h('p.s', '还不行，就把手机重启一下。'),
+    h('button.btn.pri', { onclick: () => location.reload() }, '再试一次'), h('p.e', [String(err?.message || err || '').slice(0, 120), why.slice(0, 160), `webgl2 ${can('webgl2')} · webgl ${can('webgl')}`, String(err?.stack || '').split('\n').slice(1, 3).join(' ').replace(/https?:\/\/\S*\/(g|js)\//g, '').slice(0, 160)].filter(Boolean).join('｜')))))
 }
 
 /** 性能面板：设置页连点版本号五下。给玩家截图反馈用 */
