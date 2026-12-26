@@ -30,20 +30,21 @@ export async function stampLoader(root, name = '', line = '') {
   return () => { e.classList.add('bye'); setTimeout(() => e.remove(), 260) }
 }
 
-// 这台手机掉过几回画面。{n:次数, t:最近一次, w:当时在哪儿、什么画质}。两周没再掉就忘掉
+// 这台手机掉过几回画面。{n:次数, t:最近一次, w:当时在哪儿、什么画质}。掉一回只记一天，掉两回以上记两周
 const lost = () => { try { const o = JSON.parse(storage.get('gllost') || '{}'); return typeof o === 'number' ? { n: 1, t: o } : o } catch { return {} } }
-export const lostLevel = () => { const o = lost(); return Date.now() - (o.t || 0) < 14 * 864e5 ? Math.min(2, o.n || 0) : 0 }
+export const lostLevel = () => { const o = lost(); return Date.now() - (o.t || 0) < (o.n > 1 ? 14 : 1) * 864e5 ? Math.min(2, o.n || 0) : 0 }
 export const clearLost = () => storage.set('gllost', '{}')
 export function noteLost(where, least = 1) { const o = lost(), n = Math.max(least, lostLevel() + (where ? 1 : 0)); storage.set('gllost', JSON.stringify({ n, t: Date.now(), w: where || o.w })); return Math.min(2, n) }
 
 /** 显卡上下文丢失：盖一张纸；几秒内没回来就给个重开的按钮。onLost 返回接回来以后该用哪档画质 */
 export function watchContext(eng, ui, saveNow, onLost) {
-  let el = null, t = 0, q = 'low'
+  let el = null, t = 0, q = '', shown = 0
+  document.addEventListener('visibilitychange', () => { shown = Date.now() })
   const off = () => { clearTimeout(t); el?.remove(); el = null }
   const dead = () => { if (!el) return; try { saveNow?.() } catch {} el.querySelector('.bx').append(h('button.btn.pri', { onclick: () => location.reload() }, '重新打开')) }
-  eng.on?.('contextlost', () => { q = onLost?.() || q; off(); el = h('div.gone', h('div.bx.sheet', h('p', '画面掉了，正在重铺……'))); ui.root.append(el); t = setTimeout(dead, 5000) })
+  eng.on?.('contextlost', () => { q = document.hidden || Date.now() - shown < 8000 ? '' : onLost?.() || ''; off(); el = h('div.gone', h('div.bx.sheet', h('p', '画面掉了，正在重铺……'))); ui.root.append(el); t = setTimeout(dead, 5000) })
   /* 掉过就降到更省的画质，别再掉 */
-  eng.on?.('contextrestored', () => { off(); eng.setQuality(q); eng.setFps?.(30) })
+  eng.on?.('contextrestored', () => { off(); if (q) { eng.setQuality(q); eng.setFps?.(30) } })      // 切到后台时系统收走的不算，画质不动
   eng.on?.('contextdead', () => { clearTimeout(t); dead() })
 }
 

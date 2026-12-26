@@ -4,7 +4,7 @@ import { S, saveSettings, save, peek, removeSave, SLOTS, exportCode, importCode,
 import { placeOf } from '../codex.js'
 import { canFullscreen, toggleFullscreen, togglePerf } from '../shell.js'
 
-export const VERSION_NAME = 'v1.31'
+export const VERSION_NAME = 'v1.32'
 let taps = 0, tapT = 0
 
 export const CHAPTERS = ['序章 收到', '第一章 风', '第二章 花', '第三章 雪', '第四章 月', '第五章 签收', '终章 三道茶']
