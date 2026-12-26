@@ -24,6 +24,7 @@ const QUALITY = {
   high: { name: 'high', pr: 2, maxPx: 3.7e6, samples: 4, ao: true, dof: true, shadow: 2048, shadowR: 1, shadowEvery: 1, lights: 8, reflect: 0.5, reflEvery: 1, grass: 1, fx: 1, bloomLevels: 5, lodPx: 260, detail: 1 },
   medium: { name: 'medium', pr: 1.75, maxPx: 1.3e6, samples: isPhone ? 2 : 4, ao: false, dof: true, shadow: 1536, shadowR: 1, shadowEvery: isPhone ? 2 : 1, lights: 4, reflect: 0.33, reflEvery: 2, grass: 0.7, fx: 0.7, bloomLevels: 4, lodPx: 300, detail: 1 },
   low: { name: 'low', pr: 1.25, maxPx: 0.75e6, samples: 0, ao: false, dof: false, shadow: 1024, shadowR: 0.72, shadowEvery: 2, lights: 2, reflect: 0, reflEvery: 1, grass: 0.42, fx: 0.45, bloomLevels: 3, lodPx: 430, detail: 0.5 },
+  mini: { name: 'mini', pr: 1, maxPx: 0.42e6, samples: 0, ao: false, dof: false, shadow: 512, shadowR: 0.6, shadowEvery: 3, lights: 1, reflect: 0, reflEvery: 1, grass: 0.2, fx: 0.25, bloomLevels: 2, lodPx: 600, detail: 0.5 },   // 只给掉过两回画面的手机
 }
 const guess = () => isPhone || (navigator.hardwareConcurrency || 8) <= 4 ? 'medium' : 'high'
 
@@ -187,8 +188,8 @@ class Engine extends Emitter {
     if (this.useKit && !this._mods.kit) this._mods.kit = await grab(new URL('../kit/index.js', import.meta.url).href, { must: true }).catch(e => (console.warn('[engine] kit 未就绪', e.message), {}))
     if (this.useChars && !this._mods.chars) this._mods.chars = await grab(new URL('../chars/index.js', import.meta.url).href, { must: true }).catch(e => (console.warn('[engine] chars 未就绪', e.message), {}))
     if (token !== this._tok) return // 又切了别的图
-    const K = this._mods.kit; if (K?.config) { K.config.detail = this.Q.detail; if (isPhone || this.quality === 'low') K.setTexSize?.(384)
-      if (this._kq !== (this.quality === 'low')) { this._kq = this.quality === 'low'; K.setQuality?.(this.quality) } }
+    const K = this._mods.kit; if (K?.config) { K.config.detail = this.Q.detail; if (isPhone || this.quality === 'low' || this.quality === 'mini') K.setTexSize?.(this.quality === 'mini' ? 256 : 384)
+      const lo = this.quality === 'low' || this.quality === 'mini'; if (this._kq !== lo) { this._kq = lo; K.setQuality?.(lo ? 'low' : this.quality) } }
     this.map = map; this.mapId = map.id
     { const c = this.autoQ?.onMap(); if (c) this._shift(c) } this.lights.setPool(this.Q.lights)
     this.nav.reset(map.size || [40, 40], map.center); this.nav.addDynamic(this.player)
@@ -213,7 +214,7 @@ class Engine extends Emitter {
     } finally { if (this._loading === tk) this._loading = null }
   }
   /** 空闲时先把场景件的贴图画好、模块载好（标题页调用） */
-  async prepare() { const k = this._mods.kit ||= await grab(new URL('../kit/index.js', import.meta.url).href, { must: true }); if (isPhone || this.quality === 'low') k.setTexSize?.(384); await k.prepare?.() }
+  async prepare() { const k = this._mods.kit ||= await grab(new URL('../kit/index.js', import.meta.url).href, { must: true }); if (isPhone || this.quality === 'low' || this.quality === 'mini') k.setTexSize?.(this.quality === 'mini' ? 256 : 384); await k.prepare?.() }
   /** 标题页空闲时把最常用的几种着色器先编了（场景件、实例化件、草、石板路、角色），进第一张图时少等一两秒。chars：已载好网格的角色 id */
   async prewarm(chars = []) {
     const k = this._mods.kit, C = this._mods.chars; if (this._warm || this.lost || !k?.Clay) return; const g = this._warm = new THREE.Group() // 留着别释放：材质一销毁程序也跟着没了
