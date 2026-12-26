@@ -202,13 +202,13 @@ export class BattleUI {
     const b = this.b, to = b.toOf(a), pool = to === 'enemy' ? b.foes(this.u) : to === 'ally' ? (a.kind === 'item' && ITEMS[a.id].revive ? b.party : b.allies(this.u)) : null; if (!pool || pool.length < 2) return this.go({ ...a, target: pool?.[0]?.uid })
     this.sfx('ui_ok'); this._from = this.level; this.level = 'aim'; this.closePanel(); this.E.classList.add('aiming'); this.hover(a); const foe = to === 'enemy', score = foe ? e => { if (b.masked(e)) return 0; const q = b.preview(this.u, { ...a, target: e.uid }).hits[e.uid]; return q ? (q.kill ? 9e3 : 0) + (q.breaks ? 5e3 : 0) + (q.weak ? 1e3 : 0) + q.n : 0 } : p => -(p.hp / p.maxHp + (100 - p.bang) / 400), s = pool.map(score)
     this._aim = { a, pool, i: s.indexOf(Math.max(...s)), foe }; const left = p => foe ? this.view.screen(p.uid, .5).x : b.party.indexOf(p)   // 从左到右，和画面上站的顺序一样
-    this.cmd.replaceChildren(h('div.bt-aim', h('b', foe ? '冲谁？' : '给谁？'), h('span', '点下面，或直接点人'), h('button.bt-x', { onclick: () => this.back() }, '返回')), h('div.bt-tgs' + (pool.length > 3 ? '.many' : ''), [...pool].sort((p, q) => left(p) - left(q)).map(p => this._tgt(a, p, foe)))); this._mark()
+    this.cmd.replaceChildren(h('div.bt-aim', h('b', foe ? '冲谁？' : '给谁？'), h('span', h('i', '点下面，'), h('i', '或直接点人')), h('button.bt-x', { onclick: () => this.back() }, '返回')), h('div.bt-tgs' + (pool.length > 3 ? '.many' : ''), [...pool].sort((p, q) => left(p) - left(q)).map(p => this._tgt(a, p, foe)))); this._mark()
   }
   /** 选目标的按钮，放在拇指够得着的地方：名字、怕什么、这一下多疼 */
   _tgt(a, p, foe) {
     const q = foe && !this.b.masked(p) ? this.b.preview(this.u, { ...a, target: p.uid }).hits[p.uid] : null
     const fear = foe && p.id !== 'zaishidianjin' && !this.b.masked(p)
-    const sub = foe ? q ? ['−' + q.n, q.kill ? h('em', '能解开') : q.breaks ? h('em', '能打松') : q.weak ? h('em', '打对了') : q.res ? h('em.q-r', '不太怕') : null] : '？' : `心力 ${p.hp}/${p.maxHp}`
+    const sub = foe ? q ? ['−' + q.n, q.kill ? h('em', '能解开') : q.breaks ? h('em', '能打松') : q.weak ? h('em', '打对了') : q.res ? h('em.q-r', '不太怕') : null] : '？' : h('span.q-hh', { style: { '--k': p.hp / p.maxHp * 100 + '%' } }, `${p.hp}/${p.maxHp}`)
     return h('button.bt-tg', { onclick: () => this._shoot(p.uid), 'data-uid': p.uid }, h('span.q-n', h('span', p.name)), h('span.q-s', fear ? ['怕', elSeal(weakOf(p.el))] : null, sub))
   }
   _mark() { const { a, pool, i, foe } = this._aim; this._unsel(); this.cmd.querySelector(`.bt-tg[data-uid="${pool[i].uid}"]`)?.classList.add('sel'); (foe ? this.plates : this.cards).get(pool[i].uid)?.classList.add('sel'); if (foe && kbd()) { const p = this.b.preview(this.u, { ...a, target: pool[i].uid }); this.showOrder({ time: p.time, delay: p.delay }) } }

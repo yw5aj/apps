@@ -33,6 +33,8 @@ export async function stampLoader(root, name = '', line = '') {
 // 这台手机掉过几回画面。{sh:关影子的时间, n:关了影子还掉的次数, t:最近一次, w:当时在哪儿}。
 // Pixel 10 这一代的显卡驱动一算影子就崩（安卓 2026 年 12 月的更新据说修了），所以掉第一回先关影子，画质不动；关了还掉，才往下降画质
 const lost = () => { try { const o = JSON.parse(storage.get('gllost') || '{}'); return typeof o === 'number' ? { t: o } : o.n && !o.sh ? { sh: o.t, t: o.t, w: o.w } : o } catch { return {} } }   // 老版本记的次数是带着影子掉的，不算数
+/** 老版本（1.30～1.32）记过“崩过”的手机：那时压下去的自动画质档是冤枉的，清一次 */
+export function forgive() { try { const o = JSON.parse(storage.get('gllost') || '{}'); if (typeof o === 'number' || o.n && !o.sh) { storage.set('autoq', ''); storage.set('gllost', JSON.stringify({ sh: o.t || o, t: o.t || o, w: o.w })) } } catch {} }
 export const noShadow = () => Date.now() - (lost().sh || 0) < 14 * 864e5
 export const lostLevel = () => { const o = lost(); return Date.now() - (o.t || 0) < (o.n > 1 ? 14 : 1) * 864e5 ? Math.min(2, o.n || 0) : 0 }
 export const clearLost = () => storage.set('gllost', '{}')   // 自己去设置里换画质：影子也还给他，再崩会再关

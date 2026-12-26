@@ -14,7 +14,7 @@ import { registerMinigame, runMinigame } from './game/minigames.js'
 import { ff, hold } from './ui/ff.js'
 import { laterFonts } from './ui/fontlater.js'
 import { h, wait } from './ui/dom.js'
-import { blockGestures, clearLost, gpuName, lostLevel, noPicture, noShadow, noteLost, watchContext } from './ui/shell.js'
+import { blockGestures, clearLost, forgive, gpuName, lostLevel, noPicture, noShadow, noteLost, watchContext } from './ui/shell.js'
 
 const Q = new URLSearchParams(location.search), on = k => Q.has(k) && Q.get(k) !== '0'
 const opts = { fast: on('fast'), autoplay: on('autoplay'), shot: on('shot'), stub: on('stub'), pick: Q.has('pick') ? +Q.get('pick') : undefined }
@@ -197,7 +197,7 @@ async function boot() {
       if (opts.stub) { game.eng = createStubEngine({ canvas: cv0 }); return }
       // 手机显卡刚崩过、标签页太多时，第一次可能要不到 WebGL：隔一会儿换块画布再要，后两次要得少一点。还不行就明说，不拿替身糊弄人（替身点地面不会走，会卡死在那儿）
       const m = await grab(new URL('./engine/index.js', import.meta.url).href, { must: true }), want = Q.get('q') || S.settings.quality; let err = null, why = ''
-      const weak = game.weak = lostLevel(), lite = [want, 'low', 'mini'][weak]            // 这台手机最近掉过画面：1 省电档，2 最省；标题的实时背景、预热都不要，帧率 30
+      forgive(); const weak = game.weak = lostLevel(), lite = [want, 'low', 'mini'][weak]            // 这台手机最近掉过画面：1 省电档，2 最省；标题的实时背景、预热都不要，帧率 30
       for (let i = 0; i < 3 && !game.eng; i++) {
         let cv = $('#gl'); if (i) { await new Promise(r => setTimeout(r, i * 900)); const c = cv.cloneNode(); cv.replaceWith(c); cv = c }
         cv.addEventListener('webglcontextcreationerror', e => { why = e.statusMessage || why }, { once: true })
