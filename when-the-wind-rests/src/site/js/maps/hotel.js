@@ -54,7 +54,7 @@ const def = {
     for (const s of [-1, 1]) { const x = q.x + s * (W + .14); c.box(.28, 1.3, D * 2 + .4, { p: [x, 0, q.z], c: '#eceae4', bev: .03, sh: [0, .82, .8, 1] }); ctx.collider(x, q.z, .4, D * 2 + 1) } ctx.collider(q.x, q.z + D + .2, W * 2 + 1, .4); void kit
   },
   /** 悬着的月亮灯：一颗素白的球，地上有它模糊的倒影 */
-  _moons(zn, L) { const q = Z[zn]; for (const [x, z, y = 2.75, s = 1] of L) { const o = this.ctx.kit.pendant({ kind: 'moon', y }); o.scale.setScalar(1); this.ctx.add(o, q.x + x, q.z + z, 0, s, { y: 0, collide: false }); const g = glowDot('#ffe6bd', 2.6 * s, .32); g.position.set(q.x + x, y * s, q.z + z + .1); const m = mesh(new THREE.PlaneGeometry(1.5, 4.6).rotateX(-Math.PI / 2), refl, { renderOrder: 4 }); m.position.set(q.x + x, .028, q.z + z + .9); this.ctx.scene.add(g, m) } },
+  _moons(zn, L) { const q = Z[zn]; for (const [x, z, y = 2.75, s = 1] of L) { const o = this.ctx.kit.pendant({ kind: 'moon', y }); o.scale.setScalar(1); this.ctx.add(o, q.x + x, q.z + z, 0, s, { y: 0, collide: false }); const g = glowDot('#ffe6bd', 2.6 * s, .32); g.position.set(q.x + x, y * s, q.z + z + .1); const m = mesh(new THREE.PlaneGeometry(1.5, 4.6, 1, 10).rotateX(-Math.PI / 2), refl, { renderOrder: 4 }); m.position.set(q.x + x, .028, q.z + z + .9); this.ctx.scene.add(g, m) } },
   _put(zn, o, x, z, a = 0, y = 0, s = 1) { this.items.push(this.ctx.kit.place(o, Z[zn].x + x, Z[zn].z + z, a, y, s)); return o },
   _at(zn, o) { return { ...o, x: Z[zn].x + o.x, z: Z[zn].z + o.z } },
   /** 墙上的分贝屏（真的会跳） */
