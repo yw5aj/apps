@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2632">
+<title>等风停</title>
+<meta name="claude:search" content="《等风停》：现代大理背景的剧情 RPG，仙剑式固定斜俯视角，3D 微缩景观加木刻版画立绘。玩家扮演从深圳来的外卖算法产品经理，在古城的慢递铺帮忙送四封信，走迷宫、打回合制战斗、收集猫和邮票，沿洱海骑电三轮。桌面键盘和手机触屏都能玩，可存档。">
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/dialog.css">
+<link rel="stylesheet" href="./css/cards.css">
+<link rel="stylesheet" href="./css/hud.css">
+<link rel="stylesheet" href="./css/menu.css">
+<link rel="stylesheet" href="./css/title.css">
+<link rel="stylesheet" href="./css/mini.css">
+<link rel="stylesheet" href="./css/battle.css">
+<link rel="stylesheet" href="./css/shell.css">
+<link rel="preload" href="./fonts/wenkai-a.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/wenkai-bold-a.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<link rel="modulepreload" href="./lib/three.module.js">
+<link rel="modulepreload" href="./lib/three.core.js">
+<link rel="modulepreload" href="./g/main.js">
+<link rel="modulepreload" href="./g/c/OINRUUPO.js">
+<link rel="modulepreload" href="./g/c/53SF4QQG.js">
+<link rel="modulepreload" href="./g/c/6FMDYJ52.js">
+<script type="application/json" id="rest">["g/l/23QEVTJL.js","g/l/3TUGEA5Z.js","g/l/4HJDUNQK.js","g/l/652APKL2.js","g/l/7BYOQVS7.js","g/l/7SQUICQD.js","g/l/7YCPNDFY.js","g/l/A5XJRMF4.js","g/l/AVHGNDXX.js","g/l/EVXPYHDU.js","g/l/HDGR63GE.js","g/l/JRGFFWWN.js","g/l/M72V46EA.js","g/l/MQ65AXHO.js","g/l/NXI6FBR6.js","g/l/P7YZCVCO.js","g/l/SLIXPAEA.js","g/l/TEBYYVK6.js","g/l/TP4J77W2.js","g/l/UIBGDBEY.js","g/l/UYS5K567.js","g/l/VDZOWJND.js","g/l/VGJINZRJ.js","g/l/YR2JOXPW.js","g/maps/cangshan.js","g/maps/dye/cloth.js","g/maps/erhai_road.js","g/maps/hotel.js","g/maps/maze_dye.js","g/maps/maze_fog.js","g/maps/maze_wind.js","g/maps/office.js","g/maps/oldtown.js","g/maps/pier.js","g/maps/plane.js","g/maps/seabed.js","g/maps/shop.js","g/maps/shuanglang.js","g/maps/zhoucheng.js","g/battle/index.js","g/audio/akun_track.js","g/audio/amu_track_night.js","g/audio/amu_track_wind.js","g/chars/data/akun.js","g/chars/data/anai.js","g/chars/data/ayun.js","g/chars/data/cat.js","g/chars/data/child1.js","g/chars/data/child2.js","g/chars/data/cormorant.js","g/chars/data/dapeng.js","g/chars/data/duansanye.js","g/chars/data/luozong.js","g/chars/data/luyiming.js","g/chars/data/monk.js","g/chars/data/rider.js","g/chars/data/rider2.js","g/chars/data/shiluozi.js","g/chars/data/sufen.js","g/chars/data/tourist1.js","g/chars/data/tourist2.js","g/chars/data/tourist3.js","g/chars/data/tourist4.js","g/chars/data/villager1.js","g/chars/data/villager2.js","g/chars/data/villager3.js","g/chars/data/villager4.js","g/chars/data/worker1.js","g/chars/data/worker2.js","g/chars/data/worker3.js","g/chars/data/worker4.js","g/chars/data/xiaolin.js","g/chars/data/xiaoman.js","g/chars/data/zhouyi.js","g/ui/mini/akun.js","g/ui/mini/amu.js","g/ui/mini/amu_chart.js","g/ui/mini/futureletter.js","g/ui/mini/print.js","g/ui/mini/shoudao.js","g/ui/mini/wipe.js"]</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui"></div>
+<div id="boot"><div class="bx"><div class="lbl">有信慢递</div><div class="bar"><i></i></div><div class="st"><span>在找墨水</span><b></b></div></div></div>
+<script>
+// 入口文件没下来：隔一会儿再试，试三次还不行就请玩家刷新。（别的文件由 js/net.js 重试）
+function mainFail() {
+  const n = mainFail.n = (mainFail.n || 0) + 1, st = document.querySelector('#boot .st span'); if (!st) return
+  if (n > 3) { st.textContent = '风把信号吹断了，'; const b = document.createElement('button'); b.textContent = '刷新一下'; b.style.cssText = 'font:inherit;padding:6px 16px;border:0;border-radius:3px;background:#c8402f;color:#fff'; b.onclick = () => location.reload(); st.append(b); return }
+  st.textContent = '信号不好，再试一次'
+  setTimeout(() => { const s = document.createElement('script'); s.type = 'module'; s.onerror = mainFail; s.src = document.getElementById('main').getAttribute('src') + '?r=' + n; document.body.append(s) }, 700 * n * n)
+}
+</script>
+<script type="module" id="main" src="./g/main.js" onerror="mainFail()"></script>
+</body>
+</html>

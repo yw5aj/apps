@@ -72,7 +72,7 @@ a.apk:focus-visible { outline: 3px solid var(--dai); outline-offset: 3px; border
         const a = document.createElement('a');
         a.className = 'app';
         // "web": false means the app only exists as an Android APK.
-        a.href = app.web === false && app.apk ? app.apk : encodeURIComponent(app.path) + '/';
+        a.href = app.web === false && app.apk ? app.apk : app.url || encodeURIComponent(app.path) + '/';   // url：已经搬到自己仓库的
         const icon = document.createElement('span');
         icon.className = 'icon';
         if (app.icon) {

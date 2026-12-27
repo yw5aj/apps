@@ -2,88 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b2632">
-<meta name="app-version" content="1.40">
+<meta name="app-version" content="1.41">
 <meta name="app-date" content="2026-12-26">
-<title>等风停 · When the Wind Rests</title>
+<title>等风停 · 搬家了</title>
 <meta name="description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
 <meta property="og:title" content="等风停">
 <meta property="og:description" content="现代大理背景的剧情 RPG：一个深圳打工人，去大理送四封最慢的信">
-<meta property="og:image" content="https://yw5aj.github.io/apps/when-the-wind-rests/cover.jpg">
+<meta property="og:url" content="https://yw5aj.github.io/when-the-wind-rests/">
+<meta property="og:image" content="https://yw5aj.github.io/when-the-wind-rests/cover.jpg">
+<link rel="canonical" href="https://yw5aj.github.io/when-the-wind-rests/">
 <link rel="icon" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="claude:search" content="《等风停》：现代大理背景的剧情 RPG，仙剑式固定斜俯视角，3D 微缩景观加木刻版画立绘。玩家扮演从深圳来的外卖算法产品经理，在古城的慢递铺帮忙送四封信，走迷宫、打回合制战斗、收集猫和邮票，沿洱海骑电三轮。桌面键盘和手机触屏都能玩，可存档。">
-<link rel="stylesheet" href="./css/base.css">
-<link rel="stylesheet" href="./css/dialog.css">
-<link rel="stylesheet" href="./css/cards.css">
-<link rel="stylesheet" href="./css/hud.css">
-<link rel="stylesheet" href="./css/menu.css">
-<link rel="stylesheet" href="./css/title.css">
-<link rel="stylesheet" href="./css/mini.css">
-<link rel="stylesheet" href="./css/battle.css">
-<link rel="stylesheet" href="./css/shell.css">
-<link rel="preload" href="./fonts/wenkai-a.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/wenkai-bold-a.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
-<link rel="modulepreload" href="./lib/three.module.js">
-<link rel="modulepreload" href="./lib/three.core.js">
-<link rel="modulepreload" href="./g/main.js">
-<link rel="modulepreload" href="./g/c/OINRUUPO.js">
-<link rel="modulepreload" href="./g/c/53SF4QQG.js">
-<link rel="modulepreload" href="./g/c/6FMDYJ52.js">
-<script type="application/json" id="rest">["g/l/23QEVTJL.js","g/l/3TUGEA5Z.js","g/l/4HJDUNQK.js","g/l/652APKL2.js","g/l/7BYOQVS7.js","g/l/7SQUICQD.js","g/l/7YCPNDFY.js","g/l/A5XJRMF4.js","g/l/AVHGNDXX.js","g/l/EVXPYHDU.js","g/l/HDGR63GE.js","g/l/JRGFFWWN.js","g/l/M72V46EA.js","g/l/MQ65AXHO.js","g/l/NXI6FBR6.js","g/l/P7YZCVCO.js","g/l/SLIXPAEA.js","g/l/TEBYYVK6.js","g/l/TP4J77W2.js","g/l/UIBGDBEY.js","g/l/UYS5K567.js","g/l/VDZOWJND.js","g/l/VGJINZRJ.js","g/l/YR2JOXPW.js","g/maps/cangshan.js","g/maps/dye/cloth.js","g/maps/erhai_road.js","g/maps/hotel.js","g/maps/maze_dye.js","g/maps/maze_fog.js","g/maps/maze_wind.js","g/maps/office.js","g/maps/oldtown.js","g/maps/pier.js","g/maps/plane.js","g/maps/seabed.js","g/maps/shop.js","g/maps/shuanglang.js","g/maps/zhoucheng.js","g/battle/index.js","g/audio/akun_track.js","g/audio/amu_track_night.js","g/audio/amu_track_wind.js","g/chars/data/akun.js","g/chars/data/anai.js","g/chars/data/ayun.js","g/chars/data/cat.js","g/chars/data/child1.js","g/chars/data/child2.js","g/chars/data/cormorant.js","g/chars/data/dapeng.js","g/chars/data/duansanye.js","g/chars/data/luozong.js","g/chars/data/luyiming.js","g/chars/data/monk.js","g/chars/data/rider.js","g/chars/data/rider2.js","g/chars/data/shiluozi.js","g/chars/data/sufen.js","g/chars/data/tourist1.js","g/chars/data/tourist2.js","g/chars/data/tourist3.js","g/chars/data/tourist4.js","g/chars/data/villager1.js","g/chars/data/villager2.js","g/chars/data/villager3.js","g/chars/data/villager4.js","g/chars/data/worker1.js","g/chars/data/worker2.js","g/chars/data/worker3.js","g/chars/data/worker4.js","g/chars/data/xiaolin.js","g/chars/data/xiaoman.js","g/chars/data/zhouyi.js","g/ui/mini/akun.js","g/ui/mini/amu.js","g/ui/mini/amu_chart.js","g/ui/mini/futureletter.js","g/ui/mini/print.js","g/ui/mini/shoudao.js","g/ui/mini/wipe.js"]</script>
+<script>
+// 带着 ?play= 这些一起跳。存档跟着 yw5aj.github.io 走，两边是同一份
+(async () => {
+  const to = new URL('../../when-the-wind-rests/' + location.search + location.hash, location.href).href
+  try { const r = await navigator.serviceWorker?.getRegistration('./'); if (r) await Promise.race([r.unregister(), new Promise(f => setTimeout(f, 800))]) } catch {}
+  location.replace(to)
+})()
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../../when-the-wind-rests/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;background:#f3ecdc;color:#1c1a1a;font:18px/1.7 system-ui,sans-serif;padding:24px}a{color:#1f3a5f}@media (prefers-color-scheme:dark){body{background:#1b2632;color:#f3ecdc}a{color:#a9c7e6}}</style>
 </head>
-<body>
-<canvas id="gl"></canvas>
-<div id="ui"></div>
-<div id="boot"><div class="bx"><div class="lbl">有信慢递</div><div class="bar"><i></i></div><div class="st"><span>在找墨水</span><b></b></div></div></div>
-<script>
-// 入口文件没下来：隔一会儿再试，试三次还不行就请玩家刷新。（别的文件由 js/net.js 重试）
-function mainFail() {
-  const n = mainFail.n = (mainFail.n || 0) + 1, st = document.querySelector('#boot .st span'); if (!st) return
-  if (n > 3) { st.textContent = '风把信号吹断了，'; const b = document.createElement('button'); b.textContent = '刷新一下'; b.style.cssText = 'font:inherit;padding:6px 16px;border:0;border-radius:3px;background:#c8402f;color:#fff'; b.onclick = () => location.reload(); st.append(b); return }
-  st.textContent = '信号不好，再试一次'
-  setTimeout(() => { const s = document.createElement('script'); s.type = 'module'; s.onerror = mainFail; s.src = document.getElementById('main').getAttribute('src') + '?r=' + n; document.body.append(s) }, 700 * n * n)
-}
-</script>
-<script type="module" id="main" src="./g/main.js" onerror="mainFail()"></script>
-<script>
-// 断网也能玩（只在 GitHub Pages 这一份里有）
-if ('serviceWorker' in navigator) addEventListener('load', async () => {
-  let el, t, done = 0; const ok = () => { if (!done) { done = 1; say('存好了，断网也能玩', 15000) } }
-  const say = (s, ms) => { if (!el) { el = document.createElement('div'); el.id = 'offl'; el.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:14px;background:rgba(28,26,26,.78);color:#f3ecdc;font:13px/1.4 system-ui,sans-serif;transition:opacity .6s'; document.body.append(el) } el.textContent = s; el.style.opacity = 1; clearTimeout(t); if (ms) t = setTimeout(() => el.style.opacity = 0, ms) }
-  const sw = navigator.serviceWorker, first = !sw.controller
-  sw.addEventListener('message', e => { const m = e.data && e.data.wind; if (m && first && !done) say('正在存进手机 ' + Math.round(m.n / m.all * 100) + '%，先别断网') })
-  try {
-    const r = await sw.register('./sw.js', { updateViaCache: 'none' }), w = r.installing
-    if (first) { sw.ready.then(ok); if (w) w.addEventListener('statechange', () => { if (w.state === 'redundant' && !done) { done = 1; say('没存完，刷新一下再试', 15000) } }) }
-    // 有新版：悄悄存齐以后才提示，点了才换；对话、战斗里不冒出来
-    let hint = 0, shown = 0
-    const mode = () => { const g = window.game; return g && (g.mode === 'explore' && g.story && g.story.running ? 'story' : g.mode) }
-    const fresh = () => {
-      if (hint || !r.waiting || !sw.controller) return; hint = 1
-      const b = document.createElement('button'); b.id = 'newver'; b.textContent = '有新版，点这里换上'
-      b.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;min-height:44px;padding:0 20px;border:1px solid #f3ecdc88;border-radius:22px;background:#1f3a5f;color:#f3ecdc;font:15px/1.4 system-ui,sans-serif;white-space:nowrap;display:none'
-      for (const k of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) b.addEventListener(k, e => e.stopPropagation())
-      b.onclick = e => { e.stopPropagation(); if (mode() === 'explore') try { window.game.autosave() } catch {} b.textContent = '正在换…'; b.disabled = true; mine = 1; const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#1c1a1a55'; for (const k of ['pointerdown', 'touchstart', 'mousedown', 'click']) v.addEventListener(k, e => e.stopPropagation()); document.body.append(v); setTimeout(() => location.reload(), 5000); if (r.waiting) r.waiting.postMessage('wind-swap'); else location.reload() }
-      document.body.append(b)
-      setInterval(() => { const m = mode(), on = m === 'title' || (m === 'explore' && shown < 20) || mine; if (m === 'explore' && on) shown++; b.style.display = on ? '' : 'none' }, 1000)
-    }
-    let mine = 0
-    const play = new URLSearchParams(location.search).has('play'), busy = () => document.querySelector('.mini.ak:not(.bye)')
-    // 单独打鼓那页没有存档要护着：没在打的时候自己换
-    if (play) setInterval(() => { if (sw.controller && !busy() && !mine) { if (r.waiting) { mine = 1; r.waiting.postMessage('wind-swap') } else if (stale) location.reload() } }, 700)
-    let stale = 0
-    // 头一回打开时，第一次 controllerchange 只是刚装好、来接管，不用重开；之后每一次都是换版。换版不重开就会半新半旧（战斗里的人会变白）
-    let had = !first
-    sw.addEventListener('controllerchange', () => { if (!had) { had = 1; return } if (play && busy()) { stale = 1; mine = 0 } else if (mine || play || mode() === 'title') location.reload() })
-    const look = () => { const n = r.installing; if (n) n.addEventListener('statechange', () => { if (n.state === 'installed') fresh() }) }
-    r.addEventListener('updatefound', look); look(); fresh()
-    let last = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 6e5) { last = Date.now(); r.update().catch(() => {}) } })
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {})
-  } catch (e) { console.warn('[offline]', e.message) }
-})
-</script>
-</body>
+<body><div>《等风停》搬家了，正在带你过去。</div><a href="../../when-the-wind-rests/">没有自动跳转的话，点这里</a></body>
 </html>

@@ -16,7 +16,7 @@
 ]
 ```
 
-`desc` 和 `emoji` 可以不写。
+`desc` 和 `emoji` 可以不写。搬到自己仓库的 app（比如等风停）加一个 `"url"`，首页直接链过去。
 
 ## Android 版（APK）
 
