@@ -26,8 +26,9 @@ export class Post {
     const n = noiseTex()
     // 13-tap 下采样，首级带亮度阈值
     this.mDown = mat(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float thr;
-      void main(){ vec3 a=texture2D(t,vUv).rgb*4.;
-        a+=texture2D(t,vUv+px*vec2(1,1)).rgb+texture2D(t,vUv+px*vec2(-1,1)).rgb+texture2D(t,vUv+px*vec2(1,-1)).rgb+texture2D(t,vUv+px*vec2(-1,-1)).rgb;
+      vec3 S(vec2 u){ vec3 c=texture2D(t,u).rgb; bvec3 n=isnan(c); return n.x||n.y||n.z?vec3(0.):clamp(c,0.,12.); }   // 一个坏点不许传成一片光
+      void main(){ vec3 a=S(vUv)*4.;
+        a+=S(vUv+px*vec2(1,1))+S(vUv+px*vec2(-1,1))+S(vUv+px*vec2(1,-1))+S(vUv+px*vec2(-1,-1));
         a/=8.; a=min(a,vec3(12.));
         if(thr>=0.){ float l=max(a.r,max(a.g,a.b)); a*=smoothstep(thr*.75,thr*1.6,l); }
         gl_FragColor=vec4(a,1.); }`, { t: U(null), px: U(new THREE.Vector2()), thr: U(-1) })
@@ -63,7 +64,7 @@ export class Post {
         return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.); }
       float luma(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
       vec3 fetch(vec2 u){
-        vec3 c=texture2D(tC,u).rgb;
+        vec3 c=texture2D(tC,u).rgb; bvec3 cn=isnan(c); if(cn.x||cn.y||cn.z){ c=texture2D(tC,u+px*2.).rgb; cn=isnan(c); if(cn.x||cn.y||cn.z) c=vec3(0.); }
         #ifdef FXAA
         // 低画质没有 MSAA：便宜的边缘柔化
         vec3 a=texture2D(tC,u+px*vec2(.75,.25)).rgb,b=texture2D(tC,u+px*vec2(-.25,.75)).rgb,d=texture2D(tC,u+px*vec2(-.75,-.25)).rgb,e=texture2D(tC,u+px*vec2(.25,-.75)).rgb;

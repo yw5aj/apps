@@ -22,7 +22,11 @@ export class CamRig {
   }
   /** 跟随一个 Object3D（或 {position}） */
   follow(obj, snap = false) { this.target = obj; if (snap || !this._init) { this._init = true; this.snap() } return this }
-  snap() { if (this.target) { this._want(this.pos); this.vel.set(0, 0, 0) } }
+  snap() {
+    if (!this.target) return; this._want(this.pos); this.vel.set(0, 0, 0)
+    // 取景也要一起到位：不然换图、打完架以后紧接着推镜头，会从上一个场景的位置飞过来，路上钻到地底下，石头就“升空”了
+    if (!this.tw) { const b = this.base; Object.assign(this.cur, this.foc || { x: this.pos.x, y: this.pos.y, z: this.pos.z, dist: b.dist, pitch: b.pitch, horizon: b.horizon }) }
+  }
   setBounds(b) { this.bounds = b } // {x0,x1,z0,z1} 或 null
   config(c = {}) {
     const vista = c.vista

@@ -130,8 +130,11 @@ export function fitDist(eng, w, min = 5) { const asp = (eng.w || innerWidth) / (
 /** 阿奶出门的行头：左边挎木匣，右胳膊夹小马扎，头上那副降噪耳机。返回 {box,stool,phones}，各自 .visible 开关 */
 export function dressAnai(c, { phones = false } = {}) {
   const box = lump([[G.box(.17, .13, .085), '#8a5a34', { p: [0, 0, 0] }], [G.box(.18, .03, .095), '#6d4426', { p: [0, .07, 0] }], [G.box(.03, .03, .012), '#d9b25a', { p: [0, .045, .05] }]])
-  const strap = lump([[G.box(.022, .40, .012), '#6d4426', { p: [-.10, .24, .075], r: [0, 0, .52] }]]); box.add(strap); box.position.set(.185, -.20, .045); box.rotation.y = .5
+  box.position.set(.185, -.20, .045); box.rotation.y = .5
+  // 背带绕身子一圈：右胯的匣子 → 胸前 → 左肩 → 后背 → 匣子
+  const path = new THREE.CatmullRomCurve3([[.185, -.14, .06], [.12, -.06, .115], [.0, .045, .125], [-.085, .125, .085], [-.105, .16, .0], [-.08, .12, -.09], [.02, .02, -.125], [.13, -.08, -.095], [.185, -.14, .02]].map(p => new THREE.Vector3(...p)))
+  const strap = lump([[new THREE.TubeGeometry(path, 40, .011, 6), '#6d4426']])
   const st = lump([[G.box(.035, .30, .03), '#8a6240', { p: [0, 0, .03] }], [G.box(.035, .30, .03), '#8a6240', { p: [0, 0, -.03] }], [G.box(.045, .06, .10), '#4f7a5a', { p: [0, .12, 0] }], [G.box(.045, .06, .10), '#cfc6a6', { p: [0, .06, 0] }]]); st.position.set(-.175, -.10, -.01); st.rotation.set(1.25, 0, .12)
   const hp = lump([[new THREE.TorusGeometry(.235, .017, 7, 20, Math.PI), '#2b2f36', { p: [0, -.16, 0] }], ...[-1, 1].flatMap(s => [[G.cyl(.062, .062, .05, 14), '#2b2f36', { p: [s * .235, -.19, 0], r: [0, 0, 1.57] }], [G.cyl(.055, .06, .03, 14), '#6a7078', { p: [s * .205, -.19, 0], r: [0, 0, 1.57] }]])]); hp.visible = phones
-  c.attach?.('chest', box); c.attach?.('chest', st); c.attach?.('head', hp); return { box, stool: st, phones: hp }
+  c.attach?.('chest', box); c.attach?.('chest', strap); c.attach?.('chest', st); c.attach?.('head', hp); return { box, stool: st, phones: hp }
 }

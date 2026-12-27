@@ -108,6 +108,12 @@ uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogW;
   chunk.fog_fragment = `#ifdef USE_FOG
 gl_FragColor.rgb = envFog( gl_FragColor.rgb, vFogDepth, vFogW, vFogW - cameraPosition );
 #endif`
+  // 反光补偿项在掠射角、法线退化的地方会除以零，算出一个坏点；坏点进了光晕就是一颗突然冒出来的亮星。公式先兜住，出口再拦一道
+  chunk.lights_fragment_begin = chunk.lights_fragment_begin.replace('1.0 / EssMs - 1.0', '1.0 / max( EssMs, 0.2 ) - 1.0')
+  chunk.opaque_fragment += `
+ bvec3 envBad = isnan( gl_FragColor.rgb ); if ( envBad.x || envBad.y || envBad.z ) gl_FragColor.rgb = diffuseColor.rgb * .4;
+ gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0., 16. );
+`
   // 角色打标：把 alpha 写成 .5，纸境后期据此保留人物的颜色（alpha 对最终画面没有别的影响）
   chunk.opaque_fragment += `\n#if defined( ENV_ACTOR ) && defined( OPAQUE )\n gl_FragColor.a = .5;\n#endif\n`
   // 精灵：中心点弯，朝向不变

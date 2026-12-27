@@ -551,14 +551,15 @@ export default String.raw`
 !call ep_shot all
 小满：三道茶。这个没什么好说的，你自己喝。
 !call ep_shot zy
-!anim zhouyi drink
-!wait 2.2
+!call ep_sip zhouyi
+!wait 0.3
 周逸：甜。麻。
 !wait 1.1
 周逸：……等一下，苦的在后面。头一天那个。还有核桃。都在里头。
 !call ep_shot all
+!call ep_sips
 > 小满和阿奶都没有接话。各喝各的。
-!wait 1.9
+!wait 2.4
 !call ep_shot zy 3
 周逸：她还没喝过这个。
 !wait 1.1
@@ -665,6 +666,7 @@ export default String.raw`
 !hush off
 !call ep_wash
 > 他把笔帽盖好，站起来，把三只茶碗洗了。
+!wait 2.2
 !call ep_xm
 周逸：我出去一趟。
 小满：去哪儿？
