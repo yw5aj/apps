@@ -149,7 +149,9 @@ export class BattleUI {
   }
   main() {
     const u = this.u, b = this.b, basic = u.skills[0], cs = b.combosOf(u), jm = b.cardsOf(u), ok = cs.some(id => !b.cannot(u, { kind: 'combo', id })); this.E.classList.remove('aiming'); this.closePanel(); this.level = 'main'; const left = jm.filter(id => !b.burnt.includes(b.burntKey(u, id))).length
-    const B = (key, ch, sub, fn, o = {}) => h('button.bt-b.' + key + (o.glow ? '.glow' : '') + (o.off ? '.off' : ''), { onclick: () => { if (o.off) { this.sfx('ui_error'); return this.note(o.why) } this._lastK = key; fn() }, onpointerenter: e => e.pointerType === 'mouse' && this.hover(o.pre), onfocus: () => kbd() && this.hover(o.pre), 'data-k': key }, h('span.q-ch', ch), h('span.q-sub', sub), o.n ? h('span.q-cnt', o.n) : null, kc(o.k))
+    let tm, held = false   /* 触屏按住「打」「歇」：先看这一下多疼、绷变多少、轮到谁，松手不出招 */
+    const up = e => { clearTimeout(tm); if (held) { e.currentTarget.classList.remove('held'); this.hover(null); setTimeout(() => { held = false }, 60) } }
+    const B = (key, ch, sub, fn, o = {}) => h('button.bt-b.' + key + (o.glow ? '.glow' : '') + (o.off ? '.off' : ''), { onpointerdown: e => { held = false; const el = e.currentTarget; if (o.pre && !o.off && e.pointerType !== 'mouse') tm = setTimeout(() => { held = true; el.classList.add('held'); this.hover(o.pre) }, 380) }, onpointerup: up, onpointerleave: up, onpointercancel: up, oncontextmenu: e => e.preventDefault(), onclick: () => { if (held) { held = false; return } if (o.off) { this.sfx('ui_error'); return this.note(o.why) } this._lastK = key; fn() }, onpointerenter: e => e.pointerType === 'mouse' && this.hover(o.pre), onfocus: () => kbd() && this.hover(o.pre), 'data-k': key }, h('span.q-ch', ch), h('span.q-sub', sub), o.n ? h('span.q-cnt', o.n) : null, kc(o.k))
     this.cmd.replaceChildren(
       B('atk', '打', [elSeal(SKILLS[basic].el), SKILLS[basic].name], () => this.aim({ kind: 'skill', id: basic }), { k: 1, pre: { kind: 'skill', id: basic } }),
       B('skill', '招', u.st.jing ? '被静音了' : '招式', () => this.list('skill'), { k: 2, off: u.st.jing || u.skills.length < 2, why: u.st.jing ? '嘘——' : '还没学会别的' }),
