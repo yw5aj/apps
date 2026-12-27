@@ -27,7 +27,7 @@ const def = {
     const items = [...edge,
       P(kit.house({ floors: 2, w: 6.4, seed: 5, bougain: true, couplet: '一网明月|半船清风|渔家' }), -17.4, -1.6, .10), P(kit.house({ style: 'wood', w: 5.4, seed: 9 }), -11.2, -1.4, .04), P(kit.wall({ len: 3.2, style: 'pebble', vine: true, h: 1.5 }), -7.1, -2.6), P(kit.house({ shop: '船家小馆', kind: 'tea', w: 5.6, seed: 3, banner: '鱼' }), 18.6, -3.6, -.16), P(kit.wall({ len: 3.4, style: 'pebble', h: 1.4 }), 13.9, -3.7, -.12),
       P(kit.lantern({ p: [0, 2.5, 0], s: .9, text: '渔' }), -8.6, -1.1), P(kit.streetLamp({ style: 'old' }), -.9, -3.7), P(kit.streetLamp({ style: 'old' }), 9.4, -4), P(kit.streetLamp({ style: 'old' }), -14.2, 4.4),
-      P(kit.basket({ fill: 'empty', seed: 2 }), -4.9, -2.4), P(kit.basket({ fill: 'cloth', seed: 4 }), 6.6, -3.4), P(kit.pot({ kind: 'camellia' }), -14.2, .6), P(kit.pot({ kind: 'herb' }), -13.5, .7), P(kit.potRow({ n: 4, w: 2.2 }), 16.2, -1.3, -.16), P(kit.bins({ n: 2 }), -21, 1), P(kit.bicycle({ style: 'post' }), 13, -2.7, .3), P(kit.stoneStool({}), 7.4, -.4), P(kit.stoneStool({}), 9.6, -.2),
+      P(kit.basket({ fill: 'empty', seed: 2 }), -4.9, -2.4), P(kit.basket({ fill: 'cloth', seed: 4 }), 7.9, -3.4), P(kit.pot({ kind: 'camellia' }), -14.2, .6), P(kit.pot({ kind: 'herb' }), -13.5, .7), P(kit.potRow({ n: 4, w: 2.2 }), 16.2, -1.3, -.16), P(kit.bins({ n: 2 }), -21, 1), P(kit.bicycle({ style: 'post' }), 13, -2.7, .3), P(kit.stoneStool({}), 7.4, -.4), P(kit.stoneStool({}), 9.6, -.2),
       P(kit.rocks({ s: .7, n: 5, r: 1.6 }), -21, -6.4, 0, -.9), P(kit.rocks({ s: .8, n: 5, r: 1.8, seed: 5 }), 22, -9.6, 1, -.9), P(kit.rocks({ s: .5, n: 4, r: 1.2, seed: 8 }), 12, -7.6, 2, -.95), P(kit.ebike({ color: '#c9b458' }), 11.6, 2.8, 1.9)]
     ctx.add(kit.mergeStatic(items), 0, 0, 0, 1, { y: 0 })
     this._racks(ctx)
@@ -51,8 +51,8 @@ const def = {
     ctx.add(this._table(), 8.5, -.35)
     ctx.interact({ id: 'fishpot', x: 8.5, z: -.35, r: 1.4, label: '尝尝', name: '酸辣鱼' })
     ctx.interact({ id: 'jar', x: -4.9, z: -2.4, r: 1.1, label: '翻翻', name: '空鱼篓', if: 0 })
-    // 发呆：石埠边
-    ctx.add(kit.bench({ style: 'stone' }), 6.2, -5, Math.PI); ctx.bench({ id: 'yucun', x: 6.2, z: -5, face: 'n', open: true, view: { pull: 1 } }); ctx.platform({ x: 6.2, z: -4.9, w: 2.4, d: 1.8, y: .02, surface: 'stone' })
+    // 发呆：石埠边（凳子要落在岸上：岸线在 z≈-4）
+    ctx.add(kit.bench({ style: 'stone' }), 6.0, -3.15, Math.PI); ctx.bench({ id: 'yucun', x: 6.0, z: -3.15, face: 'n', open: true, view: { pull: 1 } })
     // 村里人
     ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' }); murmurs(ctx, 'bark_shuanglang', ['nv'])
     // ── 湖、山、对岸 ──
@@ -85,7 +85,7 @@ const def = {
     const lit = shader({ v: 'attribute vec3 color; varying vec3 vC,vL,vN;', vm: 'vC=color; vL=position; vN=normal;', f: `varying vec3 vC,vL,vN; void main(){ vec3 l=vC*(eAmb*2.6+eLightCol*max(0.,dot(normalize(vN),eLightDir))*.38); float w=0.; if(vC.b>.85&&abs(vN.y)<.3){ vec2 q=vec2((vL.x+vL.z)*.62,vL.y*.62); vec2 f=abs(fract(q)-.5); float h=fract(sin(dot(floor(q),vec2(12.9,78.2)))*4375.5); w=step(max(f.x*1.25,f.y*1.6),.36)*eLamp*(h>.45?.75:.10); } l=envFog(l,vD*.5,vW,vW-cameraPosition); l=mix(l,vec3(.80,1.02,1.12),w*.92); gl_FragColor=vec4(l,1.); }` })
     g.add(lump([[G.box(30, 6, 9), '#f4f7f8', { p: [4, 13, 4] }], [G.box(22, 5, 8), '#f4f7f8', { p: [7, 18.5, 3] }], [G.box(13, 6.4, 7), '#f4f7f8', { p: [10, 24, 2] }], [G.box(31, .5, 10), '#9fb0b4', { p: [4, 16.2, 4] }], [G.box(23, .5, 9), '#9fb0b4', { p: [7, 21.2, 3] }], [G.box(14.5, .5, 8), '#9fb0b4', { p: [10, 27.4, 2] }]], lit))
     const tw = []; for (let i = 0; i < 9; i++) { const w = 3.4 - i * .28; tw.push([G.box(w, 1.5, w), '#cfc8b4', { p: [-34, 13 + i * 1.75, 4] }], [G.box(w + .9, .28, w + .9), '#6d6a60', { p: [-34, 13.9 + i * 1.75, 4] }]) } g.add(lump(tw, lit))
-    const tr = [], M = new THREE.Matrix4(); for (let i = 0; i < 300; i++) { const x = (r() - .5) * 128, z = 2 + r() * 14, u = x / 75; if (Math.abs(x - 6) < 18 && z < 11) continue; tr.push([x, -1 + Math.max(0, 1 - u * u) ** .8 * ss(23, 6, z) * 12, z, 1 + r() * 1.1]) } const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1).scale(1, 1.25, 1), new THREE.MeshLambertMaterial({ color: '#3c4c34' }), tr.length); tr.forEach(([x, y, z, s], i) => im.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y + s * .6, z))); im.frustumCulled = false; g.add(im)
+    const tr = [], ico = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 300; i++) { const x = (r() - .5) * 128, z = 2 + r() * 14, u = x / 75; if (Math.abs(x - 6) < 18 && z < 11) continue; const k = 1 + r() * 1.1; tr.push([ico, ['#2b3a24', '#34452b', '#3f4d2f'][i % 3], { p: [x, -1 + Math.max(0, 1 - u * u) ** .8 * ss(23, 6, z) * 12 + k * .6, z], s: [k, k * 1.25, k] }]) } g.add(lump(tr, lit))   // 树和山用同一套远雾，不然傍晚会糊成一片片土黄
     const gl = glowDot('#bfe9ff', 46, night() ? .32 : .06); gl.position.set(7, 19, 9); g.add(gl); g.scale.set(1, .82, 1); g.position.set(26, Y0, -245); return g
   },
 
