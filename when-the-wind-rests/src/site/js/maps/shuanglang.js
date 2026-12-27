@@ -2,6 +2,7 @@
 import { S } from '../state.js'
 import { THREE, lerp, clamp, ss, addTod, stagecraft, hold, shader, mesh, lump, G, glowDot, rngOf, fitDist } from './_lake.js'
 import { murmurs } from './_west.js'
+import { stallRule } from './_stall.js'
 
 addTod('duskstill', { base: 'dusk', stars: .5, clouds: .25 })
 const noWind = () => S.flags.c3_done && !S.flags.c4_done, night = () => S.flags.c4_duan && !S.flags.c4_done
@@ -25,7 +26,7 @@ const def = {
     const edge = []; for (let x = -25; x < 26; x += 1.05) { if (Math.abs(x - 3) < 1.4) continue; const z = quayZ(x + .5), a = Math.atan2(-(quayZ(x + 1.05) - quayZ(x)), 1.05), c = new kit.Clay(x * 9 + 300 | 0); c.box(1.02, .62, .55, { p: [0, -.5, 0], c: ['#8f918c', '#9d9d95', '#83878a'][Math.abs(x * 7 | 0) % 3], l: 'rock', bev: .05, j: .02 }); edge.push(P(c.build('edge'), x + .5, z, a, 0)) }
     // ── 房子：左右两簇，中间留给湖 ──
     const items = [...edge,
-      P(kit.house({ floors: 2, w: 6.4, seed: 5, bougain: true, couplet: '一网明月|半船清风|渔家' }), -17.4, -1.6, .10), P(kit.house({ style: 'wood', w: 5.4, seed: 9 }), -11.2, -1.4, .04), P(kit.wall({ len: 3.2, style: 'pebble', vine: true, h: 1.5 }), -7.1, -2.6), P(kit.house({ shop: '船家小馆', kind: 'tea', w: 5.6, seed: 3, banner: '鱼' }), 18.6, -3.6, -.16), P(kit.wall({ len: 3.4, style: 'pebble', h: 1.4 }), 13.9, -3.7, -.12),
+      P(kit.house({ floors: 2, w: 6.4, seed: 5, bougain: true, couplet: '一网明月|半船清风|渔家' }), -17.4, -1.6, .10), P(kit.house({ shop: '码头小卖部', kind: 'grocery', w: 5.4, seed: 9 }), -11.2, -1.4, .04), P(kit.windChime({ kind: 'shell' }), -9.1, 1.15), P(kit.strawStool({}), -7.9, .75), P(kit.wall({ len: 3.2, style: 'pebble', vine: true, h: 1.5 }), -7.1, -2.6), P(kit.house({ shop: '船家小馆', kind: 'tea', w: 5.6, seed: 3, banner: '鱼' }), 18.6, -3.6, -.16), P(kit.wall({ len: 3.4, style: 'pebble', h: 1.4 }), 13.9, -3.7, -.12),
       P(kit.lantern({ p: [0, 2.5, 0], s: .9, text: '渔' }), -8.6, -1.1), P(kit.streetLamp({ style: 'old' }), -.9, -3.7), P(kit.streetLamp({ style: 'old' }), 9.4, -4), P(kit.streetLamp({ style: 'old' }), -14.2, 4.4),
       P(kit.basket({ fill: 'empty', seed: 2 }), -4.9, -2.4), P(kit.basket({ fill: 'cloth', seed: 4 }), 7.9, -3.4), P(kit.pot({ kind: 'camellia' }), -14.2, .6), P(kit.pot({ kind: 'herb' }), -13.5, .7), P(kit.potRow({ n: 4, w: 2.2 }), 16.2, -1.3, -.16), P(kit.bins({ n: 2 }), -21, 1), P(kit.bicycle({ style: 'post' }), 13, -2.7, .3), P(kit.stoneStool({}), 7.4, -.4), P(kit.stoneStool({}), 9.6, -.2),
       P(kit.rocks({ s: .7, n: 5, r: 1.6 }), -21, -6.4, 0, -.9), P(kit.rocks({ s: .8, n: 5, r: 1.8, seed: 5 }), 22, -9.6, 1, -.9), P(kit.rocks({ s: .5, n: 4, r: 1.2, seed: 8 }), 12, -7.6, 2, -.95), P(kit.ebike({ color: '#c9b458' }), 11.6, 2.8, 1.9)]
@@ -54,7 +55,10 @@ const def = {
     // 发呆：石埠边（凳子要落在岸上：岸线在 z≈-4）
     ctx.add(kit.bench({ style: 'stone' }), 6.0, -3.15, Math.PI); ctx.bench({ id: 'yucun', x: 6.0, z: -3.15, face: 'n', open: true, view: { pull: 1 } })
     // 村里人
-    ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' }); murmurs(ctx, 'bark_shuanglang', ['nv'])
+    ctx.npc({ id: 'nv', char: 'villager2', name: '补网的大嬢', x: -.9, z: -1.7, face: -.9, idle: 'work' }); ctx.npc({ id: 'child', char: 'child1', name: '小孩', x: -6.2, z: 3.4, face: 'n', idle: 'idle' }); ctx.npc({ id: 'chunsao', char: 'villager1', opts: { palette: 2 }, name: '春嫂', x: -12.7, z: 1.45, face: .5, talkR: 1.4 }); ctx.interact({ id: 'stall_matou', x: -10.7, z: 1.5, r: 1.15, h: 1.3, label: '买点', name: '码头小卖部' })
+    ctx.npc({ id: 'laoyang', char: 'villager3', name: '老杨', x: -7.9, z: .75, face: .3, idle: 'sit', seat: .3, blob: .3 })
+    if (!night()) ctx.npc({ id: 'paizhao', char: 'tourist1', opts: { palette: 1 }, name: '拍照的姑娘', x: 11.3, z: -4.0, face: 'n', idle: 'photo' })
+    murmurs(ctx, 'bark_shuanglang', ['nv', 'laoyang'])
     // ── 湖、山、对岸 ──
     this.water = env.makeWater({ level: Y0, posts, swell: noWind() ? .35 : 1, foam: noWind() ? .35 : 1 }); scene.add(this.water)
     scene.add(env.makeSky(), env.makeMountains({ layers: 4, near: -520, height: [18, 84], snow: .6 }), env.makeFarShore({ z: -330, villages: 6, houses: 12, trees: 170 }), env.makeClouds({ count: 4, y: [70, 130] }))
@@ -96,10 +100,14 @@ const def = {
       duansanye: [{ scene: 'npc_duansanye_5', if: 'c5_shore' }, { scene: 'npc_duansanye_4', if: 'c4_done' }, { scene: 'ch4_boat', if: 'c4_duan && !c4_boat' }, { scene: 'ch4_duan', if: 'c4_busy && !c4_duan' }, { scene: 'npc_duansanye_4' }],
       cormorant: { scene: 'npc_zhuren' },
       nv: g => line(g, '补网的大嬢', noWind() ? '没风，网都不用压石头了。清闲得心慌。' : '听见没？桨叶子在敲船帮。这才像个码头。'),
+      chunsao: chat('春嫂', ['风铃好几天没响了。来了人我都不晓得，下回你咳一声。', '电风扇昨天卖脱两台。往年一年都卖不脱一台。'], ['听见没？响了。你还没走到门口，我就晓得来人了。', '电风扇退给厂家了。厂家问我哪点坏，我说风回来了。']),
+      laoyang: chat('老杨', ['打了三十年鱼，我就会一样：看风。这几天抬起头，不晓得看哪样。', '段三爷说他退休了。天天八点站到那儿，那叫返聘。'], ['东南风，三级，下半天要转。你看，我又有用了。', '网我不下了。风还是要看的。']),
+      paizhao: chat('拍照的姑娘', ['你看这个倒影，一点都不用修。……就是拍出来像修过的。', '我等了一早上，水动都不动。我还以为手机卡了。'], ['风太大，头发全糊脸上了。你看，这张最好。', '倒影没有了。没事，本来也不是来看倒影的。']),
       child: g => line(g, '小孩', noWind() ? '我打水漂，打了十四下。水太平了，不算数。' : '今天只打了三下。但是有浪！'),
     },
     interact: {
       exit: leave,
+      stall_matou: g => { if (!noWind()) g.ui.snd('windchime'); return STALL(g) },
       fishpot: g => g.ui.toast(S.flags.c4_duan ? '锅底还剩一片木瓜。周逸捞走了' : '汤还没开。段三爷说：主任说，急不得'),
       jar: async g => { if (S.flags.sl_jar) return g.ui.toast('真的空了'); S.flags.sl_jar = 1; g.story && (S.money += 12); g.ui.snd('coin'); g.ui.toast('鱼篓底下压着十二块钱，和一张字条：买盐。先欠着', 3600); g.ui.hud.refresh?.() },
     },
@@ -134,7 +142,7 @@ const def = {
       const map = e.mapRoot, seat = [['duansanye', 0, .22, -1.72, 0, 'work'], ['zhouyi', -.18, .28, .35, 2.7, 'sit'], ['xiaoman', .26, .28, 1.05, 3.6, 'sit'], ['ayun', .02, .22, 1.62, Math.PI, 'umbrella'], ['cormorant', 0, .52, 2.12, Math.PI, 'idle']]
       const A = seat.map(([id, x, y, z, f, an]) => { const a = hold(g, id); if (!a) return; a.stop(); const was = [a.solid, a.on, a.yOff]; a.solid = a.on = false; a._keep = true; a.play(an, { loop: true, seat: .26 }); return { a, x, y, z, f, was } }).filter(Boolean)
       for (const id of ['cat_yueliang']) { const c = T.find(id); if (c) c.visible = c.obj.visible = false }
-      const st = { x: 6.4, z: -17, t: 0, v: 1.25 }; b.rotation.y = R; b.traverse(o => { if (o.name === 'canopy') o.visible = false })
+      const st = { x: 7.7, z: -20.2, t: 0, v: 1.25 }; b.rotation.y = R; b.traverse(o => { if (o.name === 'canopy') o.visible = false })
       const oar = lump([[G.cyl(.022, .026, 2.4, 6), '#a5804f'], [G.box(.16, .5, .03), '#a5804f', { p: [0, -1.35, 0] }]]); b.add(oar)
       const isle0 = def.isle.position.clone(); let lastRing = 0, glide = 0
       const step = dt => { // 每一桨 2.6 秒：入水、划、出水
@@ -157,6 +165,9 @@ async function leave(g) { // 走回去：没有专门的路，打开地图让玩
   const p = g.eng.player; if (S.flags.c4_busy && !S.flags.c4_done) { g.ui.toast('船还等着呢'); p.teleport(-21.6, 2.6, 'e'); return }
   p.teleport(-21.6, 2.6, 'e'); g.ui.toast('打开邮包里的地图，想去哪儿就去哪儿')
 }
+const STALL = stallRule(() => ({ id: 'matou', title: '码头小卖部', color: '#2f5f6f', tactic: 'shu', say: noWind() ? ['风铃不响，来了人我都不晓得。', '去对岸？带点吃的，那边吃东西不准出声。', '电风扇还剩一台，不卖了，我自己吹。'] : ['风铃一响，我就晓得来人了。', '坐会儿再走嘛，又没人撵你。', '船票没有，零食管够。'], goods: ['tudou', 'suanlayu', 'huiweicha', 'huajiao', 'binggun', 'chongdianbao', 'xingjun'] }))
+/** 村里人：没风一套话，有风一套话，轮着说 */
+function chat(who, still, windy) { let i = 0; return g => { const l = noWind() ? still : windy; return line(g, who, l[i++ % l.length]) } }
 const line = async (g, who, text) => { await g.ui.dialog.say({ who, id: who, expr: 'normal', text }); await g.ui.dialog.close() }
 /** 第四章里阿云只剩淡淡一层，直到风回来 */
 export function fadeAyun(ctx, a = .36) { let t = 0; ctx.onUpdate(dt => { if ((t += dt) < .4 || def._bright) return; t = 0; const y = ctx.eng.followers.list.find(f => f.id === 'ayun'); if (y?.char?.setOpacity && Math.abs((y.char.opacity ?? 1) - a) > .01 && !S.flags.c4_bright) { y.char.setOpacity(a); y.char.setGlow?.('#cfe0ff', .3) } }) }
